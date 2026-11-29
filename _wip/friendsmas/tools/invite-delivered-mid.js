@@ -14,15 +14,16 @@
   var LAYOUTS = {
     port: { W: 600, H: 1100, scene: SCENES.tall, sk: 0.64, sx: -55.2, sy: -105,
       env: { e: 0.68, cx: 298, cy: 410, rot: -5, tilt: 0 },
-      fin: { s: 1.1, cx: 300, bottom: 962 }, hintY: 640, hintSize: 31 },
+      cam0: [118, 1.2], fin: { s: 1.1, cx: 300, bottom: 962 }, hintY: 622, hintSize: 27 },
     land: { W: 1200, H: 900, scene: SCENES.wide, sk: 0.764, sx: -60.1, sy: -9.2,
       env: { e: 0.504, cx: 601, cy: 314, rot: -5, tilt: 0 },
-      fin: { s: 0.95, cx: 600, bottom: 772 }, hintY: 486, hintSize: 24 }
+      cam0: [70, 1.22], fin: { s: 0.95, cx: 600, bottom: 772 }, hintY: 472, hintSize: 22 }
   };
-  /* what is slapped onto the invitation at the end, in the card's own units (480 x 672): [picture, left, top, width, turn, delay s] */
-  var STICKERS = [['st-tape.webp', 372, -22, 150, 0, 4.62], ['st-star.webp', 418, 286, 96, 12, 4.86], ['st-mug.webp', -44, 418, 104, -10, 5.06], ['st-cane.webp', 404, 560, 84, 18, 5.26]];
-  var IMAGES = ['lid-out.webp', 'lid-in.webp', 'lid-shadow.png', 'env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-tape1.webp', 'env-tape2.webp', 'env-tape3.webp'];
-  var LATE = ['env-flapin.webp', 'hat.webp', 'st-tape.webp', 'st-star.webp', 'st-mug.webp', 'st-cane.webp'];
+  /* two more strips of tape are slapped onto the invitation at the end (too much tape, to the last frame), in the card's
+     own units (480 x 672): [picture, left, top, width, turn, delay s] */
+  var STICKERS = [['st-tape-a.webp', 356, -30, 168, 0, 4.5], ['st-tape-b.webp', -50, 560, 164, 0, 4.74]];
+  var IMAGES = ['lid-out.webp', 'lid-in.webp', 'lid-shadow.png', 'lid-cast.png', 'env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-tape1.webp', 'env-tape2.webp', 'env-tape3.webp', 'env-tape4.webp', 'env-tape5.webp'];
+  var LATE = ['env-flapin.webp', 'hat.webp', 'st-tape-a.webp', 'st-tape-b.webp'];
   var T = { landed: 2600, autoplay: 3000, controls: 5600 };   // ms; all on the 100 ms grid (frame-by-frame video render)
 
   /* ---------- guest view ---------- */
@@ -92,6 +93,7 @@
     img(A + 'lid-shadow.png', 'lidsh', 'left:' + (lid[0] - S.pad) + 'px;top:' + (hinge - S.pad) + 'px;width:' + (lid[2] + 2 * S.pad) + 'px;height:' + (lid[3] + 2 * S.pad) + 'px', sc);
 
     stageEl.style.setProperty('--tilt', L.env.tilt + 'deg');
+    stageEl.style.setProperty('--cy0', L.cam0[0] + 'px'); stageEl.style.setProperty('--cs0', L.cam0[1]);   // the picture starts a little closer to the closed box
     stageEl.style.setProperty('--out', '-' + ENV.out + 'px');
     stageEl.style.setProperty('--c0', ENV.cardS.toFixed(5));
     stageEl.style.setProperty('--unrot', (-L.env.rot) + 'deg');
@@ -115,7 +117,7 @@
     var card = el('div', 'card', null, rig);
     var face = buildFace(card, data, false);
     el('div', 'gloss', null, face.root);
-    // the finale lives on the invitation itself: a tiny Santa hat drops onto its corner, then tape and stickers are slapped on
+    // the finale lives on the invitation itself: a little Santa hat drops onto its corner, then two more strips of tape are slapped on
     img(A + 'hat.webp', 'hat', null, card);
     STICKERS.forEach(function (s, k) {
       img(A + s[0], 'stk', 'left:' + s[1] + 'px;top:' + s[2] + 'px;width:' + s[3] + 'px;--r:' + s[4] + 'deg;--r0:' + (s[4] + (k % 2 ? -26 : 24)) + 'deg;--dl:' + s[5] + 's', card);
@@ -123,7 +125,6 @@
     var rf = root('rf');
     var envF = el('div', 'eg tl envF', null, el('div', 'slide', null, rf));
     img(A + 'env-pocket.webp', 'full', null, envF);
-    var label = el('div', 'elabel', null, envF); label.textContent = 'psst… you’re invited';
     img(A + 'env-flapshadow.png', 'full flapsh', null, envF);
     img(A + 'env-flap.webp', 'full flapF', null, el('div', 'flapFbox', null, envF));
     TAPES.forEach(function (t, k) {
@@ -134,6 +135,8 @@
     var top = el('div', 'scene top', sceneT, cam);
     var lb = el('div', 'lidbox', 'left:' + lid[0] + 'px;top:' + lid[1] + 'px;width:' + lid[2] + 'px;height:' + lid[3] + 'px;perspective:' + S.persp + 'px', top);
     var lidEl = el('div', 'lid', null, lb);
+    img(A + 'lid-cast.png', 'lcast', null, lb);      // the shadow the lid throws while it is in the air (under the lid, over the box)
+    lb.appendChild(lidEl);
     img(A + 'lid-out.webp', 'lout', null, lidEl);
     img(A + 'lid-in.webp', 'lin', null, lidEl);
 
@@ -141,7 +144,7 @@
 
     var hint = el('div', 'hint', 'top:' + L.hintY + 'px;font-size:' + L.hintSize + 'px;left:' + (L.env.cx - 300) + 'px;right:auto;width:600px', stageEl);
     var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    hint.textContent = (coarse ? 'Tap' : 'Click') + ' the envelope';
+    el('span', null, null, hint).textContent = (coarse ? 'Tap' : 'Click') + ' the envelope';
 
     state.face = face; state.card = card;
     scaleStage();
@@ -196,7 +199,7 @@
     var S = state.L.scene, v = designOf(state.data.v);
     var first = IMAGES.concat(['bg' + S.sfx + '.jpg', 'front-' + v + '.jpg']);
     LATE.forEach(loadOne);
-    var fonts = document.fonts && document.fonts.load ? Promise.all(FACE_FONTS[v].concat(["400 20px 'Gochi Hand'", "600 16px 'Outfit'"]).map(function (f) { return document.fonts.load(f); }).concat([document.fonts.ready])) : Promise.resolve();
+    var fonts = document.fonts && document.fonts.load ? Promise.all(FACE_FONTS[v].concat(["400 20px 'Covered By Your Grace'", "600 16px 'Outfit'"]).map(function (f) { return document.fonts.load(f); }).concat([document.fonts.ready])) : Promise.resolve();
     var limit = new Promise(function (res) { setTimeout(res, 6000); });
     return Promise.race([Promise.all(first.map(loadOne).concat([fonts])), limit]);
   }

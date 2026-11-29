@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Friendsmas "Delivered" (29 Nov 2026): write-in invitation faces - the same art and heading as the guest page, with lines
+     to write the date, time, place, what to bring and the RSVP by hand. Rendered at 480x672 CSS px x 3.125 = 1500x2100 (5x7 at 300 dpi). -->
+<style>
+@font-face{font-family:'Caprasimo';src:url(__F__caprasimo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:600;src:url(__F__outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:700;src:url(__F__outfit-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Courier Prime';font-weight:700;src:url(__F__courier-prime-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Covered By Your Grace';src:url(__F__covered-by-your-grace-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:700;src:url(__F__pixelify-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:600;src:url(__F__fredoka-latin-600-normal.woff2) format('woff2')}
+body{margin:0;background:#000}
+.card{width:480px;height:672px;position:relative;overflow:hidden}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.txt{position:absolute;display:flex;align-items:center;justify-content:center}
+.iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.kick{text-transform:uppercase;line-height:1.3}
+.title{white-space:nowrap}
+.orn{display:flex;align-items:center;gap:10px}
+.orn i,.orn b{display:block}
+.fields{display:flex;flex-direction:column}
+.f{display:flex;align-items:flex-end;gap:10px;height:22px}
+.f span{flex:none;width:52px;text-align:left;text-transform:uppercase;line-height:1}
+.f i{flex:1;height:0;border-bottom:1.3px solid currentColor;opacity:.6}
+.f.cont span{visibility:hidden}
+/* A Poster */
+.d-a .txt{top:104px;height:414px;left:50px;right:50px}
+.d-a .iin{color:#1F5B46;font-family:'Outfit',Arial,sans-serif}
+.d-a .kick{font-weight:600;font-size:15.5px;letter-spacing:.24em}
+.d-a .title{font-family:'Caprasimo';font-size:63px;line-height:1;margin-top:3px;color:#E0452E;text-shadow:.04em .045em 0 #F4A6BA}
+.d-a .orn{margin:14px 0 12px}
+.d-a .orn i{width:44px;height:2.6px;border-radius:2px;background:#8ED2B4}
+.d-a .orn b{width:17px;height:17px;background:#F5C242;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.d-a .fields{width:300px;gap:15px}
+.d-a .f span{font-weight:700;font-size:11px;letter-spacing:.16em;color:#E0452E}
+.d-a .f i{border-color:#1F5B46}
+/* B Parcel */
+.d-b .txt{top:150px;height:414px;left:54px;right:84px;justify-content:flex-start}
+.d-b .iin{align-items:flex-start;text-align:left;color:#2B2622;font-family:'Courier Prime',monospace}
+.d-b .kick{font-weight:700;font-size:15px;letter-spacing:.1em;color:#C63C2E}
+.d-b .title{font-family:'Covered By Your Grace';font-size:72px;line-height:.9;margin-top:1px}
+.d-b .orn{margin:10px 0 12px;width:100%}
+.d-b .orn i{width:100%;height:1.6px;background:#C63C2E}
+.d-b .orn b,.d-b .orn i:last-child{display:none}
+.d-b .fields{width:95%;gap:15px}
+.d-b .f span{font-weight:700;font-size:11.5px;letter-spacing:.05em;color:#C63C2E}
+.d-b .f.short{width:62%}
+/* C Ugly Sweater */
+.d-c .txt{top:200px;height:310px;left:64px;right:72px}
+.d-c .iin{color:#1E4D3A;font-family:'Fredoka',Arial,sans-serif}
+.d-c .kick{font-weight:600;font-size:14px;letter-spacing:.2em}
+.d-c .title{font-family:'Pixelify Sans';font-weight:700;font-size:57px;line-height:1;margin-top:2px;color:#C62B22}
+.d-c .orn{margin:10px 0 8px;gap:8px}
+.d-c .orn i{width:38px;height:3px;background:#1E7A4D}
+.d-c .orn b{width:15px;height:15px;background:#C62B22;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.d-c .fields{width:290px;gap:12px}
+.d-c .f span{font-weight:600;font-size:11px;letter-spacing:.12em;color:#C62B22}
+.d-c .f.cont{display:none}
+</style></head><body>
+<div class="card d-__V__"><img src="__IMG__" alt="">
+<div class="txt"><div class="iin">
+<div class="kick">You’re invited to</div>
+<div class="title">Friendsmas</div>
+<div class="orn"><i></i><b></b><i></i></div>
+<div class="fields">
+<div class="f"><span>Date</span><i></i></div>
+<div class="f"><span>Time</span><i></i></div>
+<div class="f"><span>Place</span><i></i></div>
+<div class="f cont"><span>Place</span><i></i></div>
+<div class="f"><span>Bring</span><i></i></div>
+<div class="f short"><span>RSVP</span><i></i></div>
+</div>
+</div></div></div>
+</body></html>

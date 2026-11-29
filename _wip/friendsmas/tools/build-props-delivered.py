@@ -17,9 +17,6 @@ def bake(src, width, name, rot=0, sh=(5, 7, 5, 0.34), q=88):
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').save(OUT + '/' + name, quality=q, method=6)
     print(name, out.shape[1], out.shape[0])
 bake(PROPS + '/hat.png', 400, 'hat.webp', rot=0, sh=(8, 12, 9, 0.36))
-bake(PROPS + '/sticker-star.png', 200, 'st-star.webp')
-bake(PROPS + '/sticker-0.png', 216, 'st-mug.webp')
-bake(PROPS + '/sticker-5.png', 150, 'st-cane.webp')
 # a strip of striped paper tape, as if the invitation were taped to the screen
 W, H = 300, 76; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); X = xx - W / 2; Y = yy - H / 2
 zig = np.abs(np.mod(Y + 3, 9.0) / 9.0 - 0.5) * 2 * 7
@@ -28,4 +25,7 @@ band = cv2.GaussianBlur((np.mod(X + Y * 0.9, 30.0) < 11.5).astype(np.float32), (
 col = np.array([246, 240, 226], np.float32) * (1 - band[..., None]) + np.array([214, 62, 46], np.float32) * band[..., None]
 n = cv2.GaussianBlur(np.random.default_rng(5).standard_normal((H, W)).astype(np.float32), (0, 0), 0.8); col *= (1 + 0.03 * n / n.std())[..., None]
 Image.fromarray(np.dstack([col, al * 240]).astype(np.uint8), 'RGBA').save(PROPS + '/tape-strip.png')
-bake(PROPS + '/tape-strip.png', 300, 'st-tape.webp', rot=-24, sh=(3, 4, 3, 0.26))
+bake(PROPS + '/tape-strip.png', 336, 'st-tape-a.webp', rot=-27, sh=(3, 4, 3, 0.26))
+col2 = np.broadcast_to(np.array([236, 228, 206], np.float32), (H, W, 3)) * (1 + 0.035 * n / n.std())[..., None]
+Image.fromarray(np.dstack([col2, al * 240]).astype(np.uint8), 'RGBA').save(PROPS + '/tape-strip2.png')
+bake(PROPS + '/tape-strip2.png', 328, 'st-tape-b.webp', rot=38, sh=(3, 4, 3, 0.26))

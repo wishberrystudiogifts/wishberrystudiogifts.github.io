@@ -16,6 +16,7 @@ OUT, SIG, PROPS = sys.argv[1], sys.argv[2], sys.argv[3]
 S = int(os.environ.get('ENV_S', 3)); W, H = 312, 430
 F = 150                      # flap depth (a deep straight flap)
 TH = 100.0                   # the pocket's top edge
+SOFT = 0.62                  # the box is a soft photograph: razor-sharp paper would look pasted in
 os.makedirs(OUT, exist_ok=True)
 def grid(w=W, h=H, x0=0.0, y0=0.0):
     yy, xx = np.mgrid[0:int(h * S), 0:int(w * S)].astype(np.float32); return (xx + .5) / S + x0, (yy + .5) / S + y0
@@ -24,7 +25,7 @@ def blur(a, sig): return cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), sig
 def noise(shape, sig, seed):
     n = cv2.GaussianBlur(np.random.default_rng(seed).standard_normal(shape).astype(np.float32), (0, 0), sig); return n / (n.std() + 1e-6)
 def save(rgb, al, name, q=88):
-    rgb = cv2.GaussianBlur(np.asarray(rgb, np.float32), (0, 0), 0.3 * S); al = cv2.GaussianBlur(np.asarray(al, np.float32), (0, 0), 0.3 * S)
+    rgb = cv2.GaussianBlur(np.asarray(rgb, np.float32), (0, 0), SOFT * S); al = cv2.GaussianBlur(np.asarray(al, np.float32), (0, 0), SOFT * S)
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(al, 0, 1) * 255]).astype(np.uint8), 'RGBA')
     im.save(os.path.join(OUT, name), 'WEBP' if name.endswith('.webp') else 'PNG', **(dict(quality=q, method=6, alpha_quality=92) if name.endswith('.webp') else dict(optimize=True)))
     return im
@@ -50,7 +51,7 @@ def paper(seed, tone=1.0, col=MINT):
     sh = xx.shape
     fib = cv2.GaussianBlur(np.random.default_rng(seed).standard_normal(sh).astype(np.float32), (0, 0), sigmaX=2.2 * S / 3, sigmaY=0.45); fib /= fib.std() + 1e-6
     fib2 = cv2.GaussianBlur(np.random.default_rng(seed + 9).standard_normal(sh).astype(np.float32), (0, 0), sigmaX=0.45, sigmaY=1.8 * S / 3); fib2 /= fib2.std() + 1e-6
-    t = 0.016 * fib + 0.011 * fib2 + 0.018 * noise(sh, 0.55, seed + 3) + 0.012 * noise(sh, 40 * S / 3, seed + 4) + 0.010 * noise(sh, 5 * S, seed + 6)
+    t = 0.016 * fib + 0.011 * fib2 + 0.018 * noise(sh, 0.55, seed + 3) + 0.004 * noise(sh, 40, seed + 4) + 0.010 * noise(sh, 5 * S, seed + 6)
     fl = (np.random.default_rng(seed + 5).random(sh) < 0.0012).astype(np.float32); fl = cv2.GaussianBlur(fl, (0, 0), 0.8) * 2.4
     return col[None, None, :] * tone * (1 + t[..., None]) + 16 * fl[..., None]
 
@@ -84,8 +85,9 @@ def liner(seed):
     base = paper(seed + 20, 1.0, np.array([214, 66, 48], np.float32))
     return base * (1 - m[..., None]) + np.array([250, 244, 232], np.float32) * m[..., None]
 
-BODY = rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.4)
-FLAP = np.maximum(rrect(1.6, -70, W - 1.6, F, 3.2), BODY)
+WOB = 0.3 * noise(xx.shape, 60 * S / 3, 61)      # edges are not ruler-straight
+BODY = rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.4) + WOB
+FLAP = np.maximum(rrect(1.6, -70, W - 1.6, F, 3.2) + 0.3 * noise(xx.shape, 60 * S / 3, 63), BODY)
 THROAT = yy - TH + 2.2 * np.exp(-((xx - W / 2) / 60.0) ** 2) * 0                       # the pocket's top edge: straight
 
 # ---------- shop signature, blind embossed
@@ -102,6 +104,13 @@ for sx in (24.0, W - 24.0):
     d = np.abs(xx - sx); side = np.sign(xx - sx) * (1 if sx < W / 2 else -1)
     pk *= (1 - 0.07 * np.exp(-(d / 1.1) ** 2) + 0.035 * side * np.exp(-((d - 2.2) / 1.5) ** 2))[..., None]
 pk *= signature()[..., None]
+from PIL import ImageFont
+lab = Image.new('L', (W * S, H * S), 0); dl = ImageDraw.Draw(lab)
+dl.text((W * S / 2, 268 * S), 'psst\u2026 you\u2019re invited', font=ImageFont.truetype('fonts/ttf/covered-by-your-grace-400.ttf', 37 * S), fill=255, anchor='mm')
+uy = 291 * S; dl.line([(92 * S + t * 4 * S, uy + 2.2 * S * math.sin(t * 0.9)) for t in range(33)], fill=255, width=round(1.5 * S), joint='curve')
+lab = lab.rotate(4, resample=Image.BICUBIC, center=(W * S / 2, 270 * S))
+la_ = np.asarray(lab).astype(np.float32) / 255 * (0.78 + 0.2 * np.clip(noise(xx.shape, 1.6, 64) + 0.9, 0, 1))
+pk = pk * (1 - la_[..., None]) + (pk * np.array([0.16, 0.30, 0.25], np.float32)) * la_[..., None]
 pal = aa(BODY) * aa(-THROAT)
 pk *= edge_light(np.maximum(BODY, -THROAT), 1.3, 0.08)[..., None]
 pk *= LIGHT
@@ -149,7 +158,7 @@ save(frgb * fal2[..., None], np.maximum(fal2, fsh), 'env-flapin.webp')
 
 # ---------- three strips of paper tape across the flap's edge (far too much of it)
 # [centre x, centre y, length, width, angle (deg), kind]; torn ends, a little see-through, wrinkles across
-TAPES = [(156, F + 2, 176, 25, -4.0, 'stripe'), (58, F - 6, 92, 23, 33.0, 'kraft'), (254, F + 6, 96, 24, -29.0, 'dots')]
+TAPES = [(160, F + 2, 190, 26, -4.0, 'stripe'), (56, F - 4, 100, 24, 34.0, 'kraft'), (258, F + 4, 104, 25, -30.0, 'dots'), (118, F + 2, 84, 23, 82.0, 'mint'), (214, F - 2, 92, 24, -68.0, 'kraft')]
 geom = {'F': F, 'TH': TH, 'tapes': []}
 for k, (cx, cy, L, wd, deg, kind) in enumerate(TAPES):
     a = math.radians(deg); c, s_ = math.cos(a), math.sin(a)
@@ -165,6 +174,8 @@ for k, (cx, cy, L, wd, deg, kind) in enumerate(TAPES):
     elif kind == 'dots':
         base = np.array([248, 214, 220], np.float32); gx_ = np.mod(X + 400, 8.0) - 4; gy_ = np.mod(Y + 400 + 4 * (np.floor((X + 400) / 8.0) % 2), 8.0) - 4
         dot = aa(np.hypot(gx_, gy_) - 1.5); col = base[None, None] * (1 - dot[..., None]) + np.array([252, 250, 244], np.float32) * dot[..., None]
+    elif kind == 'mint':
+        col = np.broadcast_to(np.array([236, 228, 206], np.float32), xx.shape + (3,)).copy()
     else:
         col = np.broadcast_to(np.array([206, 170, 122], np.float32), xx.shape + (3,)).copy()
     wr = 0.035 * noise(xx.shape, 0.6, 80 + k) + 0.03 * np.sin(X / 6.5 + 2 * noise(xx.shape, 14 * S, 90 + k)) + 0.04 * noise(xx.shape, 9 * S, 95 + k)
@@ -175,13 +186,13 @@ for k, (cx, cy, L, wd, deg, kind) in enumerate(TAPES):
     tsh = np.clip(blur(shift(ta, 0.8, 1.2), 0.9) * 0.36, 0, 1) * (1 - ta) * aa(BODY)
     save(col * ta[..., None], np.maximum(ta * 0.955, tsh), 'env-tape%d.webp' % (k + 1), q=88)
     # the end it is peeled from: the left end for strips leaning one way, the right end for the other
-    end = -1 if k != 2 else 1
+    end = (-1, -1, 1, -1, 1)[k]
     geom['tapes'].append({'cx': cx, 'cy': cy, 'L': L, 'w': wd, 'deg': deg, 'ox': round(cx + end * (L / 2) * c, 2), 'oy': round(cy + end * (L / 2) * s_, 2), 'end': end})
 
 # ---------- contact shadow inside the box (padded 34 units all round): tight at the paper, soft further out, to the lower right
 P = 34; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
 body_p = aa(rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.4, xs, ys))
-sh = blur(shift(body_p, 4.5, 5.5), 6.5) * 0.42 + blur(shift(body_p, 1.0, 1.3), 1.1) * 0.62
+sh = blur(shift(body_p, 4.5, 5.5), 6.5) * 0.40 + blur(shift(body_p, 1.0, 1.3), 1.1) * 0.5 + blur(body_p, 2.4) * 0.42      # lamp shadow to the lower right + a soft dark seam all round where paper meets board
 save(np.zeros(sh.shape + (3,), np.float32), np.clip(sh, 0, 0.9), 'env-dropshadow.png')
 
 json.dump(geom, open(os.path.join(OUT, '..', 'env-geom.json'), 'w'), indent=1)
@@ -189,7 +200,7 @@ def over(dst, name):
     im = np.asarray(Image.open(os.path.join(OUT, name)).convert('RGBA')).astype(np.float32); a = im[..., 3:] / 255
     dst[..., :3] = dst[..., :3] * (1 - a) + im[..., :3] * a; dst[..., 3:] = dst[..., 3:] + a * (1 - dst[..., 3:]); return dst
 cl = np.zeros((H * S, W * S, 4), np.float32)
-for n in ('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-tape2.webp', 'env-tape3.webp', 'env-tape1.webp'): cl = over(cl, n)
+for n in ('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-tape2.webp', 'env-tape3.webp', 'env-tape4.webp', 'env-tape5.webp', 'env-tape1.webp'): cl = over(cl, n)
 Image.fromarray(np.dstack([np.clip(cl[..., :3], 0, 255), np.clip(cl[..., 3], 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(OUT, '..', 'closed.png'))
 for f in sorted(os.listdir(OUT)):
     if f.startswith('env-'): print(f, os.path.getsize(os.path.join(OUT, f)))

@@ -102,14 +102,14 @@ def twine(pts, wd=13, seed=0):
     return Image.fromarray(np.clip(a_, 0, 255).astype(np.uint8), 'RGBA')
 def curve(p0, p1, p2, p3, n=40):
     return [((1 - t) ** 3 * p0[0] + 3 * t * (1 - t) ** 2 * p1[0] + 3 * t * t * (1 - t) * p2[0] + t ** 3 * p3[0], (1 - t) ** 3 * p0[1] + 3 * t * (1 - t) ** 2 * p1[1] + 3 * t * t * (1 - t) * p2[1] + t ** 3 * p3[1]) for t in [i / n for i in range(n + 1)]]
-for pts in ([(1262, -20), (1250, 700), (1272, 1400), (1256, 2120)], [(-20, 232), (500, 218), (1000, 240), (1520, 224)]):
+for pts in ([(1388, -20), (1376, 700), (1396, 1400), (1382, 2120)], [(-20, 232), (500, 218), (1000, 240), (1520, 224)]):
     t = twine(pts); paste_shadow(t, 5, 7, 4, 0.4); comp(t)
-bx, by = 1258, 230
+bx, by = 1384, 230
 for cv_ in (curve((bx, by), (bx - 190, by - 170), (bx - 260, by + 40), (bx, by)), curve((bx, by), (bx + 120, by - 190), (bx + 250, by - 10), (bx, by)), curve((bx, by), (bx - 60, by + 90), (bx - 150, by + 120), (bx - 170, by + 210)), curve((bx, by), (bx + 40, by + 100), (bx + 120, by + 110), (bx + 100, by + 230))):
     t = twine(cv_, 12); paste_shadow(t, 6, 9, 5, 0.38); comp(t)
 kn = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(kn).ellipse([bx - 20, by - 17, bx + 20, by + 17], fill=(206, 54, 42, 255)); paste_shadow(kn, 3, 4, 3, 0.4); comp(kn)
 # the label: a big sheet of off-white paper, a little crooked, red double rule like an old parcel label
-LX0, LY0, LX1, LY1 = 118, 372, 1212, 1880
+LX0, LY0, LX1, LY1 = 70, 372, 1320, 1880
 lab = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lab)
 d.rounded_rectangle([LX0, LY0, LX1, LY1], 26, fill=(250, 246, 238, 255))
 d.rounded_rectangle([LX0 + 30, LY0 + 30, LX1 - 30, LY1 - 30], 14, outline=(206, 60, 46, 255), width=7)
@@ -128,7 +128,7 @@ for i, yv in enumerate((318, 338)): d.line([(110, yv), (310, yv)], fill=255, wid
 d.text((210, 98), '★  ★  ★', font=font('outfit-800', 30), fill=255, anchor='mm')
 st = st.rotate(14, resample=Image.BICUBIC)
 sa = np.asarray(st).astype(np.float32) / 255 * np.clip(noise((420, 420), 1.4, 33) * 0.6 + 0.95, 0.25, 1) * 0.82
-stl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); stl.paste(Image.fromarray(np.dstack([np.full((420, 420), 200), np.full((420, 420), 52), np.full((420, 420), 44), sa * 255]).astype(np.uint8), 'RGBA'), (866, 1436))
+stl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); stl.paste(Image.fromarray(np.dstack([np.full((420, 420), 200), np.full((420, 420), 52), np.full((420, 420), 44), sa * 255]).astype(np.uint8), 'RGBA'), (950, 1474))
 comp(stl)
 # far too much tape: crooked strips over the label's corners and on the paper
 def tape(cx, cy, L, wd, deg, kind, seed):
@@ -146,7 +146,7 @@ def tape(cx, cy, L, wd, deg, kind, seed):
     col = col * (1 + 0.035 * noise((H, W), 0.8, seed + 40) + 0.04 * np.sin(X / 28 + 2 * noise((H, W), 50, seed + 41)))[..., None]
     lay = Image.fromarray(np.dstack([np.clip(col, 0, 255), al * 240]).astype(np.uint8), 'RGBA')
     paste_shadow(lay, 3, 5, 3, 0.3); comp(lay)
-for t in [(168, 420, 330, 96, -38, 'stripe', 1), (1170, 1846, 340, 96, -33, 'stripe', 2), (1190, 436, 300, 92, 41, 'plain', 3), (150, 1832, 300, 92, 36, 'mint', 4), (700, 1946, 420, 96, 3, 'plain', 5), (640, 150, 380, 96, -5, 'stripe', 6), (1420, 1150, 240, 92, 82, 'mint', 7), (60, 1140, 230, 92, 96, 'plain', 8)]:
+for t in [(120, 420, 330, 96, -38, 'stripe', 1), (1280, 1846, 340, 96, -33, 'stripe', 2), (1290, 436, 300, 92, 41, 'plain', 3), (110, 1832, 300, 92, 36, 'mint', 4), (700, 1946, 420, 96, 3, 'plain', 5), (640, 150, 380, 96, -5, 'stripe', 6), (1446, 1150, 240, 92, 82, 'mint', 7), (36, 1140, 230, 92, 96, 'plain', 8)]:
     tape(*t)
 out(np.asarray(img.convert('RGB')).astype(np.float32), 'b')
 

@@ -63,7 +63,7 @@ open(DST + 'invite.js', 'w').write(out); print('invite.js', len(out))
 # ------------------------------------------------------------------ invite.css
 old = open(BASE + 'invite.css').read()
 pv = old[old.index('/* ---------- face-only preview ---------- */'):old.index('/* buttons (27 Nov 2026)')]
-FONTS = [('Gochi Hand', 400, 'gochi-hand'), ('Outfit', 400, 'outfit'), ('Outfit', 600, 'outfit'), ('Outfit', 700, 'outfit'), ('Caprasimo', 400, 'caprasimo'),
+FONTS = [('Outfit', 400, 'outfit'), ('Outfit', 600, 'outfit'), ('Outfit', 700, 'outfit'), ('Caprasimo', 400, 'caprasimo'),
          ('Courier Prime', 400, 'courier-prime'), ('Courier Prime', 700, 'courier-prime'), ('Covered By Your Grace', 400, 'covered-by-your-grace'),
          ('Pixelify Sans', 700, 'pixelify-sans'), ('Fredoka', 400, 'fredoka'), ('Fredoka', 500, 'fredoka'), ('Fredoka', 600, 'fredoka')]
 ff = ''
@@ -72,13 +72,16 @@ for fam, w, slug in FONTS:
     ff += "@font-face{font-family:'%s';font-weight:%d;src:url(fonts/%s) format('woff2');font-display:block}\n" % (fam, w, fn)
 F = env['F']
 css = r'''/* Friendsmas invitation "Delivered" (29 Nov 2026) - guest page.
-   Lettering of this product (all SIL OFL, served from fonts/): Gochi Hand (marker: the words on the envelope, the hint),
-   Outfit (buttons); the three faces have their own - A Poster: Caprasimo + Outfit, B Parcel: Covered By Your Grace +
-   Courier Prime, C Ugly Sweater: Pixelify Sans + Fredoka.
+   Lettering of this product (all SIL OFL, served from fonts/): Covered By Your Grace (the marker that wrote the note in
+   the lid and the words on the envelope - both baked into the pictures - and the hint), Outfit (buttons); the three
+   faces have their own - A Poster: Caprasimo + Outfit, B Parcel: Covered By Your Grace + Courier Prime, C Ugly
+   Sweater: Pixelify Sans + Fredoka.
    Motion: transform and opacity only (and one z-index step when the invitation leaves the envelope).
    States on #stage: arrive -> landed -> open -> done; still / instant = reduced motion. */
 ''' + ff + r'''*{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#2b221a;overflow:hidden;font-family:'Outfit','Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{position:fixed;left:0;top:0;width:100%;height:100%}      /* a fixed box that clips: the scene is larger than the stage, and a phone must not widen its viewport for it */
+body.print-view{position:static}
 .backdrop{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #stage{position:absolute;left:50%;top:50%;overflow:hidden;z-index:1;cursor:pointer;background:#e9e4dc}
 #stage.tall{overflow:visible}      /* phones: the upright picture is larger than the stage, so a taller screen simply sees more table */
@@ -93,6 +96,7 @@ html,body{margin:0;height:100%;background:#2b221a;overflow:hidden;font-family:'O
 .lidbox{position:absolute;perspective-origin:50% 100%}
 .lid{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d}
 .scene .lid img{width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scene img.lcast{left:-9%%;top:-9%%;width:118%%;height:118%%;transform-origin:50%% 92.4%%;opacity:0}
 .scene .lid img.lin{transform:rotateX(180deg)}
 #stage:not(.arrive):not(.still) .envroot{visibility:hidden}
 /* ---------- envelope (312 x 430 units), three sheets of the same place: inside back -> invitation -> FRONT POCKET, flap, tape ---------- */
@@ -107,25 +111,29 @@ html,body{margin:0;height:100%;background:#2b221a;overflow:hidden;font-family:'O
 .flapin{position:absolute;left:0;top:0;width:336px;height:%(FB)dpx;transform-origin:50%% 100%%;transform:rotateX(-90deg);opacity:0}
 .flapFbox{position:absolute;left:0;top:0;width:312px;height:430px;perspective:1100px;perspective-origin:50%% 0}
 .flapF{transform-origin:50%% 0}
-.elabel{position:absolute;left:0;right:0;top:252px;text-align:center;font:400 27px/1.1 'Gochi Hand','Comic Sans MS',cursive;color:#17463a;opacity:.86;white-space:nowrap;transform:rotate(-4deg)}
 .cardrig{position:absolute;left:156px;top:424px;width:0;height:0}
 .card{position:absolute;left:-240px;bottom:0;width:480px;height:672px;transform-origin:50%% 100%%;transform:scale(var(--c0))}
 .card::before{content:"";position:absolute;inset:0;box-shadow:0 22px 50px rgba(20,12,6,.6),0 3px 9px rgba(20,12,6,.42);opacity:0}
 .gloss{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.10) 0%%,rgba(255,255,255,.02) 38%%,rgba(255,255,255,0) 60%%);pointer-events:none}
-.hat{position:absolute;left:-70px;top:-92px;width:222px;display:block;opacity:0;transform-origin:42%% 78%%;pointer-events:none}
+.hat{position:absolute;left:-58px;top:-76px;width:178px;display:block;opacity:0;transform-origin:42%% 78%%;pointer-events:none}
 .stk{position:absolute;display:block;opacity:0;pointer-events:none}
 #stage .itxt{opacity:0}
-.hint{position:absolute;z-index:5;text-align:center;font-family:'Gochi Hand','Comic Sans MS',cursive;font-weight:400;color:#fffaf0;text-shadow:0 2px 5px rgba(40,22,8,.85),0 0 16px rgba(40,22,8,.6);opacity:0;transition:opacity .4s;pointer-events:none}
+.hint{position:absolute;z-index:5;text-align:center;font-family:'Covered By Your Grace','Comic Sans MS',cursive;font-weight:400;line-height:1;opacity:0;transition:opacity .4s;pointer-events:none}
+.hint span{display:inline-block;background:#1F5B46;color:#FFF8EA;border-radius:999px;padding:.36em .9em .3em;letter-spacing:.03em;box-shadow:0 5px 14px rgba(40,22,8,.32)}
 .landed .hint{opacity:1;animation:hintpulse 2.2s ease-in-out infinite}
 .open .hint,.wait .hint{opacity:0;animation:none}
 #stage.wait{cursor:progress}
 /* ---------- 1. ARRIVAL: knock, knock - the lid flips open and lands (0.3 s .. 2.4 s), the envelope hops as it lands ---------- */
 .arrive .lid{animation:lidopen 2.1s linear .3s both}
+.arrive .lcast{animation:lidcast 2.1s linear .3s both}
+.arrive .cam{animation:camarrive 2.4s linear both}
 .arrive .lidsh{animation:lidshadow 2.1s linear .3s both}
 .arrive .slide{animation:hop .46s ease-out 1.96s both}
 .still .lid{transform:rotateX(-180deg)}
 .still .lidsh{opacity:1}
-@keyframes lidopen{0%%{transform:rotateX(0deg);animation-timing-function:ease-out}5%%{transform:rotateX(-7deg);animation-timing-function:ease-in}10%%{transform:rotateX(0deg);animation-timing-function:ease-out}17%%{transform:rotateX(-11deg);animation-timing-function:ease-in}24%%{transform:rotateX(0deg)}36%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%%{transform:rotateX(-112deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%%{transform:rotateX(-180deg);animation-timing-function:ease-out}86%%{transform:rotateX(-173.5deg);animation-timing-function:ease-in}93%%{transform:rotateX(-180deg)}100%%{transform:rotateX(-180deg)}}
+@keyframes lidopen{0%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}6%%{transform:rotateX(-7deg);animation-timing-function:cubic-bezier(.5,0,.6,1)}11%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}18%%{transform:rotateX(-11deg);animation-timing-function:cubic-bezier(.5,0,.6,1)}24%%{transform:rotateX(0deg)}36%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%%{transform:rotateX(-112deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%%{transform:rotateX(-180deg);animation-timing-function:ease-out}86%%{transform:rotateX(-173.5deg);animation-timing-function:ease-in}93%%{transform:rotateX(-180deg)}100%%{transform:rotateX(-180deg)}}
+@keyframes lidcast{0%%{transform:translate(0px,0px) rotateX(0deg);opacity:0}36%%{transform:translate(0px,0px) rotateX(0deg);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%%{transform:translate(14px,10px) rotateX(-96deg);opacity:.5;animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%%{transform:translate(4px,4px) rotateX(-180deg);opacity:.55}84%%{transform:translate(0px,0px) rotateX(-180deg);opacity:0}100%%{transform:translate(0px,0px) rotateX(-180deg);opacity:0}}
+@keyframes camarrive{0%%{transform:translate(0px,var(--cy0)) scale(var(--cs0))}30%%{transform:translate(0px,var(--cy0)) scale(var(--cs0));animation-timing-function:cubic-bezier(.45,0,.3,1)}88%%{transform:translate(0px,0px) scale(1)}100%%{transform:translate(0px,0px) scale(1)}}
 @keyframes lidshadow{0%%{opacity:0}73%%{opacity:0}79%%{opacity:1}86%%{opacity:.82}93%%{opacity:1}100%%{opacity:1}}
 @keyframes hop{0%%{transform:translate(0px,0px) rotate(0deg)}32%%{transform:translate(-2px,-6px) rotate(-1.6deg)}100%%{transform:translate(0px,0px) rotate(0deg)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -134,21 +142,24 @@ html,body{margin:0;height:100%;background:#2b221a;overflow:hidden;font-family:'O
 /* ---------- 2. TAPE (tap): the three strips are peeled off, the flap opens; 3. the invitation slides out of the pocket
               and comes to the lens; 4. hat, tape and stickers land on it (5.6 s from the tap) ---------- */
 .open .cam{animation:camstrike 3.1s linear both}
-.open .tp2{animation:peelL .52s cubic-bezier(.5,0,.6,1) .15s both}
-.open .tp3{animation:peelR .52s cubic-bezier(.5,0,.6,1) .42s both}
-.open .tp1{animation:peelM .56s cubic-bezier(.5,0,.6,1) .7s both}
+.open .tp2{animation:peelL .5s cubic-bezier(.5,0,.6,1) .12s both}
+.open .tp5{animation:peelR .5s cubic-bezier(.5,0,.6,1) .3s both}
+.open .tp4{animation:peelL .5s cubic-bezier(.5,0,.6,1) .48s both}
+.open .tp3{animation:peelR .5s cubic-bezier(.5,0,.6,1) .64s both}
+.open .tp1{animation:peelM .54s cubic-bezier(.5,0,.6,1) .8s both}
 .open .flapsh{animation:fadeout .3s ease-in 1.3s both}
 .open .flapF{animation:flapA .4s cubic-bezier(.5,0,.9,.5) 1.3s both}
 .open .flapin{animation:flapB .45s cubic-bezier(.1,.5,.4,1) 1.7s both}
-.open .cardrig{animation:cardout 1.1s cubic-bezier(.45,0,.3,1) 2s both,cardfin 1.3s cubic-bezier(.45,0,.2,1) 3.1s forwards}
+.open .cardrig{animation:cardout 1.1s cubic-bezier(.45,0,.3,1) 2s both,cardfin 1.05s cubic-bezier(.45,0,.2,1) 3.1s forwards}
 .open .envroot.rc{animation:rcup .01s linear 3.1s both}
-.open .cardbox{animation:cardflat 1.3s cubic-bezier(.45,0,.2,1) 3.1s both}
-.open .card{animation:cardgrow 1.3s cubic-bezier(.45,0,.2,1) 3.1s both}
-.open .card::before{animation:fadein 1.3s ease 3.1s both}
-.open .veil{animation:veilin 1.3s ease-in-out 3.1s both}
-.open .itxt{animation:fadein .9s ease 4.3s both}
-.open .hat{animation:hatdrop .78s linear 4.1s both}
-.open .stk{animation:slap .44s linear var(--dl) both}
+.open .cardbox{animation:cardflat 1.05s cubic-bezier(.45,0,.2,1) 3.1s both}
+.open .envroot.rb,.open .envroot.rf{animation:fadeout .8s ease 3.25s both}      /* the envelope has done its job: it goes while the table falls into shade */
+.open .card{animation:cardgrow 1.05s cubic-bezier(.45,0,.2,1) 3.1s both}
+.open .card::before{animation:fadein 1.05s ease 3.1s both}
+.open .veil{animation:veilin 1.05s ease-in-out 3.1s both}
+.open .itxt{animation:fadein .8s ease 4.1s both}
+.open .hat{animation:hatdrop .8s linear 3.95s both,hatsway 3.4s ease-in-out 4.8s infinite}
+.open .stk{animation:slap .5s linear var(--dl) both}
 @keyframes camstrike{0%%{transform:scale(1);animation-timing-function:cubic-bezier(.4,0,.2,1)}22.6%%{transform:scale(1.42)}42%%{transform:scale(1.42);animation-timing-function:cubic-bezier(.42,0,.58,1)}100%%{transform:scale(1)}}
 @keyframes peelL{0%%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1}38%%{transform:translate(0px,-3px) rotate(-16deg) scale(1.05);opacity:1}100%%{transform:translate(-64px,-92px) rotate(-74deg) scale(.92);opacity:0}}
 @keyframes peelR{0%%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1}38%%{transform:translate(0px,-3px) rotate(15deg) scale(1.05);opacity:1}100%%{transform:translate(70px,-88px) rotate(70deg) scale(.92);opacity:0}}
@@ -161,10 +172,12 @@ html,body{margin:0;height:100%;background:#2b221a;overflow:hidden;font-family:'O
 @keyframes cardflat{0%%{transform:perspective(1100px) rotateX(var(--tilt))}100%%{transform:perspective(1100px) rotateX(0deg)}}
 @keyframes rcup{from{z-index:3}to{z-index:7}}
 @keyframes veilin{from{opacity:0}to{opacity:.46}}
-@keyframes hatdrop{0%%{transform:translate(-26px,-330px) rotate(-34deg) scale(1.22);opacity:0;animation-timing-function:cubic-bezier(.45,0,.9,.55)}10%%{opacity:1}56%%{transform:translate(0px,0px) rotate(5deg) scale(1.04,.9);opacity:1;animation-timing-function:ease-out}72%%{transform:translate(0px,-9px) rotate(-5deg) scale(.99,1.04);animation-timing-function:ease-in}86%%{transform:translate(0px,0px) rotate(2deg) scale(1.01,.98)}100%%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1}}
-@keyframes slap{0%%{transform:rotate(var(--r0)) scale(1.9);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}16%%{opacity:1}52%%{transform:rotate(var(--r)) scale(.93);opacity:1;animation-timing-function:ease-out}76%%{transform:rotate(var(--r)) scale(1.05)}100%%{transform:rotate(var(--r)) scale(1);opacity:1}}
+@keyframes hatdrop{0%%{transform:translate(-22px,-250px) rotate(-30deg) scale(1.16);opacity:0;animation-timing-function:cubic-bezier(.4,0,.72,.82)}14%%{opacity:1}58%%{transform:translate(0px,0px) rotate(4deg) scale(1.03,.94);opacity:1;animation-timing-function:ease-in-out}76%%{transform:translate(0px,-6px) rotate(-3deg) scale(.995,1.02);animation-timing-function:ease-in-out}100%%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1}}
+@keyframes hatsway{0%%,100%%{transform:rotate(0deg)}30%%{transform:rotate(1.7deg)}72%%{transform:rotate(-1.4deg)}}
+@keyframes slap{0%%{transform:rotate(var(--r0)) scale(1.5);opacity:0;animation-timing-function:cubic-bezier(.4,0,.6,1)}30%%{opacity:1}60%%{transform:rotate(var(--r)) scale(.96);opacity:1;animation-timing-function:ease-in-out}100%%{transform:rotate(var(--r)) scale(1);opacity:1}}
 /* reduced motion: no arrival, the finale appears at once and stays calm */
 .instant *{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+.instant .hat{animation:fadein .001s both!important}
 @media (prefers-reduced-motion:reduce){.hint{animation:none!important}}
 /* inside-only preview mode */
 html.inside-view,body.inside-view{background:transparent}
@@ -192,13 +205,13 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iface.d-a .date{font-weight:700;font-size:1.9em;letter-spacing:.15em;text-transform:uppercase}
 .iface.d-a .time{margin-top:.3em;font-weight:600;font-size:2.05em;letter-spacing:.03em}
 .iface.d-a .place{margin-top:.45em;font-weight:400;font-size:2em}
-.iface.d-a .note{margin-top:.6em;font-weight:600;font-size:1.8em;color:#E0452E}
+.iface.d-a .note{margin-top:.55em;font-weight:600;font-size:1.76em;color:#E0452E}
 .iface.d-a .gift{margin-top:.35em;font-weight:400;font-size:1.8em}
-.iface.d-a .rsvp{max-width:84%%;margin-top:1.05em;font-weight:700;font-size:1.55em;letter-spacing:.14em;text-transform:uppercase;color:#E0452E}
+.iface.d-a .rsvp{margin-top:1.05em;font-weight:700;font-size:1.55em;letter-spacing:.14em;text-transform:uppercase;color:#E0452E}
 .iface.d-a .contact{margin-top:.15em;font-weight:600;font-size:1.85em}
 /* B Parcel - gift exchange: a present in kraft paper with a big address label. Typewriter (Courier Prime) + a marker (Covered By Your Grace); left aligned like a label */
 .iface.d-b{background:#C49E70}
-.iface.d-b .itxt{top:150px;height:414px;left:80px;right:86px;justify-content:flex-start}
+.iface.d-b .itxt{top:150px;height:414px;left:54px;right:84px;justify-content:flex-start}
 .iface.d-b .iin{align-items:flex-start;text-align:left;color:#2B2622;font-family:'Courier Prime','Courier New',monospace}
 .iface.d-b .kick{font-weight:700;font-size:1.5em;letter-spacing:.1em;text-transform:uppercase;color:#C63C2E}
 .iface.d-b .title{font-family:'Covered By Your Grace','Comic Sans MS',cursive;font-weight:400;font-size:7.2em;line-height:.9;margin-top:.1em;color:#2B2622}
@@ -207,26 +220,26 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iface.d-b .orn i{width:100%%;height:.16em;background:#C63C2E}
 .iface.d-b .orn b,.iface.d-b .orn i:last-child{display:none}
 .iface.d-b .date{font-weight:700;font-size:1.8em;letter-spacing:.04em;text-transform:uppercase}
-.iface.d-b .time{margin-top:.2em;font-weight:400;font-size:1.8em}
-.iface.d-b .place{margin-top:.35em;font-weight:400;font-size:1.8em}
-.iface.d-b .note{margin-top:.55em;font-weight:400;font-size:1.65em}
+.iface.d-b .time{margin-top:.2em;font-weight:400;font-size:1.7em}
+.iface.d-b .place{margin-top:.35em;font-weight:400;font-size:1.64em}
+.iface.d-b .note{margin-top:.55em;font-weight:400;font-size:1.64em}
 .iface.d-b .gift{margin-top:.3em;font-weight:700;font-size:1.65em;color:#C63C2E}
 .iface.d-b .rsvp{max-width:64%%;margin-top:.95em;font-weight:700;font-size:1.5em;letter-spacing:.05em;text-transform:uppercase;color:#C63C2E}
 .iface.d-b .contact{margin-top:.1em;font-weight:400;font-size:1.7em;max-width:64%%}
 /* C Ugly Sweater - a knitted sweater with a sewn-on patch. Pixelify Sans (stitched, like the knit) + Fredoka (round, soft) */
 .iface.d-c{background:#B3261E}
-.iface.d-c .itxt{top:198px;height:324px;left:64px;right:72px}
+.iface.d-c .itxt{top:197px;height:322px;left:64px;right:72px}
 .iface.d-c .iin{color:#1E4D3A;font-family:'Fredoka',Arial,sans-serif}
 .iface.d-c .kick{font-weight:600;font-size:1.4em;letter-spacing:.2em;text-transform:uppercase}
 .iface.d-c .title{font-family:'Pixelify Sans','Courier New',monospace;font-weight:700;font-size:5.7em;line-height:1;margin-top:.16em;color:#C62B22}
 .iface.d-c .host{font-weight:500;font-size:1.8em;margin-top:.4em}
-.iface.d-c .orn{margin:1.05em 0 .95em;gap:.8em}
+.iface.d-c .orn{margin:.9em 0 .8em;gap:.8em}
 .iface.d-c .orn i{width:3.8em;height:.3em;background:#1E7A4D}
 .iface.d-c .orn b{width:1.5em;height:1.5em;background:#C62B22;clip-path:polygon(50%% 0,100%% 100%%,0 100%%)}
 .iface.d-c .date{font-weight:600;font-size:1.75em;letter-spacing:.12em;text-transform:uppercase}
 .iface.d-c .time{margin-top:.25em;font-weight:500;font-size:1.85em}
 .iface.d-c .place{margin-top:.4em;font-weight:400;font-size:1.85em}
-.iface.d-c .note{margin-top:.5em;font-weight:500;font-size:1.65em}
+.iface.d-c .note{margin-top:.45em;font-weight:600;font-size:1.62em}
 .iface.d-c .gift{margin-top:.3em;font-weight:600;font-size:1.65em;color:#C62B22}
 .iface.d-c .rsvp{margin-top:.9em;font-weight:600;font-size:1.45em;letter-spacing:.12em;text-transform:uppercase;color:#C62B22}
 .iface.d-c .contact{margin-top:.1em;font-weight:500;font-size:1.7em}

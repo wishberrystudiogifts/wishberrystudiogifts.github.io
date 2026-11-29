@@ -172,6 +172,20 @@
             settle: { at: 0, dur: 1 }, text: { at: 7.2667, dur: 0.9 } }
   };
 
+  /* Friendsmas invitation "Delivered" (29 Nov 2026): the base videos are the guest page itself, rendered frame by frame
+     (project/tools/render-delivered.js, FILL=1.8) WITHOUT the party details and without the buttons, one per design. The
+     pizza box opens first (lid down at 2.0 s), the tap is at 2.967 s, the invitation reaches its reading size at 7.067 s
+     and the details start to fade in right then (CSS ease, 0.8 s; the card moves less than 1 px after that, so s0 = s1).
+     The little hat and the two strips of tape are part of the base video. Geometry measured on every frame (MEASURE):
+     card 950.402 x 1330.563 px at (64.799, 371.035). */
+  TEMPLATES['friendsmas-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'friendsmas-1-a-base.mp4', b: 'friendsmas-1-b-base.mp4', c: 'friendsmas-1-c-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300, bottom: 962, s0: 1.1, s1: 1.1, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.0667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

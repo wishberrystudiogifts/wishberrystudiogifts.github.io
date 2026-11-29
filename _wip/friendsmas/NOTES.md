@@ -30,3 +30,22 @@ Earlier: friendsmas invitation 203, christmas party invitation 950.
 - scene-oak-20261201 / scene-white-20261202: rejected trials (oak: box would not stand out; white: no room for a box).
 - HF daily quota ran out at 15:37 - the pizza slice (first try was blocked by the space's filter) and face B
   (wrapped present with a blank label) still to make in ComfyUI on Nikola's computer.
+
+
+## State on 29 Nov 2026, 16:50 - product finished, before the site release
+What changed against the first notes above (after the fresh-eye review):
+- the last slice of pizza is NOT in the box (the picture tool refused it; the note in the lid carries the joke instead);
+- lettering: Gochi Hand dropped (misread on the lid) - the marker is Covered By Your Grace everywhere;
+- the closed lid says "Pizza (probably)"; the note inside says "sorry, it's not pizza. (it's better)";
+- the envelope is shut with FIVE tape strips and a tree sticker, with a marker line "psst... you're invited";
+- finale: the hat drops and sways, two tape strips are slapped on (the kawaii stickers were removed);
+- face B "Parcel" is computed in code (no generated picture).
+Site: product/friendsmas-invitation-1-2026-11-29/ (entry personalize-q7fm.html, version tag 20261129f), rows ADDED in
+shared/config.js, service/config.json (listingIds empty until the listing is published) and video/videomaker.js
+(card cx 300, bottom 962, s 1.1; text at 7.0667 s for 0.8 s). Three base videos video/friendsmas-1-{a,b,c}-base.mp4.
+Videos: 1080x1920 (three bases, 05 preview) and 1920x1080 (listing video), 30 fps, 372 frames, one key frame, BT.709;
+smoothness check: 0 jumps in the listing video; in the upright ones the checker marks 0.33-0.37 s, which is the first
+knock starting from a still picture (by design). The listing video was rendered once more after the wide background
+was repaired (a cut-off napkin shadow right of the box came along with the pasted tray).
+Tests: tools/e2e-delivered.mjs 15/15, service npm test 11/11, check-consistency OK, reduced motion and 4x slower CPU OK.
+Listing text: listing-tekst.txt here (title 110 chars, 13 tags, description 5368 chars, 12 alt texts).

@@ -36,7 +36,7 @@ LID_Q = [(230, 1136), (869, 1136), (889, 1776), (210, 1776)]
 mb = tray_mask((215, 485, 895, 1120), BASE_Q)
 ml = tray_mask((195, 1125, 905, 1805), LID_Q)
 
-def repair(img, mask, grow=46):
+def repair(img, mask, grow=46, extra=None):
     """the table without the tray: the tray and its shadow are replaced by a smooth surface fitted to the bare
     table around them (a plain laminate top: a second-order surface per channel), plus the table's own grain"""
     big = cv2.dilate(mask, np.ones((grow, grow), np.uint8))
@@ -44,9 +44,10 @@ def repair(img, mask, grow=46):
     Mt = np.float32([[1, 0, 62], [0, 1, 50]])                                         # the shadow lies to the lower right: reach further there
     big = cv2.bitwise_or(big, cv2.dilate(cv2.warpAffine(far, Mt, (W, H)), np.ones((40, 40), np.uint8)))
     big[1844:, :] = 0                                                                 # never past the table's lower edge (the floor is not table)
-    big[1150:1580, 931:] = 0                                                          # the playing card and the sock stay as they are
+    if extra is not None: big = cv2.bitwise_or(big, extra)                            # the sock and the playing card go too
+    if extra is None: big[1150:1580, 931:] = 0                                                          # the playing card and the sock stay as they are
     hs0 = cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
-    if big[1500, 900]:                                                                # (lid only) the sliver of its shadow left beside the sock
+    if extra is None and big[1500, 900]:                                                                # (lid only) the sliver of its shadow left beside the sock
         strip = np.zeros_like(big); strip[1150:1200, 925:940] = 255; strip[1362:1580, 925:962] = 255
         big = cv2.bitwise_or(big, cv2.bitwise_and(strip, ((hs0[..., 1] < 70) * 255).astype(np.uint8)))
     # a membrane stretched over the hole (Laplace equation at quarter size): it meets the table exactly at the rim;
@@ -85,7 +86,10 @@ for (fx0_, fx1_) in ((222, 414), (700, 894)):          # each foot: every row is
         l = src[y, fx0_ - 14:fx0_].mean(0); r_ = src[y, fx1_:fx1_ + 14].mean(0); t = np.linspace(0, 1, fx1_ - fx0_)[:, None]
         src[y, fx0_:fx1_] = l * (1 - t) + r_ * t
 src[1858:] = cv2.GaussianBlur(src, (0, 0), 3)[1858:]
-table_no_lid = repair(src, ml)
+sock = np.zeros((H, W), np.uint8); sock[1176:1600, 918:1122] = 255
+hs_ = cv2.cvtColor(np.clip(src, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
+table_no_lid = repair(src, ml, extra=sock)
+src_nosock = repair(src, np.zeros((H, W), np.uint8), grow=1, extra=sock)
 table_bare = repair(table_no_lid, mb)
 
 def shadow_of(mask, img, bare):
@@ -116,9 +120,29 @@ print('lid box (open, as photographed):', LB, ' base bbox:', cv2.boundingRect(mb
 
 # ---- lid, inner face (the photograph)
 lid_in = cut(src, ml, LB)
+save_rgba(lid_in, OUT + '/../lid-in-plain.png')
+# somebody wrote on the inside of the lid with a marker (our own wording): the joke of the whole product in five words
+def marker_note(rgba, cx, cy, size, rot=-4, arrow=True):
+    Wl, Hl = rgba.shape[1], rgba.shape[0]
+    lay = Image.new('L', (Wl, Hl), 0); d = ImageDraw.Draw(lay)
+    f1 = ImageFont.truetype('fonts/ttf/covered-by-your-grace-400.ttf', size); f2 = ImageFont.truetype('fonts/ttf/covered-by-your-grace-400.ttf', int(size * 0.6))
+    d.text((cx, cy - size * 0.55), 'sorry,', font=f1, fill=255, anchor='mm')
+    d.text((cx, cy + size * 0.42), "it's not pizza.", font=f1, fill=255, anchor='mm')
+    d.text((cx + size * 0.5, cy + size * 1.42), "(it's better)", font=f2, fill=255, anchor='mm')
+    if arrow:                                                  # a quick arrow up towards the envelope
+        pts = [(cx + size * 2.9 + 26 * math.sin(t * 2.6), cy + size * 0.5 - t * size * 2.3) for t in [i / 24 for i in range(25)]]
+        d.line(pts, fill=255, width=max(5, size // 12), joint='curve')
+        ex, ey = pts[-1]; d.line([(ex - size * 0.32, ey + size * 0.2), (ex, ey), (ex + size * 0.22, ey + size * 0.34)], fill=255, width=max(5, size // 12), joint='curve')
+    lay = lay.rotate(rot, resample=Image.BICUBIC, center=(cx, cy))
+    a = np.asarray(lay).astype(np.float32) / 255
+    a = cv2.GaussianBlur(a, (0, 0), 0.7) * (0.80 + 0.2 * np.clip(cv2.GaussianBlur(rng.random(a.shape).astype(np.float32), (0, 0), 1.5) * 4 - 1.5, 0, 1))    # a marker on board: a little dry in places
+    ink = np.array([52, 50, 40], np.float32)                   # BGR, a dark green-black marker
+    out_ = rgba.copy(); out_[..., :3] = out_[..., :3] * (1 - a[..., None] * 0.9) + (out_[..., :3] * ink / 255 * 0.5 + ink * 0.5) * a[..., None] * 0.9
+    return out_
+lid_in = marker_note(lid_in, LB[2] * 0.47, LB[3] * 0.56, 82)
 save_rgba(lid_in, OUT + '/lid-in.webp', 88)
 # ---- its shadow on the table when it lies open
-sh = shadow_of(ml, src, table_no_lid)
+sh = shadow_of(ml, src_nosock, table_no_lid)
 M = 110
 shb = (LB[0] - M, LB[1] - M, LB[2] + 2 * M, LB[3] + 2 * M)
 sa = sh[shb[1]:shb[1] + shb[3], shb[0]:shb[0] + shb[2]]
@@ -169,9 +193,14 @@ fo = font('outfit-800', 21 * S)
 RT = R - 47 * S
 arc_text('HOT  \u2022  FRESH  \u2022  SLIGHTLY CHAOTIC', fo, RT, -90, 4.5 * S)
 arc_text('OPEN BEFORE IT GETS COLD', fo, RT, 90, 5.5 * S, flip=True)
-fc = font('caprasimo-400', 62 * S)
-d.text((cx, cy - 30 * S), 'Special', font=fc, fill=255, anchor='mm')
-d.text((cx, cy + 34 * S), 'Delivery', font=fc, fill=255, anchor='mm')
+fc = font('caprasimo-400', 96 * S)
+d.text((cx, cy - 14 * S), 'Pizza', font=fc, fill=255, anchor='mm')
+d.text((cx, cy + 58 * S), '(PROBABLY)', font=font('outfit-800', 24 * S), fill=255, anchor='mm')
+# a slice above the word: crust, three pieces of pepperoni
+sx0, sy0 = cx, cy - 104 * S
+d.polygon([(sx0 - 34 * S, sy0 - 16 * S), (sx0 + 34 * S, sy0 - 16 * S), (sx0, sy0 + 34 * S)], outline=255, width=4 * S)
+d.line([(sx0 - 38 * S, sy0 - 17 * S), (sx0 + 38 * S, sy0 - 17 * S)], fill=255, width=9 * S)
+for (px_, py_, r_) in ((-12, -2, 5), (10, 0, 5), (0, 16, 4)): d.ellipse([sx0 + (px_ - r_) * S, sy0 + (py_ - r_) * S, sx0 + (px_ + r_) * S, sy0 + (py_ + r_) * S], fill=255)
 for sx_ in (-1, 1):                               # two little stars between the two lines of the ring
     px, py, r1 = cx + sx_ * RT, cy + 4 * S, 11 * S
     pts = [(px + (r1 if i % 2 == 0 else r1 * 0.42) * math.cos(math.pi * i / 5 - math.pi / 2), py + (r1 if i % 2 == 0 else r1 * 0.42) * math.sin(math.pi * i / 5 - math.pi / 2)) for i in range(10)]
@@ -223,6 +252,10 @@ bsh = shadow_of(mb, table_no_lid, table_bare)
 bx, by, bw, bh = cv2.boundingRect(cv2.dilate(mb, np.ones((120, 120), np.uint8)))
 piece = cv2.resize(bg[by:by + bh, bx:bx + bw], None, fx=K, fy=K, interpolation=cv2.INTER_AREA)
 pa = cv2.resize(cv2.GaussianBlur(cv2.erode(mb, np.ones((3, 3), np.uint8)), (0, 0), 1.2)[by:by + bh, bx:bx + bw], None, fx=K, fy=K, interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+# only the tray's own short shadow goes along: beyond ~45 px the tall table has other things (a napkin, a mug's shadow) that would arrive cut off at the edge of the piece
+close = cv2.GaussianBlur(cv2.dilate(mb, np.ones((56, 56), np.uint8)), (0, 0), 8).astype(np.float32) / 255
+close[:, :] *= np.clip((np.arange(H, dtype=np.float32)[:, None] - (by + 120 - 6)) / 30, 0, 1)   # nothing above the tray's back edge (light comes from there)
+bsh = bsh * close
 ps = cv2.resize(bsh[by:by + bh, bx:bx + bw], None, fx=K, fy=K, interpolation=cv2.INTER_AREA)[..., None]
 WX, WY = 864, 418                                # where the base's centre goes in the wide picture
 bcx, bcy = (252 + 862 + 878 + 228) / 4, (496 + 1098) / 2
@@ -240,6 +273,9 @@ geom = {
            'hinge': WY + (HINGE - bcy) * K, 'lid': [WX + (CB[0] - bcx) * K, WY + (CB[1] - bcy) * K, CB[2] * K, CB[3] * K], 'open_top': WY + (OPEN_TOP - bcy) * K,
            'shadow_pad': M * K, 'floor': [WX + (fx0 - bcx) * K, WY + (fy0 - bcy) * K, WX + (fx1 - bcx) * K, WY + (fy1 - bcy) * K], 'base_c': [WX, WY]}
 }
+cw_, ch_ = 240, 226
+cm = np.zeros((ch_, cw_), np.float32); cv2.rectangle(cm, (20, 19), (cw_ - 20, ch_ - 19), 1.0, -1); cm = cv2.GaussianBlur(cm, (0, 0), 7)
+Image.fromarray(np.dstack([np.full((ch_, cw_), 34, np.uint8), np.full((ch_, cw_), 24, np.uint8), np.full((ch_, cw_), 14, np.uint8), (cm * 255).astype(np.uint8)]), 'RGBA').save(OUT + '/lid-cast.png', optimize=True)
 json.dump(geom, open(OUT + '/../scene-geom.json', 'w'), indent=1)
 print(json.dumps(geom))
 # previews of the two states (for checking only)
