@@ -55,6 +55,13 @@ window.WB_CONFIG = {
       name: 'New Year’s Eve Party invitation',
       kind: 'invitation'
     },
+    'friendsmas-1': {
+      mode: 'hash',   // SWITCH of the Friendsmas invitation "Delivered" — this ONE line: 'hash' or 'direct'
+      folder: 'product/friendsmas-invitation-1-2026-11-29',
+      entry: 'personalize-q7fm.html',
+      name: 'Friendsmas invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',
