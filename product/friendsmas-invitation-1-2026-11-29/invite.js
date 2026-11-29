@@ -148,8 +148,8 @@
      lie below the base. */
   var ENV = { W: 312, H: 430, cardS: 281 / 480, cardX: 156, cardBottom: 424, out: 356, mid: [156, 215] };
   var SCENES = {
-    tall: { sfx: '', w: 1152, h: 2048, lid: [206, 441, 689, 651], pad: 110, persp: 3300 },
-    wide: { sfx: '-land', w: 1728, h: 1296, lid: [647.62, 197.28, 427.18, 403.62], pad: 68.2, persp: 2050 }
+    tall: { sfx: '', w: 1152, h: 2048, lid: [206, 441, 689, 651], pad: 110, persp: 3300, bare: [79, 350, 949, 899], by0: 1520 },
+    wide: { sfx: '-land', w: 1728, h: 1296, lid: [647.62, 197.28, 427.18, 403.62], pad: 68.2, persp: 2050, bare: [601, 173, 524, 493], by0: 1080 }
   };
   /* env: e = size of the envelope lying in the box, (cx, cy) = where it lies, rot = its turn;
      fin: where the invitation settles (s = size, cx = centre, bottom = lower edge) - moved up, and made smaller only
@@ -157,10 +157,10 @@
   var LAYOUTS = {
     port: { W: 600, H: 1100, scene: SCENES.tall, sk: 0.64, sx: -55.2, sy: -105,
       env: { e: 0.68, cx: 298, cy: 410, rot: -5, tilt: 0 },
-      cam0: [118, 1.2], fin: { s: 1.1, cx: 300, bottom: 962 }, hintY: 622, hintSize: 27 },
+      cam0: [26, 1.05], fin: { s: 1.1, cx: 300, bottom: 962 }, hintY: 622, hintSize: 27 },
     land: { W: 1200, H: 900, scene: SCENES.wide, sk: 0.764, sx: -60.1, sy: -9.2,
       env: { e: 0.504, cx: 601, cy: 314, rot: -5, tilt: 0 },
-      cam0: [70, 1.22], fin: { s: 0.95, cx: 600, bottom: 772 }, hintY: 472, hintSize: 22 }
+      cam0: [18, 1.05], fin: { s: 0.95, cx: 600, bottom: 772 }, hintY: 472, hintSize: 22 }
   };
   /* two more strips of tape are slapped onto the invitation at the end (too much tape, to the last frame), in the card's
      own units (480 x 672): [picture, left, top, width, turn, delay s] */
@@ -233,11 +233,13 @@
     // ---- scene (the picture's own pixels, scaled once) and the shadow the open lid casts on the table
     var sc = el('div', 'scene', sceneT, cam);
     img(A + 'bg' + sfx + '.jpg', 'bg', 'width:' + S.w + 'px;height:' + S.h + 'px', sc);
+    // the empty table where the box will stand - shown until the box has slid in and stopped (the box is "delivered")
+    img(A + 'bare' + sfx + '.webp', 'bare', 'left:' + S.bare[0] + 'px;top:' + S.bare[1] + 'px;width:' + S.bare[2] + 'px;height:' + S.bare[3] + 'px', sc);
     var lid = S.lid, hinge = lid[1] + lid[3];
     img(A + 'lid-shadow.png', 'lidsh', 'left:' + (lid[0] - S.pad) + 'px;top:' + (hinge - S.pad) + 'px;width:' + (lid[2] + 2 * S.pad) + 'px;height:' + (lid[3] + 2 * S.pad) + 'px', sc);
 
     stageEl.style.setProperty('--tilt', L.env.tilt + 'deg');
-    stageEl.style.setProperty('--cy0', L.cam0[0] + 'px'); stageEl.style.setProperty('--cs0', L.cam0[1]);   // the picture starts a little closer to the closed box
+    stageEl.style.setProperty('--by0', S.by0 + 'px'); stageEl.style.setProperty('--cy0', L.cam0[0] + 'px'); stageEl.style.setProperty('--cs0', L.cam0[1]);   // the picture starts a little closer to the closed box
     stageEl.style.setProperty('--out', '-' + ENV.out + 'px');
     stageEl.style.setProperty('--c0', ENV.cardS.toFixed(5));
     stageEl.style.setProperty('--unrot', (-L.env.rot) + 'deg');
@@ -279,6 +281,7 @@
     var top = el('div', 'scene top', sceneT, cam);
     var lb = el('div', 'lidbox', 'left:' + lid[0] + 'px;top:' + lid[1] + 'px;width:' + lid[2] + 'px;height:' + lid[3] + 'px;perspective:' + S.persp + 'px', top);
     var lidEl = el('div', 'lid', null, lb);
+    img(A + 'lid-cast.png', 'lsh0', 'left:-5.5%;top:-3%;width:114%;height:113%', lb);   // the closed box's own shadow while it slides in
     img(A + 'lid-cast.png', 'lcast', null, lb);      // the shadow the lid throws while it is in the air (under the lid, over the box)
     lb.appendChild(lidEl);
     img(A + 'lid-out.webp', 'lout', null, lidEl);
@@ -341,7 +344,7 @@
   var FACE_FONTS = { a: ["400 30px 'Caprasimo'", "600 14px 'Outfit'", "400 14px 'Outfit'"], b: ["400 30px 'Covered By Your Grace'", "400 14px 'Courier Prime'", "700 14px 'Courier Prime'"], c: ["700 30px 'Pixelify Sans'", "500 14px 'Fredoka'", "600 14px 'Fredoka'"] };
   function preload() {  // the arrival never starts with a half-loaded scene, box or envelope; the finale's pictures load meanwhile
     var S = state.L.scene, v = designOf(state.data.v);
-    var first = IMAGES.concat(['bg' + S.sfx + '.jpg', 'front-' + v + '.jpg']);
+    var first = IMAGES.concat(['bg' + S.sfx + '.jpg', 'bare' + S.sfx + '.webp', 'front-' + v + '.jpg']);
     LATE.forEach(loadOne);
     var fonts = document.fonts && document.fonts.load ? Promise.all(FACE_FONTS[v].concat(["400 20px 'Covered By Your Grace'", "600 16px 'Outfit'"]).map(function (f) { return document.fonts.load(f); }).concat([document.fonts.ready])) : Promise.resolve();
     var limit = new Promise(function (res) { setTimeout(res, 6000); });
