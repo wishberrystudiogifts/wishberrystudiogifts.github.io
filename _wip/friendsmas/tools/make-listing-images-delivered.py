@@ -32,8 +32,8 @@ CSS = '''
 .card{position:absolute;box-shadow:0 14px 30px rgba(40,30,20,.3);display:block}
 .hand{font-family:'Gochi';color:#1F5B46}
 .pill{display:inline-block;background:#E0452E;color:#fff;font-weight:800;border-radius:999px;padding:7px 16px;letter-spacing:.06em;text-transform:uppercase}
-.tbl{position:absolute;inset:0;background:#E9E5DE url({g}scene-wide-20261204.webp) center/cover}
-'''.replace('{f}', FONT).replace('{g}', GEN)
+.tbl{position:absolute;inset:0;background:#E9E5DE url({l}table-wide.jpg) center/cover}
+'''.replace('{f}', FONT).replace('{g}', GEN).replace('{l}', LI)
 def page(body, extra=''): return '<!doctype html><meta charset="utf-8"><style>' + CSS + extra + '</style><div class="s">' + body + '</div>'
 def head(h, p): return '<div class="h"><h1>%s</h1><p>%s</p></div>' % (h, p)
 def band(t): return '<div class="band">%s</div>' % t
@@ -66,17 +66,27 @@ S['cover-B'] = page('<div class="abs" style="inset:0;background:#EDE9E2"></div><
       phone(LS + 'a/guest-09500.png', 606, 62, 268, 3) +
       '<div class="abs pill" style="left:560px;top:30px;font-size:17px;background:%s;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(40,30,20,.28)">&#9654; opens on their phone</div>' % GREEN +
       '<div class="abs" style="left:22px;bottom:16px;background:rgba(251,245,233,.97);border-radius:999px;padding:8px 20px;font-weight:800;font-size:17px;letter-spacing:.04em;color:#1F5B46;box-shadow:0 6px 16px rgba(40,30,20,.2)">RSVP in one tap &middot; 3 designs &middot; link, video or print</div>')
+# ---- cover D (29 Nov, after Nikola's review): the relaxed Christmas table of friends is what the buyer sees first - the tree
+# with its lights, empty bottles, glasses; the invitation and the phone in front; the pizza box stays in the corner.
+G2 = F + 'gen2/'
+S['cover-D'] = page('<img class="abs" src="%snaslovna-sto_00003_.png" style="left:0;top:-44px;width:900px;height:675px">' % G2 +
+      '<img class="abs" src="%senv-open-a.png" style="left:262px;top:112px;width:222px;transform:rotate(-5deg);filter:drop-shadow(0 14px 18px rgba(40,30,20,.34))">' % LI +
+      phone(LS + 'a/guest-09500.png', 512, 92, 212, 3) +
+      '<div class="abs" style="left:0;right:0;bottom:0;height:116px;background:#FBF5E9;box-shadow:0 -8px 22px rgba(40,30,20,.22);text-align:center">'
+      '<div style="font-family:Cap;font-size:58px;line-height:1;color:#E0452E;margin-top:12px;white-space:nowrap">Friendsmas Invitation</div>'
+      '<div style="margin-top:9px;font-weight:800;font-size:17.5px;letter-spacing:.1em;text-transform:uppercase;color:#1F5B46;white-space:nowrap">Animated &middot; RSVP in one tap &middot; 3 designs &middot; link, video or print</div></div>' +
+      '<div class="abs pill" style="left:612px;top:44px;font-size:15.5px;white-space:nowrap;background:%s;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(40,30,20,.3)">&#9654; opens on their phone</div>' % GREEN)
 # ---- 2 the box and the envelope, close
-S['li-02'] = page('<div class="tbl" style="background-position:50% 50%;background-size:1500px auto;filter:brightness(1.02)"></div>' +
+S['li-02'] = page('<div class="tbl" style="background-position:50% 50%;background-size:1500px auto;filter:brightness(1.02)"></div><div class="abs" style="inset:0;background:rgba(251,245,233,.5)"></div>' +
       '<img class="abs" src="%slid.png" style="left:14px;top:226px;width:262px;transform:rotate(-5deg)">' % LI +
       '<img class="abs" src="%sbox-full.png" style="left:268px;top:150px;width:640px;transform:rotate(2deg)">' % LI.replace('box-full', 'box-full') +
-      '<div class="abs hand" style="left:40px;top:150px;font-size:36px;color:#1F5B46;transform:rotate(-4deg)">knock, knock&hellip;</div>' +
+      '<div class="abs hand" style="left:34px;top:156px;font-size:36px;color:#1F5B46;transform:rotate(-4deg);text-shadow:0 0 6px #FBF5E9,0 0 12px #FBF5E9,0 0 18px #FBF5E9">special delivery&hellip;</div>' +
       '<div class="abs" style="left:0;right:0;top:20px;text-align:center"><span style="display:inline-block;background:rgba(251,245,233,.96);border-radius:20px;padding:9px 30px 11px"><span style="font-family:Cap;font-size:38px;color:#E0452E">It arrives in a pizza box</span><br><span style="font-weight:600;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#1F5B46">the lid flips open &middot; there&rsquo;s an envelope inside</span></span></div>'
       + band('Sealed the way friends seal things: <b>with way too much tape</b>'))
 # ---- 3 what the guests see
 S['li-03'] = page(head('What your friends see', 'one link &middot; opens on any phone &middot; nothing to install') +
       three(['a/guest-02600.png', 'a/guest-05300.png', 'a/guest-09500.png'],
-            [('Knock, knock', 'A pizza box flips open. Inside: an envelope. &ldquo;Sorry, it&rsquo;s not pizza.&rdquo;'), ('Way too much tape', 'One tap: the tape comes off and the invitation slides out.'), ('You&rsquo;re invited', 'Your details, a little Santa hat and buttons to reply.')]) +
+            [('Special delivery', 'A pizza box slides onto the table and flips open. Inside: an envelope.'), ('Way too much tape', 'One tap: the tape comes off and the invitation slides out.'), ('You&rsquo;re invited', 'Your details, a little Santa hat and buttons to reply.')]) +
       band('Made for the group chat &mdash; <b>send one link to everyone</b>'))
 # ---- 4 how you make it
 S['li-04'] = page(head('Ready in about two minutes', 'on your phone or computer &middot; no Canva &middot; no app &middot; no account') +

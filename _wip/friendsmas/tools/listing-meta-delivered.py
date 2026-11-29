@@ -5,13 +5,13 @@ TITLE = "Friendsmas Invitation Template, White Elephant Party Invite, Animated U
 TAGS = ["friendsmas invite", "friendsmas party", "friendsmas template", "white elephant party", "gift exchange invite", "ugly sweater party", "ugly sweater invite",
         "funny xmas invite", "digital invitation", "invitation template", "animated invitation", "christmas invitation", "secret santa invite"]
 ALT = [
- "Animated Friendsmas invitation template: an open pizza box with the note sorry, it's not pizza, a mint envelope with the invitation sliding out, and a phone showing the invitation with RSVP buttons",
+ "Animated Friendsmas invitation template on a festive table with a little Christmas tree, fairy lights and empty bottles: the invitation slides out of a mint envelope, a phone shows it with RSVP buttons, a pizza box in the corner",
  "A closed pizza box stamped Pizza (probably) next to the open box: a handwritten note in the lid and a mint envelope with the Friendsmas invitation peeking out",
- "Three phone screens: a pizza box opens with a taped envelope inside, the tape comes off and the invitation slides out, the Friendsmas details with a Santa hat and reply buttons",
+ "Three phone screens: a pizza box slides onto the table and opens with a taped envelope inside, the tape comes off and the invitation slides out, the Friendsmas details with a Santa hat and reply buttons",
  "Three phone screens: type your Etsy order number, add your party details with ready-made funny lines, send the link by WhatsApp, text or email",
  "Three phone screens: a ready I'm in reply by text or WhatsApp, add the party to the calendar, the invitation with a directions button",
  "Make it a video: three frames of the 12-second vertical video - the pizza box, the envelope opening, your Friendsmas details - ready to drop in the group chat",
- "The three invitation designs included: Poster with a string of colorful bulbs, Parcel in kraft paper with a No peeking stamp, Ugly Sweater knit with reindeer",
+ "The three invitation designs included: Poster with a string of lights and hand-drawn doodles, Parcel in kraft paper with a No peeking stamp, Ugly Sweater knit with reindeer",
  "The five files included: Start Here PDF, print-shop PDF, print-at-home PDF, JPG and PNG images, animated preview video",
  "Perfect for Friendsmas dinners and hangouts, white elephant and gift swaps, Secret Santa nights, ugly sweater parties, favorite things parties, roommates, neighbors and work friends",
  "Questions and answers: no app needed, no Canva or account, your Etsy order number opens the page, it stays open 30 days, up to 100 invitation links, links keep working, printing",

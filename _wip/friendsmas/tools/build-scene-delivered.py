@@ -243,10 +243,43 @@ for (x, y, r) in crumbs:
     bg *= (1 - 0.45 * m[..., None])
     m = np.zeros((H, W), np.float32); cv2.ellipse(m, (x, y), (r, max(1, r - 1)), int(rng.integers(0, 180)), 0, 360, 1.0, -1); m = cv2.GaussianBlur(m, (0, 0), 0.7)
     bg = bg * (1 - m[..., None]) + col * m[..., None]
+# ---- v2 (29 Nov, Nikola: "the whole mood should be relaxed - empty bottles, glasses"): props from ComfyUI, kept as
+# multiply layers (tools/cut-props2-delivered.py), laid on the white table beside the box. The same props go onto the
+# bare table too, so the patch under the arriving box matches.
+PROPS = OUT + '/../props2/'
+def lay(img, name, cx, cy, k, rot=0):
+    p = cv2.imread(PROPS + name + '.png', cv2.IMREAD_UNCHANGED).astype(np.float32)
+    p = cv2.resize(p, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    if rot:
+        h, w = p.shape[:2]; d = int(math.hypot(w, h)) + 4
+        pad = np.zeros((d, d, 4), np.float32); pad[..., :3] = 255; y = (d - h) // 2; x = (d - w) // 2; pad[y:y + h, x:x + w] = p
+        p = cv2.warpAffine(pad, cv2.getRotationMatrix2D((d / 2, d / 2), rot, 1), (d, d), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255, 0))
+    h, w = p.shape[:2]; x0 = int(round(cx - w / 2)); y0 = int(round(cy - h / 2))
+    X0, Y0 = max(x0, 0), max(y0, 0); X1, Y1 = min(x0 + w, img.shape[1]), min(y0 + h, img.shape[0])
+    q = p[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; a = q[..., 3:] / 255; r = q[..., :3] / 255
+    reg = img[Y0:Y1, X0:X1]; reg[:] = reg * (1 - a + a * r)
+def props_tall(img):
+    lay(img, 'boca-braon', 146, 1470, 0.6, 6)
+    lay(img, 'pivo', 1004, 1360, 0.70)
+    lay(img, 'viski', 196, 1742, 0.50)
+    lay(img, 'grancica', 986, 1700, 0.50, -28)
+props_tall(bg); props_tall(table_bare)
 cv2.imwrite(OUT + '/bg.jpg', np.clip(bg, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 86])
 
 # ---- wide picture: the base (with what lies in it) and its shadow pasted at 0.62 onto the table without a box
 wide = cv2.imread(GEN + '/scene-wide-20261204.webp').astype(np.float32)
+# v2: the striped sock, the card and the coin leave the wide table (smooth fill from the table around them) - in their
+# place a paper plate with the last two slices and a pine twig; bottles and glasses beside the box
+hsvw = cv2.cvtColor(wide.astype(np.uint8), cv2.COLOR_BGR2HSV)
+tw = ((hsvw[..., 2] > 150) & (hsvw[..., 1] < 45)).astype(np.float32); tw[690:1150, 1350:1728] = 0
+fillw = cv2.GaussianBlur(wide * tw[..., None], (0, 0), 130) / (cv2.GaussianBlur(tw, (0, 0), 130)[..., None] + 1e-6)
+mw = np.zeros(wide.shape[:2], np.float32); mw[704:1136, 1364:1726] = 1; mw = cv2.GaussianBlur(mw, (0, 0), 7)[..., None]
+wide = wide * (1 - mw) + fillw * mw
+lay(wide, 'tanjir', 1398, 930, 0.64)
+lay(wide, 'boce', 470, 560, 0.72)
+lay(wide, 'pivo', 1238, 560, 0.95)
+wide0 = wide.copy()                                # the wide table before the box is put on it
+cv2.imwrite(OUT + '/../li/table-wide.jpg', np.clip(wide0, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])   # for the listing pictures
 K = 0.62
 bsh = shadow_of(mb, table_no_lid, table_bare)
 bx, by, bw, bh = cv2.boundingRect(cv2.dilate(mb, np.ones((120, 120), np.uint8)))
@@ -267,11 +300,21 @@ cv2.imwrite(OUT + '/bg-land.jpg', np.clip(wide, 0, 255).astype(np.uint8), [cv2.I
 
 bl = cv2.GaussianBlur(wide, (0, 0), 26) * 0.62
 cv2.imwrite(OUT + '/bg-blur-land.jpg', np.clip(bl, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 70])
+# ---- "bare table" patches (29 Nov, v2 - the box is DELIVERED: it slides onto the table, so until it has stopped the
+# place where the base will stand must show the empty table). Feathered edge, so the patch has no outline.
+def bare_patch(clean, box, path):
+    x0, y0, x1, y1 = [int(round(v)) for v in box]
+    crop = np.clip(clean[y0:y1, x0:x1], 0, 255).astype(np.uint8)
+    f = 26; a = np.zeros(crop.shape[:2], np.float32); a[f:-f, f:-f] = 1; a = cv2.GaussianBlur(a, (0, 0), f / 2.6)
+    Image.fromarray(np.dstack([crop[..., ::-1], (a * 255).astype(np.uint8)]), 'RGBA').save(path, 'WEBP', quality=84, method=6)
+    return [x0, y0, x1 - x0, y1 - y0]
+BARE_T = bare_patch(table_bare, (bx_ := 229 - 150, 500 - 150, 229 + 649 + 150, 500 + 599 + 150), OUT + '/bare.webp')
+BARE_W = bare_patch(wide0, (ox - 24, oy - 24, ox + piece.shape[1] + 24, oy + piece.shape[0] + 24), OUT + '/bare-land.webp')
 geom = {
-  'tall': {'w': W, 'h': H, 'k': 1, 'hinge': HINGE, 'lid': [CB[0], CB[1], CB[2], CB[3]], 'open_top': OPEN_TOP, 'shadow_pad': M, 'floor': [fx0, fy0, fx1, fy1], 'base_c': [bcx, bcy]},
+  'tall': {'w': W, 'h': H, 'k': 1, 'hinge': HINGE, 'lid': [CB[0], CB[1], CB[2], CB[3]], 'open_top': OPEN_TOP, 'shadow_pad': M, 'floor': [fx0, fy0, fx1, fy1], 'base_c': [bcx, bcy], 'bare': BARE_T},
   'wide': {'w': wide.shape[1], 'h': wide.shape[0], 'k': K,
            'hinge': WY + (HINGE - bcy) * K, 'lid': [WX + (CB[0] - bcx) * K, WY + (CB[1] - bcy) * K, CB[2] * K, CB[3] * K], 'open_top': WY + (OPEN_TOP - bcy) * K,
-           'shadow_pad': M * K, 'floor': [WX + (fx0 - bcx) * K, WY + (fy0 - bcy) * K, WX + (fx1 - bcx) * K, WY + (fy1 - bcy) * K], 'base_c': [WX, WY]}
+           'shadow_pad': M * K, 'floor': [WX + (fx0 - bcx) * K, WY + (fy0 - bcy) * K, WX + (fx1 - bcx) * K, WY + (fy1 - bcy) * K], 'base_c': [WX, WY], 'bare': BARE_W}
 }
 cw_, ch_ = 240, 226
 cm = np.zeros((ch_, cw_), np.float32); cv2.rectangle(cm, (20, 19), (cw_ - 20, ch_ - 19), 1.0, -1); cm = cv2.GaussianBlur(cm, (0, 0), 7)

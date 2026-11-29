@@ -49,3 +49,25 @@ knock starting from a still picture (by design). The listing video was rendered 
 was repaired (a cut-off napkin shadow right of the box came along with the pasted tray).
 Tests: tools/e2e-delivered.mjs 15/15, service npm test 11/11, check-consistency OK, reduced motion and 4x slower CPU OK.
 Listing text: listing-tekst.txt here (title 110 chars, 13 tags, description 5368 chars, 12 alt texts).
+
+
+## v2 - 29 Nov 2026, 17:15-18:00, after Nikola's review on his phone
+Nikola: (1) the invitation itself looks "a bit childish" next to the scene - it should be more relaxed; (2) the cover is
+doubtful - people who look for Christmas party invitations and see a brown pizza box may think the ad is a mistake;
+(3) the whole mood should be relaxed - empty bottles or glasses, Christmas visible (a tree ...); the pizza box may be
+there, but not in front; in the animation the box should come in from somewhere and the card out of it.
+What changed:
+- ARRIVAL: the table is seen first, without a box; the closed box SLIDES onto it from the lower edge (0.12-1.0 s, its
+  own soft shadow under it), then the lid flips open as before. No knocking. The base and the envelope are hidden
+  under a feathered "bare table" patch until the box has stopped (assets/bare.webp, bare-land.webp).
+- TABLE: props photographed in ComfyUI on Nikola's computer (Z-Image-Turbo; gen2/: flase, case, tanjir, naslovna-sto),
+  kept as multiply layers (tools/cut-props2-delivered.py) and laid on both tables: a bottle, a beer glass, a tumbler,
+  a pine twig with a bauble (upright); two bottles with caps, a beer glass, a paper plate with the last two slices and
+  a twig (wide - the sock, the card and the coin were removed there).
+- POSTER face: a gig poster for grown-ups - tomato, dark green and mustard on cream, small bulbs on a thin wire, a dark
+  green band of marker doodles; no pastel, no clip-art. Title shadow mustard, rule dark green.
+- COVER D: a generated table of a relaxed Christmas evening (gen2/naslovna-sto_00003) with the invitation coming out of
+  the envelope and the phone in front; the pizza box is in the corner. Title in a cream band at the foot.
+- Base videos changed -> new names friendsmas-1-{a,b,c}-v2-base.mp4 and one ADDED line in video/videomaker.js
+  (service test (g) forbids changing a committed file). All five videos rendered again: 0 jumps, BT.709.
+- Page version tag 20261129h. Link preview: the table with the closed box.

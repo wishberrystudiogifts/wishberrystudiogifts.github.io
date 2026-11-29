@@ -10,7 +10,7 @@ SITE, BUILD, SFX = sys.argv[1], sys.argv[2], sys.argv[3]
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = SITE + '/product/new-years-eve-invitation-1-2026-11-27/'
 DST = SITE + '/product/friendsmas-invitation-1-2026-11-29/'
-KEY = 'friendsmas-1'; VER = '20261129f'
+KEY = 'friendsmas-1'; VER = '20261129h'
 os.makedirs(DST + 'assets', exist_ok=True); os.makedirs(DST + 'fonts', exist_ok=True)
 env = json.load(open(BUILD + '/env-geom.json'))
 
@@ -91,6 +91,7 @@ body.print-view{position:static}
 .scene.top{z-index:5;pointer-events:none}
 .scene img{position:absolute;left:0;top:0;display:block;max-width:none}
 .scene img.lidsh{opacity:0}
+.scene img.bare,.scene img.lsh0{opacity:0}
 .veil{position:absolute;inset:-500px;background:#1c1510;opacity:0;z-index:6;pointer-events:none}
 /* ---------- the pizza box's lid: it turns about its lower edge (the hinge) and lands on the table below the base ---------- */
 .lidbox{position:absolute;perspective-origin:50% 100%}
@@ -123,7 +124,11 @@ body.print-view{position:static}
 .landed .hint{opacity:1;animation:hintpulse 2.2s ease-in-out infinite}
 .open .hint,.wait .hint{opacity:0;animation:none}
 #stage.wait{cursor:progress}
-/* ---------- 1. ARRIVAL: knock, knock - the lid flips open and lands (0.3 s .. 2.4 s), the envelope hops as it lands ---------- */
+/* ---------- 1. ARRIVAL: the box is delivered: it slides onto the table (0.12 s .. 1.0 s), then its lid flips open and lands (.. 2.4 s), the envelope hops as it lands ---------- */
+.arrive .lidbox{animation:boxin .9s linear .12s both}
+.arrive .lsh0{animation:boxsh 2.4s linear both}
+.arrive .bare{animation:barefade 2.4s linear both}
+.arrive .envroot{animation:envshow 2.4s linear both}
 .arrive .lid{animation:lidopen 2.1s linear .3s both}
 .arrive .lcast{animation:lidcast 2.1s linear .3s both}
 .arrive .cam{animation:camarrive 2.4s linear both}
@@ -131,7 +136,11 @@ body.print-view{position:static}
 .arrive .slide{animation:hop .46s ease-out 1.96s both}
 .still .lid{transform:rotateX(-180deg)}
 .still .lidsh{opacity:1}
-@keyframes lidopen{0%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}6%%{transform:rotateX(-7deg);animation-timing-function:cubic-bezier(.5,0,.6,1)}11%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}18%%{transform:rotateX(-11deg);animation-timing-function:cubic-bezier(.5,0,.6,1)}24%%{transform:rotateX(0deg)}36%%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%%{transform:rotateX(-112deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%%{transform:rotateX(-180deg);animation-timing-function:ease-out}86%%{transform:rotateX(-173.5deg);animation-timing-function:ease-in}93%%{transform:rotateX(-180deg)}100%%{transform:rotateX(-180deg)}}
+@keyframes lidopen{0%{transform:rotateX(0deg)}36%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%{transform:rotateX(-112deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%{transform:rotateX(-180deg);animation-timing-function:ease-out}86%{transform:rotateX(-173.5deg);animation-timing-function:ease-in}93%{transform:rotateX(-180deg)}100%{transform:rotateX(-180deg)}}
+@keyframes boxin{0%{transform:translate(0px,var(--by0)) rotate(-4deg);animation-timing-function:cubic-bezier(.15,.75,.3,1)}74%{transform:translate(0px,-12px) rotate(.9deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}100%{transform:translate(0px,0px) rotate(0deg)}}
+@keyframes boxsh{0%{opacity:.62}41%{opacity:.62}47%{opacity:0}100%{opacity:0}}
+@keyframes barefade{0%{opacity:1}41%{opacity:1}46%{opacity:0}100%{opacity:0}}
+@keyframes envshow{0%{opacity:0}41%{opacity:0}42%{opacity:1}100%{opacity:1}}
 @keyframes lidcast{0%%{transform:translate(0px,0px) rotateX(0deg);opacity:0}36%%{transform:translate(0px,0px) rotateX(0deg);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}54%%{transform:translate(14px,10px) rotateX(-96deg);opacity:.5;animation-timing-function:cubic-bezier(.5,0,.9,.6)}79%%{transform:translate(4px,4px) rotateX(-180deg);opacity:.55}84%%{transform:translate(0px,0px) rotateX(-180deg);opacity:0}100%%{transform:translate(0px,0px) rotateX(-180deg);opacity:0}}
 @keyframes camarrive{0%%{transform:translate(0px,var(--cy0)) scale(var(--cs0))}30%%{transform:translate(0px,var(--cy0)) scale(var(--cs0));animation-timing-function:cubic-bezier(.45,0,.3,1)}88%%{transform:translate(0px,0px) scale(1)}100%%{transform:translate(0px,0px) scale(1)}}
 @keyframes lidshadow{0%%{opacity:0}73%%{opacity:0}79%%{opacity:1}86%%{opacity:.82}93%%{opacity:1}100%%{opacity:1}}
@@ -197,11 +206,11 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iface.d-a .itxt{top:104px;height:414px;left:50px;right:50px}
 .iface.d-a .iin{color:#1F5B46;font-family:'Outfit',Arial,sans-serif}
 .iface.d-a .kick{font-weight:600;font-size:1.55em;letter-spacing:.24em;text-transform:uppercase}
-.iface.d-a .title{font-family:'Caprasimo',Georgia,serif;font-weight:400;font-size:6.3em;line-height:1;margin-top:.2em;color:#E0452E;text-shadow:.04em .045em 0 #F4A6BA}
+.iface.d-a .title{font-family:'Caprasimo',Georgia,serif;font-weight:400;font-size:6.3em;line-height:1;margin-top:.2em;color:#E0452E;text-shadow:.035em .04em 0 #EDB83C}
 .iface.d-a .host{font-weight:400;font-size:2em;margin-top:.5em}
 .iface.d-a .orn{margin:1.25em 0 1.1em}
-.iface.d-a .orn i{width:4.4em;height:.26em;border-radius:.2em;background:#8ED2B4}
-.iface.d-a .orn b{width:1.7em;height:1.7em;background:#F5C242;clip-path:polygon(50%% 0,61%% 39%%,100%% 50%%,61%% 61%%,50%% 100%%,39%% 61%%,0 50%%,39%% 39%%)}
+.iface.d-a .orn i{width:4.4em;height:.26em;border-radius:.2em;background:#1F5B46}
+.iface.d-a .orn b{width:1.7em;height:1.7em;background:#EDB83C;clip-path:polygon(50%% 0,61%% 39%%,100%% 50%%,61%% 61%%,50%% 100%%,39%% 61%%,0 50%%,39%% 39%%)}
 .iface.d-a .date{font-weight:700;font-size:1.9em;letter-spacing:.15em;text-transform:uppercase}
 .iface.d-a .time{margin-top:.3em;font-weight:600;font-size:2.05em;letter-spacing:.03em}
 .iface.d-a .place{margin-top:.45em;font-weight:400;font-size:2em}

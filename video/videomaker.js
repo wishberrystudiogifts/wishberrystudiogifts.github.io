@@ -185,6 +185,9 @@
             card: { cx: 300, bottom: 962, s0: 1.1, s1: 1.1, ty1: 0 },
             settle: { at: 0, dur: 1 }, text: { at: 7.0667, dur: 0.8 } }
   };
+  // Friendsmas "Delivered" v2 (29 Nov 2026, evening): the box now slides onto the table before it opens and the Poster
+  // design is new - the base videos changed, so they have new names (the first three stay, unused).
+  TEMPLATES['friendsmas-1'].bases = { a: 'friendsmas-1-a-v2-base.mp4', b: 'friendsmas-1-b-v2-base.mp4', c: 'friendsmas-1-c-v2-base.mp4' };
 
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {

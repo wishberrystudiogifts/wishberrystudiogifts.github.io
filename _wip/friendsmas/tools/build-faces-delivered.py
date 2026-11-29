@@ -24,7 +24,10 @@ def out(arr, key):
 def font(name, size): return ImageFont.truetype('fonts/ttf/%s.ttf' % name, size)
 
 # ------------------------------------------------------------------ A: poster
-CREAM, TOM, MINT, GREEN, PINK, YEL = '#F6EEDD', '#E0452E', '#8ED2B4', '#1F5B46', '#F4A6BA', '#F5C242'
+# v2 (29 Nov, after Nikola's review: the first poster looked "childish" next to the photographed table): a gig poster for
+# grown-ups - two inks and mustard on cream, small bulbs on a thin wire, and a dark green band of marker doodles
+# (pizza slice, bottle, tree, present, mug, star, bauble) like the lining of the envelope. No pastel, no clip-art.
+CREAM, TOM, GREEN, YEL = '#F6EEDD', '#E0452E', '#1F5B46', '#EDB83C'
 def bulbs(path_pts, n, cols, seed):
     r = np.random.default_rng(seed); s = ''
     (x0, y0), (cx, cy), (x1, y1) = path_pts
@@ -32,23 +35,36 @@ def bulbs(path_pts, n, cols, seed):
         t = (i + 0.5) / n
         x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1; y = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1
         dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx); dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy)
-        ang = math.degrees(math.atan2(dy, dx)) + r.uniform(-16, 16)
+        ang = math.degrees(math.atan2(dy, dx)) + r.uniform(-14, 14)
         c = cols[i % len(cols)]
-        s += '<g transform="translate(%.1f %.1f) rotate(%.1f)"><rect x="-13" y="2" width="26" height="24" rx="5" fill="%s"/><path d="M-27 46 C-27 22 27 22 27 46 C27 78 9 104 0 112 C-9 104 -27 78 -27 46Z" fill="%s"/><ellipse cx="-10" cy="50" rx="6" ry="13" fill="%s" opacity=".55"/></g>' % (x, y, ang, GREEN, c, CREAM)
+        s += '<g transform="translate(%.1f %.1f) rotate(%.1f) scale(.56)"><rect x="-12" y="2" width="24" height="22" rx="4" fill="%s"/><path d="M-24 44 C-24 22 24 22 24 44 C24 74 8 98 0 106 C-8 98 -24 74 -24 44Z" fill="%s"/></g>' % (x, y, ang, GREEN, c)
     return s
-def spark(x, y, r, c, rot=0): return '<path transform="translate(%d %d) rotate(%d) scale(%.2f)" d="M0-10 C1.5-3 3-1.5 10 0 C3 1.5 1.5 3 0 10 C-1.5 3 -3 1.5 -10 0 C-3-1.5 -1.5-3 0-10Z" fill="%s"/>' % (x, y, rot, r / 10, c)
+def aster(x, y, r, c, rot=0):       # a printer's asterisk instead of a sparkle
+    return '<g transform="translate(%d %d) rotate(%d)" stroke="%s" stroke-width="%.1f" stroke-linecap="round">' % (x, y, rot, c, r * 0.3) + ''.join('<path d="M0 %d L0 %d" transform="rotate(%d)"/>' % (-r, r, k * 60) for k in range(3)) + '</g>'
+DOODLES = [
+ '<path d="M-55 -50 Q0 -74 55 -50 L0 72 Z"/><path d="M-45 -30 Q0 -50 45 -30"/><circle cx="-12" cy="-8" r="8"/><circle cx="16" cy="6" r="7"/><circle cx="-2" cy="30" r="6"/>',
+ '<path d="M-13 -80 H13 V-42 Q13 -24 29 -10 V70 Q29 80 20 80 H-20 Q-29 80 -29 70 V-10 Q-13 -24 -13 -42 Z"/><path d="M-29 14 H29 M-29 46 H29 M-13 -66 H13"/>',
+ '<path d="M0 -80 L-34 -28 H-16 L-48 20 H-22 L-56 66 H56 L22 20 H48 L16 -28 H34 Z"/><path d="M-10 66 V84 H10 V66"/>',
+ '<path d="M-52 -16 H52 V72 H-52 Z M-60 -40 H60 V-16 H-60 Z M0 -40 V72"/><path d="M0 -40 C-42 -88 -72 -46 0 -40 C42 -88 72 -46 0 -40"/>',
+ '<path d="M-46 -36 H34 V50 Q34 68 16 68 H-28 Q-46 68 -46 50 Z"/><path d="M34 -16 C72 -20 72 36 34 32"/><path d="M-20 -54 C-30 -68 -10 -76 -20 -92 M8 -54 C-2 -68 18 -76 8 -92"/>',
+ '<path d="M0 -70 L18 -22 L70 -20 L29 12 L43 62 L0 33 L-43 62 L-29 12 L-70 -20 L-18 -22 Z"/>',
+ '<circle cx="0" cy="16" r="46"/><path d="M-12 -44 H12 V-30 H-12 Z"/><path d="M0 -44 C0 -66 20 -64 15 -50"/><path d="M-42 8 L-21 26 L0 8 L21 26 L42 8"/>',
+]
 svg = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 1500 2100"><rect width="1500" height="2100" fill="%s"/>' % (PW, PH, CREAM)
-# the cord (two swags) and its bulbs
-svg += '<path d="M-40 70 Q 380 330 750 120 Q 1120 330 1540 70" fill="none" stroke="%s" stroke-width="9" stroke-linecap="round"/>' % GREEN
-svg += bulbs([(-40, 70), (380, 330), (750, 120)], 4, [TOM, YEL, MINT, PINK, TOM], 3) + bulbs([(750, 120), (1120, 330), (1540, 70)], 5, [PINK, MINT, TOM, YEL, MINT], 4)
-for (x, y, r, c, ro) in [(118, 480, 40, YEL, 8), (1386, 540, 30, PINK, 0), (84, 1000, 24, PINK, 20), (1414, 1100, 38, YEL, 12), (120, 1470, 28, MINT, 0), (1392, 1380, 22, TOM, 30), (1290, 430, 18, MINT, 0), (226, 660, 16, TOM, 15)]:
-    svg += spark(x, y, r, c, ro)
-# the floor (a wavy mint band) and what stands on it: presents, the wonky little tree with ONE ornament, a mug
-svg += '<path d="M0 1880 C 200 1846 380 1900 620 1872 C 860 1846 1100 1902 1500 1862 L1500 2100 L0 2100Z" fill="%s"/>' % MINT
-svg += '<g transform="translate(96 1640) rotate(-5) scale(1.3)"><rect x="0" y="40" width="210" height="150" rx="8" fill="%s"/><rect x="-10" y="20" width="230" height="46" rx="8" fill="%s"/><rect x="88" y="20" width="34" height="170" fill="%s"/><path d="M105 22 C60 -40 10 -6 60 20 Z M105 22 C150 -40 200 -6 150 20Z" fill="%s"/></g>' % (TOM, '#C93A26', PINK, PINK)
-svg += '<g transform="translate(410 1716) rotate(4) scale(1.3)"><rect x="0" y="34" width="130" height="100" rx="6" fill="%s"/><rect x="-8" y="18" width="146" height="34" rx="6" fill="#E3AE2C"/><rect x="52" y="18" width="26" height="116" fill="%s"/></g>' % (YEL, TOM)
-svg += '<g transform="translate(1310 1436) rotate(5) scale(1.08)"><path d="M0 -20 L-74 110 L-34 104 L-104 226 L-44 216 L-118 330 L118 330 L44 216 L104 226 L34 104 L74 110Z" fill="%s"/><rect x="-24" y="330" width="48" height="40" fill="#7A4A2A"/><path d="M-66 366 L66 366 L52 470 L-52 470Z" fill="%s"/><path d="M-74 352 L74 352 L74 380 L-74 380Z" fill="#EE94AB"/><circle cx="-38" cy="250" r="21" fill="%s"/><rect x="-44" y="222" width="12" height="10" fill="%s"/></g>' % (GREEN, PINK, TOM, YEL)
-svg += '<g transform="translate(860 1716) rotate(-3) scale(1.3)"><rect x="0" y="0" width="120" height="126" rx="14" fill="%s"/><path d="M118 28 C176 24 176 100 118 96" fill="none" stroke="%s" stroke-width="18"/><rect x="0" y="0" width="120" height="22" rx="10" fill="#B63822"/><path d="M34 -24 C20 -44 50 -54 36 -78 M78 -22 C64 -42 94 -52 80 -76" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round" opacity=".8"/></g>' % (TOM, TOM, GREEN)
+# the wire (two swags) and its small bulbs
+svg += '<path d="M-40 84 Q 380 300 750 122 Q 1120 300 1540 84" fill="none" stroke="%s" stroke-width="6" stroke-linecap="round"/>' % GREEN
+svg += bulbs([(-40, 84), (380, 300), (750, 122)], 6, [TOM, YEL, GREEN], 3) + bulbs([(750, 122), (1120, 300), (1540, 84)], 6, [YEL, GREEN, TOM], 4)
+for (x, y, r, c, ro) in [(112, 520, 26, YEL, 8), (1392, 600, 22, TOM, 0), (1404, 1240, 26, YEL, 12), (104, 1330, 20, TOM, 20)]:
+    svg += aster(x, y, r, c, ro)
+# the band at the foot: a tomato rule, then dark green with the doodles in cream marker
+svg += '<rect x="0" y="1736" width="1500" height="14" fill="%s"/><rect x="0" y="1772" width="1500" height="328" fill="%s"/>' % (TOM, GREEN)
+rr = np.random.default_rng(11)
+for i, d in enumerate(DOODLES):
+    x = 138 + i * 204; y = 1936 + (-14 if i % 2 else 12); ro = rr.uniform(-9, 9)
+    svg += '<g transform="translate(%d %d) rotate(%.1f) scale(1.08)" fill="none" stroke="%s" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">%s</g>' % (x, y, ro, CREAM, d)
+for i in range(6):                                  # small marks between the doodles
+    x = 240 + i * 204; y = 1880 + (70 if i % 2 else -34)
+    svg += aster(x, y, 11, YEL if i % 2 else CREAM, int(rr.uniform(0, 60)))
 svg += '</svg>'
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -56,9 +72,9 @@ with sync_playwright() as p:
     a = np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert('RGB')).astype(np.float32); b.close()
 cream = np.array([0xF6, 0xEE, 0xDD], np.float32)
 inkm = np.clip(np.abs(a - cream).sum(2) / 60.0, 0, 1)                     # where there is ink
-# off-register: the print as a whole sits a hair to the lower right of a pale pink "first pass"
-sh = np.roll(np.roll(inkm, 7, 0), 9, 1); ghost = np.clip(sh - inkm, 0, 1)[..., None]
-a = a * (1 - ghost * 0.55) + np.array([0xF4, 0xA6, 0xBA], np.float32) * ghost * 0.55
+# off-register: the print as a whole sits a hair to the lower right of a mustard "first pass"
+sh = np.roll(np.roll(inkm, 6, 0), 7, 1); ghost = np.clip(sh - inkm, 0, 1)[..., None]
+a = a * (1 - ghost * 0.6) + np.array([0xED, 0xB8, 0x3C], np.float32) * ghost * 0.6
 g1 = noise((PH, PW), 0.7, 5); g2 = noise((PH, PW), 2.4, 6)
 speck = np.clip((g1 * 0.75 + g2 * 0.5) - 0.95, 0, 1) * 1.6                 # pinholes in the ink
 a = a + (cream - a) * (np.clip(speck, 0, 0.8) * inkm)[..., None]
