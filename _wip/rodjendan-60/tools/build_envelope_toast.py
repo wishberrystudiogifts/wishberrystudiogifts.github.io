@@ -138,6 +138,7 @@ fl *= (1.015 - 0.03 * yy / TIP)[..., None] * LIGHT
 fal = aa(FLAP)
 save(fl, fal, 'env-flap.webp')
 fs = blur(shift(fal, -0.6 * LX * 3, 2.8), 2.6) * 0.42 + blur(shift(fal, 0, 0.9), 0.8) * 0.24
+fs *= np.clip(np.minimum(xx, W - xx) / 26.0, 0, 1) ** 1.5                        # at the corners the flap lies tight on the pocket: no wedge of shadow there
 save(np.zeros(fs.shape + (3,), np.float32), np.clip(fs * aa(BODY) * (1 - fal), 0, 1), 'env-flapshadow.png')
 
 # ---------- FLAP open, liner side: drawn in closed orientation, then mirrored about the hinge (point up)
