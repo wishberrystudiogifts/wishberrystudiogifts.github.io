@@ -31,7 +31,7 @@ const DATA = { k: 'Please join us for a dinner celebrating', t: 'Margaret', y: '
   await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} }); });
   await p.waitForTimeout(5600);
   await p.screenshot({ path: `${OUT}/${MODE}-done.jpg`, quality: 85 });
-  const fit = await p.evaluate(() => { const b = document.querySelector('#stage .ibox'); const i = b.querySelector('.iin'); return { font: b.style.fontSize, need: i.scrollHeight, have: b.clientHeight }; });
+  const fit = await p.evaluate(() => { const b = document.querySelector('#stage .itxt'); const i = b.querySelector('.iin'); return { font: b.style.fontSize, need: i.scrollHeight, have: b.clientHeight }; });
   console.log(JSON.stringify({ errs, fit }));
   await b.close();
 })();

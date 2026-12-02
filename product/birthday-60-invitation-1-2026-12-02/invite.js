@@ -111,11 +111,12 @@
     var v = designOf(data.v);
     var face = el('div', 'iface d-' + v, null, parent);
     img(A + (print ? 'print-' : 'front-') + v + '.jpg', 'art', null, face);
+    // .itxt is the box the details must fit (fitFace and the video maker shrink everything in it together); the first line
+    // and the year are its children too, placed absolutely above it (px sizes: they never shrink)
     var txt = el('div', 'itxt', null, face);
-    var top = el('div', 'itop', null, txt); top.textContent = data.k;
-    if (data.y) { var est = el('div', 'iest', null, txt); est.textContent = 'Est. ' + data.y; }
-    var box = el('div', 'ibox', null, txt);
-    var inner = el('div', 'iin', null, box);
+    var inner = el('div', 'iin', null, txt);
+    var top = el('div', 'itop', null, inner); top.textContent = data.k;
+    if (data.y) { var est = el('div', 'iest', null, inner); est.textContent = 'Est. ' + data.y; }
     function line(cls, text) { if (!text) return null; var e = el('div', cls, null, inner); e.textContent = text; return e; }
     line('scr', data.s);
     line('title', data.t);
@@ -129,7 +130,7 @@
     var r = rsvpText(data);
     line('rsvp', r && data.h ? r + '  \u00b7  Hosted by ' + data.h : (r || (data.h ? 'Hosted by ' + data.h : '')));
     line('contact', data.c);
-    return { root: face, txt: box, inner: inner, all: txt };
+    return { root: face, txt: txt, inner: inner };
   }
   function fitFace(f) { // shrink everything together until the details fit the empty paper
     var size = 10, guard = 0;
@@ -165,7 +166,7 @@
   };
   var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp'];
   var LATE = ['env-flapin.webp', 'glass.webp', 'foil.webp'];
-  var T = { landed: 3000, autoplay: 3100, controls: 5000 };   // ms; all on the 100 ms grid (frame-by-frame video render)
+  var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
 
   /* ---------- guest view ---------- */
   var stageEl = document.getElementById('stage');

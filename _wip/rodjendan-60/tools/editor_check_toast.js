@@ -22,7 +22,7 @@ const OUT = process.argv[2]; const BASE = 'http://127.0.0.1:8790/product/birthda
   const C = await p.evaluate(() => { const L = InviteCodec.limits; const o = { v: 'a' }; const W = 'Celebrating with Family and Dear Friends '; Object.keys(L).forEach(k => { if (['d', 'rd', 'tm', 'y', 'ev'].includes(k)) return; o[k] = (W.repeat(20)).slice(0, L[k]); }); o.d = '2027-09-25'; o.tm = '18:30'; o.rd = '2027-09-10'; o.y = '1967'; return InviteCodec.encode(o); });
   const q = await b.newPage({ viewport: { width: 480, height: 672 } });
   await q.goto(BASE + 'index.html#view=face&m=' + C); await q.waitForTimeout(1500);
-  const fit = await q.evaluate(() => { const bx = document.querySelector('.ibox'), i = bx.querySelector('.iin'), t = document.querySelector('.itop'); return { font: bx.style.fontSize, need: i.scrollHeight, have: bx.clientHeight, topNeed: t.scrollHeight, topHave: t.clientHeight }; });
+  const fit = await q.evaluate(() => { const bx = document.querySelector('.itxt'), i = bx.querySelector('.iin'), t = document.querySelector('.itop'); return { font: bx.style.fontSize, need: i.scrollHeight, have: bx.clientHeight, topNeed: t.scrollHeight, topHave: t.clientHeight }; });
   await q.screenshot({ path: OUT + '/face-longest.png' });
   const r = await b.newPage({ viewport: { width: 900, height: 1100 } });
   await r.goto(BASE + 'index.html#view=print&size=letter&m=' + C); await r.waitForTimeout(1200);
