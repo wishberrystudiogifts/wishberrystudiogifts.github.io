@@ -129,3 +129,27 @@ Image.fromarray(out).resize((190, 266), Image.LANCZOS).save(os.path.join(OUT, 'f
 Image.fromarray(out).resize((750, 1050), Image.LANCZOS).save(os.path.join(OUT, 'face-sample-half.jpg'), quality=90)
 Image.fromarray(out[560:1380, 150:1350]).save(os.path.join(OUT, 'face-crop-1to1.jpg'), quality=92)
 print('ok')
+
+# ---------- the WRITE-IN version for the printed files 02-04 (filled in by hand): heading, number and script line
+# printed; fine burgundy rules for the name, date, time, place and RSVP
+m = np.zeros((H, W), np.float32)
+def add(mm):
+    global m; m = np.maximum(m, mm)
+add(T('PLEASE JOIN US FOR A DINNER', FORUM, 43, CX, 196, 0.24)); add(T('CELEBRATING', FORUM, 43, CX, 258, 0.24))
+add(T(WORD + ' Years of', SCRIPT, 172, CX, 1076))
+def rule_at(y, x0, x1, w=2.2): return np.clip(w / 2 + 0.5 - np.abs(yy - y), 0, 1) * (xx >= x0) * (xx <= x1)
+def label_rule(lbl, y, x0, x1, size=40):
+    f = font(FORUM, round(size * 2)); lw = (f.getlength(lbl) + 0.2 * f.size * (len(lbl) - 1)) / 2
+    add(T(lbl, FORUM, size, x0 + lw / 2, y - 14, 0.2)); add(rule_at(y + 6, x0 + lw + 18, x1))
+add(rule_at(1290, 330, 1170, 2.6))                                   # the name, by hand, in big letters
+label_rule('DATE', 1450, 250, 840); label_rule('TIME', 1450, 880, 1250)
+label_rule('PLACE', 1560, 250, 1250)
+add(rule_at(1660, 250, 1250))
+label_rule('RSVP', 1800, 250, 1250)
+wface = lay_foil(lay_foil(paper, foil), np.clip(rule, 0, 1) * (1 - foil))
+wface = lay_ink(wface, m * (1 - foil))
+wo = np.clip(wface, 0, 255).astype(np.uint8)
+Image.fromarray(wo).save(os.path.join(OUT, 'face-writein.jpg'), quality=95, subsampling=0)
+Image.fromarray(wo).save(os.path.join(OUT, 'face-writein.png'), optimize=True)
+Image.fromarray(wo).resize((750, 1050), Image.LANCZOS).save(os.path.join(OUT, 'face-writein-half.jpg'), quality=90)
+print('write-in ok')
