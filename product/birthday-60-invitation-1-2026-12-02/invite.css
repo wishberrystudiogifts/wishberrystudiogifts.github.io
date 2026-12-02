@@ -143,11 +143,11 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iface{position:absolute;inset:0;overflow:hidden;background:#F3EBDB}
 .iface img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .itxt{position:absolute;inset:0}
-.itop{position:absolute;left:70px;right:70px;top:51px;height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 13.6px/1.42 'Forum',Georgia,serif;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#681426;text-wrap:balance;overflow-wrap:anywhere}
+.itop{position:absolute;left:64px;right:64px;top:48px;height:50px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 13.6px/1.42 'Forum',Georgia,serif;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#681426;text-wrap:balance;overflow-wrap:anywhere}
 .iest{position:absolute;left:150px;right:150px;top:275px;text-align:center;font:400 10.9px/1 'Forum',Georgia,serif;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#681426}
 .ibox{position:absolute;left:44px;right:44px;top:318px;height:306px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
 .iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#681426;font-family:'Forum',Georgia,serif}
-.iin .scr{font-family:'Monsieur La Doulaise',Georgia,serif;font-size:5.5em;line-height:1.05;color:#6E1529;white-space:nowrap}
+.iin .scr{font-family:'Monsieur La Doulaise',Georgia,serif;font-size:5.5em;line-height:1.05;color:#6E1529;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
 .iin .title{margin-top:-.02em;font-family:'Gloock',Georgia,serif;font-size:4.4em;line-height:1.05;letter-spacing:.06em;text-indent:.06em;text-transform:uppercase;color:#5E1022;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .orn{margin:.95em 0 .9em;display:flex;align-items:center;gap:.7em;color:#B08A45}
 .iin .orn i{display:block;width:4.6em;height:1px;background:currentColor;opacity:.9}

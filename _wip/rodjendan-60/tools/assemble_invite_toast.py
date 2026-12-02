@@ -32,7 +32,7 @@ HEAD = '''/* %(AGE)sth birthday invitation "The Toast" — guest view + shared c
   var CFG = window.CARD_CONFIG || {};
   var A = CFG.assetBase || 'assets/';
   var AGE = '%(AGE)s', WORD = '%(WORD)s';
-  var LIMITS = { k: 60, s: 30, t: 28, y: 4, h: 50, d: 10, tm: 5, p: 120, sc: 90, dc: 40, n: 80, r: 40, c: 60, rd: 10, ev: 22 };
+  var LIMITS = { k: 46, s: 26, t: 22, y: 4, h: 40, d: 10, tm: 5, p: 100, sc: 70, dc: 36, n: 64, r: 30, c: 40, rd: 10, ev: 22 };
   var DEF = { k: 'Please join us for a dinner celebrating', s: WORD + ' Years of', t: 'Margaret' };
   var DESIGNS = { a: { name: 'Ivory & Gold', paper: false } };
   var DEF_DESIGN = 'a';
