@@ -9,7 +9,7 @@
 # Layers -> OUT: env-back (inside back + liner), env-flapin (open flap, liner side), env-pocket (front pocket),
 # env-flap (closed flap), env-flapshadow, env-wax0 (the molten drop before the stamp), env-seal (the stamped seal),
 # env-dropshadow, closed-nowax.png / closed.png (checks), geom.json (numbers for the page).
-# usage: build_envelope_toast.py OUT FONTDIR      env: ENV_S (3), AGE (60), LX (-0.25: light a little from the left)
+# usage: build_envelope_toast.py OUT FONTDIR      env: ENV_S (3), AGE (60), LX (-0.25: light a little from the left), SPRIG (cut-out rosemary png)
 import os, sys, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -100,7 +100,7 @@ def marble(X, Y, seed):
     return base * (1 - vein) + gold * vein
 
 # ---------- shop signature, blind embossed (Sacramento, only ever used for this)
-def signature(cx=W / 2, cy=291.5, wid=104.0):
+def signature(cx=W / 2, cy=296.0, wid=88.0):
     f = ImageFont.truetype(os.path.join(FONTS, 'sacramento-latin.ttf'), 160)
     box = f.getbbox('Wishberry Studio'); im = Image.new('L', (box[2] - box[0] + 40, box[3] - box[1] + 40), 0)
     ImageDraw.Draw(im).text((20 - box[0], 20 - box[1]), 'Wishberry Studio', fill=255, font=f)
@@ -152,6 +152,22 @@ frgb = np.zeros((rows + PY, W * S + 2 * PX, 3), np.float32); fal2 = np.zeros((ro
 frgb[PY:, PX:PX + W * S] = fi[:rows][::-1]; fal2[PY:, PX:PX + W * S] = fal[:rows][::-1]
 fsh = np.clip(blur(shift(fal2, -3.0 * LX, 2.4), 3.2) * 0.6 + blur(fal2, 1.0) * 0.45, 0, 0.85) * (1 - fal2)
 save(frgb * fal2[..., None], np.maximum(fal2, fsh), 'env-flapin.webp')
+
+# ---------- two sprigs of rosemary tucked under the seal (our own photograph, cut out; "rosemary for remembrance")
+SPRIG = os.environ.get('SPRIG')
+if SPRIG:
+    sp0 = Image.open(SPRIG).convert('RGBA')
+    lay = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
+    for ln, deg, flip, ax, ay in ((88.0, 58.0, False, SC[0] + 5, SC[1] + 6), (70.0, -52.0, True, SC[0] - 5, SC[1] + 7)):
+        im = sp0.transpose(Image.FLIP_LEFT_RIGHT) if flip else sp0
+        k = ln * S / im.height; im = im.resize((max(1, round(im.width * k)), round(ln * S)), Image.LANCZOS)
+        d = 2 * im.height + 8; pad = Image.new('RGBA', (d, d), (0, 0, 0, 0)); pad.paste(im, (d // 2 - im.width // 2, d // 2 - im.height))   # stem end at the centre
+        pad = pad.rotate(deg, resample=Image.BICUBIC, center=(d / 2, d / 2))
+        lay.alpha_composite(pad, (round(ax * S - d / 2), round(ay * S - d / 2)))
+    sg = np.asarray(lay).astype(np.float32); sga = sg[..., 3] / 255
+    srgb = sg[..., :3] * np.array([0.92, 0.90, 0.80], np.float32) * (LF[..., None] * 0.98) * TINT          # the candles' warmth on the leaves
+    ssh_ = np.clip(blur(shift(sga, -1.4 * LX, 2.2), 1.5) * 0.50 + blur(shift(sga, 0, 0.7), 0.5) * 0.25, 0, 1) * (1 - sga) * aa(BODY)
+    save(srgb * sga[..., None], np.maximum(sga, ssh_), 'env-sprig.webp', q=90)
 
 # ---------- WAX: height map -> normals -> shading
 dc = np.hypot(xx - SC[0], yy - SC[1]); ang = np.arctan2(yy - SC[1], xx - SC[0])
@@ -235,9 +251,10 @@ def comp(names, out):
     cl = np.zeros((H * S, W * S, 4), np.float32)
     for n in names: cl = over(cl, n)
     Image.fromarray(np.dstack([np.clip(cl[..., :3], 0, 255), np.clip(cl[..., 3], 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out))
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp'), 'closed-nowax.png')
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-wax0.webp'), 'closed-wax0.png')
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-seal.webp'), 'closed.png')
+SP = ('env-sprig.webp',) if SPRIG else ()
+comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP, 'closed-nowax.png')
+comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-wax0.webp',), 'closed-wax0.png')
+comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-seal.webp',), 'closed.png')
 # open: back, (card would be here), pocket; the open flap above
 op = np.zeros(((H + int(TIP) + 6 + 16) * S, (W + 24) * S, 4), np.float32)
 fin = np.asarray(Image.open(os.path.join(OUT, 'env-flapin.webp')).convert('RGBA')).astype(np.float32); op[:fin.shape[0], :fin.shape[1]] = fin / np.array([1, 1, 1, 255], np.float32)

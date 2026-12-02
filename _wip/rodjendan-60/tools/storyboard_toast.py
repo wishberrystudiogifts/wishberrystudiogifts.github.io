@@ -36,19 +36,20 @@ def paste(dst, spr, cx, by, wpx, rot=0.0, op=1.0, blur=0.0, anchor='bottom'):
 def shadow(dst, alpha_px, dx, dy, sig, amt):
     sh = cv2.GaussianBlur(np.roll(np.roll(alpha_px, int(dy), 0), int(dx), 1), (0, 0), sig) * amt
     dst[..., :3] *= (1 - np.clip(sh, 0, 0.9))[..., None]; return dst
-L = {n: rgba(os.path.join(ENV, n)) for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-flapin.webp', 'env-wax0.webp', 'env-seal.webp')}
+L = {n: rgba(os.path.join(ENV, n)) for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-flapin.webp', 'env-wax0.webp', 'env-seal.webp', 'env-sprig.webp') if os.path.exists(os.path.join(ENV, n))}
 body = np.zeros((H * S, W * S, 4), np.float32); body[..., 3] = 255
 BODYA = warp_units(body)[..., 3] / 255
 def base():
     f = np.dstack([bg0.copy(), np.full((SH, SW), 255, np.float32)])
     f = shadow(f, BODYA, 4, 15, 17, 0.55); f = shadow(f, BODYA, 1, 3, 2.5, 0.5); return f
 def closed(f, wax=None):
-    for n in ('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp'): f = over(f, warp_units(L[n]))
+    for n in ('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-sprig.webp'):
+        if n in L: f = over(f, warp_units(L[n]))
     if wax: f = over(f, warp_units(L[wax]))
     return f
 def name_layer(txt):
-    K = S; im = Image.new('L', (W * K, H * K), 0); f = ImageFont.truetype(os.path.join(FONTS, 'monsieur-la-doulaise-latin.ttf'), round(46 * K)); bx = f.getbbox(txt)
-    ImageDraw.Draw(im).text((W * K / 2 - (bx[0] + bx[2]) / 2, 252 * K - (bx[1] + bx[3]) / 2), txt, fill=255, font=f)
+    K = S; im = Image.new('L', (W * K, H * K), 0); f = ImageFont.truetype(os.path.join(FONTS, 'monsieur-la-doulaise-latin.ttf'), round(42 * K)); bx = f.getbbox(txt)
+    ImageDraw.Draw(im).text((W * K / 2 - (bx[0] + bx[2]) / 2, 247 * K - (bx[1] + bx[3]) / 2), txt, fill=255, font=f)
     m = np.asarray(im).astype(np.float32); col = np.zeros((H * K, W * K, 4), np.float32); col[..., :3] = np.array([150, 104, 40], np.float32); col[..., 3] = m * 0.92
     return col
 def cam(f, zoom, cx=CX, cy=CY - 20, ow=576, oh=1024):
@@ -58,22 +59,25 @@ frames = []
 # 1 landed, bare flap (whole scene)
 f = closed(base()); frames.append(cam(f, 1.0, SW / 2, SH / 2))
 # 2 the drop of wax
-f = closed(base(), 'env-wax0.webp'); frames.append(cam(f, 1.75))
+f = closed(base(), 'env-wax0.webp'); frames.append(cam(f, 1.5))
 # 3 the stamp comes down on it
 f = closed(base(), 'env-wax0.webp'); st = rgba(STAMP); sx, sy = unit_to_px(G['seal']['cx'], G['seal']['cy'])
 sa = np.zeros((SH, SW), np.float32); cv2.ellipse(sa, (int(sx + 6), int(sy + 16)), (52, 30), 0, 0, 360, 1.0, -1)
-f = shadow(f, sa, 0, 0, 9, 0.55); f = paste(f, st, sx, sy + 26, 118); frames.append(cam(f, 1.75))
+f = shadow(f, sa, 0, 0, 9, 0.55); f = paste(f, st, sx, sy + 26, 118); frames.append(cam(f, 1.5))
 # 4 sealed; the guest's name in gold ink
-f = closed(base(), 'env-seal.webp'); f = over(f, warp_units(name_layer('The Hendersons'))); frames.append(cam(f, 1.75))
+f = closed(base(), 'env-seal.webp'); f = over(f, warp_units(name_layer('The Hendersons'))); frames.append(cam(f, 1.5))
 # 5 open: the flap lies back, the card half out (it lies sideways in the landscape envelope)
 f = base(); fin = L['env-flapin.webp']; gi = G['flapin']
 fa = warp_units(fin, -gi['padX'], -(gi['rows'] + gi['padY']))
 f = over(f, fa); f = over(f, warp_units(L['env-back.webp']))
 face = np.asarray(Image.open(FACE).convert('RGB').rotate(90, expand=True)).astype(np.float32)        # top of the card to the left
-cw, ch = 0.93 * W, 0.93 * W * face.shape[0] / face.shape[1]; rise = 150.0
-card = np.dstack([face, np.full(face.shape[:2], 255, np.float32)]); cardw = warp_units(card, (W - cw) / 2, (H - ch) / 2 - rise, scale=face.shape[1] / cw)
-pk = warp_units(L['env-pocket.webp']); 
-f = shadow(f, cardw[..., 3] / 255, 2, 6, 5, 0.35); f = over(f, cardw); f = over(f, pk); frames.append(cam(f, 1.45, CX, CY - 120))
+cw, ch = 0.93 * W, 0.93 * W * face.shape[0] / face.shape[1]
+card = np.dstack([face, np.full(face.shape[:2], 255, np.float32)]); pk = warp_units(L['env-pocket.webp'])
+def opened(rise):
+    f = base(); f = over(f, fa); f = over(f, warp_units(L['env-back.webp']))
+    cardw = warp_units(card, (W - cw) / 2, (H - ch) / 2 - rise, scale=face.shape[1] / cw)
+    f = shadow(f, cardw[..., 3] / 255 * (1 - pk[..., 3] / 255), 2, 6, 5, 0.35); f = over(f, cardw); f = over(f, pk); return f
+frames.append(cam(opened(0.0), 1.4, CX, CY - 110)); frames.append(cam(opened(112.0), 1.4, CX, CY - 110))
 # 6 the card upright, the table dimmed, the toast
 f = base(); f = over(f, fa); f = over(f, warp_units(L['env-back.webp'])); f = over(f, pk)
 f[..., :3] = f[..., :3] * 0.34 + np.array([10, 6, 5], np.float32) * 0.66 * 0.5
@@ -84,15 +88,16 @@ f = shadow(f, ca, 0, 26, 30, 0.6)
 yy = np.linspace(0, 1, c2.shape[0], dtype=np.float32)[:, None, None]
 f[y0:y0 + c2.shape[0], x0:x0 + c2.shape[1], :3] = c2 * (1.03 - 0.10 * yy) * np.array([1.0, 0.975, 0.93], np.float32)       # candle light from above
 if os.path.exists(GLASS):
-    gl = rgba(GLASS); gw = 0.40 * SW
-    ga = np.zeros((SH, SW, 4), np.float32); ga[..., 3] = 255; tmp = np.zeros((SH, SW, 4), np.float32)
-    for sgn in (-1, 1):
-        g = gl if sgn < 0 else gl[:, ::-1]
-        f = paste(f, g, SW / 2 + sgn * 0.215 * SW, y0 - 0.005 * SH + 0.11 * SH, gw, rot=-sgn * 34, blur=1.2, anchor='c')
-    cv2.circle(tmp, (int(SW / 2), int(y0 - 0.085 * SH)), 26, (255, 236, 200, 255), -1); tmp = cv2.GaussianBlur(tmp, (0, 0), 16); f = over(f, tmp, 0.9)
+    gl = rgba(GLASS); ys, xs = np.where(gl[..., 3] > 30); gl = gl[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    gl[..., :3] *= np.array([1.0, 0.95, 0.86], np.float32)                                  # candle light on the glass
+    gw = 0.26 * SW; gh = gw * gl.shape[0] / gl.shape[1]; TILT = 26.0; by = y0 - 0.085 * SH; sn, cs = np.sin(np.deg2rad(TILT)), np.cos(np.deg2rad(TILT))
+    for d in (-1, 1):                                                                       # -1: the left glass, leaning right
+        g = gl if d < 0 else gl[:, ::-1]; bx = SW / 2 + d * 0.118 * SW
+        f = paste(f, g, bx + d * 0.24 * gh * sn, by + 0.24 * gh * cs, gw, rot=d * TILT, blur=1.3, anchor='c')
+    tmp = np.zeros((SH, SW, 4), np.float32); cv2.circle(tmp, (int(SW / 2), int(by - 0.21 * gh * cs)), 22, (255, 238, 205, 255), -1); tmp = cv2.GaussianBlur(tmp, (0, 0), 18); f = over(f, tmp, 0.95)
 frames.append(cam(f, 1.0, SW / 2, SH / 2))
-sheet = Image.new('RGB', (576 * 6 + 50, 1024), (12, 12, 12))
+sheet = Image.new('RGB', (586 * len(frames) - 10, 1024), (12, 12, 12))
 for i, fr in enumerate(frames): sheet.paste(fr, (i * 586, 0)); fr.save(os.path.join(OUT, f'kadar-{i + 1}.jpg'), quality=90)
-sheet.resize((sheet.width // 2, 512), Image.LANCZOS).save(os.path.join(OUT, 'storyboard.jpg'), quality=88)
+sheet.resize((round(sheet.width * 0.45), round(1024 * 0.45)), Image.LANCZOS).save(os.path.join(OUT, 'storyboard.jpg'), quality=88)
 sheet.save(os.path.join(OUT, 'storyboard-full.jpg'), quality=88)
 print('ok', len(frames))
