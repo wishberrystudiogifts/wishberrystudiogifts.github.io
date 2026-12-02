@@ -51,7 +51,7 @@ def tri_down(X, Y, tip, top=0.0, k=0.16):
     return np.maximum(smax(a, b, k), top - Y)
 FLAP = np.maximum(tri_down(xx, yy, TIP, 0.0), BODY)
 # the pocket's top edge: a deep V (the side flaps' edges), rounded at the bottom, down to BT in the middle
-THROAT = tri_down(xx, yy, BT, 5.0, 0.12)           # < 0 above the edge (open throat) ... > 0 on the pocket
+THROAT = np.minimum(tri_down(xx, yy, BT, 5.0, 0.12), yy - 5.0)   # < 0 above the edge (open throat) ... > 0 on the pocket
 # bottom flap: rises from the bottom corners to (W/2, BT)
 nb = np.hypot(1, (H - BT) / (W / 2))
 BFLAP = smax(((H - yy) - (H - BT) * xx / (W / 2)) / nb, ((H - yy) - (H - BT) * (W - xx) / (W / 2)) / nb, 0.2)   # < 0 inside the bottom flap
@@ -77,6 +77,7 @@ def laid(seed, tone=1.0, vertical=False):
     chain = -0.016 * np.exp(-((np.mod(B + 7.0, 27.0) - 13.5) / 0.55) ** 2)
     fib = cv2.GaussianBlur(np.random.default_rng(seed + 2).standard_normal(sh).astype(np.float32), (0, 0), sigmaX=2.2 * S, sigmaY=0.35); fib /= fib.std() + 1e-6
     t = lines + chain + 0.010 * fib + 0.020 * noise(sh, 0.55, seed + 3) + 0.013 * noise(sh, 40 * S / 3, seed + 4) + 0.010 * noise(sh, 6 * S, seed + 6)
+    t = t + 0.016 * noise(sh, 0.9, seed + 9)
     return IVORY[None, None, :] * tone * (1 + t[..., None])
 
 # ---------- liner: burgundy paper with gold marbling (domain-warped bands; thin gold veins with a little sparkle)

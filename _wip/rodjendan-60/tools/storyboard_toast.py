@@ -82,19 +82,21 @@ frames.append(cam(opened(0.0), 1.4, CX, CY - 110)); frames.append(cam(opened(112
 f = base(); f = over(f, fa); f = over(f, warp_units(L['env-back.webp'])); f = over(f, pk)
 f[..., :3] = f[..., :3] * 0.34 + np.array([10, 6, 5], np.float32) * 0.66 * 0.5
 fc = np.asarray(Image.open(FACE).convert('RGB')).astype(np.float32); fw = 0.80 * SW; fh = fw * fc.shape[0] / fc.shape[1]
-c2 = cv2.resize(fc, (round(fw), round(fh)), interpolation=cv2.INTER_AREA); x0, y0 = round((SW - fw) / 2), round(SH * 0.555 - fh / 2)
+c2 = cv2.resize(fc, (round(fw), round(fh)), interpolation=cv2.INTER_AREA); x0, y0 = round((SW - fw) / 2), round(SH * 0.575 - fh / 2)
+# the toast happens BEHIND the card (guests across the table raise their glasses): bowls above its top edge, stems hidden
+if os.path.exists(GLASS):
+    gl = rgba(GLASS); ys, xs = np.where(gl[..., 3] > 30); gl = gl[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    gl[..., :3] *= np.array([1.0, 0.95, 0.86], np.float32)                                  # candle light on the glass
+    gw = 0.31 * SW; gh = gw * gl.shape[0] / gl.shape[1]; TILT = 8.0; sn, cs = np.sin(np.deg2rad(TILT)), np.cos(np.deg2rad(TILT))
+    by = y0 - 0.25 * gh                                                                    # bowl centre: the whole bowl clears the card's top edge
+    for d in (-1, 1):                                                                       # -1: the left glass, leaning right
+        g = gl if d < 0 else gl[:, ::-1]; bx = SW / 2 + d * 0.128 * SW
+        f = paste(f, g, bx + d * 0.24 * gh * sn, by + 0.24 * gh * cs, gw, rot=d * TILT, blur=0.8, anchor='c')
+    tmp = np.zeros((SH, SW, 4), np.float32); cv2.circle(tmp, (int(SW / 2), int(by - 0.02 * gh)), 24, (255, 238, 205, 255), -1); tmp = cv2.GaussianBlur(tmp, (0, 0), 20); f = over(f, tmp, 0.95)
 ca = np.zeros((SH, SW), np.float32); ca[y0:y0 + c2.shape[0], x0:x0 + c2.shape[1]] = 1
 f = shadow(f, ca, 0, 26, 30, 0.6)
 yy = np.linspace(0, 1, c2.shape[0], dtype=np.float32)[:, None, None]
 f[y0:y0 + c2.shape[0], x0:x0 + c2.shape[1], :3] = c2 * (1.03 - 0.10 * yy) * np.array([1.0, 0.975, 0.93], np.float32)       # candle light from above
-if os.path.exists(GLASS):
-    gl = rgba(GLASS); ys, xs = np.where(gl[..., 3] > 30); gl = gl[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    gl[..., :3] *= np.array([1.0, 0.95, 0.86], np.float32)                                  # candle light on the glass
-    gw = 0.26 * SW; gh = gw * gl.shape[0] / gl.shape[1]; TILT = 26.0; by = y0 - 0.085 * SH; sn, cs = np.sin(np.deg2rad(TILT)), np.cos(np.deg2rad(TILT))
-    for d in (-1, 1):                                                                       # -1: the left glass, leaning right
-        g = gl if d < 0 else gl[:, ::-1]; bx = SW / 2 + d * 0.118 * SW
-        f = paste(f, g, bx + d * 0.24 * gh * sn, by + 0.24 * gh * cs, gw, rot=d * TILT, blur=1.3, anchor='c')
-    tmp = np.zeros((SH, SW, 4), np.float32); cv2.circle(tmp, (int(SW / 2), int(by - 0.21 * gh * cs)), 22, (255, 238, 205, 255), -1); tmp = cv2.GaussianBlur(tmp, (0, 0), 18); f = over(f, tmp, 0.95)
 frames.append(cam(f, 1.0, SW / 2, SH / 2))
 sheet = Image.new('RGB', (586 * len(frames) - 10, 1024), (12, 12, 12))
 for i, fr in enumerate(frames): sheet.paste(fr, (i * 586, 0)); fr.save(os.path.join(OUT, f'kadar-{i + 1}.jpg'), quality=90)
