@@ -104,6 +104,7 @@ between('      <div class="step"><div class="num">1</div>', '      <button id="s
 # guest list box from the LAB editor
 i = lab.index('        <div id="guestbox"'); j = lab.index('      </div>\n      <p id="linkerr"', i); guestbox = lab[i:j]
 guestbox = guestbox.replace('name, how many, and a note', 'name, how many are coming and a birthday wish')
+guestbox = guestbox.replace('Guests reply on the invitation &mdash; name, how many are coming and a birthday wish. See every reply here. Keep this link to yourself.', 'No names to type in &mdash; your list fills itself: each guest replies on the invitation (name, how many are coming, a birthday wish) and appears here. Save this link in your notes and keep it to yourself. Lost it? Open your page again and tap &ldquo;Send my invitation&rdquo; &mdash; the same list comes back.')  # 2 Dec 19:10: Nikola - buyers must know the list fills itself
 rep('        <p class="keep">Send this link to your guests &mdash; not the address of the page you are on. That one is your personal page.</p>\n',
     '        <p class="keep">Send this link to your guests &mdash; not the address of the page you are on. That one is your personal page.</p>\n' + guestbox)
 rep('download="new-years-eve-video-invitation.mp4"', 'download="%sth-birthday-video-invitation.mp4"' % AGE)

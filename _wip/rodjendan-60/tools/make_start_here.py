@@ -131,7 +131,7 @@ PRODUCTS['birthday-60-1-hash'] = dict(title='Start here — 60th Birthday Invita
    img='face.jpg', alt='The 60th birthday invitation: ivory card, burgundy lettering and a gold 60 in a laurel wreath', h1='Your invitation is ready',
    lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
    btn='MAKE YOUR INVITATION', url='product/birthday-60-invitation-1-2026-12-02/personalize-%(code)s.html',
-   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link: every reply, how many are coming and their birthday wishes.',
+   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, with how many are coming and their wishes. Save it.',
           'Your page stays open for <b>30 days</b> after you first open it: up to 100 invitation links, 300 visits. Sent links and your files never expire.'],
    urlintro='Button not working? Type this address:', h2='Three ways to use it',
    ways=[('send', 'Send it online', 'Guests open the envelope and reply in one tap; you see every reply.'),

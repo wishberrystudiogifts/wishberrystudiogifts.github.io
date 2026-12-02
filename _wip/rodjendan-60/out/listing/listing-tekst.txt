@@ -24,7 +24,7 @@ ATRIBUTI: Occasion = Birthday · boje = Red (burgundy) / Gold · Instant Downloa
 VIDEO LISTINGA: listing-video.mp4 (12,4 s, bez zvuka) · SLIKE: etsy-listing-1 … 10.jpg ovim redom
 POSLE OBJAVE: Etsy listing ID upisati u service/config.json → "birthday-60-1".listingIds (do tada svaka plaćena porudžbina radnje otključava stranicu).
 
-OPIS (5149 znakova, SHA-256 8c7a73f5660b10fd72ba333d4a73edff70039d9948762300bcab332fe3417746):
+OPIS (5223 znakova, SHA-256 3677da9c246a394d2bb6081ab54f8d681435de28b7d20ae972c8c5261722ead8):
 Elegant 60th birthday invitation with a built-in guest list — add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
 
 It does not arrive like an ordinary invitation. Your guests see a dinner table after sunset — candlelight, red wine, roses and rosemary on grey linen. An ivory envelope drops onto the burgundy napkin, a drop of burgundy wax falls on the flap and a brass stamp presses a gold 60 into it, right in front of them. They tap the envelope: the flap lifts with its seal, the invitation slides out, turns upright, and two glasses of wine meet behind it in a toast. Light runs across the gold 60, and your details appear — with large, clear buttons to reply, add the date to their calendar and get directions.
@@ -33,7 +33,7 @@ Made for guests of every age: big text, big buttons, nothing to install.
 
 The invitation: heavy ivory card, letterpress-style burgundy lettering, a gold-foil 60 in a laurel wreath and an elegant script line. Every line is yours — the first line ("Please join us for a dinner celebrating"), the script line ("Sixty Years of"), the name, date, time and place. Optional lines appear only if you fill them in: year of birth ("Est. 1966"), the evening ("7:00 Cocktails · 7:30 Dinner · 9:00 Toasts"), dress code, a short note ("Your presence is the only gift we need"), reply-by date and hosts. Elegant ready-made lines are one tap away, or write your own.
 
-Every reply in one place: guests tap "I'll be there" or "Can't make it" right on the invitation, add how many are coming and leave a birthday wish. You see everyone on your private guest list — who's coming, the head count and every wish. No app, no account.
+Every reply in one place: guests tap "I'll be there" or "Can't make it" right on the invitation, add how many are coming and leave a birthday wish. There are no names to type in: the list fills itself as guests reply, and you see everyone on your private guest list — who's coming, the head count and every wish. No app, no account.
 
 Prefer a video? On the same page, tap "Make it a video": your phone or computer makes a 12-second personalized video with your details — ready to send in the family chat or to keep.
 
