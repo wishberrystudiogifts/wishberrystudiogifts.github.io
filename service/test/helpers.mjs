@@ -130,9 +130,16 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
       const p = u.pathname.slice('/v3/application'.length);
       const auth = req.headers.authorization || '';
       const shopMatch = /^\/shops\/(\d+)$/.exec(p);
-      if (shopMatch) { bump('shop'); return json(res, 200, { shop_id: Number(shopMatch[1]), shop_name: state.shopName }); }
+      if (shopMatch) {
+        bump('shop');
+        // live Etsy, 2 Dec 2026: /shops/<user id> -> 404 when the user id is not the shop id
+        if (state.meNoShop && Number(shopMatch[1]) !== shopId) return json(res, 404, { error: 'Resource not found' });
+        return json(res, 200, { shop_id: Number(shopMatch[1]), shop_name: state.shopName });
+      }
+      const ownMatch = /^\/users\/(\d+)\/shops$/.exec(p);
+      if (ownMatch) { bump('owner'); return Number(ownMatch[1]) === userId ? json(res, 200, { shop_id: shopId, shop_name: state.shopName }) : json(res, 404, { error: 'Resource not found' }); }
       if (auth !== 'Bearer ' + state.access || state.fail.unauthorized) { bump('unauthorized'); if (state.fail.unauthorized > 0) state.fail.unauthorized--; return json(res, 401, { error: 'invalid_token' }); }
-      if (p === '/users/me') { bump('me'); return json(res, 200, { user_id: userId, shop_id: shopId }); }
+      if (p === '/users/me') { bump('me'); return json(res, 200, state.meNoShop ? { user_id: userId } : { user_id: userId, shop_id: shopId }); }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {
         bump('receipt'); bump('receipt:' + rm[2]);
