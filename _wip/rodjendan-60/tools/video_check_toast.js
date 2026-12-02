@@ -1,6 +1,6 @@
 // 60th: "Make it a video" through the buyer's page (mode 'direct'), the MP4 saved for checks.  usage: node video_check_toast.js OUT.mp4
 const { chromium } = require('playwright'); const fs = require('fs');
-const BASE = 'http://127.0.0.1:8790/product/birthday-60-invitation-1-2026-12-02/';
+const BASE = 'http://127.0.0.1:8795/product/birthday-60-invitation-1-2026-12-02/';
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

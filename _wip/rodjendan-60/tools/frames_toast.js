@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const OUT = process.argv[2], MODE = process.argv[3] || 'port';
 const TA = (process.argv[4] || '0.5,1.0,1.5,2.0,2.2,2.6,3.0').split(',').map(Number);
 const TO = (process.argv[5] || '0.3,0.8,1.5,2.3,2.9,3.2,3.6,4.5,5.2').split(',').map(Number);
-const BASE = 'http://127.0.0.1:8790/product/birthday-60-invitation-1-2026-12-02/';
+const BASE = 'http://127.0.0.1:8795/product/birthday-60-invitation-1-2026-12-02/';
 const DATA = { k: 'Please join us for a dinner celebrating', t: 'Margaret', y: '1967', d: '2027-03-14', tm: '19:00', p: 'The Oak Room, 12 Harbor Street, Boston',
   sc: '7:00 Cocktails · 7:30 Dinner · 9:00 Toasts', dc: 'Black tie optional', h: 'Anna & David', r: 'Anna', rd: '2027-03-01', c: '+1 555 014 2233' };
 (async () => {

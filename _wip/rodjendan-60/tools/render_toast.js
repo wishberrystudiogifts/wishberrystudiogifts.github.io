@@ -9,7 +9,7 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
-const BASE = 'http://127.0.0.1:8790/';
+const BASE = 'http://127.0.0.1:8795/';
 (async () => {
   const [url, out, w, h, secArg, extraCss] = process.argv.slice(2);
   const W = +w, H = +h, FPS = 30, SEC = +(secArg || 12.4), N = Math.round(FPS * SEC);
