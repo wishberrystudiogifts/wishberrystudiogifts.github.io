@@ -362,7 +362,10 @@ async function partB() {
     const denied = await connectShop(S);
     check('connect: owner taps "Deny" -> clear message, not connected', denied.status === 400 && /nije odobreno/.test(denied.text));
     F.deny = false;
+    F.meNoShop = true; // like live Etsy on 2 Dec 2026: /users/me without shop_id, /shops/<user id> -> 404
     const ok = await connectShop(S);
+    check('connect: shop found through the owner (/users/<id>/shops) when /users/me has no shop id', ok.status === 200 && n('owner') >= 1, ok.text.slice(0, 200));
+    F.meNoShop = false;
     const au = new URL(ok.authorizeUrl);
     check('connect: authorize request has code + PKCE S256 + state + scope transactions_r', au.searchParams.get('response_type') === 'code' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope') === 'transactions_r' && au.searchParams.get('state').length >= 16 && au.searchParams.get('code_challenge').length === 43);
     check('connect: callback address is <service>/etsy/callback', au.searchParams.get('redirect_uri') === S + '/etsy/callback');

@@ -172,12 +172,25 @@ export async function finishConnect(request, env) {
   const access = tok.json.access_token;
   const userId = /^\d+\./.test(access) ? access.split('.')[0] : null;
   let shopId = null;
+  let shopName0 = null;
+  const tried = [];
   try {
     const me = await apiGet(env, '/users/me', access);
+    tried.push('me ' + me.status);
     if (me.status === 200 && me.json && me.json.shop_id) shopId = String(me.json.shop_id);
-  } catch (e) {}
-  if (!shopId) shopId = userId; // Etsy: "This number is also a valid shop ID for the user's shop."
-  if (!shopId) return { error: 'shop_unknown' };
+  } catch (e) { tried.push('me net'); }
+  // 2 Dec 2026, first live connect: /shops/<user id> answered 404 - the user id is NOT the shop id for our shop.
+  // So ask Etsy for the shop OWNED by this user (getShopByOwnerUserId) before falling back to the user id.
+  if (!shopId && userId) {
+    try {
+      const own = await apiGet(env, '/users/' + userId + '/shops', access);
+      tried.push('owner ' + own.status);
+      const j = own.json && Array.isArray(own.json.results) ? own.json.results[0] : own.json;
+      if (own.status === 200 && j && j.shop_id) { shopId = String(j.shop_id); if (j.shop_name) shopName0 = String(j.shop_name); }
+    } catch (e) { tried.push('owner net'); }
+  }
+  if (!shopId) shopId = userId; // last resort (old Etsy note: the token's user id may also be the shop id)
+  if (!shopId) { await logEvent(env, 'etsy_connect_failed', 'shop unknown: ' + tried.join(', ')); return { error: 'shop_unknown' }; }
 
   let shopName = null;
   const wantId = cfg.etsy && cfg.etsy.shopId ? String(cfg.etsy.shopId) : null;
@@ -187,13 +200,17 @@ export async function finishConnect(request, env) {
       return { error: 'wrong_shop' };
     }
   } else {
-    let shop;
-    try { shop = await apiGet(env, '/shops/' + shopId, access); } catch (e) { return { error: 'shop_network' }; }
-    if (shop.status !== 200 || !shop.json || !shop.json.shop_name) {
-      await logEvent(env, 'etsy_connect_failed', 'shop lookup http ' + shop.status);
-      return { error: 'shop_lookup', detail: shop.status };
+    if (shopName0) {
+      shopName = shopName0;
+    } else {
+      let shop;
+      try { shop = await apiGet(env, '/shops/' + shopId, access); } catch (e) { return { error: 'shop_network' }; }
+      if (shop.status !== 200 || !shop.json || !shop.json.shop_name) {
+        await logEvent(env, 'etsy_connect_failed', 'shop lookup http ' + shop.status + ' (' + tried.join(', ') + ')');
+        return { error: 'shop_lookup', detail: shop.status };
+      }
+      shopName = String(shop.json.shop_name);
     }
-    shopName = String(shop.json.shop_name);
     const want = String((cfg.etsy && cfg.etsy.shopName) || '');
     if (!want || shopName.toLowerCase() !== want.toLowerCase()) {
       await logEvent(env, 'etsy_connect_refused', 'another shop tried to connect');
