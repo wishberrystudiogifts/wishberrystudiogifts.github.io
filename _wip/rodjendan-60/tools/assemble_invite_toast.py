@@ -32,13 +32,13 @@ HEAD = '''/* %(AGE)sth birthday invitation "The Toast" — guest view + shared c
   var CFG = window.CARD_CONFIG || {};
   var A = CFG.assetBase || 'assets/';
   var AGE = '%(AGE)s', WORD = '%(WORD)s';
-  var LIMITS = { k: 60, s: 30, t: 28, y: 4, h: 50, d: 10, tm: 5, p: 120, sc: 90, dc: 40, n: 80, r: 40, c: 60, rd: 10 };
+  var LIMITS = { k: 60, s: 30, t: 28, y: 4, h: 50, d: 10, tm: 5, p: 120, sc: 90, dc: 40, n: 80, r: 40, c: 60, rd: 10, ev: 22 };
   var DEF = { k: 'Please join us for a dinner celebrating', s: WORD + ' Years of', t: 'Margaret' };
   var DESIGNS = { a: { name: 'Ivory & Gold', paper: false } };
   var DEF_DESIGN = 'a';
 ''' % dict(AGE=AGE, WORD=WORD)
 between('/* New Year', '  function designOf(v)', HEAD)
-src = src.replace("    if (!/^\\d{2}:\\d{2}$/.test(o.tm)) o.tm = '';\n", "    if (!/^\\d{2}:\\d{2}$/.test(o.tm)) o.tm = '';\n    if (!/^\\d{4}$/.test(o.y)) o.y = '';\n")
+src = src.replace("    if (!/^\\d{2}:\\d{2}$/.test(o.tm)) o.tm = '';\n", "    if (!/^\\d{2}:\\d{2}$/.test(o.tm)) o.tm = '';\n    if (!/^\\d{4}$/.test(o.y)) o.y = '';\n    if (!/^[A-Za-z0-9_-]{22}$/.test(o.ev)) o.ev = ''; // guest list id (shared/rsvp.js)\n")
 src = src.replace("    if (!x.k) x.k = DEF.k;\n    if (!x.t) x.t = DEF.t;\n", "    if (!x.k) x.k = DEF.k;\n    if (!x.s) x.s = DEF.s;\n    if (!x.t) x.t = DEF.t;\n")
 src = src.replace("defaultDesign: DEF_DESIGN,", "defaultDesign: DEF_DESIGN, age: AGE,")
 
@@ -83,10 +83,10 @@ GEOM = '''  /* ---------- scene and envelope geometry ----------
   var LAYOUTS = {
     port: { W: 600, H: 1100, scene: SCENES.tall, sk: 0.5372, sx: -9.4, sy: 0,
       env: { e: 0.874, cx: 293.5, cy: 666, tilt: 45 }, drop: { y: -250, s: 1.42, rot: -7 },
-      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, glass: 150, stamp: 62 },
+      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, glass: 200, stamp: 64 },
     land: { W: 1200, H: 900, scene: SCENES.wide, sk: 0.6945, sx: 0, sy: 0,
-      env: { e: 1.02, cx: 596, cy: 612, tilt: 44 }, drop: { y: -280, s: 1.4, rot: 6 },
-      mid: { s: 0.72, cx: 600, cy: 560 }, fin: { s: 1.0, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, glass: 132, stamp: 72 }
+      env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
+      mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, glass: 210, stamp: 82 }
   };
   var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp'];
   var LATE = ['env-flapin.webp', 'glass.webp', 'foil.webp'];
@@ -156,8 +156,8 @@ GEOM = '''  /* ---------- scene and envelope geometry ----------
 
     sv('--tilt', L.env.tilt + 'deg'); sv('--persp', ENV.P + 'px'); sv('--c0', ENV.c0.toFixed(5)); sv('--out', '-' + ENV.out + 'px');
     sv('--dy', px(L.drop.y / e)); sv('--ds', L.drop.s); sv('--dr', L.drop.rot + 'deg');
-    sv('--camo', px(L.env.cx) + ' ' + px(L.env.cy));
     var sealC = out(ENV.seal[0], ENV.seal[1]);
+    sv('--camo', px(sealC[0]) + ' ' + px(sealC[1]));
 
     // ---- envelope: three sheets of the same place, so the invitation can leave the middle one and come to the lens:
     //      1 shadow on the napkin + inside back + open flap   2 invitation   3 FRONT POCKET, flap with sprigs and seal
@@ -198,12 +198,12 @@ GEOM = '''  /* ---------- scene and envelope geometry ----------
 
     el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient)
     // ---- the toast, BEHIND the invitation: the bowls of two glasses above its top edge, the stems hidden by it
-    var gw = L.glass, gh = gw * 2.7, ctop = L.mid.cy - 336 * L.mid.s, by = ctop - gh * 0.25;
+    var gw = L.glass, gh = gw * 464 / 300, ctop = L.mid.cy - 336 * L.mid.s, gy = ctop - gh * 0.66;
     [-1, 1].forEach(function (d) {
-      var g = el('div', 'gl ' + (d < 0 ? 'l' : 'r'), 'left:' + (L.mid.cx + d * gw * 0.413 - gw / 2) + 'px;top:' + (by - gh * 0.24) + 'px;width:' + gw + 'px;height:' + gh + 'px', cam);
+      var g = el('div', 'gl ' + (d < 0 ? 'l' : 'r'), 'left:' + (L.mid.cx + d * gw * 0.49 - gw / 2) + 'px;top:' + gy + 'px;width:' + gw + 'px;height:' + gh + 'px', cam);
       img(A + 'glass.webp', null, d > 0 ? 'transform:scaleX(-1)' : null, g);
     });
-    img(A + 'glint.webp', 'clink', 'left:' + (L.mid.cx - 70) + 'px;top:' + (by - gh * 0.03 - 70) + 'px', cam);
+    img(A + 'glint.webp', 'clink', 'left:' + (L.mid.cx - 70) + 'px;top:' + (gy + gh * 0.16 - 70) + 'px', cam);
 
     var hint = el('div', 'hint', 'top:' + L.hintY + 'px;font-size:' + L.hintSize + 'px;left:' + (L.env.cx - 300) + 'px;right:auto;width:600px', stageEl);
     var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -230,6 +230,15 @@ src = src.replace("encodeURIComponent(d.t + (d.h ? ' \\u2014 ' + d.h : '')) +", 
 src = src.replace("encodeURIComponent('RSVP: ' + d.t)", "encodeURIComponent('RSVP: ' + evTitle(d))")
 src = src.replace("download: 'new-years-eve-party.ics'", "download: 'birthday-dinner.ics'")
 src = src.replace("showChoice('Add the party to your calendar:', items);", "showChoice('Add the dinner to your calendar:', items);")
+# the guest list (shared/rsvp.js, 2 Dec 2026): taken from the LAB invitation, wording for a birthday dinner
+lab = open(os.path.join(SITE, 'product/lab-party-1-2026-11-24/invite.js'), encoding='utf-8').read()
+i = lab.index('  /* Guest list (shared/rsvp.js'); j = lab.index('  function calendar()', i); guest = lab[i:j]
+guest = guest.replace("wishLabel: 'A note for ' + (d.r || 'the host') + ' (optional)'", "wishLabel: 'A birthday wish for ' + d.t + ' (optional)'")
+guest = guest.replace("encodeURIComponent('RSVP: ' + d.t)", "encodeURIComponent('RSVP: ' + evTitle(d))")
+assert 'birthday wish' in guest
+i = src.index('  function rsvp(yes) {'); j = src.index('  function calendar()', i); src = src[:i] + guest + src[j:]
+src = src.replace("    if (kind) {\n      var r1 = el('div', 'crow', null, rows);", "    if (kind || (d.ev && window.WBRsvp)) {\n      var r1 = el('div', 'crow', null, rows);")
+assert 'd.ev && window.WBRsvp)) {' in src
 for bad in ('New Year', 'Cinzel', 'DISC', 'sparkl', 'fw-', 'Midnight'):
     assert bad not in src, bad
 os.makedirs(os.path.join(SITE, PROD), exist_ok=True)

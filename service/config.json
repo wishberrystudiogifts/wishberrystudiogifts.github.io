@@ -51,6 +51,12 @@
 
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",
   "products": {
+    "birthday-60-1": {
+      "_note": "60th birthday invitation 'The Toast' - first of the birthday series 40-70 (built 2 Dec 2026). Guest list on. Fill listingIds right after the listing is published.",
+      "name": "60th Birthday invitation - The Toast",
+      "rsvp": true,
+      "listingIds": []
+    },
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
