@@ -238,6 +238,9 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `GET /api/pubkey` | javni ključ |
 | `GET /api/status` | da li radi, da li je radnja povezana, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
 | `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola) |
+| `POST /api/event` `{hash, date?}` | spisak odgovora kupca: 200 `{event, key, partyAt, deleteAt}` · 404 · 409 `rsvp_off` · 410 `expired` · 400 `bad_date` · 429 (odeljak 15) |
+| `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed}` · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
+| `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
 
 API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UTC) servis čisti sopstvene tabele; to
 čišćenje **nikad ne zove Etsy**.
@@ -249,6 +252,9 @@ API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UT
   potvrdi porudžbinu, broj se čuva šifrovan, najduže 7 dana.
 - IP adresa se ne čuva: u brojaču pokušaja je kôd napravljen iz nje, briše se u roku od dva dana.
 - Po hešu: proizvod, nastanak, prvo i poslednje otvaranje, broj otvaranja i potpisa, rok. Zapis linka se nikad ne briše.
+- Spisak odgovora (od 2. dec 2026, odeljak 15): po gostu ime, dolazi/ne, koliko ih je, poruka (do 200 znakova) i
+  vreme. Bez IP adrese, bez product linka, bez broja porudžbine. Briše se 60 dana posle datuma proslave (bez datuma:
+  120 dana od nastanka spiska); posle tog roka spisak je zatvoren odmah, a dnevno čišćenje ga briše.
 - Nema administratorskog ključa: zapisi se gledaju u Cloudflare → D1 → product-link-db → Console (odeljak 10).
 - Poštena napomena: ključ za te kodove je u istoj bazi. Ko bi dobio celu bazu, mogao bi nagađanjem da vrati brojeve
   porudžbina. Zato u uslovima piše samo ono što je tačno („ne čuvamo broj kako je ukucan“), bez obećanja „nepovratno“.
@@ -360,3 +366,46 @@ uklonjen na Etsy-ju): otvoriti `/etsy/connect` i potvrditi. Dok se to ne uradi, 
 3. **Kad povezati Etsy** (koraci 6 i 7) — ocena je u izveštaju.
 4. **Mejl za podršku** na stranici uslova (traže ga uslovi API-ja).
 5. Kasnije, po želji: ključ za kodove premestiti iz baze u tajnu Worker-a (jača privatnost ako baza procuri).
+
+## 15. Spisak odgovora gostiju (RSVP) — od 2. dec 2026
+
+Odluka: Nikola, 1. dec 2026 u 17:08 (rođendanska serija 40–70, Osnova A). Kôd: `service/src/rsvp.js`,
+`shared/rsvp.js`, `shared/rsvp.css`, `shared/guests.html`. Prvi proizvod koji ga koristi: LAB (`lab-party-1`), radi provere.
+
+**Kako radi.**
+1. Kupac na svojoj stranici pravi pozivnicu. Pre potpisa stranica pita servis za **spisak** (`/api/event` sa hešom
+   product linka i datumom proslave). Servis ga daje samo za otvoren, važeći product link i samo za proizvod sa
+   `"rsvp": true` u `service/config.json`.
+2. Id spiska se **izvodi iz product linka** (HMAC sa HASH_KEY): jedna kupovina = jedan spisak; kupac ga uvek dobije
+   nazad, i kad promeni tekst pozivnice; iz id-a se ne vidi product link. Id ulazi u podatke pozivnice (`ev`) PRE
+   potpisa, pa ga gost ne može promeniti bez kvarenja potpisa.
+3. Ključ domaćina se izvodi iz id-a na isti način i **ne čuva se nigde**. Link domaćina:
+   `/shared/guests.html#e=<id>&k=<ključ>` — deo posle `#` ne ide na GitHub. Kupac ga vidi ispod linka pozivnice
+   („Your guest list“). Ko ima taj link, vidi spisak — to piše na stranici.
+4. Gost na pozivnici dodirne „I'll be there“ / „Can't make it“ → forma: ime, koliko vas je (1–10), poruka (neobavezno)
+   → `/api/rsvp/<id>`. Isti telefon menja svoj odgovor (lokalni id gosta), ne dodaje nov red.
+5. **Ako servis ne odgovori, spisak je pun ili obrisan:** gostu se nudi stara poruka (SMS/mejl domaćinu). Odgovor se
+   ne gubi.
+6. Domaćin vidi ukupno (koliko osoba dolazi, koliko ne može), listu sa porukama, „Refresh“, „Copy the list“ i
+   „Remove“ (dva dodira). Stranica se sama osvežava svakog minuta dok je otvorena.
+
+**Granice (config.json → `rsvp`):** 300 odgovora po spisku · 1–10 osoba · ime do 60, poruka do 200 znakova (čist
+tekst: kontrolni i nevidljivi znakovi se brišu; stranice ga uvek prikazuju kao tekst, nikad kao HTML) · kočnice po
+adresi i satu: 30 odgovora, 60 zahteva za spisak, 240 čitanja · čuvanje 60 dana posle proslave (`keepDaysAfterParty`
+— isti broj je u `shared/rsvp.js` kao `KEEP_DAYS`; `tools/check-consistency.mjs` ih poredi), 120 dana bez datuma.
+
+**Nov proizvod sa spiskom (korak uz odeljak 5):** `"rsvp": true` u `service/config.json`; stranice učitavaju
+`/shared/rsvp.css` i `/shared/rsvp.js`; stranica kupca pre `ProductLink.invitationLink` zove
+`WBRsvp.event({ date })` i stavlja `ev` u podatke; stranica gosta čuva `ev` u `clean()` (22 znaka) i na dugmad za
+odgovor zove `WBRsvp.form(...)` sa `fallback` = stara poruka. Uzor: LAB (`product/lab-party-1-2026-11-24/`).
+U START HERE i opisu listinga: „Guests reply right on the invitation; you see every reply on your private guest list.
+Replies are stored privately and deleted 60 days after the party.“
+
+**Testovi:** `test/rsvp.test.mjs` (58 provera servisa: pravljenje spiska, odgovori, granice, ključ domaćina,
+kočnice, šta se čuva, brisanje posle roka) · `test/rsvp-site.test.mjs` (19 provera na telefonu 390 px: kupac →
+dva gosta → domaćin → servis ugašen → stara poruka). Oba su u `test/run-all.mjs`.
+
+**Nije ispitano uživo:** Cloudflare D1 u oblaku (`RETURNING rowid`, `INSERT … SELECT … ON CONFLICT`) — lokalni
+wrangler koristi isti SQLite; prva provera posle puštanja: napraviti LAB pozivnicu probnim brojem i odgovoriti kao gost.
+Mejl domaćinu za svaki odgovor nije u prvoj verziji (traži poseban servis za mejl).
+

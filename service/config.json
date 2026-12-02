@@ -30,6 +30,19 @@
     "maxSignsPerVisitorHour": 40
   },
 
+  "_rsvp_note": "Guest list (RSVP), added 2 Dec 2026 for the birthday invitation series - decided by Nikola on 1 Dec 2026 at 17:08. Only products with \"rsvp\": true get one. maxRepliesPerEvent: how many guests one list holds. maxPartySize: the largest 'how many of you'. keepDaysAfterParty: guests' names and wishes are deleted this many days after the party date; keepDaysWithoutDate: when the buyer gave no date, this many days after the list was made. The max...PerVisitorHour numbers are brakes per internet address and clock hour (0 = no brake). The same keeping time is promised on the pages (shared/rsvp.js) and in the listing text.",
+  "rsvp": {
+    "maxRepliesPerEvent": 300,
+    "maxPartySize": 10,
+    "nameMaxChars": 60,
+    "wishMaxChars": 200,
+    "keepDaysAfterParty": 60,
+    "keepDaysWithoutDate": 120,
+    "maxRepliesPerVisitorHour": 30,
+    "maxEventCallsPerVisitorHour": 60,
+    "maxListReadsPerVisitorHour": 240
+  },
+
   "etsy": {
     "shopName": "WishberrystudioGifts",
     "scopes": "transactions_r",
@@ -41,6 +54,7 @@
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
+      "rsvp": true,
       "listingIds": []
     },
     "christmas-card-2": {

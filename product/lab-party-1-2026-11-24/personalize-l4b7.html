@@ -74,6 +74,7 @@ summary{cursor:pointer;color:#1F3326;font-size:16px;font-weight:600}
 .dz[aria-checked="true"]{border-color:#7A1F2B;background:#FFF6F1}
 .dz[aria-checked="true"]::after{content:"\2713";position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;background:#7A1F2B;color:#fff;font:700 17px/30px 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 @media (max-width:420px){.dz{font-size:13.5px;padding:4px 4px 7px}.designs{gap:8px}}
+.guestbox{border-top:2px solid #EADFCB;margin-top:14px;padding-top:12px}.guestbox .btn{margin:6px 6px 0 0}
 .linkerr{margin:12px 0 0;font-size:17px;font-weight:700;color:#9B1C1C}
 .keep{margin:10px 0 0;font-size:16px;color:#5B5248}
 </style>
@@ -84,6 +85,7 @@ summary{cursor:pointer;color:#1F3326;font-size:16px;font-weight:600}
 <script src="/shared/config.js?v=20261124"></script>
 <script src="/shared/keys.js?v=20261126"></script>
 <script src="/shared/product-link.js?v=20261124"></script>
+<script src="/shared/rsvp.js?v=20261202a"></script>
 <script>ProductLink.entry({ product: 'lab-party-1' });</script>
 </head>
 <body>
@@ -169,6 +171,12 @@ summary{cursor:pointer;color:#1F3326;font-size:16px;font-weight:600}
         <input id="link" readonly>
         <p class="help">Want to change something? Edit it above and tap &ldquo;Send my invitation&rdquo; again &mdash; you get a new link.</p>
         <p class="keep">Send this link to your guests &mdash; not the address of the page you are on. That one is your personal page.</p>
+        <div id="guestbox" class="guestbox" hidden>
+          <p class="ok">&#128203; Your guest list</p>
+          <p class="help" style="margin:-4px 0 10px">Guests reply on the invitation &mdash; name, how many, and a note. See every reply here. Keep this link to yourself.</p>
+          <a id="guestlink" class="btn app" target="_blank" rel="noopener">Open my guest list</a>
+          <button id="guestcopy" class="btn app" type="button">Copy guest list link</button>
+        </div>
       </div>
       <p id="linkerr" class="linkerr" role="alert" hidden></p>
       <div class="or" aria-hidden="true">or</div>
@@ -191,7 +199,7 @@ summary{cursor:pointer;color:#1F3326;font-size:16px;font-weight:600}
   <iframe id="full" title="Your invitation opening"></iframe>
   <button id="close" class="btn closebtn" type="button">&larr; Back to editing</button>
 </div>
-<script src="invite.js?v=20261124"></script>
+<script src="invite.js?v=20261202a"></script>
 <script>
 ProductLink.ready(function (session) {
   var C = window.InviteCodec, KEY = 'inviteDraft-lab-party-1';
@@ -215,7 +223,8 @@ ProductLink.ready(function (session) {
   });
   showDesign();
   function data() { var o = { v: design }; F.forEach(function (f) { o[f] = $(f).value; }); return C.clean(o); }
-  function packed() { var d = data(), o = { v: d.v || C.defaultDesign }; F.forEach(function (f) { if (d[f]) o[f] = d[f]; }); return C.encode(o); }
+  var guests = null; // the buyer's guest list (shared/rsvp.js): { event, key, hostUrl } once made
+  function packed() { var d = data(), o = { v: d.v || C.defaultDesign }; F.forEach(function (f) { if (d[f]) o[f] = d[f]; }); if (guests) o.ev = guests.event; return C.encode(o); }
   var tmr;
   function refresh() {
     clearTimeout(tmr);
@@ -248,7 +257,11 @@ ProductLink.ready(function (session) {
     var btn = $('send'), label = btn.innerHTML;
     sending = true; btn.disabled = true; btn.textContent = 'Making your link\u2026'; $('linkerr').hidden = true;
     // mode 'direct': the link is ready at once. mode 'hash': the service signs it (only while the product link is valid).
-    ProductLink.invitationLink(packed()).then(showLink, function (err) {
+    // the guest list first (its id goes into the signed data); without it the invitation still works, replies go as messages
+    (window.WBRsvp ? WBRsvp.event({ date: $('d').value }) : Promise.resolve(null)).then(function (ev) {
+      guests = ev || guests;
+      return ProductLink.invitationLink(packed());
+    }).then(showLink, function (err) {
       $('linkerr').textContent = ProductLink.linkErrorText(err); $('linkerr').hidden = false;
     }).then(function () { sending = false; btn.disabled = false; btn.innerHTML = label; });
   });
@@ -265,6 +278,8 @@ ProductLink.ready(function (session) {
     $('share').hidden = !canShare;   // phones: one button opens the phone's own list (WhatsApp, Messages, Mail, Messenger...)
     $('sms').hidden = !touch;         // text messages only exist on phones
     $('gmail').hidden = touch;        // computers: Gmail in the browser works without a mail program
+    $('guestbox').hidden = !guests;
+    if (guests) $('guestlink').href = guests.hostUrl;
     $('sendbox').hidden = false;
     $('sendbox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (canShare) openShare(link);
@@ -277,6 +292,11 @@ ProductLink.ready(function (session) {
     var l = $('link'), done = function () { $('copy').textContent = 'Copied ✓'; setTimeout(function () { $('copy').textContent = 'Copy link'; }, 2200); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l.value).then(done, fallback); else fallback();
     function fallback() { l.focus(); l.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+  });
+  $('guestcopy').addEventListener('click', function () {
+    var b = $('guestcopy'), url = guests && guests.hostUrl, done = function () { b.textContent = 'Copied \u2713'; setTimeout(function () { b.textContent = 'Copy guest list link'; }, 2200); };
+    if (!url) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () {}); else b.textContent = url;
   });
   Array.prototype.forEach.call(document.querySelectorAll('.pb'), function (b) {
     b.addEventListener('click', function () {

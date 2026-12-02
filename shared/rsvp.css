@@ -1,0 +1,56 @@
+/* Wishberry — GUEST LIST (RSVP) styles: the guest's reply form and the host's list (2 Dec 2026).
+   A product page dresses the form in its own look by setting these on any parent (or on .wbr-form):
+     --wbr-ink, --wbr-muted, --wbr-paper, --wbr-line, --wbr-accent, --wbr-accent-ink, --wbr-font, --wbr-title-font
+   Phone first; every text is at least 16px; buttons at least 48px high. */
+.wbr-form, .wbr-done {
+  --_ink: var(--wbr-ink, #2A2620); --_muted: var(--wbr-muted, #5B5248); --_paper: var(--wbr-paper, #FFFDF8);
+  --_line: var(--wbr-line, #CDBFA6); --_accent: var(--wbr-accent, #7A1F2B); --_accent-ink: var(--wbr-accent-ink, #fff);
+  box-sizing: border-box; width: 100%; max-width: 30em; margin: 0 auto; color: var(--_ink);
+  font: 17px/1.45 var(--wbr-font, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); text-align: left;
+}
+.wbr-form *, .wbr-done * { box-sizing: border-box; }
+.wbr-title { font: 600 24px/1.2 var(--wbr-title-font, 'Fraunces', Georgia, 'Times New Roman', serif); margin: 0 0 14px; text-align: center; color: var(--_ink); }
+.wbr-label { display: block; font-weight: 700; font-size: 16px; margin: 14px 0 6px; color: var(--_ink); }
+.wbr-label.wbr-inline { display: inline; margin: 0; }
+.wbr-input { width: 100%; font: inherit; font-size: 18px; color: var(--_ink); background: var(--_paper); border: 2px solid var(--_line); border-radius: 12px; padding: 12px 14px; min-height: 52px; outline: none; }
+.wbr-input:focus { border-color: var(--_accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--_accent) 18%, transparent); }
+.wbr-wish { resize: vertical; min-height: 84px; }
+.wbr-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 4px; }
+.wbr-pick { font-weight: 700; font-size: 17px; line-height: 1.2; font-family: inherit; min-height: 54px; border-radius: 12px; border: 2px solid var(--_line); background: var(--_paper); color: var(--_ink); cursor: pointer; padding: 10px 8px; }
+.wbr-pick[aria-pressed="true"] { border-color: var(--_accent); background: var(--_accent); color: var(--_accent-ink); }
+.wbr-count { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; flex-wrap: nowrap; }
+.wbr-count[hidden] { display: none; }
+.wbr-count .wbr-label { flex: 1 1 0; min-width: 0; }
+.wbr-step, .wbr-num { flex: none; }
+.wbr-step { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--_line); background: var(--_paper); color: var(--_ink); font-weight: 700; font-size: 24px; line-height: 1; font-family: inherit; cursor: pointer; }
+.wbr-step:disabled { opacity: .35; cursor: default; }
+.wbr-num { min-width: 2ch; text-align: center; font-weight: 700; font-size: 24px; line-height: 1; font-family: inherit; }
+.wbr-send { display: block; width: 100%; margin: 18px 0 8px; min-height: 58px; border: 0; border-radius: 14px; background: var(--_accent); color: var(--_accent-ink); font-weight: 700; font-size: 19px; line-height: 1.2; font-family: inherit; cursor: pointer; box-shadow: 0 8px 20px color-mix(in srgb, var(--_accent) 28%, transparent); }
+.wbr-send:disabled { opacity: .7; cursor: default; }
+.wbr-err { color: #9B1C1C; font-weight: 700; margin: 10px 0 0; }
+.wbr-small { font-size: 16px; color: var(--_muted); margin: 6px 0 0; }
+.wbr-right { text-align: right; min-height: 1.4em; }
+.wbr-privacy { text-align: center; }
+.wbr-done { text-align: center; padding: 6px 0; }
+.wbr-done .wbr-text { margin: 0 0 12px; font-size: 18px; }
+.wbr-link { background: none; border: 0; padding: 8px; color: var(--_accent); font-weight: 700; font-size: 17px; line-height: 1.2; font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* --- host page (/shared/guests.html), on top of shared/product-link.css --- */
+.wbr-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 8px; }
+.wbr-total { background: #fff; border: 2px solid #EADFCB; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; font-size: 16px; color: #5B5248; }
+.wbr-total-yes { border-color: #1F3326; }
+.wbr-big { font: 600 38px/1 'Fraunces', Georgia, serif; color: #1F3326; }
+.wbr-empty { background: #fff; border: 2px dashed #EADFCB; border-radius: 14px; padding: 18px; color: #5B5248; }
+.wbr-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.wbr-row { background: #fff; border: 2px solid #EADFCB; border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; }
+.wbr-row-yes { border-left-color: #2F6B45; }
+.wbr-row-no { border-left-color: #B9A88C; }
+.wbr-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.wbr-name { font-weight: 700; font-size: 18px; word-break: break-word; }
+.wbr-tag { flex: none; font-size: 16px; color: #2F6B45; font-weight: 700; }
+.wbr-row-no .wbr-tag { color: #7C6F5E; }
+.wbr-wishline { margin: 6px 0 0 !important; font-style: italic; color: #3D362E !important; word-break: break-word; }
+.wbr-row-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 16px; color: #7C6F5E; }
+.wbr-remove { background: none; border: 0; color: #7C6F5E; font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 0 8px 12px; min-height: 44px; }
+.wbr-remove.wbr-armed { color: #9B1C1C; font-weight: 700; }
+@media print { .wbr-remove, .wb-btns { display: none !important; } }

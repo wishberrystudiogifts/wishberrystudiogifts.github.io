@@ -9,6 +9,8 @@ const steps = [
   ['the Worker builds (dry run, nothing is deployed)', ['npx', 'wrangler', 'deploy', '--dry-run', '--outdir', '.wrangler/dry-run']],
   ['API tests', ['node', path.join(here, 'api.test.mjs')]],
   ['browser tests', ['node', path.join(here, 'site.test.mjs')]],
+  ['guest list (RSVP) API tests', ['node', path.join(here, 'rsvp.test.mjs')]],
+  ['guest list (RSVP) browser test on the LAB product', ['node', path.join(here, 'rsvp-site.test.mjs')]],
   ['worked example: a card turned into a new-standard product', ['node', path.join(here, 'card-recipe.test.mjs')]],
 ];
 let failed = 0;
