@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your guest list · Wishberry Studio Gifts</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!--
+  GUEST LIST for the host (added 2 Dec 2026).  Address: /shared/guests.html#e=<event id>&k=<host key>
+  The part after "#" never leaves the browser except in the request to our service. The buyer gets this link on
+  their personal page after making the invitation. All the logic is in /shared/rsvp.js. Guide: service/README.md §15.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/product-link.css?v=20261124">
+<link rel="stylesheet" href="/shared/rsvp.css?v=20261202a">
+<script src="/shared/config.js?v=20261202a"></script>
+<script src="/shared/product-link.js?v=20261124"></script>
+<script src="/shared/rsvp.js?v=20261202a"></script>
+</head>
+<body class="wb-page">
+<main class="wb-card" id="wbr-host"><p class="wb-loading">Opening your guest list…</p></main>
+<noscript><main class="wb-card"><h1>Please turn on JavaScript</h1><p>Your guest list needs JavaScript to open.</p></main></noscript>
+<script>
+  if (window.top !== window.self) { document.getElementById('wbr-host').textContent = 'Open this page in its own tab.'; }
+  else WBRsvp.hostPage();
+</script>
+</body>
+</html>

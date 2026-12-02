@@ -86,6 +86,22 @@ for (const [key, p] of Object.entries(site.products || {})) {
     if (sp.lab && p.mode === 'hash' && !/TEST COPY/.test(guest)) warn(`${where}: a lab product should mark its pages as a TEST COPY`);
   }
 }
+// Guest list (2 Dec 2026): the pages promise how long guests' replies are kept — it must be what the service does.
+{
+  const rsvpJs = fs.readFileSync(path.join(REPO, 'shared', 'rsvp.js'), 'utf8');
+  const m = /var KEEP_DAYS = (\d+);/.exec(rsvpJs);
+  const keep = svc.rsvp && svc.rsvp.keepDaysAfterParty !== undefined ? Number(svc.rsvp.keepDaysAfterParty) : 60;
+  if (!m) err('shared/rsvp.js: the line "var KEEP_DAYS = <days>;" is missing');
+  else if (Number(m[1]) !== keep) err(`guest list keeping time differs: shared/rsvp.js says ${m[1]} days, service/config.json says ${keep} — the pages would promise guests a wrong deletion date`);
+  for (const [key, sp] of Object.entries(svc.products || {})) {
+    if (key[0] === '_' || !sp || sp.rsvp !== true || !site.products[key]) continue;
+    const p = site.products[key], dir = path.join(REPO, p.folder || '');
+    if (!fs.existsSync(dir)) continue;
+    const all = fs.readdirSync(dir).filter((f) => /\.(js|html)$/.test(f)).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+    if (!all.includes('/shared/rsvp.js')) warn(`product "${key}": "rsvp": true in service/config.json, but its pages do not load /shared/rsvp.js yet`);
+  }
+}
+
 for (const key of Object.keys(svc.products || {})) {
   if (key[0] === '_') continue;
   if (!site.products[key]) warn(`service/config.json has product "${key}" that shared/config.js does not list`);

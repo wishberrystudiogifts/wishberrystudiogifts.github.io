@@ -5,6 +5,9 @@
 //   POST /api/sign          { hash, d }           -> signature for an invitation link; d = SHA-256 of its data (only while the product link is valid)
 //   GET  /api/pubkey                               -> public key(s) the site uses to check signatures
 //   GET  /api/status                               -> is the service up, is the shop connected (no secrets, no buyer data)
+//   POST /api/event         { hash, date? }        -> the buyer's guest list: event id + host key (src/rsvp.js)
+//   POST /api/rsvp/{event}  { g, name, yes, n, wish? } -> a guest's reply
+//   POST /api/guests        { event, key, remove? } -> the host's list with the totals
 //   GET  /etsy/connect, /etsy/callback             -> the shop owner connects the shop once (OAuth 2.0 + PKCE)
 //   once a day (cron)                              -> tidy-up of our own tables; it never calls Etsy
 //
@@ -14,6 +17,7 @@ import { settings, isAllowedOrigin, isMockMode, productKeys, productOf, limitsFo
 import { activate, openLink, signLink, recheckOrder } from './links.js';
 import { startConnect, finishConnect, etsyStatus } from './etsy.js';
 import { homePage, connectError, connectDone, ETSY_NOTICE } from './pages.js';
+import { makeEvent, saveReply, guestList, rsvpHousekeeping } from './rsvp.js';
 
 const MAX_BODY = 4 * 1024; // the largest honest request is about 100 characters
 
@@ -93,7 +97,13 @@ async function maybeTidy(env) {
   const last = Number(await kvGet(env, 'tidy_at')) || 0;
   if (now - last < 86400000) return;
   await kvPut(env, 'tidy_at', String(now));
+  await tidyAll(env);
+}
+
+/** Our own tables only: the product link tidy-up (src/db.js) and the guest lists that are past their keeping time. */
+async function tidyAll(env) {
   await housekeeping(env);
+  await env.DB.batch(rsvpHousekeeping(env, settings(env), Date.now()));
 }
 
 export default {
@@ -172,6 +182,31 @@ export default {
           return json(cfg, request, r.http, r.body);
         }
 
+        if (path === '/api/event' && method === 'POST') {
+          const body = await readBody(request);
+          if (body === 'too_large') return json(cfg, request, 413, { ok: false, error: 'too_large' });
+          if (!body) return json(cfg, request, 400, { ok: false, error: 'bad_request' });
+          const r = await makeEvent(env, { hash: body.hash, date: body.date, ip: clientIp(request, env) });
+          return json(cfg, request, r.http, r.body);
+        }
+
+        const rsvp = /^\/api\/rsvp\/([^/]+)$/.exec(path);
+        if (rsvp && method === 'POST') {
+          const body = await readBody(request);
+          if (body === 'too_large') return json(cfg, request, 413, { ok: false, error: 'too_large' });
+          if (!body) return json(cfg, request, 400, { ok: false, error: 'bad_request' });
+          const r = await saveReply(env, rsvp[1], { ...body, ip: clientIp(request, env) });
+          return json(cfg, request, r.http, r.body);
+        }
+
+        if (path === '/api/guests' && method === 'POST') {
+          const body = await readBody(request);
+          if (body === 'too_large') return json(cfg, request, 413, { ok: false, error: 'too_large' });
+          if (!body) return json(cfg, request, 400, { ok: false, error: 'bad_request' });
+          const r = await guestList(env, { event: body.event, key: body.key, remove: body.remove, ip: clientIp(request, env) });
+          return json(cfg, request, r.http, r.body);
+        }
+
         return json(cfg, request, 404, { ok: false, error: 'no_such_endpoint' });
       }
 
@@ -205,7 +240,7 @@ export default {
       try {
         await ensureSchema(env);
         await kvPut(env, 'tidy_at', String(Date.now()));
-        await housekeeping(env);
+        await tidyAll(env);
       } catch (e) {
         console.log('tidy failed', e && e.message);
       }

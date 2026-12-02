@@ -189,6 +189,20 @@
   // design is new - the base videos changed, so they have new names (the first three stay, unused).
   TEMPLATES['friendsmas-1'].bases = { a: 'friendsmas-1-a-v2-base.mp4', b: 'friendsmas-1-b-v2-base.mp4', c: 'friendsmas-1-c-v2-base.mp4' };
 
+  /* 60th birthday invitation "The Toast" (2 Dec 2026; first of the birthday series): the base video is the guest page itself,
+     rendered frame by frame (_wip/rodjendan-60/tools/render_toast.js, FILL=1.8) WITHOUT the details and without the buttons, one
+     design. The envelope drops onto the napkin and is sealed (wax and stamp, 3.0 s), the tap is at 3.067 s, the glasses touch
+     behind the card at about 6.2 s, the card reaches its reading size at 7.567 s and the details fade in right then (CSS ease,
+     0.8 s; the card does not move after that, so s0 = s1). Geometry measured on every frame (MEASURE): card 1036.802 x
+     1451.522 px at (21.604, 142.086). */
+  TEMPLATES['birthday-60-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'birthday-60-1-a-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300, bottom: 902, s0: 1.2, s1: 1.2, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

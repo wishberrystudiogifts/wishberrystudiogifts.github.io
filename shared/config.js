@@ -62,6 +62,13 @@ window.WB_CONFIG = {
       name: 'Friendsmas invitation',
       kind: 'invitation'
     },
+    'birthday-60-1': {
+      mode: 'hash',   // SWITCH of the 60th birthday invitation "The Toast" — this ONE line: 'hash' or 'direct'
+      folder: 'product/birthday-60-invitation-1-2026-12-02',
+      entry: 'personalize-r6xk.html',
+      name: '60th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

@@ -8,7 +8,7 @@
   'use strict';
   var CFG = window.CARD_CONFIG || {};
   var A = CFG.assetBase || 'assets/';
-  var LIMITS = { k: 40, t: 40, h: 50, d: 10, tm: 5, p: 120, n: 80, r: 40, c: 60, rd: 10 };
+  var LIMITS = { k: 40, t: 40, h: 50, d: 10, tm: 5, p: 120, n: 80, r: 40, c: 60, rd: 10, ev: 22 };
   var DEF = { k: 'You\u2019re invited to our', t: 'Christmas Party' };
   // three faces, the buyer picks one on the editor page (20 Nov 2026); the choice travels in the link as v
   var DESIGNS = { a: { name: 'Emerald & Gold', paper: false }, b: { name: 'Ivory & Holly', paper: true }, c: { name: 'Champagne Night', paper: false } };
@@ -38,6 +38,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.d)) o.d = '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.rd)) o.rd = '';
     if (!/^\d{2}:\d{2}$/.test(o.tm)) o.tm = '';
+    if (!/^[A-Za-z0-9_-]{22}$/.test(o.ev)) o.ev = ''; // guest list id (shared/rsvp.js, 2 Dec 2026)
     o.h = o.h.replace(/^hosted\s+by\s+/i, '');
     o.v = typeof d.v === 'string' && Object.prototype.hasOwnProperty.call(DESIGNS, d.v) ? d.v : '';
     return o;
@@ -422,7 +423,21 @@
     var x = el('button', 'cbtn ghost', null, row); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
     choiceEl.hidden = false;
   }
+  /* Guest list (shared/rsvp.js, 2 Dec 2026): with a list id in the invitation the reply is saved on the host's list;
+     if that cannot be done, the old message (text / e-mail) is offered instead, so a reply is never lost. */
   function rsvp(yes) {
+    var d = state.data;
+    if (d.ev && window.WBRsvp) {
+      choiceEl.innerHTML = ''; choiceEl.hidden = false;
+      var holder = el('div', 'rsvpform', null, choiceEl);
+      WBRsvp.form(holder, { event: d.ev, preset: yes, host: d.r || '', wishLabel: 'A note for ' + (d.r || 'the host') + ' (optional)',
+        fallback: function (a) { messageReply(a.yes); } });
+      var x = el('button', 'cbtn ghost', null, choiceEl); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
+      return;
+    }
+    messageReply(yes);
+  }
+  function messageReply(yes) {
     var d = state.data, kind = contactKind(d.c), msg = rsvpMessage(d, yes);
     var items = [];
     if (kind === 'phone') {
@@ -449,7 +464,7 @@
     choiceEl = el('div', 'choice', null, ctl); choiceEl.hidden = true;
     var rows = el('div', 'crows', null, ctl);
     var kind = contactKind(d.c);
-    if (kind) {
+    if (kind || (d.ev && window.WBRsvp)) {
       var r1 = el('div', 'crow', null, rows);
       var y = el('button', 'cbtn yes', null, r1); y.type = 'button'; y.textContent = '\u2713 I\u2019ll be there'; y.addEventListener('click', function () { rsvp(true); });
       var no = el('button', 'cbtn', null, r1); no.type = 'button'; no.textContent = 'Can\u2019t make it'; no.addEventListener('click', function () { rsvp(false); });

@@ -9,7 +9,7 @@ export function tables(env) {
   const raw = env.TABLE_PREFIX === undefined || env.TABLE_PREFIX === null ? '' : String(env.TABLE_PREFIX);
   if (raw !== '' && !/^[a-z][a-z0-9_]{0,15}$/.test(raw)) throw new Error('TABLE_PREFIX is not valid (lower-case letter, then up to 15 letters, digits or _)');
   const p = raw;
-  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log' };
+  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps' };
 }
 
 const schemaReady = new Map(); // table prefix -> Promise
@@ -50,6 +50,25 @@ export function ensureSchema(env) {
       `CREATE TABLE IF NOT EXISTS ${t.kv} (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated INTEGER NOT NULL)`,
       `CREATE TABLE IF NOT EXISTS ${t.attempts} (ip_key TEXT NOT NULL, win INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_key, win))`,
       `CREATE TABLE IF NOT EXISTS ${t.log} (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT)`,
+      // guest list (src/rsvp.js, 2 Dec 2026): one event per product link; guests' replies are deleted after the party
+      `CREATE TABLE IF NOT EXISTS ${t.events} (
+         event_id TEXT PRIMARY KEY,
+         product TEXT NOT NULL,
+         created INTEGER NOT NULL,
+         party_at INTEGER,
+         updated INTEGER NOT NULL
+       )`,
+      `CREATE TABLE IF NOT EXISTS ${t.rsvps} (
+         event_id TEXT NOT NULL,
+         guest_id TEXT NOT NULL,
+         name TEXT NOT NULL,
+         yes INTEGER NOT NULL,
+         n INTEGER NOT NULL DEFAULT 0,
+         wish TEXT,
+         created INTEGER NOT NULL,
+         updated INTEGER NOT NULL,
+         PRIMARY KEY (event_id, guest_id)
+       )`,
     ].map((sql) => env.DB.prepare(sql.replace(/\s+/g, ' ')));
     const p = env.DB.batch(stmts).catch((e) => { schemaReady.delete(t.prefix); throw e; });
     schemaReady.set(t.prefix, p);
