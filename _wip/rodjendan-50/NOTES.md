@@ -1,13 +1,13 @@
 # 50th „Fifty & Fabulous" — radne beleške i BRIF ZA UMETNOST (Fable, sub 5. dec posle 19:00)
 
 Počelo: čet 3. dec 2026 u 13:28 (Opus 5.5, razgovor „Priprema 50th bez umetnosti"). Cilj: Fable u subotu radi SAMO umetnost.
-Pravac odobrio Nikola 3. dec u 13:31 („Da, prihvatam" — blush somot, šampanjac, disko-kugla, „Fifty & Fabulous"; wow = „Oba, kratko": čep pukne, pa disko-svetla).
+Pravac odobrio Nikola 3. dec u 13:31 („Da, prihvatam" — blush somot, šampanjac, disko-kugla, „Fifty & Fabulous"; wow = „Oba, kratko": čep pukne, pa disko-svetla). Čaše: visoke flaute (Nikola, 14:20).
 Isti tekst je dokument projekta „DORADA 50th Fifty and Fabulous - stanje rada" (kopija ovog fajla; grana je izvor). Koncept serije (potpis), eRank i konkurencija: „DORADA Rodjendanska pozivnica - stanje rada" §1–§3, §6.9 i §6.14.
 
 ## Za Nikolu (čeka reč)
-1. **60th preview.jpg na `main`** — objavljenom 60th nedostaje slika za pregled linka (kad kupac pošalje link u WhatsApp/iMessage, kartica je prazna). Popravka je gotova na grani (jedan fajl + nova provera); puštanje = „da" + 3 minuta.
-2. **Kupe-čaše ili flaute** — NYE već ima kupe i kantu sa šampanjcem; predlog za 50th: roze šampanjac i visoke flaute, da se sličice ne mešaju.
-3. Subota posle 19:00: računar uključen (ComfyUI) za umetnost 50th — upisati u kalendar.
+1. ~~60th preview.jpg na `main`~~ — Nikola 3. dec u 14:20: „da“ → pušteno na `main` (b6dc3ed), provera uživo u nastavku dnevnika.
+2. ~~Kupe-čaše ili flaute~~ — **ODLUKA Nikola 3. dec u 14:20: FLAUTE** (roze šampanjac u visokim flautama; kupe i kanta su NYE).
+3. ~~Subota posle 19:00: kalendar~~ — upisano (sub 5. dec 19:10–22:30, podsetnik dan ranije i 30 min pre).
 
 ## Kako nastaviti u novom razgovoru (Fable 5.2, subota posle 19:00)
 1. Pročitati PRAVILA 0, STANJE, ovaj fajl (i DORADA Rodjendanska §6, §7 po potrebi), PIPELINE §12 (Zauzeti koncepti, Registar fontova, Registar koverti) na kanvasu.
@@ -42,7 +42,7 @@ Boje u invite.css (`.cbtn`, `.hint`, lice `.itop .scr .title …`, `#stage` poza
 
 ## Šta Fable pravi (redom; procena ≤ 5 % Fable dela + Opus za mehaničko)
 1. ComfyUI: scena uspravna 1152×2048 + široka 1728×1296 (prompt kao 60th `scena-u`, ugao ~45°, prazno mesto na somotu u donjoj polovini); čep šampanjca; pečatnik; (po potrebi) božur/detalj ispod pečata.
-   - PAZI (Zauzeti koncepti): NYE „Ponoć" već ima kupe-čaše, kantu sa šampanjcem i zlatne konfete na crnom mermeru. 50th mora da se čita drugačije: **blush somot (ne mermer), božuri, disko-kugla, roze šampanjac**; bez konfeta i varnica. Predlog: visoke flaute ILI roze šampanjac u kupama — da se ne ponovi NYE sličica.
+   - PAZI (Zauzeti koncepti): NYE „Ponoć" već ima kupe-čaše, kantu sa šampanjcem i zlatne konfete na crnom mermeru. 50th mora da se čita drugačije: **blush somot (ne mermer), božuri, disko-kugla, roze šampanjac u VISOKIM FLAUTAMA (odluka Nikole 3. dec 14:20)**; bez kupa, kante sa ledom, konfeta i varnica. Flaša može da stoji uspravno na stolu (bez kante) — čep iz finala „izleti" iz nje van kadra.
 2. Koverta + pečat (`from60/build_envelope_toast.py`, parametri boje/postave/motiva) → `assets/env-*`.
 3. Lice (`from60/build_face_toast.py` kao polazište) → face-bg, face-foil, face-sample, face-writein (verzija za upisivanje: štampani naslov, 50, „Fifty & Fabulous"; linije za ime, datum, vreme, mesto, RSVP).
 4. `from60/build_assets_toast.py` (prepraviti: GLASS → CORK; boja kapi) → assets; fontovi; boje CSS.
