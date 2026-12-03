@@ -29,10 +29,10 @@ VIDEO LISTINGA: listing-video.mp4 (~12 s, bez zvuka) · SLIKE: etsy-listing-1 �
 OGLAS: Greater visibility, grupa „celogodišnji" (kao 60th)
 POSLE OBJAVE: Etsy listing ID → service/config.json → "birthday-50-1".listingIds
 
-OPIS (5274 znakova, SHA-256 6e0ad2243bceeeda3b78bdd3fff5c7ba3170fe5eec8830764f404ac2adc609ab):
+OPIS (5287 znakova, SHA-256 042fca7853aedfe5e7523aadc5ef883ab50e6c2742982cfa50c6d29cdab85b79):
 Glamorous 50th birthday invitation with a built-in guest list — add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
 
-It does not arrive like an ordinary invitation. Your guests see a cocktail party about to begin — blush velvet, champagne on ice, peonies and a little disco ball. A champagne-coloured envelope drops onto the table, a drop of rose-gold wax falls on the flap and a stamp presses a 50 into it, right in front of them. They tap the envelope: the flap lifts with its seal, the invitation slides out and turns upright — then a champagne cork pops, the disco lights sweep across the table and one of them catches the gold 50. Your details appear, with large, clear buttons to reply, add the date to their calendar and get directions.
+It does not arrive like an ordinary invitation. Your guests see a cocktail party about to begin — blush velvet, pink champagne in tall flutes, peonies and a little disco ball. A champagne-coloured envelope drops onto the table, a drop of rose-gold wax falls on the flap and a stamp presses a 50 into it, right in front of them. They tap the envelope: the flap lifts with its seal, the invitation slides out and turns upright — then a champagne cork pops, the disco lights sweep across the table and one of them catches the gold 50. Your details appear, with large, clear buttons to reply, add the date to their calendar and get directions.
 
 Easy for guests of every age: big text, big buttons, nothing to install.
 
