@@ -69,6 +69,13 @@ window.WB_CONFIG = {
       name: '60th Birthday invitation',
       kind: 'invitation'
     },
+    'birthday-50-1': {
+      mode: 'hash',   // SWITCH of the 50th birthday invitation "Fifty & Fabulous" — this ONE line: 'hash' or 'direct'
+      folder: 'product/birthday-50-invitation-1-2026-12-03',
+      entry: 'personalize-f5zq.html',
+      name: '50th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

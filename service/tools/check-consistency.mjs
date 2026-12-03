@@ -68,6 +68,24 @@ for (const [key, p] of Object.entries(site.products || {})) {
   const engine = fs.readdirSync(dir).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   if (!/ProductLink\.guard\(/.test(engine + guest)) err(`${where}: the recipient page must start through ProductLink.guard(boot) (see the end of invite.js in the LAB product)`);
   if (/window\.ProductLink\s*\?\s*window\.ProductLink\.guard\(\s*boot\s*\)\s*:\s*boot\b/.test(engine + guest)) err(`${where}: the recipient page falls back to boot() when the shared code is missing — it must stay closed instead (see the end of invite.js in the LAB product)`);
+  // link preview picture (3 Dec 2026: the 60th went live without one - WhatsApp / iMessage showed an empty preview):
+  // every guest page names assets/preview.jpg as og:image, and the picture must exist as a JPEG of 1200 x 630
+  const og = /<meta property="og:image" content="([^"]+)"/.exec(guest);
+  if (!og) err(`${where}: index.html has no og:image (the picture shown when the link is sent in a chat)`);
+  else if (!og[1].endsWith('/' + p.folder + '/assets/preview.jpg')) err(`${where}: og:image must be https://…/${p.folder}/assets/preview.jpg, got "${og[1]}"`);
+  const pv = path.join(dir, 'assets', 'preview.jpg');
+  if (!fs.existsSync(pv)) err(`${where}: missing ${p.folder}/assets/preview.jpg — the link preview in WhatsApp / iMessage would be empty`);
+  else {
+    const b = fs.readFileSync(pv);
+    let w = 0, h = 0;
+    for (let i = 2; i + 9 < b.length;) {            // JPEG: find the SOF marker and read width x height
+      if (b[i] !== 0xff) break;
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { h = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); break; }
+      i += 2 + len;
+    }
+    if (b[0] !== 0xff || b[1] !== 0xd8 || w !== 1200 || h !== 630) err(`${where}: assets/preview.jpg must be a JPEG of 1200 x 630 (got ${w} x ${h})`);
+  }
   if (p.mode === 'hash' && /\bfunction\s+inviteUrl\b|\bfunction\s+cardUrl\b/.test(entry)) warn(`${where}: ${p.entry} still has its own link-building function — make sure every link the buyer gets comes from ProductLink.invitationLink`);
 
   const sp = svc.products && svc.products[key];
