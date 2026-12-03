@@ -2,10 +2,15 @@
 
 Počelo: čet 3. dec 2026 u 13:28 (Opus 5.5, razgovor „Priprema 50th bez umetnosti"). Cilj: Fable u subotu radi SAMO umetnost.
 Pravac odobrio Nikola 3. dec u 13:31 („Da, prihvatam" — blush somot, šampanjac, disko-kugla, „Fifty & Fabulous"; wow = „Oba, kratko": čep pukne, pa disko-svetla).
-Dokument projekta: „DORADA Rodjendanska pozivnica - stanje rada", §8. Koncept serije (potpis): §6.9 i §6.14.
+Isti tekst je dokument projekta „DORADA 50th Fifty and Fabulous - stanje rada" (kopija ovog fajla; grana je izvor). Koncept serije (potpis), eRank i konkurencija: „DORADA Rodjendanska pozivnica - stanje rada" §1–§3, §6.9 i §6.14.
+
+## Za Nikolu (čeka reč)
+1. **60th preview.jpg na `main`** — objavljenom 60th nedostaje slika za pregled linka (kad kupac pošalje link u WhatsApp/iMessage, kartica je prazna). Popravka je gotova na grani (jedan fajl + nova provera); puštanje = „da" + 3 minuta.
+2. **Kupe-čaše ili flaute** — NYE već ima kupe i kantu sa šampanjcem; predlog za 50th: roze šampanjac i visoke flaute, da se sličice ne mešaju.
+3. Subota posle 19:00: računar uključen (ComfyUI) za umetnost 50th — upisati u kalendar.
 
 ## Kako nastaviti u novom razgovoru (Fable 5.2, subota posle 19:00)
-1. Pročitati PRAVILA 0, STANJE, DORADA §8 (i §6, §7 po potrebi), PIPELINE §12 (Zauzeti koncepti, Registar fontova, Registar koverti) na kanvasu.
+1. Pročitati PRAVILA 0, STANJE, ovaj fajl (i DORADA Rodjendanska §6, §7 po potrebi), PIPELINE §12 (Zauzeti koncepti, Registar fontova, Registar koverti) na kanvasu.
 2. `add_repo` wishberrystudiogifts/wishberrystudiogifts.github.io (push) → `git clone --depth 1 --branch rodjendan-50-wip`.
 3. Računar uključen (ComfyUI) — Nikola napiše „Dodaj folder i dodaj repozitorijum" i „možeš koristiti comfy".
 4. Ovaj fajl → „Šta Fable pravi" redom; posle svake celine commit + push grane (PRAVILA 0 §9).
@@ -49,4 +54,4 @@ Boje u invite.css (`.cbtn`, `.hint`, lice `.itop .scr .title …`, `#stage` poza
 - 13:28 — početak; PRAVILA 0, STANJE, DORADA, STALNE BELEŠKE pročitani.
 - 13:30 — eRank 5/5 (dnevna kvota potrošena na 50th): 50th birthday invite 103 (konk. 16.697) · 50th birthday party 105 (58.956) · 50 and fabulous 34 (8.765) · 50th birthday party invitation < 20 · milestone birthday invitation < 20. (1. dec: 50th birthday invitation 798 / 20.306.)
 - 13:31 — Nikola: wow „Oba, kratko", pravac „Da, prihvatam".
-- 13:33–13:50 — stranica gosta i kupca, finale u kodu, zamene, registracija, preview provera; testovi 313/313.
+- 13:33–13:48 — stranica gosta i kupca, finale u kodu, zamene, registracija, preview provera; testovi 313/313; grana `rodjendan-50-wip` 1f347c0; Dnevnik (unosi 3. dec 03:46–03:48 i 13:28–13:48), STANJE, dokument projekta.
