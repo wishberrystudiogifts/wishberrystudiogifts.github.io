@@ -1,6 +1,6 @@
 /* 50th birthday invitation "Fifty & Fabulous" (3 Dec 2026) - guest page. Second of the birthday series (from the 60th).
-   Lettering: STILL the 60th's (Gloock, Monsieur La Doulaise, Forum - SIL OFL, in fonts/) until the art pass chooses this
-   number's own fonts (PIPELINE §12, Registar fontova) - then only the @font-face lines and the face rules change.
+   Lettering (50th, 5 Dec): Bodoni Moda 600, Parisienne, Tenor Sans - SIL OFL, in fonts/ (outside the font register,
+   PIPELINE §12). The rose-gold 50 itself (Bodoni Moda 700) and its sunburst are in the picture front-a.jpg.
    Motion: transform and opacity only (and one z-index step when the invitation leaves the envelope).
    Every glow is a small picture or a small element: no gradient larger than the screen is used inside the camera.
    States on #stage: arrive -> landed -> open -> done; still / instant = reduced motion.

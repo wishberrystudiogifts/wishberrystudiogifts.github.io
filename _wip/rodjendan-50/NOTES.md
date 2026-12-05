@@ -56,3 +56,53 @@ Boje u invite.css (`.cbtn`, `.hint`, lice `.itop .scr .title …`, `#stage` poza
 - 13:31 — Nikola: wow „Oba, kratko", pravac „Da, prihvatam".
 - 13:33–13:48 — stranica gosta i kupca, finale u kodu, zamene, registracija, preview provera; testovi 313/313; grana `rodjendan-50-wip` 1f347c0; Dnevnik (unosi 3. dec 03:46–03:48 i 13:28–13:48), STANJE, dokument projekta.
 - 14:20 — Nikola: „da“ (60th preview na `main`) i „flaute“. 14:2x — `main` b6dc3ed (preview.jpg 60th + provera u check-consistency); Pages build uspeo; uživo 200, 1200×630, SHA isti. Opis listinga: „champagne on ice“ → „pink champagne in tall flutes“.
+
+## UMETNOST — URAĐENO sub 5. dec 2026, 19:11–19:50 (Fable 5.2, razgovor „Šta imamo od rada za Fable“)
+**Stanje: umetnost je u `product/birthday-50-invitation-1-2026-12-03/assets/` i na stranici; testovi 313/313 (143 + 82 + 58 + 19 + 11), `check-consistency` u redu. `main` i živi sajt NISU dirani. Ostaje korak 6 i 7 (videi, slike listinga, START-HERE, paket, tekst listinga po eRank-u, sveže oko, objava).**
+
+### Šta je izabrano (i zašto)
+- **Fontovi (SIL OFL, van Registra):** Bodoni Moda (broj 700 u slici; ime 600 na stranici) · Parisienne (rukopisna linija, napomena, „You’re invited“ na koverti) · Tenor Sans (verzal, dugmad). TTF za alate: `tools/fonts-ttf/` (iz npm @fontsource, woff2 → ttf; treba `pip install brotli`). Na stranici: `fonts/` (latin + latin-ext), @font-face i FACE_FONTS zamenjeni.
+- **Paleta:** tamna ruža #6B2A44 / #5E2340 / #74304E (tekst), roze-zlatna #B9776A (ukras), pozadina #0f0a0c, dugme „I’ll be there“ #F9EBE4.
+- **Scena (ComfyUI, `output\rodjendan50-5dec\`):** uspravna `scena3-u_00001_` (natpis na etiketi flaše uklonjen — `tools/fix_label.py`), široka `scena3-s_00001_`. Blush somot preko cele slike, dve visoke flaute roze šampanjca, flaša uspravno, božuri u zlatnoj vazi, disko-kugla, roze pero, tačke svetla od kugle. Kopije: `src/`.
+  - **Pouka za promptove (upisati u PIPELINE):** „velvet tablecloth“ + „table“ + „party“ daje ceo sto sa stolnjakom koji visi i balone (1. i 2. tura — neupotrebljivo: donja polovina je zavesa). Radi: BEZ reči table/tablecloth/party — „The entire image, from the bottom edge to the top edge…, is one continuous flat surface of … velvet … runs out of the frame on all four sides“ + „Close-up still life photograph“. Pun tekst promptova: dole.
+- **Koverta (`tools/build_envelope_50.py`):** biserni šampanjac papir (bez „laid“ linija — to je 60th), postava blush sa zlatnim art-deko lepezama (izračunato), roze-zlatni vosak, **50 u vencu kratkih zraka** (Bodoni Moda 700), ispod pečata **roze pero sa stola** (`env-sprig.webp`; `SPRIG=out/layers/pero.png`, FLEN 165, FDEG 47).
+- **Lice (`tools/build_face_50.py`):** topao beli pamučni karton, roze-zlatna folija: **50 ispred sunca koje izlazi** (art-deko zraci sa linije horizonta; „EST.“ ispod), dvostruki okvir sa stepenastim uglovima (okvir ≥ 0,3 in od ivice — Samokontrola 6). Zone teksta iste kao 60th → geometrija stranice i videa ista. `out/face/` (face-bg, face-foil, face-sample, face-writein).
+- **Rekviziti:** čep `cep_00001_` (isecanje `cut_props_50.py white` sa `CUT_SMOOTH=0.035` — skida senku; zatim čišćenje sivog ostatka), pečatnik `pecatnik_00001_` (roze mermer + roze-zlatna glava), pero `pero_00002_` (crna pozadina → `cut_props_50.py feather` → `upright_feather.py`). Isečeno: `out/layers/`.
+- **Disko-tačke:** `spot.webp` mekši, a u `invite.js` veće i slabije (z 56–104, providnost 0,28–0,52) — da se čitaju kao svetlo, ne kao konfete/sneg (Zauzeto).
+
+### Kako ponoviti (redom)
+```
+T=_wip/rodjendan-50/tools; F=$T/fonts-ttf; U=<folder sa slikama iz ComfyUI>
+python3 $T/cut_props_50.py white $U/pecatnik_00001_.png stamp.png
+CUT_SMOOTH=0.035 python3 $T/cut_props_50.py white $U/cep_00001_.png cork.png      # + čišćenje (vidi dnevnik 19:28)
+python3 $T/cut_props_50.py feather $U/pero_00002_.png pero-raw.png && python3 $T/upright_feather.py pero-raw.png pero.png
+SPRIG=pero.png python3 $T/build_envelope_50.py ENV $F
+python3 $T/build_face_50.py FACE $F
+python3 $T/fix_label.py $U/scena3-u_00001_.png scena-u.png 657 484 752 562 748 506 764 536
+python3 $T/build_assets_50.py ENV FACE scena-u.png $U/scena3-s_00001_.png stamp.png cork.png product/birthday-50-invitation-1-2026-12-03/assets
+bash $T/serve_series.sh && NODE_PATH=/opt/npm-tools/node_modules node $T/frames_series.js birthday-50-invitation-1-2026-12-03 OUT port
+NODE_PATH=/opt/npm-tools/node_modules node $T/preview_jpg.js birthday-50-invitation-1-2026-12-03 product/.../assets/preview.jpg
+```
+(Gotovi isečci su već u `out/layers/` — koraci isecanja se mogu preskočiti.)
+
+### Promptovi (ComfyUI, Z-Image-Turbo, 8 koraka) — 3. tura, ona koja radi
+- **scena3-u (1152×2048):** Close-up still life photograph, the camera looks steeply down at about sixty degrees. The entire image, from the bottom edge to the top edge and from the left edge to the right edge, is one continuous flat surface of smooth dense dusty blush pink velvet, even and matte like the lining of a jewelry box. The velvet surface is the only ground in the picture and it runs out of the frame on all four sides. The lower two thirds of the image show only this smooth empty velvet in sharp focus, with three small soft round spots of warm light lying on it. In the top quarter of the image, standing on the velvet: two tall slender crystal champagne flutes filled with sparkling pink rose champagne with fine rising bubbles, one dark glass bottle of rose champagne with rose gold foil around the neck, a low lush arrangement of blush and pale pink peonies in a small gold vase, one soft blush pink feather lying on the velvet, and one small silver mirror disco ball resting on the velvet, catching the light. Dim evening light, warm lamplight from the upper left, the far velvet at the very top of the image falls into soft warm shadow with a few out-of-focus golden lights. Shallow depth of field. Glamorous, feminine, luxurious, moody, photorealistic editorial magazine photograph, 50mm lens, vertical composition. The picture shows only the flat velvet surface, the two flutes, the bottle, the peonies, the feather and the mirror ball.
+- **scena3-s (1728×1296):** isto, sa „The center and the whole lower half of the image show only this smooth empty velvet…“, „In the upper left corner … bottle … two flutes“, „In the upper right corner: … peonies … feather … disco ball“, „wide horizontal composition“.
+- **cep (1024²):** Studio product photograph of one single natural champagne cork, the classic mushroom shape with a wide rounded top and a narrower base, light tan cork with fine natural texture, lying on its side at a slight diagonal, seen from a slightly high angle … Pure white seamless background … The picture shows only the cork. (Od tri, dva imaju slova na dnu — birati onaj bez.)
+- **pecatnik (1024²):** Studio product photograph of one single luxurious wax seal stamp tool: a turned handle of polished deep rose pink marble with fine white veins and a polished round rose gold metal head, standing perfectly upright with the rose gold head down … high angle of about sixty degrees … Pure white seamless background …
+- **pero (1024²):** Studio product photograph of one single small soft blush pink ostrich feather with a fine curved quill and long fluffy wispy barbs, lying flat, photographed from directly above … Pure black seamless background … (Crna pozadina: providnost pramenova iz svetline.)
+
+### ComfyUI 5. dec (brzina)
+1024² = 15 s · 1152×2048 = 54 s · 1728×1296 = 48 s. Promena prompta: 26 s (scena → čep), ~100 s (čep → pečatnik, pečatnik → pero), ~250 s (pero → scena) — i dalje se oba modela učitavaju cela pri promeni; ništa nije menjano. Comfy Desktop je pri otvaranju pisao „Downloading update…“. Brisanje reda: crveno dugme pored „queued“. Nikola je za to vreme radio u Excel-u — pre klikova pozvati `computer_open_application` (prozor mora biti napred) i odmah otpustiti ekran.
+
+### Samokontrola (PIPELINE §12) — 5. dec
+1 ✓ (ništa „isto kao prethodni“: papir, postava, vosak, motiv pečata, pečatnik, detalj pod pečatom, lice, fontovi, finale — svoje; zajedničko je samo potpis serije) · 2 ✓ fontovi van Registra, latin-ext učitan · 3 ✓ poređeno sa 60th (lovor/bordo/slonovača ↔ zraci/roze-zlato/šampanjac) · 4 ✓ pero i zraci (pečat ↔ lice) · 6 ✓ 50 čitljiv na 190 px; okvir 92 px = 0,31 in · 9 ✓ koverta pogledana 1:1; dolazak = potpis serije · 10 ✓ (kod serije nepromenjeno) · Zauzeto ✓ bez kupa, kante, konfeta, varnica; NYE je crni mermer.
+**Šta bi Nikola prvo zamerio (moja ocena):** (a) somot je „lomljeni“ (crushed) — model ga tako crta i kad se traži mat; čita se kao somot i fotografija je uverljiva, ali nije gladak pliš iz brifa; (b) broj 50 na pečatu je na telefonu sitan dok kamera ne priđe (isto kao 60th); (c) disko-tačke su meke kockice svetla — u pokretu proveriti na videu da ne liče na sneg.
+
+### Ostaje (novi razgovor, Opus 5.5 — mehaničko; reč „50th završetak“)
+1. Osnovni video `video/birthday-50-1-a-base.mp4` (`render_series.js`, FILL 1.8, bframes=0, MEASURE) + provera šablona; fajl 05; listing video — videi JEDNOM, kadar po kadar.
+2. `make_listing_50.py`, `make_start_here.py`, `listing_shots_50.js`: boje i fontovi su još 60th → zameniti (Bodoni Moda / Parisienne / Tenor Sans iz `tools/fonts-ttf/`, paleta gore); 10 slika (prva BEZ teksta: scena + telefon sa otvorenom pozivnicom + koverta sa pečatom 50 i perom; 50 čitljiv na 190 px).
+3. START-HERE (01), paket 02–04 (`face-writein` je gotov u `out/face/`), `make_package_series.py`.
+4. `out/listing-tekst.txt`: uporediti 13 tagova sa eRank-om od 4. dec (STANJE); rečenice o sceni i licu uskladiti (blush velvet, pink champagne in tall flutes, peonies, disco ball, feather; rose-gold foil 50 with art-deco sunburst).
+5. Sveže oko (6–8 kadrova, najviše dvaput). Računar: folder `10-Pozivnica-50-rodjendan` (`3-izvor` popunjen 5. dec).
+6. Objava: `main` uz Nikolino „da“ → provera uživo → Nikola klikće Etsy → listing ID u `service/config.json` → Registri u PIPELINE §12 (fontovi, koverte, zauzeti koncepti), Galerija, PROIZVODI, STANJE, Dnevnik.
