@@ -129,7 +129,7 @@ NODE_PATH=/opt/npm-tools/node_modules node $T/preview_jpg.js birthday-50-invitat
 
 ### Ostaje — objava (ned 6. dec, nov razgovor, Opus 5.5, reč „50th objava")
 1. Nikolino „da" → grana na `main` (bez `_wip/`; kao 60th) → Pages build → provera uživo (stranica gosta, kupca, preview.jpg 200 1200×630, osnovni video).
-2. (Opciono pre objave) eRank: devet neproverenih tagova u jednoj grupnoj pretrazi (prijava na eRank 5. dec istekla — „sign-in from another computer"; prijavljuje se Nikola).
+2. ~~eRank za devet tagova~~ — URAĐENO 5. dec u 21:35 (Nikola se prijavio; od sada Claude sam klikne na jedini prijavljeni Google nalog): četiri < 20 zamenjena (birthday invite 1.620, digital invite 248, party invitation 258, invite template 175) — svih 13 tagova provereno, `out/listing-tekst.txt`.
 3. Veština etsy-objava: Nikolin blok (slike iz `1-listing`, video, 5 fajlova iz `novi-recept`) → provera → Publish → listing ID u `service/config.json` → `birthday-50-1`.listingIds (do tada test javlja napomenu) → `main`.
 4. Oglas: Greater visibility (ulazi u postojeću kampanju; kampanja se ne menja do ~29. dec).
 5. Registri u PIPELINE §12 (fontovi Bodoni Moda / Parisienne / Tenor Sans; koverta biserni šampanjac + roze pero + vosak 50 u zracima; zauzeti koncepti: blush somot, disko-svetla, čep), Galerija, PROIZVODI, STANJE, Dnevnik.

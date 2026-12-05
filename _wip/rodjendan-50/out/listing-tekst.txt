@@ -1,4 +1,4 @@
-LISTING — 50th Birthday Invitation „Fifty & Fabulous" — NOV LISTING, nije objavljen. Nacrt 3. dec (Opus 5.5); KONAČNO 5. dec (Opus 5.5, „50th završetak"): tagovi po eRank-u od 4. dec (sve < 20 izbačeno), rečenice o sceni i licu usklađene sa umetnošću (5. dec) — opis pasusi 2 i 4, alt 1, 2, 6. Varijanta ZA SLAVLJENICU (odluka 5. dec 20:03): ciljanje radi slika, „for her" / „women" NE ide u naslov i tagove.
+LISTING — 50th Birthday Invitation „Fifty & Fabulous" — NOV LISTING, nije objavljen. Nacrt 3. dec (Opus 5.5); KONAČNO 5. dec (Opus 5.5, „50th završetak"): tagovi po eRank-u od 4. i 5. dec (svih 13 provereno, sve < 20 izbačeno), rečenice o sceni i licu usklađene sa umetnošću (5. dec) — opis pasusi 2 i 4, alt 1, 2, 6. Varijanta ZA SLAVLJENICU (odluka 5. dec 20:03): ciljanje radi slika, „for her" / „women" NE ide u naslov i tagove.
 
 eRank (USA, mesečno; 4. dec): 50th birthday invitation 795 / 20.306 / KD 70 · 50th birthday 1.806 / 88.908 · champagne birthday invitation 87 / 3.446 · 50 and fabulous 34 · elegant birthday invitation 33 · ISPOD 20: fiftieth birthday, disco party invite, cocktail party invitation, milestone birthday, animated / video / gold birthday invitation, birthday evite; bez podatka: 50th cocktail party. Ranije (1. i 3. dec): 50th birthday invitation 798 / konk. 20.306 · 50th birthday invite 103 / 16.697 · 50th birthday party 105 / 58.956 · 50 and fabulous 34 / 8.765 · 50th birthday party invitation < 20 · milestone birthday invitation < 20 (3. dec). Kombinacije „… woman / women / men / digital / surprise / invitations" ≈ 0.
 
@@ -6,21 +6,21 @@ NASLOV (98 znakova, 14 reči, bez ponovljene reči; „50th Birthday Invitation"
 50th Birthday Invitation, 50 and Fabulous Invite, Rose Gold Champagne, Digital RSVP, Printable 5x7
 („Animated" → „Digital" 5. dec: kupci ne kucaju „animated" (eRank 4. dec). „Template" je izostavljen da naslov ostane ispod 15 reči — nosi ga tag „invitation template". Boje „Rose Gold Champagne" potvrđene umetnošću: roze-zlatna folija i vosak, roze šampanjac.)
 
-TAGOVI (13; svaki do 20 znakova; 5. dec po eRank-u od 4. dec):
-50th birthday invite (20)
-50th birthday (13)
-50th birthday party (19)
-50 and fabulous (15)
-champagne birthday (18)
-rose gold invitation (20)
-birthday invitation (19)
-digital invitation (18)
-invitation template (19)
-50th bday invitation (20)
-50th invitation (15)
-rsvp invitation (15)
-glam birthday (13)
-(Provereno ≥ 20: prva četiri — 50th birthday invite 103, 50th birthday 1.806, 50th birthday party 105, 50 and fabulous 34. „50th birthday invitation" (795) i „champagne birthday invitation" (87) su duži od 20 znakova — nose ih naslov i tag „champagne birthday". Ostalih devet nisu u eRank-u (prijava na eRank 5. dec istekla — „sign-in from another computer"); izbačeni: poznati < 20 (fiftieth birthday, disco party invite), bez podatka (50th cocktail party) i slabi po pouci od 4. dec — „cocktail … invitation" i „animated … invitation" su < 20 (cocktail invitation, animated invitation). Ako je eRank dostupan pre objave: proveriti devet neproverenih u jednoj grupnoj pretrazi i zameniti one < 20.)
+TAGOVI (13; svaki do 20 znakova; SVI provereni u eRank-u — 4. dec i 5. dec u 21:35, USA, mesečno):
+50th birthday invite (20) — 103
+50th birthday (13) — 1.806
+50th birthday party (19) — 105
+50 and fabulous (15) — 34
+birthday invitation (19) — 11.806
+birthday invite (15) — 1.620
+digital invitation (18) — 2.132
+invitation template (19) — 2.138
+party invitation (16) — 258
+digital invite (14) — 248
+invite template (15) — 175
+rsvp invitation (15) — 35
+rose gold invitation (20) — 23
+(5. dec 21:35 izbačeni jer su < 20: champagne birthday, 50th bday invitation, 50th invitation, glam birthday; takođe < 20: printable invitation, evite, online invitation, rsvp invite, party invite, champagne invitation, disco birthday, cocktail party, 50th birthday card, rose gold birthday, elegant birthday invite, birthday invite template, pink birthday invitation. „50th birthday invitations" 195 je duži od 20 znakova. „Champagne" ostaje u naslovu. Široki tagovi (birthday invitation, digital invitation, invitation template) imaju ogromnu konkurenciju — nose ih uske fraze iz naslova; po pravilu uskih fraza najtraženije ne napuštamo.)
 
 CENA: 9.90 USD (kao 60th; 12–15 $ posle recenzija)
 KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
