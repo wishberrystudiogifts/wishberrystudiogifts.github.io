@@ -309,15 +309,15 @@
     // spots of light the way a mirror ball throws them (finish pass 5 Dec 2026, after the fresh eye: soft even dots read as
     // snow): small crisp specks in short ARCS of 3-6 - one arc per row of facets - warm, some gold, some lilac or rose,
     // only on the table and the card (never in the dark air above it), the whole field sweeping together
-    var CL = 17;
+    var CL = 15;
     for (var c = 0; c < CL; c++) {
       var ax = ((c * 0.618034) % 1) * DW, ay = (0.15 + ((c * 0.414214 + 0.21) % 1) * 0.82) * L.H;
-      var ang = -0.42 + ((c * 0.37) % 0.84), bend = 0.05 + (c % 3) * 0.04, nk = 3 + (c * 5) % 4;
+      var ang = -0.42 + ((c * 0.37) % 0.84), bend = 0.05 + (c % 3) * 0.04, nk = 2 + (c * 5) % 2;
       var tint = ['', ';filter:hue-rotate(22deg) saturate(1.7)', ';filter:hue-rotate(-48deg) saturate(1.5)', ';filter:hue-rotate(-14deg) saturate(1.4)'][c % 4];
       for (var k = 0; k < nk; k++) {
-        var zh = 8 + ((c * 7 + k * 5) % 8), zw = zh * 1.5, step = 23 + (c % 3) * 4, t = k - (nk - 1) / 2;
+        var zh = 17 + ((c * 7 + k * 5) % 11), zw = zh * 1.45, step = 44 + (c % 3) * 8, t = k - (nk - 1) / 2;
         var x = ax + Math.cos(ang) * step * t, y = ay + Math.sin(ang) * step * t + bend * step * t * t;
-        img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + zw.toFixed(0) + 'px;height:' + zh + 'px;opacity:' + (0.62 + ((c + k) % 3) * 0.14).toFixed(2) + tint, spots);
+        img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + zw.toFixed(0) + 'px;height:' + zh + 'px;opacity:' + (0.5 + ((c + k) % 3) * 0.13).toFixed(2) + tint, spots);
       }
     }
     var ctop = L.mid.cy - 336 * L.mid.s;     // the bright spot that stays a moment on the gold number (upper third of the card)

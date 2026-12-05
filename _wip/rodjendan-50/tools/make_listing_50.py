@@ -52,7 +52,7 @@ S['li-01'] = page(scene('land-sealed.png', '50% 50%', 0, '1060px auto') +
       face(FA + 'face-sample.jpg', 70, 150, 236, -6, 'box-shadow:0 22px 40px rgba(6,3,2,.6),0 3px 8px rgba(6,3,2,.4)') +
       phone(LS + 'guest-done.png', 640, 96, 196, 4))
 # ---- 2 the seal, close: pressed in front of the guest
-S['li-02'] = page(scene('land-stamp.png', '50% 30%', 0, '1560px auto') +   # 30 %: the stamp's handle clears the subtitle (fresh eye 5 Dec)
+S['li-02'] = page(scene('land-stamp.png', '50% 38%', 0, '1560px auto') +   # 30 %: the stamp's handle clears the subtitle (fresh eye 5 Dec)
       '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(15,8,11,.9) 55%,rgba(15,8,11,0))"></div>' +
       head('Sealed in front of your guests', 'a drop of wax &middot; a stamp &middot; the number 50') + band('The envelope, the seal, the cork and the disco lights are <b>animated &mdash; on their phone</b>'), 'dark')
 # ---- 3 what the guests see
