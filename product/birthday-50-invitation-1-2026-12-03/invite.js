@@ -139,6 +139,20 @@
     var size = 10, guard = 0;
     f.txt.style.fontSize = size + 'px';
     while (f.inner.scrollHeight > f.txt.clientHeight + 1 && size > 6.5 && guard++ < 60) { size -= 0.25; f.txt.style.fontSize = size + 'px'; }
+    if (breakAtDot(f)) fitFace(f);
+  }
+  // "RSVP ... · Hosted by ..." that wraps right after the dot left a lonely dot at the end of the line (fresh eye, 5 Dec 2026):
+  // then the dot becomes a line break (one text node - the video reads the same text; .rsvp keeps line breaks)
+  function breakAtDot(f) {
+    var el = f.inner.querySelector('.rsvp'), node = el && el.firstChild, SEP = '  \u00b7  ';
+    if (!node || node.nodeType !== 3) return false;
+    var i = node.data.indexOf(SEP); if (i < 0) return false;
+    var rg = document.createRange();
+    rg.setStart(node, i + 2); rg.setEnd(node, i + 3); var a = rg.getBoundingClientRect();
+    rg.setStart(node, i + SEP.length); rg.setEnd(node, i + SEP.length + 1); var b = rg.getBoundingClientRect();
+    if (Math.abs(b.top - a.top) < a.height * 0.5) return false;
+    node.data = node.data.slice(0, i) + '\n' + node.data.slice(i + SEP.length);
+    return true;
   }
   function whenReady(f, cb) {
     var im = f.root.querySelector('img.art');
@@ -275,13 +289,14 @@
     var sw = L.stamp, sh = sw * 571 / 240;
     img(A + 'stamp.webp', 'stamp', 'left:' + (sealC[0] - sw / 2) + 'px;top:' + (sealC[1] - sh + sw * 0.22) + 'px;width:' + sw + 'px;height:' + sh + 'px', cam);
 
-    el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient)
+    el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient); under the envelope (z 1): the envelope stays in the light - darkened it turned olive (fresh eye 5 Dec)
     // ---- the finale. POP: a champagne cork shoots out of the corner (the bottle is just out of the picture), past the card
     //      and out at the top, with a little spray. DISCO: spots of light from the disco ball sweep over the table and the
     //      card (a layer above the card - light falls on everything); one bright spot settles on the gold number.
     var cw = L.cork, po = L.pop;
     var pop = el('div', 'pop', 'left:' + (po[0] - cw / 2) + 'px;top:' + (po[1] - cw / 2) + 'px;width:' + cw + 'px;height:' + cw + 'px', cam);
     img(A + 'cork.webp', 'cork', null, pop);
+    img(A + 'cork.webp', 'cork ghost g1', null, pop); img(A + 'cork.webp', 'cork ghost g2', null, pop);   // a short trail: reads as speed in a still frame
     pop.style.setProperty('--kx', (L.W * 0.22 - po[0]).toFixed(0) + 'px'); pop.style.setProperty('--ky', (-120 - po[1]).toFixed(0) + 'px');   // out at the top, left of the centre
     for (var i = 0; i < 9; i++) {      // spray: nine drops thrown up and out from the mouth of the bottle, each its own way
       var a = (-150 + i * 13) * Math.PI / 180, r = 70 + (i * 37) % 60;
@@ -291,16 +306,19 @@
     }
     var disco = el('div', 'disco', null, stageEl);   // above the card (z 7, later in the page than it): spots of light fall on it too
     var spots = el('div', 'spots', null, disco), DW = L.W * 1.6;
-    // spots in loose rows, the way the facets of a mirror ball throw them: small, crisp-edged, stretched by the angle of the
-    // table, all moving together (finish pass 5 Dec: the large soft patches read as falling snow in a still - snow is taken)
-    var ROWS = 7, COLS = 9;
-    for (var j = 0; j < ROWS * COLS; j++) {
-      var rw = Math.floor(j / COLS), cl = j % COLS;
-      if ((j * 7 + rw * 3) % 5 === 0) continue;   // a few facets missing - a real ball never throws a perfect grid
-      var zh = 17 + ((j * 13) % 12), zw = zh * 1.45;
-      var x = ((cl + (rw % 2) * 0.5 + ((j * 0.618034) % 1 - 0.5) * 0.35) / COLS) * DW;
-      var y = ((rw + 0.35 + ((j * 0.414214) % 1 - 0.5) * 0.3) / ROWS) * L.H;
-      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + zw.toFixed(0) + 'px;height:' + zh + 'px;opacity:' + (0.5 + (j % 4) * 0.1).toFixed(2) + (j % 3 === 1 ? ';filter:hue-rotate(28deg) saturate(1.3)' : j % 3 === 2 ? ';filter:hue-rotate(-40deg)' : ''), spots);   // blush, gold, lilac
+    // spots of light the way a mirror ball throws them (finish pass 5 Dec 2026, after the fresh eye: soft even dots read as
+    // snow): small crisp specks in short ARCS of 3-6 - one arc per row of facets - warm, some gold, some lilac or rose,
+    // only on the table and the card (never in the dark air above it), the whole field sweeping together
+    var CL = 17;
+    for (var c = 0; c < CL; c++) {
+      var ax = ((c * 0.618034) % 1) * DW, ay = (0.15 + ((c * 0.414214 + 0.21) % 1) * 0.82) * L.H;
+      var ang = -0.42 + ((c * 0.37) % 0.84), bend = 0.05 + (c % 3) * 0.04, nk = 3 + (c * 5) % 4;
+      var tint = ['', ';filter:hue-rotate(22deg) saturate(1.7)', ';filter:hue-rotate(-48deg) saturate(1.5)', ';filter:hue-rotate(-14deg) saturate(1.4)'][c % 4];
+      for (var k = 0; k < nk; k++) {
+        var zh = 8 + ((c * 7 + k * 5) % 8), zw = zh * 1.5, step = 23 + (c % 3) * 4, t = k - (nk - 1) / 2;
+        var x = ax + Math.cos(ang) * step * t, y = ay + Math.sin(ang) * step * t + bend * step * t * t;
+        img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + zw.toFixed(0) + 'px;height:' + zh + 'px;opacity:' + (0.62 + ((c + k) % 3) * 0.14).toFixed(2) + tint, spots);
+      }
     }
     var ctop = L.mid.cy - 336 * L.mid.s;     // the bright spot that stays a moment on the gold number (upper third of the card)
     img(A + 'glint.webp', 'catch', 'left:' + (L.mid.cx - 70) + 'px;top:' + (ctop + 672 * L.mid.s * 0.36 - 70) + 'px', disco);

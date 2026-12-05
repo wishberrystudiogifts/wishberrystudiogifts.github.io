@@ -6,14 +6,14 @@
 import sys, numpy as np
 from PIL import Image
 S = 96; y, x = np.mgrid[0:S, 0:S].astype(float); c = (S - 1) / 2
-def blob(dx, rad=0.27, soft=0.24):
-    # soft rounded oval (superellipse, n=2.6): a mirror facet, softened at the edge only
+def blob(dx, rad=0.30, soft=0.13):
+    # a crisp oval speck (second version after the fresh eye: soft patches still read as snow): a mirror facet, softened at the edge only
     u = (x - c - dx * S) / (S * rad); v = (y - c) / (S * rad)
-    d = (np.abs(u) ** 2.6 + np.abs(v) ** 2.6) ** (1 / 2.6)
+    d = np.hypot(u, v)
     return np.clip((1 - d) / soft + 0.5, 0, 1)
 core = blob(0); red = (blob(-0.03) - core).clip(0); blue = (blob(0.03) - core).clip(0)
-halo = np.clip(1 - np.hypot(x - c, y - c) / (S * 0.48), 0, 1) ** 1.6 * 0.30
+halo = np.clip(1 - np.hypot(x - c, y - c) / (S * 0.46), 0, 1) ** 2.2 * 0.22
 def mix(cc, fr, fb, hh): return core * cc[0] + red * fr + blue * fb + halo * hh
-r = np.clip(mix((255,), 255, 190, 255), 0, 255); g = np.clip(mix((206,), 150, 175, 200), 0, 255); b = np.clip(mix((186,), 180, 255, 180), 0, 255)
+r = np.clip(mix((255,), 255, 190, 255), 0, 255); g = np.clip(mix((198,), 150, 175, 190), 0, 255); b = np.clip(mix((168,), 180, 255, 160), 0, 255)
 a = np.clip(core + red * 0.7 + blue * 0.7 + halo, 0, 1) * 255
 Image.fromarray(np.dstack([r, g, b, a]).astype(np.uint8), 'RGBA').save(sys.argv[1], quality=92, method=6)

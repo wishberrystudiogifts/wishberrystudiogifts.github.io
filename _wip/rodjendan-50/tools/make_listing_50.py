@@ -52,8 +52,8 @@ S['li-01'] = page(scene('land-sealed.png', '50% 50%', 0, '1060px auto') +
       face(FA + 'face-sample.jpg', 70, 150, 236, -6, 'box-shadow:0 22px 40px rgba(6,3,2,.6),0 3px 8px rgba(6,3,2,.4)') +
       phone(LS + 'guest-done.png', 640, 96, 196, 4))
 # ---- 2 the seal, close: pressed in front of the guest
-S['li-02'] = page(scene('land-stamp.png', '50% 46%', 0, '1560px auto') +
-      '<div class="abs" style="left:0;right:0;top:0;height:118px;background:linear-gradient(rgba(15,8,11,.86),rgba(15,8,11,0))"></div>' +
+S['li-02'] = page(scene('land-stamp.png', '50% 30%', 0, '1560px auto') +   # 30 %: the stamp's handle clears the subtitle (fresh eye 5 Dec)
+      '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(15,8,11,.9) 55%,rgba(15,8,11,0))"></div>' +
       head('Sealed in front of your guests', 'a drop of wax &middot; a stamp &middot; the number 50') + band('The envelope, the seal, the cork and the disco lights are <b>animated &mdash; on their phone</b>'), 'dark')
 # ---- 3 what the guests see
 S['li-03'] = page('<div class="bg" style="background:#1a0f13"></div>' + head('What your guests see', 'one link &middot; opens on any phone &middot; nothing to install') +
@@ -73,7 +73,7 @@ S['li-05'] = page(head('Ready in about two minutes', 'on your phone or computer 
             [('Open your page', 'The link is in file 01; type your Etsy order number.'), ('Add the details', 'Name, date, place, the evening &mdash; fun lines are ready to tap.'), ('Send one link', 'WhatsApp, text, email &mdash; and get your guest list link.')]) +
       band('Change something? Edit and send again &mdash; <b>as often as you like</b>'))
 # ---- 6 the invitation itself
-S['li-06'] = page(scene('land-disco.png', '50% 40%', 0.55, '1000px auto') +
+S['li-06'] = page(scene('land-disco.png', '82% 40%', 0.62, '1300px auto') +   # the scene's own card hides behind the big card (fresh eye 5 Dec: a ghost card under the text)
       face(FA + 'face-sample.jpg', 92, 40, 420, -2) +
       '<div class="abs" style="left:560px;top:120px;width:300px;color:#F0E0DA;font-size:18px;line-height:1.45">'
       '<div style="font-family:Gl;font-size:34px;line-height:1.1;color:#FBF1EA;margin-bottom:14px">Champagne &amp; rose gold</div>'
