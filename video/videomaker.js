@@ -203,6 +203,19 @@
             settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
   };
 
+  /* 50th birthday invitation "Fifty & Fabulous" (3 Dec 2026; second of the birthday series, built from the 60th): the same
+     layout and the same timeline as the 60th (series signature) - the envelope is sealed by 3.0 s, the tap at 3.067 s, the
+     cork pops and the disco lights sweep at about 5.5-7.2 s, the card reaches its reading size at 7.567 s and the details fade
+     in right then. The base video is rendered after the art pass (_wip/rodjendan-50/tools/render_50.js) and the geometry is
+     measured on its frames again then; until it exists "Make it a video" of this product is not offered for sale. */
+  TEMPLATES['birthday-50-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'birthday-50-1-a-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300, bottom: 902, s0: 1.2, s1: 1.2, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

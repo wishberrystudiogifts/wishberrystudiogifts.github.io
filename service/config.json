@@ -57,6 +57,12 @@
       "rsvp": true,
       "listingIds": [4630846667]
     },
+    "birthday-50-1": {
+      "_note": "50th birthday invitation 'Fifty & Fabulous' - second of the birthday series (code 3 Dec 2026, art pass after it). Guest list on. Fill listingIds right after the listing is published.",
+      "name": "50th Birthday invitation - Fifty & Fabulous",
+      "rsvp": true,
+      "listingIds": []
+    },
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,

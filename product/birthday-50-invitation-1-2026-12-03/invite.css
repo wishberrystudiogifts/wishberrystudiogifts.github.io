@@ -1,0 +1,219 @@
+/* 50th birthday invitation "Fifty & Fabulous" (3 Dec 2026) - guest page. Second of the birthday series (from the 60th).
+   Lettering (50th, 5 Dec): Bodoni Moda 600, Parisienne, Tenor Sans - SIL OFL, in fonts/ (outside the font register,
+   PIPELINE §12). The rose-gold 50 itself (Bodoni Moda 700) and its sunburst are in the picture front-a.jpg.
+   Motion: transform and opacity only (and one z-index step when the invitation leaves the envelope).
+   Every glow is a small picture or a small element: no gradient larger than the screen is used inside the camera.
+   States on #stage: arrive -> landed -> open -> done; still / instant = reduced motion.
+   Timeline (s). Arrival (series, as the 60th): drop 0.2-1.0 (bounce to 1.25) - camera to the seal 1.1-1.7 - wax drop
+   1.35-1.6, wax spreads 1.55-1.8 - stamp down 1.8-2.15, press 2.15-2.3, up 2.3-2.65 - seal 2.2 - glint 2.55 - words in
+   ink 2.4-3.0 - camera back 2.6-3.0 - landed 3.0. Opening (from the tap): flap 0.1-0.5, liner 0.5-0.95 - card out
+   1.0-1.9 (lying on its side) - up and upright 1.9-2.7 - POP: cork 2.45-3.05, spray 2.45-3.0 - DISCO: spots 2.85-4.15,
+   sweeping left to right - a spot catches the gold number 3.25-3.95, light over the gold 3.3-4.25 - the card steps
+   forward 3.7-4.5 - words 4.5 (after it has settled: the video maker needs a still card) - buttons 5.3. */
+@font-face{font-family:'Bodoni Moda';font-weight:600;src:url(fonts/bodoni-moda-latin-600-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Bodoni Moda';font-weight:600;src:url(fonts/bodoni-moda-latin-ext-600-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Parisienne';src:url(fonts/parisienne-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Parisienne';src:url(fonts/parisienne-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Tenor Sans';src:url(fonts/tenor-sans-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Tenor Sans';src:url(fonts/tenor-sans-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f0a0c;overflow:hidden;font-family:'Tenor Sans',Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent}
+.backdrop{display:none}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;z-index:1;cursor:pointer;background:#0f0a0c}
+#stage.done{cursor:default}
+#stage::before{content:"";position:absolute;inset:-2px;z-index:8;pointer-events:none;box-shadow:inset 0 0 46px 26px #0f0a0c}
+.cam{position:absolute;inset:0;transform-origin:var(--camo)}
+.scene{position:absolute;left:0;top:0;transform-origin:0 0}
+.scene img{position:absolute;left:0;top:0;display:block;max-width:none}
+.cam>img{position:absolute;display:block;max-width:none;pointer-events:none}
+.veil{position:absolute;inset:0;background:#170a12;opacity:0;z-index:1;pointer-events:none}
+#stage:not(.arrive):not(.still) .envroot,#stage:not(.arrive):not(.still) .stamp,#stage:not(.arrive):not(.still) .drop{visibility:hidden}
+
+/* ---------- envelope (430 x 312 units, landscape), three sheets of the same place ---------- */
+.envroot{position:absolute;width:430px;height:312px;transform-origin:50% 50%;pointer-events:none}
+.envroot.rb{z-index:2}.envroot.rc{z-index:3}.envroot.rf{z-index:4}
+.slide{position:absolute;inset:0;transform-origin:50% 50%}
+.eg{position:absolute;inset:0}
+.tl{transform-origin:50% 50%;transform:perspective(var(--persp)) rotateX(var(--tilt))}
+.eg img.full{position:absolute;left:0;top:0;width:430px;height:312px;display:block}
+.eshadow{position:absolute;left:-36px;top:-36px;width:502px;height:384px;display:block;opacity:0}
+.flapBbox{position:absolute;left:-12px;top:-198px;width:454px;height:198px;perspective:1600px;perspective-origin:50% 100%}
+.flapin{position:absolute;left:0;top:0;width:454px;height:198px;transform-origin:50% 100%;transform:rotateX(-90deg);opacity:0}
+.flapFbox{position:absolute;left:0;top:0;width:430px;height:312px;perspective:1600px;perspective-origin:50% 0}
+.flapF{position:absolute;inset:0;transform-origin:50% 0}
+.flapF .wax0,.flapF .seal{opacity:0}
+.pshadow{position:absolute;width:92px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,6,.55),rgba(20,8,6,0));opacity:0}
+.glint{position:absolute;width:120px;height:120px;display:block;opacity:0}
+.elabel{position:absolute;left:0;right:0;top:216px;text-align:center;font:400 27px/1.2 'Parisienne',Georgia,serif;color:#A05F58;opacity:0;white-space:nowrap;mix-blend-mode:multiply}
+.drop{z-index:6;opacity:0}
+.stamp{z-index:6;opacity:0;transform-origin:50% 100%}
+.cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
+.card{position:absolute;left:-240px;top:-336px;width:480px;height:672px;transform-origin:50% 50%;transform:rotate(-90deg) scale(var(--c0))}
+.card::before{content:"";position:absolute;inset:0;z-index:3;box-shadow:0 26px 60px rgba(6,2,1,.82),0 4px 10px rgba(6,2,1,.55);opacity:0;pointer-events:none}
+.gloss{position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,250,236,.13) 0%,rgba(255,250,236,.03) 40%,rgba(255,250,236,0) 62%);pointer-events:none}
+.foil{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:url(assets/foil.webp) 0 0/100% 100% no-repeat;mask:url(assets/foil.webp) 0 0/100% 100% no-repeat}
+.foil i{position:absolute;left:-60%;top:-20%;width:60%;height:140%;display:block;background:linear-gradient(100deg,rgba(255,232,220,0) 0%,rgba(255,238,228,.9) 50%,rgba(255,232,220,0) 100%);transform:translateX(-30%) skewX(-12deg);opacity:0}
+#stage .itxt{opacity:0}
+.pop{position:absolute;z-index:8;pointer-events:none}
+.pop img{position:absolute;display:block}
+.cork{left:0;top:0;width:100%;height:100%;opacity:0}
+.sp{width:14px;height:14px;opacity:0}
+.disco{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+.spots{position:absolute;left:0;top:0;width:160%;height:100%;opacity:0}
+.spots img{position:absolute;display:block}
+.catch{position:absolute;width:140px;height:140px;display:block;opacity:0}
+.hint{position:absolute;z-index:9;text-align:center;font-family:'Tenor Sans',Georgia,serif;letter-spacing:.26em;text-transform:uppercase;color:#FBF1EA;text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.85);opacity:0;transition:opacity .4s;pointer-events:none}
+.landed .hint{opacity:1;animation:hintpulse 2.2s ease-in-out infinite}
+.open .hint,.wait .hint{opacity:0;animation:none}
+#stage.wait{cursor:progress}
+
+/* ---------- 1. ARRIVAL: dropped onto the napkin, then sealed in front of the guest ---------- */
+.arrive .slide{animation:drop 1.05s linear .2s both}
+@keyframes drop{
+  0%{transform:translate(0px,var(--dy)) rotate(var(--dr)) scale(var(--ds));opacity:0;animation-timing-function:cubic-bezier(.45,0,.9,.6)}
+  22%{opacity:1}
+  76%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  86%{transform:translate(0px,-5px) rotate(0deg) scale(1.012)}
+  100%{transform:translate(0px,0px) rotate(0deg) scale(1);opacity:1}}
+.arrive .eair{animation:eair 1.05s linear .2s both}
+.arrive .econ{animation:econ .5s ease-out .95s both}
+@keyframes eair{0%{opacity:0;transform:translate(-26px,46px) scale(1.25)}20%{opacity:.18}76%{opacity:.36;transform:translate(0px,0px) scale(1)}100%{opacity:.28;transform:translate(0px,0px) scale(1)}}
+@keyframes econ{from{opacity:0}to{opacity:.92}}
+.arrive .cam{animation:camseal 2.8s linear .2s both}
+@keyframes camseal{0%,32%{transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.25,1)}54%{transform:scale(1.34)}86%{transform:scale(1.34);animation-timing-function:cubic-bezier(.45,0,.3,1)}100%{transform:scale(1)}}
+.arrive .drop{animation:wdrop .3s cubic-bezier(.55,0,1,.45) 1.35s both}
+@keyframes wdrop{0%{transform:translateY(-150px) scaleY(1.25);opacity:0}25%{opacity:1}99%{transform:translateY(0px) scaleY(1);opacity:1}100%{transform:translateY(0px);opacity:0}}
+.arrive .wax0{animation:wspread .3s cubic-bezier(.2,.7,.3,1) 1.62s both,fadeout .08s linear 2.22s forwards}
+@keyframes wspread{0%{transform:scale(.25);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
+.arrive .stamp{animation:stampdown 0.85s linear 1.8s both}
+@keyframes stampdown{
+  0%{transform:translateY(-190px) scale(1.18);opacity:0;animation-timing-function:cubic-bezier(.35,0,.8,.5)}
+  12%{opacity:1}
+  41%{transform:translateY(0px) scale(1);animation-timing-function:ease-out}
+  50%{transform:translateY(3px) scale(1,.985)}
+  59%{transform:translateY(0px) scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  90%{opacity:1}
+  100%{transform:translateY(-170px) scale(1.16);opacity:0}}
+.arrive .pshadow{animation:pshadow .85s linear 1.8s both}
+@keyframes pshadow{0%{opacity:0;transform:translate(-30px,40px) scale(1.6)}41%,59%{opacity:1;transform:translate(0px,0px) scale(.9)}100%{opacity:0;transform:translate(-26px,36px) scale(1.5)}}
+.arrive .seal{animation:fadein .06s linear 2.2s both}
+.arrive .glint{animation:sglint .7s ease-out 2.6s both}
+@keyframes sglint{0%{transform:scale(.3);opacity:0}30%{transform:scale(1);opacity:.9}100%{transform:scale(.8);opacity:0}}
+.arrive .elabel{animation:ink .7s ease-out 2.45s both}
+@keyframes ink{from{opacity:0;transform:translateY(2px)}to{opacity:.92;transform:translateY(0px)}}
+.still .flapF .seal,.still .econ{opacity:1}.still .eshadow.econ{opacity:.92}.still .elabel{opacity:.92}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+@keyframes hintpulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* ---------- 2-4. OPENING (tap): flap with its seal, the card out lying on its side, up and upright, the toast, forward ---------- */
+.open .flapsh{animation:fadeout .25s ease-in .1s both}
+.open .flapF{animation:flapA .4s cubic-bezier(.5,0,.9,.5) .1s both}
+.open .flapin{animation:flapB .45s cubic-bezier(.1,.5,.4,1) .5s both}
+.open .cardrig{animation:cardout .9s cubic-bezier(.45,0,.3,1) 1s both,cardmid .8s cubic-bezier(.45,0,.2,1) 1.9s forwards,cardfin .8s cubic-bezier(.45,0,.2,1) 3.7s forwards}
+.open .envroot.rc{animation:rcup .01s linear 1.9s both}
+.open .cardbox{animation:cardflat .8s cubic-bezier(.45,0,.2,1) 1.9s both}
+.open .card{animation:cardturn .8s cubic-bezier(.45,0,.2,1) 1.9s both,cardgrow .8s cubic-bezier(.45,0,.2,1) 3.7s forwards}
+.open .card::before{animation:fadein .8s ease 1.9s both}
+.open .veil{animation:veilin .9s ease-in-out 1.9s both}
+.open .cork{animation:cork .75s cubic-bezier(.15,.6,.35,1) 2.45s both}
+.open .cork.g1{animation-delay:2.462s;filter:opacity(.45) blur(1.5px)}.open .cork.g2{animation-delay:2.474s;filter:opacity(.22) blur(3px)}
+.open .sp{animation:spray .55s cubic-bezier(.2,.7,.4,1) both}
+.open .spots{animation:spots 1.3s linear 2.85s both}
+.open .catch{animation:catchg .7s ease-in-out 3.25s both}
+.open .foil i{animation:sweep .95s cubic-bezier(.4,0,.3,1) 3.3s both}
+@keyframes cork{0%{transform:translate(0px,0px) rotate(0deg) scale(1.05);opacity:0}8%{opacity:1}100%{transform:translate(var(--kx),var(--ky)) rotate(-540deg) scale(.8);opacity:1}}
+@keyframes spray{0%{transform:translate(0px,0px) scale(.5);opacity:0}15%{opacity:.95}100%{transform:translate(var(--sx),var(--sy)) scale(1);opacity:0}}
+@keyframes spots{0%{transform:translateX(-38%);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateX(0%);opacity:0}}
+@keyframes catchg{0%{transform:scale(.4);opacity:0}35%{transform:scale(1);opacity:.9}70%{transform:scale(.95);opacity:.8}100%{transform:scale(.85);opacity:0}}
+.open .itxt{animation:fadein .8s ease 4.5s both}
+@keyframes flapA{0%{transform:rotateX(0deg);opacity:1}99%{opacity:1}100%{transform:rotateX(90deg);opacity:0}}
+@keyframes flapB{0%{transform:rotateX(-90deg);opacity:1}100%{transform:rotateX(0deg);opacity:1}}
+@keyframes cardout{0%{transform:translate(0px,0px)}100%{transform:translate(0px,var(--out))}}
+@keyframes cardmid{0%{transform:translate(0px,var(--out))}100%{transform:translate(var(--mx),var(--my))}}
+@keyframes cardfin{0%{transform:translate(var(--mx),var(--my))}100%{transform:translate(var(--fx),var(--fy))}}
+@keyframes cardturn{0%{transform:rotate(-90deg) scale(var(--c0))}100%{transform:rotate(0deg) scale(var(--cm))}}
+@keyframes cardgrow{0%{transform:rotate(0deg) scale(var(--cm))}100%{transform:rotate(0deg) scale(var(--c1))}}
+@keyframes cardflat{0%{transform:perspective(var(--persp)) rotateX(var(--tilt))}100%{transform:perspective(var(--persp)) rotateX(0deg)}}
+@keyframes rcup{from{z-index:3}to{z-index:7}}
+@keyframes veilin{from{opacity:0}to{opacity:.62}}
+@keyframes sweep{0%{transform:translateX(-30%) skewX(-12deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(290%) skewX(-12deg);opacity:0}}
+
+/* reduced motion: no arrival, the card appears at once */
+.instant *{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+.instant .cork,.instant .sp,.instant .spots,.instant .catch,.instant .foil i{animation:none!important;opacity:0!important}
+@media (prefers-reduced-motion:reduce){.hint{animation:none!important}}
+/* inside-only preview mode */
+html.inside-view,body.inside-view{background:transparent}
+body.inside-view #ivwrap{position:absolute;left:50%;top:50%;width:480px;height:672px}
+body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{display:none}
+
+/* ---------- invitation face (50th, 5 Dec): Bodoni Moda 600 / Parisienne / Tenor Sans, deep rose ink; the rose-gold 50 and its sunburst are in the picture ---------- */
+.iface{position:absolute;inset:0;overflow:hidden;background:#F8F0E4}
+.iface img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.itop{position:absolute;left:20px;right:20px;top:-270px;height:50px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 13.6px/1.42 'Tenor Sans',Georgia,serif;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#6B2A44;text-wrap:balance;overflow-wrap:anywhere}
+.iest{position:absolute;left:106px;right:106px;top:-43px;text-align:center;font:400 10.9px/1 'Tenor Sans',Georgia,serif;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#6B2A44}
+.itxt{position:absolute;left:44px;right:44px;top:318px;height:306px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
+.iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#6B2A44;font-family:'Tenor Sans',Georgia,serif}
+.iin .scr{font-family:'Parisienne',Georgia,serif;font-size:4.8em;line-height:1.12;color:#74304E;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.iin .title{margin-top:.04em;font-family:'Bodoni Moda',Georgia,serif;font-weight:600;font-size:4.2em;line-height:1.08;letter-spacing:.07em;text-indent:.07em;text-transform:uppercase;color:#5E2340;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .orn{margin:.95em 0 .9em;display:flex;align-items:center;gap:.7em;color:#B9776A}
+.iin .orn i{display:block;width:4.6em;height:1px;background:currentColor;opacity:.9}
+.iin .orn b{display:block;width:.55em;height:.55em;transform:rotate(45deg);background:currentColor}
+.iin .date{font-size:1.6em;letter-spacing:.17em;text-indent:.17em;text-transform:uppercase;line-height:1.3}
+.iin .time,.iin .place{margin-top:.35em;font-size:1.2em;letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .time{margin-top:.5em}
+.iin .sched,.iin .dress{margin-top:.35em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .sched{margin-top:1em}
+.iin .note{margin-top:.6em;font-family:'Parisienne',Georgia,serif;font-size:2.2em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .rsvp{margin-top:1em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
+.iin .contact{margin-top:.2em;font-size:1.06em;letter-spacing:.1em;line-height:1.4;overflow-wrap:anywhere}
+.itxt{will-change:opacity}
+
+/* ---------- guest buttons: large and plain - guests of a 50th are often 50+ ---------- */
+#controls{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5;opacity:0;transition:opacity .9s;pointer-events:none;padding:0 10px}
+#controls.show{opacity:1;pointer-events:auto}
+.crows{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
+#controls.wide .crows{flex-direction:row;flex-wrap:wrap;justify-content:center}
+.crow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cbtn{font:400 18px/1 'Tenor Sans',Georgia,serif;letter-spacing:.08em;padding:14px 18px;min-height:48px;border-radius:999px;border:1px solid rgba(236,196,182,.55);background:rgba(24,11,15,.74);color:#FBF1EA;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-decoration:none;cursor:pointer;white-space:nowrap;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+.cbtn.yes{background:#F9EBE4;color:#5E2340;border-color:#F9EBE4}
+.cbtn.ghost{background:rgba(24,11,15,.5)}
+.choice{background:rgba(24,11,15,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:12px;max-width:560px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.choice[hidden]{display:none}
+.chtitle{font:400 18px/1.35 'Tenor Sans',Georgia,serif;color:#FBF1EA;text-align:center;padding:0 6px}
+.choice .cbtn{background:#F9EBE4;color:#5E2340;border-color:#F9EBE4}
+.choice .cbtn.ghost{background:transparent;color:#FBF1EA;border-color:rgba(255,255,255,.45)}
+.choice .rsvpform{width:100%;background:#FCF6F2;border-radius:14px;padding:16px 14px 10px;max-height:70vh;overflow:auto}
+#controls:not(.wide) .crow{display:grid;grid-template-columns:1fr 1fr;width:356px;max-width:100%}
+#controls:not(.wide) .crow:last-child{display:flex;width:auto}
+#controls:not(.wide) .crow>.cbtn:only-child{grid-column:1/-1}
+.cbtn.again,.cbtn.shop{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:16px;padding:8px 12px;min-height:40px;color:#E6CFC6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(230,207,198,.45)}
+.cbtn.again{text-decoration:none}
+@media (max-width:420px){.cbtn{font-size:17px;padding:13px 14px}}
+
+/* ---------- face-only preview ---------- */
+body.inside-view .iface{box-shadow:0 10px 30px rgba(40,25,10,.25)}
+
+/* ---------- print view (5x7, Letter, A4) ---------- */
+html.print-view,body.print-view{height:auto;overflow:visible;background:#fff}
+body.print-view .pbar{max-width:720px;margin:16px auto;padding:14px 18px;border:2px solid #EBD3CA;border-radius:14px;background:#FCF6F2;font:16px/1.45 'Segoe UI',Roboto,Arial,sans-serif;color:#2A2620}
+body.print-view .pbar p{margin:0 0 8px}
+body.print-view .pbar button{font:700 18px/1 'Segoe UI',Roboto,Arial,sans-serif;padding:14px 20px;border-radius:12px;border:0;background:#6B2A44;color:#fff;cursor:pointer}
+.psheet{position:relative;margin:0 auto 24px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.psheet.s-5x7{width:5in;height:7in}
+.psheet.s-letter{width:8.5in;height:11in}
+.psheet.s-a4{width:210mm;height:297mm}
+.pcard{position:absolute;left:50%;top:50%;width:5in;height:7in;margin:-3.5in 0 0 -2.5in}
+.pcard .iface{box-shadow:none}
+.mk{position:absolute;background:#000;display:block}
+.mk.h{width:.3in;height:.5pt}.mk.v{width:.5pt;height:.3in}
+.mk.h.tl{left:-.4in;top:0}.mk.v.tl{left:0;top:-.4in}
+.mk.h.tr{right:-.4in;top:0}.mk.v.tr{right:0;top:-.4in}
+.mk.h.bl{left:-.4in;bottom:0}.mk.v.bl{left:0;bottom:-.4in}
+.mk.h.br{right:-.4in;bottom:0}.mk.v.br{right:0;bottom:-.4in}
+@media print{
+  body.print-view .pbar{display:none}
+  .psheet{margin:0;box-shadow:none;page-break-after:avoid;break-after:avoid}
+  html.print-view,body.print-view{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
