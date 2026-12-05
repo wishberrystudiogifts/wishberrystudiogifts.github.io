@@ -293,7 +293,7 @@
     var spots = el('div', 'spots', null, disco), DW = L.W * 1.6;
     for (var j = 0; j < 22; j++) {     // a fixed, even scatter over a band wider than the stage, so the sweep never runs empty
       var x = (j * 0.618034 % 1) * DW, y = ((j * 0.414214 + 0.13) % 1) * L.H, z = 56 + (j * 13) % 48;   // patches of light, large and soft (never dots: no confetti here)
-      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.34 + (j % 4) * 0.09).toFixed(2), spots);
+      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.28 + (j % 4) * 0.08).toFixed(2), spots);
     }
     var ctop = L.mid.cy - 336 * L.mid.s;     // the bright spot that stays a moment on the gold number (upper third of the card)
     img(A + 'glint.webp', 'catch', 'left:' + (L.mid.cx - 70) + 'px;top:' + (ctop + 672 * L.mid.s * 0.36 - 70) + 'px', disco);

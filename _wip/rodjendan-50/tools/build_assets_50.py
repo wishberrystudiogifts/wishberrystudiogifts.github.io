@@ -20,8 +20,8 @@ def grade(im, expo, vig, cy=0.55, sat=1.0, gamma=1.08):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 t = Image.open(ST); assert t.size == (1152, 2048), t.size
 w = Image.open(SW43); assert w.size == (1728, 1296), w.size
-grade(t, E('T_EXPO', 0.86), E('T_VIG', 0.60), sat=E('T_SAT', 0.96)).save(os.path.join(OUT, 'bg.jpg'), quality=86, optimize=True, progressive=True)
-grade(w, E('W_EXPO', 0.90), E('W_VIG', 0.40), cy=0.6, sat=E('W_SAT', 0.96)).save(os.path.join(OUT, 'bg-land.jpg'), quality=86, optimize=True, progressive=True)
+grade(t, E('T_EXPO', 0.99), E('T_VIG', 0.46), sat=E('T_SAT', 1.06)).save(os.path.join(OUT, 'bg.jpg'), quality=86, optimize=True, progressive=True)
+grade(w, E('W_EXPO', 0.96), E('W_VIG', 0.36), cy=0.6, sat=E('W_SAT', 1.04)).save(os.path.join(OUT, 'bg-land.jpg'), quality=86, optimize=True, progressive=True)
 
 # ---------- the stamp tool (240 wide) and the cork (120 x 120), at the size they are shown x2
 s = Image.open(STAMP).convert('RGBA'); s = s.resize((240, round(240 * s.height / s.width)), Image.LANCZOS); s.save(os.path.join(OUT, 'stamp.webp'), quality=90, method=6)
