@@ -1,4 +1,4 @@
-# 50th „Fifty & Fabulous" — radne beleške i BRIF ZA UMETNOST (Fable, sub 5. dec posle 19:00)
+# 50th „Fifty & Fabulous" — radne beleške (umetnost 5. dec Fable; ZAVRŠETAK 5. dec Opus — SPREMNO ZA OBJAVU)
 
 Počelo: čet 3. dec 2026 u 13:28 (Opus 5.5, razgovor „Priprema 50th bez umetnosti"). Cilj: Fable u subotu radi SAMO umetnost.
 Pravac odobrio Nikola 3. dec u 13:31 („Da, prihvatam" — blush somot, šampanjac, disko-kugla, „Fifty & Fabulous"; wow = „Oba, kratko": čep pukne, pa disko-svetla). Čaše: visoke flaute (Nikola, 14:20).
@@ -106,3 +106,30 @@ NODE_PATH=/opt/npm-tools/node_modules node $T/preview_jpg.js birthday-50-invitat
 4. `out/listing-tekst.txt`: uporediti 13 tagova sa eRank-om od 4. dec (STANJE); rečenice o sceni i licu uskladiti (blush velvet, pink champagne in tall flutes, peonies, disco ball, feather; rose-gold foil 50 with art-deco sunburst).
 5. Sveže oko (6–8 kadrova, najviše dvaput). Računar: folder `10-Pozivnica-50-rodjendan` (`3-izvor` popunjen 5. dec).
 6. Objava: `main` uz Nikolino „da“ → provera uživo → Nikola klikće Etsy → listing ID u `service/config.json` → Registri u PIPELINE §12 (fontovi, koverte, zauzeti koncepti), Galerija, PROIZVODI, STANJE, Dnevnik.
+
+## ZAVRŠETAK — sub 5. dec 2026, 20:13–21:05 (Opus 5.5, razgovor „50th završetak") — SPREMNO ZA OBJAVU
+**Stanje: proizvod gotov na grani `rodjendan-50-wip` (68fcd3d), testovi 313/313, `check-consistency` u redu; `main` i živi sajt NISU dirani. Računar: `10-Pozivnica-50-rodjendan\1-listing` (10 slika, listing-video.mp4, listing-tekst.txt, PROCITAJ.md) i `2-fajlovi-za-kupca\novi-recept` (01–05); `3-izvor\lice-primer.jpg` i `alati.zip` osveženi.**
+
+### Urađeno
+1. **Osnovni video** `video/birthday-50-1-a-base.mp4` (render_series.js, FILL 1.8, bframes=0, MEASURE, bez teksta i dugmadi — extraCss `.itxt *{visibility:hidden!important}.crows,.choice{display:none!important}`). Geometrija izmerena na svakom kadru: kartica 1036,802 × 1451,522 na (21,604; 142,086) od 7,5667 s — ISTA kao 60th → šablon `birthday-50-1` u videomaker.js ostaje nepromenjen. Tečnost: 0 skokova (sva tri videa). `render_series.js` sada proverava fontove 50th.
+2. **Fajl 05** (1080×1920, FILL 1.8, primer podataka) i **listing video** (1920×1080, FILL 1.4), dugmad sakrivena. Lični video kroz stranicu kupca (`video_check_50.js`): 4,6 s, bez greške, tekst na mestu.
+3. **Slike listinga (10)** — `make_listing_50.py` prebačen na paletu i fontove 50th (Gl = Bodoni Moda, Fo = Tenor Sans, Mo = Parisienne; #6B2A44, #B9776A, #FBF1EA). Naslovna bez teksta, 50 čitljiv na 190 px (provereno).
+4. **START-HERE** (alt tekst usklađen sa licem; fit 14,02 pt / dugme 20,25 pt, isto kao 60th) i **paket 01–05** (0,27 / 2,30 / 1,11 / 3,33 / 4,20 MB).
+5. **Tekst listinga** konačan (`out/listing-tekst.txt`): naslov 98 znakova („Animated" → „Digital"), 13 tagova po eRank-u od 4. dec (izbačeni fiftieth birthday, 50th cocktail party, disco party invite, cocktail invitation, animated invitation), opis 5.375 znakova (scena: biserna koverta sa roze perom; lice: topao beli karton, 50 iz art-deko sunca, stepenasti okvir; Est. 1977), alt 1, 2, 6 usklađeni.
+6. **preview.jpg** ponovo napravljen.
+
+### Ispravke posle svežeg oka (dva pregleda, najviše dva — PRAVILA 0 §3)
+- **Disko-svetla:** prva verzija (velike meke mrlje) → sveže oko 1: „liči na sneg" (Zauzeto: Božić). Druga (lukovi sitnih tačaka) → sveže oko 2: „šljokice / lampice". **Nikola ~21:00 izabrao C: srednji topli ovali** (`make_spot_50.py`, soft 0,22; 15 grupa po 2–3 ovala, 17–27 px, toplo / zlatno / lila / roze preko hue-rotate; samo na stolu i kartici, ne u vazduhu iznad).
+- **Čep:** bio IZA kartice (z 6 < kartica 7) — sad `.pop` z 8, veći (62/70), let 0,75 s, kratak trag (dve senke 12 i 24 ms, blur) → čita se kao let.
+- **Koverta u širokom kadru maslinasta** (veo je tamnio kovertu) → veo ispod koverte (z 1) i topliji (#170a12); koverta ostaje šampanjac.
+- **Usamljena tačka** na kraju reda „RSVP … ·" kad se red prelomi → `breakAtDot()` u invite.js: tačka postaje prelom reda (jedan tekstualni čvor, video čita isto; `.rsvp` white-space: pre-line). **ISTA GREŠKA verovatno postoji na 60th (živ) — popravka uz Nikolino „da" za `main`.**
+- **Naslovna: kartica i telefon pokazivali dve različite žurke** (Boston/Anna & David vs Miami/Mike) → lice-primer (`build_face_50.py`) sada ista žurka kao telefon i videi (17. april, The Rooftop, Miami, Mike & the kids).
+- Slika 2: podnaslov više ne udara u dršku pečatnika (kadar 38 %); slika 6: kartica iz scene više ne proviruje ispod teksta.
+**Nije rađeno (umetnost, Fable — zapisano kao otvoreno):** sveže oko 1 kaže da koverta deluje kao „CG" (ravan preliv, pero spljošteno, slaba senka dodira) i da pečatnik na slici 2 „lebdi". Moja ocena: na telefonu u pokretu prihvatljivo; ako Nikola primeti — dorada koverte na Fable-u posle 80th.
+
+### Ostaje — objava (ned 6. dec, nov razgovor, Opus 5.5, reč „50th objava")
+1. Nikolino „da" → grana na `main` (bez `_wip/`; kao 60th) → Pages build → provera uživo (stranica gosta, kupca, preview.jpg 200 1200×630, osnovni video).
+2. (Opciono pre objave) eRank: devet neproverenih tagova u jednoj grupnoj pretrazi (prijava na eRank 5. dec istekla — „sign-in from another computer"; prijavljuje se Nikola).
+3. Veština etsy-objava: Nikolin blok (slike iz `1-listing`, video, 5 fajlova iz `novi-recept`) → provera → Publish → listing ID u `service/config.json` → `birthday-50-1`.listingIds (do tada test javlja napomenu) → `main`.
+4. Oglas: Greater visibility (ulazi u postojeću kampanju; kampanja se ne menja do ~29. dec).
+5. Registri u PIPELINE §12 (fontovi Bodoni Moda / Parisienne / Tenor Sans; koverta biserni šampanjac + roze pero + vosak 50 u zracima; zauzeti koncepti: blush somot, disko-svetla, čep), Galerija, PROIZVODI, STANJE, Dnevnik.
