@@ -292,8 +292,8 @@
     var disco = el('div', 'disco', null, stageEl);   // above the card (z 7, later in the page than it): spots of light fall on it too
     var spots = el('div', 'spots', null, disco), DW = L.W * 1.6;
     for (var j = 0; j < 22; j++) {     // a fixed, even scatter over a band wider than the stage, so the sweep never runs empty
-      var x = (j * 0.618034 % 1) * DW, y = ((j * 0.414214 + 0.13) % 1) * L.H, z = 26 + (j * 7) % 22;
-      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.55 + (j % 4) * 0.12).toFixed(2), spots);
+      var x = (j * 0.618034 % 1) * DW, y = ((j * 0.414214 + 0.13) % 1) * L.H, z = 56 + (j * 13) % 48;   // patches of light, large and soft (never dots: no confetti here)
+      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.34 + (j % 4) * 0.09).toFixed(2), spots);
     }
     var ctop = L.mid.cy - 336 * L.mid.s;     // the bright spot that stays a moment on the gold number (upper third of the card)
     img(A + 'glint.webp', 'catch', 'left:' + (L.mid.cx - 70) + 'px;top:' + (ctop + 672 * L.mid.s * 0.36 - 70) + 'px', disco);
@@ -350,7 +350,7 @@
       i.src = A + n;
     });
   }
-  var FACE_FONTS = { a: ["400 30px 'Gloock'", "400 30px 'Monsieur La Doulaise'", "400 16px 'Forum'"] };
+  var FACE_FONTS = { a: ["600 30px 'Bodoni Moda'", "400 30px 'Parisienne'", "400 16px 'Tenor Sans'"] };
   function preload() {  // the arrival never starts with a half-loaded scene or envelope; the finale's pictures load meanwhile
     var S = state.L.scene, v = designOf(state.data.v);
     var first = IMAGES.concat(['bg' + S.sfx + '.jpg', 'front-' + v + '.jpg']);

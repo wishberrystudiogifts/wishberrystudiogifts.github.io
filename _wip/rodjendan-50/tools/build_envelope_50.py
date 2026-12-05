@@ -158,14 +158,14 @@ SPRIG = os.environ.get('SPRIG')
 if SPRIG:
     sp0 = Image.open(SPRIG).convert('RGBA')
     lay = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
-    for ln, deg, flip, ax, ay in ((float(os.environ.get('FLEN', 118.0)), float(os.environ.get('FDEG', 62.0)), False, SC[0] + 8, SC[1] + 9),):
+    for ln, deg, flip, ax, ay in ((float(os.environ.get('FLEN', 165.0)), float(os.environ.get('FDEG', 47.0)), False, SC[0] + 8, SC[1] + 9),):
         im = sp0.transpose(Image.FLIP_LEFT_RIGHT) if flip else sp0
         k = ln * S / im.height; im = im.resize((max(1, round(im.width * k)), round(ln * S)), Image.LANCZOS)
         d = 2 * im.height + 8; pad = Image.new('RGBA', (d, d), (0, 0, 0, 0)); pad.paste(im, (d // 2 - im.width // 2, d // 2 - im.height))   # quill end at the centre
         pad = pad.rotate(deg, resample=Image.BICUBIC, center=(d / 2, d / 2))
         lay.alpha_composite(pad, (round(ax * S - d / 2), round(ay * S - d / 2)))
     sg = np.asarray(lay).astype(np.float32); sga = sg[..., 3] / 255 * aa(BODY + 1.0)
-    srgb = sg[..., :3] * np.array([0.97, 0.93, 0.90], np.float32) * (LF[..., None] * 0.99) * TINT
+    srgb = np.clip(sg[..., :3] * np.array([1.07, 1.04, 1.03], np.float32) * LF[..., None] * TINT, 0, 255)
     ssh_ = np.clip(blur(shift(sga, -1.4 * LX, 2.0), 1.8) * 0.34 + blur(shift(sga, 0, 0.7), 0.6) * 0.16, 0, 1) * (1 - sga) * aa(BODY)
     save(srgb * sga[..., None], np.maximum(sga, ssh_), 'env-sprig.webp', q=90)
 
