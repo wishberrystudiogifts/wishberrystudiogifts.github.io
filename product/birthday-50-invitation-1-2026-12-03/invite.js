@@ -162,10 +162,10 @@
   var LAYOUTS = {
     port: { W: 600, H: 1100, scene: SCENES.tall, sk: 0.5372, sx: -9.4, sy: 0,
       env: { e: 0.874, cx: 293.5, cy: 666, tilt: 45 }, drop: { y: -250, s: 1.42, rot: -7 },
-      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, cork: 46, pop: [560, 1060], stamp: 64 },
+      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, cork: 62, pop: [560, 1060], stamp: 64 },
     land: { W: 1200, H: 900, scene: SCENES.wide, sk: 0.6945, sx: 0, sy: 0,
       env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
-      mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, cork: 52, pop: [1150, 880], stamp: 82 }
+      mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, cork: 70, pop: [1150, 880], stamp: 82 }
   };
   var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp'];
   var LATE = ['env-flapin.webp', 'cork.webp', 'spray.webp', 'spot.webp', 'foil.webp'];
@@ -291,9 +291,16 @@
     }
     var disco = el('div', 'disco', null, stageEl);   // above the card (z 7, later in the page than it): spots of light fall on it too
     var spots = el('div', 'spots', null, disco), DW = L.W * 1.6;
-    for (var j = 0; j < 22; j++) {     // a fixed, even scatter over a band wider than the stage, so the sweep never runs empty
-      var x = (j * 0.618034 % 1) * DW, y = ((j * 0.414214 + 0.13) % 1) * L.H, z = 56 + (j * 13) % 48;   // patches of light, large and soft (never dots: no confetti here)
-      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.28 + (j % 4) * 0.08).toFixed(2), spots);
+    // spots in loose rows, the way the facets of a mirror ball throw them: small, crisp-edged, stretched by the angle of the
+    // table, all moving together (finish pass 5 Dec: the large soft patches read as falling snow in a still - snow is taken)
+    var ROWS = 7, COLS = 9;
+    for (var j = 0; j < ROWS * COLS; j++) {
+      var rw = Math.floor(j / COLS), cl = j % COLS;
+      if ((j * 7 + rw * 3) % 5 === 0) continue;   // a few facets missing - a real ball never throws a perfect grid
+      var zh = 17 + ((j * 13) % 12), zw = zh * 1.45;
+      var x = ((cl + (rw % 2) * 0.5 + ((j * 0.618034) % 1 - 0.5) * 0.35) / COLS) * DW;
+      var y = ((rw + 0.35 + ((j * 0.414214) % 1 - 0.5) * 0.3) / ROWS) * L.H;
+      img(A + 'spot.webp', null, 'left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + zw.toFixed(0) + 'px;height:' + zh + 'px;opacity:' + (0.5 + (j % 4) * 0.1).toFixed(2) + (j % 3 === 1 ? ';filter:hue-rotate(28deg) saturate(1.3)' : j % 3 === 2 ? ';filter:hue-rotate(-40deg)' : ''), spots);   // blush, gold, lilac
     }
     var ctop = L.mid.cy - 336 * L.mid.s;     // the bright spot that stays a moment on the gold number (upper third of the card)
     img(A + 'glint.webp', 'catch', 'left:' + (L.mid.cx - 70) + 'px;top:' + (ctop + 672 * L.mid.s * 0.36 - 70) + 'px', disco);

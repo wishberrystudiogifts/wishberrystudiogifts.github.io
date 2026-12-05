@@ -29,8 +29,8 @@ const BASE = 'http://127.0.0.1:8771/';
     await p.waitForFunction(() => document.getElementById('stage').classList.contains('arrive'), null, { timeout: 20000 });
     const fill = process.env.FILL ? `#stage{transform:translate(-50%,-50%) scale(${process.env.FILL})!important}` : '';
     await p.addStyleTag({ content: '.hint{display:none!important}' + fill + (extraCss || '') });
-    await p.evaluate(() => Promise.all(["400 20px 'Gloock'", "400 20px 'Monsieur La Doulaise'", "400 16px 'Forum'"].map(f => document.fonts.load(f))));
-    for (const f of ["400 20px 'Gloock'", "400 20px 'Monsieur La Doulaise'", "400 16px 'Forum'"]) if (!(await p.evaluate(f => document.fonts.check(f), f))) throw new Error('font not loaded: ' + f);
+    await p.evaluate(() => Promise.all(["600 20px 'Bodoni Moda'", "400 20px 'Parisienne'", "400 16px 'Tenor Sans'"].map(f => document.fonts.load(f))));
+    for (const f of ["600 20px 'Bodoni Moda'", "400 20px 'Parisienne'", "400 16px 'Tenor Sans'"]) if (!(await p.evaluate(f => document.fonts.check(f), f))) throw new Error('font not loaded: ' + f);
     await p.evaluate(() => { window.__seen = new Map(); });
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-x264-params', X264,

@@ -139,10 +139,10 @@ PRODUCTS['birthday-60-1-hash'] = dict(title='Start here — 60th Birthday Invita
          ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
    files_h='Your 5 files', files=INV_FILES, note=NOTE)
 
-# 50th birthday invitation "Fifty & Fabulous" (texts 3 Dec 2026, Opus; the art pass sets dark= to the final palette and
-# writes face.jpg) - second of the birthday series, same flow as the 60th, guest list on.
+# 50th birthday invitation "Fifty & Fabulous" (texts 3 Dec 2026, Opus; palette and alt text checked against the final art
+# 5 Dec 2026) - second of the birthday series, same flow as the 60th, guest list on.
 PRODUCTS['birthday-50-1-hash'] = dict(title='Start here — 50th Birthday Invitation', dark='#6B2A44', band='50th Birthday Invitation',
-   img='face.jpg', alt='The 50th birthday invitation: a champagne card with a rose-gold 50 and the words Fifty and Fabulous', h1='Your invitation is ready',
+   img='face.jpg', alt='The 50th birthday invitation: a warm white card with a rose-gold foil 50 rising from an art-deco sunburst and the words Fifty and Fabulous', h1='Your invitation is ready',
    lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
    btn='MAKE YOUR INVITATION', url='product/birthday-50-invitation-1-2026-12-03/personalize-%(code)s.html',
    after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, with how many are coming and their wishes. Save it.',
