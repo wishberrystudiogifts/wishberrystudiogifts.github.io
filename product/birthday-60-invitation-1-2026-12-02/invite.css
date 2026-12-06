@@ -158,7 +158,7 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iin .sched,.iin .dress{margin-top:.35em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .sched{margin-top:1em}
 .iin .note{margin-top:.6em;font-family:'Monsieur La Doulaise',Georgia,serif;font-size:2.6em;line-height:1.1;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .rsvp{margin-top:1em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance}
+.iin .rsvp{margin-top:1em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
 .iin .contact{margin-top:.2em;font-size:1.06em;letter-spacing:.1em;line-height:1.4;overflow-wrap:anywhere}
 .itxt{will-change:opacity}
 

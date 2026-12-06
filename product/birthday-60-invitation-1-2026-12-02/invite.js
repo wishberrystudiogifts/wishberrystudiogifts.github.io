@@ -136,6 +136,20 @@
     var size = 10, guard = 0;
     f.txt.style.fontSize = size + 'px';
     while (f.inner.scrollHeight > f.txt.clientHeight + 1 && size > 6.5 && guard++ < 60) { size -= 0.25; f.txt.style.fontSize = size + 'px'; }
+    if (breakAtDot(f)) fitFace(f);
+  }
+  // "RSVP ... · Hosted by ..." that wraps right after the dot left a lonely dot at the end of the line (fresh eye, 5 Dec 2026):
+  // then the dot becomes a line break (one text node - the video reads the same text; .rsvp keeps line breaks)
+  function breakAtDot(f) {
+    var el = f.inner.querySelector('.rsvp'), node = el && el.firstChild, SEP = '  \u00b7  ';
+    if (!node || node.nodeType !== 3) return false;
+    var i = node.data.indexOf(SEP); if (i < 0) return false;
+    var rg = document.createRange();
+    rg.setStart(node, i + 2); rg.setEnd(node, i + 3); var a = rg.getBoundingClientRect();
+    rg.setStart(node, i + SEP.length); rg.setEnd(node, i + SEP.length + 1); var b = rg.getBoundingClientRect();
+    if (Math.abs(b.top - a.top) < a.height * 0.5) return false;
+    node.data = node.data.slice(0, i) + '\n' + node.data.slice(i + SEP.length);
+    return true;
   }
   function whenReady(f, cb) {
     var im = f.root.querySelector('img.art');
