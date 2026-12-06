@@ -183,13 +183,19 @@
     line('date', fmtDate(data.d));
     line('time', fmtTime(data.tm));
     line('place', data.p);
-    line('sched', data.sc);
+    line('sched', keepTogether(data.sc));
     line('dress', data.dc);
     line('note', data.n);
     var r = rsvpText(data);
     line('rsvp', r && data.h ? r + '  \u00b7  Hosted by ' + data.h : (r || (data.h ? 'Hosted by ' + data.h : '')));
     line('contact', data.c);
     return { root: face, txt: txt, inner: inner };
+  }
+  // "1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts" broke inside "Lunch / is served" (6 Dec): the words of
+  // each short part are held together (no-break spaces), so a line can only break at a dot
+  function keepTogether(t) {
+    if (!t || t.indexOf(' \u00b7 ') < 0) return t;
+    return t.split(' \u00b7 ').map(function (p) { return p.length <= 24 ? p.replace(/ /g, '\u00a0') : p; }).join(' \u00b7 ');
   }
   function fitFace(f) { // shrink everything together until the details fit the empty paper
     var size = 10, guard = 0;
@@ -199,16 +205,24 @@
   }
   // "RSVP ... · Hosted by ..." that wraps right after the dot left a lonely dot at the end of the line (fresh eye, 5 Dec 2026):
   // then the dot becomes a line break (one text node - the video reads the same text; .rsvp keeps line breaks)
-  function breakAtDot(f) {
-    var el = f.inner.querySelector('.rsvp'), node = el && el.firstChild, SEP = '  \u00b7  ';
-    if (!node || node.nodeType !== 3) return false;
-    var i = node.data.indexOf(SEP); if (i < 0) return false;
-    var rg = document.createRange();
-    rg.setStart(node, i + 2); rg.setEnd(node, i + 3); var a = rg.getBoundingClientRect();
-    rg.setStart(node, i + SEP.length); rg.setEnd(node, i + SEP.length + 1); var b = rg.getBoundingClientRect();
-    if (Math.abs(b.top - a.top) < a.height * 0.5) return false;
-    node.data = node.data.slice(0, i) + '\n' + node.data.slice(i + SEP.length);
-    return true;
+  function breakAtDot(f) {   // 70th: the same for the schedule line ("1:00 … · 2:00 … · 4:00 …"), and for every dot of a line
+    var changed = false, SEP = '  \u00b7  ', SEP1 = ' \u00b7 ';
+    ['.rsvp', '.sched'].forEach(function (sel) {
+      var el = f.inner.querySelector(sel), node = el && el.firstChild;
+      if (!node || node.nodeType !== 3) return;
+      var sep = sel === '.rsvp' ? SEP : SEP1, from = 0, i;
+      while ((i = node.data.indexOf(sep, from)) >= 0) {
+        var rg = document.createRange(), d0 = sep.indexOf('\u00b7');
+        rg.setStart(node, i + d0); rg.setEnd(node, i + d0 + 1); var a = rg.getBoundingClientRect();
+        rg.setStart(node, i + sep.length); rg.setEnd(node, i + sep.length + 1); var b = rg.getBoundingClientRect();
+        rg.setStart(node, Math.max(0, i - 1)); rg.setEnd(node, i); var c = rg.getBoundingClientRect();
+        // the dot stays only when it shares its line with the words before AND after it (no dot ending or starting a line)
+        if (Math.abs(b.top - a.top) < a.height * 0.5 && Math.abs(c.top - a.top) < a.height * 0.5) { from = i + sep.length; continue; }
+        node.data = node.data.slice(0, i) + '\n' + node.data.slice(i + sep.length);
+        changed = true; from = i + 1;
+      }
+    });
+    return changed;
   }
   function whenReady(f, cb) {
     var im = f.root.querySelector('img.art');

@@ -85,10 +85,11 @@ html,body{margin:0;height:100%;background:#EDE6D8;overflow:hidden;font-family:'M
 .tile{position:absolute;overflow:hidden;border-radius:7px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tile .dg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Sorts Mill Goudy',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;color:#1F3F7A;line-height:1;padding-top:.06em}
-.tile .sun{position:absolute;left:-70%;top:-30%;width:55%;height:160%;display:block;background:linear-gradient(100deg,rgba(255,248,226,0) 0%,rgba(255,250,232,.78) 50%,rgba(255,248,226,0) 100%);transform:translateX(0%) skewX(-14deg);opacity:0}
+.tile .sun{position:absolute;left:-70%;top:-30%;width:55%;height:160%;display:block;background:linear-gradient(100deg,rgba(255,248,226,0) 0%,rgba(255,250,232,.55) 50%,rgba(255,248,226,0) 100%);transform:translateX(0%) skewX(-14deg);opacity:0}
+.paint{position:absolute;left:0;top:0;width:480px;height:672px;pointer-events:none}
 #stage .paint{opacity:0}
 #stage .brfull,#stage .lemon{opacity:0}
-.open .paint{opacity:1}
+#stage.open .paint{opacity:1}
 .open .brs{animation:fadeout .15s linear 3.95s forwards}
 .open .brfull{animation:fadein .15s linear 3.95s forwards}
 .open .brm{animation:bsweep var(--bd) cubic-bezier(.42,0,.35,1) var(--bt) both}
@@ -192,7 +193,7 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iin .time,.iin .place{margin-top:.35em;font-size:1.2em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .time{margin-top:.5em}
 .iin .sched,.iin .dress{margin-top:.35em;font-size:1.08em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .sched{margin-top:1em}
+.iin .sched{margin-top:1em;white-space:pre-line}
 .iin .note{margin-top:.6em;font-family:'Sorts Mill Goudy',Georgia,serif;font-style:italic;font-size:1.9em;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .rsvp{margin-top:1em;font-size:1.08em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
 .iin .contact{margin-top:.2em;font-size:1.08em;letter-spacing:.08em;line-height:1.4;overflow-wrap:anywhere}

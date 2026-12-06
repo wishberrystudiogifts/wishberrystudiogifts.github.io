@@ -5,6 +5,8 @@ const FOLDER = process.argv[2], OUT = process.argv[3], MODE = process.argv[4] ||
 const TA = (process.argv[5] || '0.5,1.0,1.5,2.0,2.2,2.6,3.0').split(',').map(Number);
 const TO = (process.argv[6] || '0.3,0.8,1.5,2.3,2.9,3.2,3.6,4.5,5.2').split(',').map(Number);
 const BASE = 'http://127.0.0.1:8771/product/' + FOLDER + '/';
+const PNG = process.env.FMT === 'png';   // FMT=png: lossless frames for review
+const shot = (path, q) => PNG ? { path: path.replace(/\.jpg$/, '.png') } : { path, quality: q };
 const DATA = { k: 'Please join us for a long lunch celebrating', s: 'Seventy Years of', t: process.env.NAME || 'Thomas', y: '1957', d: '2027-04-18', tm: '13:00', p: 'Villa Rosa, 18 Garden Lane, Napa',
   sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', n: 'Your presence is the only gift', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };
 (async () => {
@@ -21,16 +23,16 @@ const DATA = { k: 'Please join us for a long lunch celebrating', s: 'Seventy Yea
   await p.waitForFunction(() => document.getElementById('stage').classList.contains('arrive'), null, { timeout: 15000 });
   // only the animations of the current phase are set (the arrival's are finished and left alone after the tap)
   async function at(t) { await p.evaluate(t => { document.getAnimations().forEach(a => { if (a._old) return; a.pause(); a.currentTime = t * 1000; }); }, t); await p.waitForTimeout(120); }
-  for (const t of TA) { await at(t); await p.screenshot({ path: `${OUT}/${MODE}-a-${t.toFixed(2)}.jpg`, quality: 82 }); }
+  for (const t of TA) { await at(t); await p.screenshot(shot(`${OUT}/${MODE}-a-${t.toFixed(2)}.jpg`, 82)); }
   await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} a._old = true; }); });
   await p.evaluate(() => { const s = document.getElementById('stage'); s.classList.add('landed'); });
   await p.waitForTimeout(3200);   // the page's own timer marks it landed at 3.0 s
   await p.click('#stage');
   await p.waitForFunction(() => document.getElementById('stage').classList.contains('open'));
-  for (const t of TO) { await at(t); await p.screenshot({ path: `${OUT}/${MODE}-o-${t.toFixed(2)}.jpg`, quality: 82 }); }
+  for (const t of TO) { await at(t); await p.screenshot(shot(`${OUT}/${MODE}-o-${t.toFixed(2)}.jpg`, 82)); }
   await p.evaluate(() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} }); });
   await p.waitForTimeout(5600);
-  await p.screenshot({ path: `${OUT}/${MODE}-done.jpg`, quality: 85 });
+  await p.screenshot(shot(`${OUT}/${MODE}-done.jpg`, 85));
   const fit = await p.evaluate(() => { const b = document.querySelector('#stage .itxt'); const i = b.querySelector('.iin'); return { font: b.style.fontSize, need: i.scrollHeight, have: b.clientHeight }; });
   console.log(JSON.stringify({ errs, fit }));
   await b.close();
