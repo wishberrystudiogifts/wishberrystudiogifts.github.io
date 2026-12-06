@@ -53,4 +53,10 @@
 .wbr-row-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 16px; color: #7C6F5E; }
 .wbr-remove { background: none; border: 0; color: #7C6F5E; font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 0 8px 12px; min-height: 44px; }
 .wbr-remove.wbr-armed { color: #9B1C1C; font-weight: 700; }
+/* host page: the guests' memories together (products with words 'memory', 6 Dec 2026) */
+.wbr-memories { margin: 18px 0 6px; }
+.wbr-mhead { font: 600 22px/1.25 'Fraunces', Georgia, serif; margin: 0 0 10px; color: #1F3326; }
+.wbr-memory { margin: 0 0 10px; background: #fff; border: 2px solid #EADFCB; border-radius: 12px; padding: 12px 14px; }
+.wbr-mtext { margin: 0 !important; font-size: 18px; line-height: 1.45; font-style: italic; color: #3D362E !important; word-break: break-word; }
+.wbr-mname { margin: 6px 0 0 !important; font-size: 16px; color: #5B5248 !important; }
 @media print { .wbr-remove, .wb-btns { display: none !important; } }

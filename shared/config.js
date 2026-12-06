@@ -76,6 +76,13 @@ window.WB_CONFIG = {
       name: '50th Birthday invitation',
       kind: 'invitation'
     },
+    'birthday-70-1': {
+      mode: 'hash',   // SWITCH of the 70th birthday invitation "The Long Lunch" — this ONE line: 'hash' or 'direct'
+      folder: 'product/birthday-70-invitation-1-2026-12-06',
+      entry: 'personalize-qobu.html',
+      name: '70th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

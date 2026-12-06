@@ -7,11 +7,14 @@
       ev = { event, key, hostUrl, deleteAt } or null (mode 'direct', or the service could not be reached — the
       invitation then simply works without a list, and the guest's reply goes as a message, as before).
       Put ev.event into the invitation's data BEFORE it is signed; show ev.hostUrl to the buyer ("Your guest list").
+      Option words: 'memory' (6 Dec 2026, 70th "The Long Lunch") = the guests' optional words are a favorite MEMORY, not a
+      wish: the host link then carries &w=memory and the host page gathers them under "Memories from your guests".
+      Same field, same API, nothing changes in the service.
 
    2) Recipient (guest) page — the reply form:
         WBRsvp.form(container, { event: data.ev, fallback: function (answer) { …open the old SMS/e-mail message… } })
       Options (all optional except event): host (whose name the thanks line uses), yesText, noText, preset (true/false =
-      the answer the guest already tapped), wish (false = no wish field), wishLabel, title, maxParty (default 10),
+      the answer the guest already tapped), wish (false = no wish field), wishLabel, wishPlaceholder, title, maxParty (default 10),
       onDone(answer, how) — how is 'list' (saved on the guest list) or 'message' (fallback was used). Without an event id the form is not shown.
 
    3) Host page — /shared/guests.html#e=<event>&k=<key>  (WBRsvp.hostPage(), nothing else to do).
@@ -22,7 +25,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-02a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-06a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -69,8 +72,11 @@
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  R.hostUrl = function (event, key) {
-    return location.origin + '/shared/guests.html#e=' + event + '&k=' + key;
+  // what the guests' optional words are, per product (the host page names them so); only these values are ever used
+  var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' } };
+  function wordsOf(w) { return Object.prototype.hasOwnProperty.call(WORDS, w) ? w : ''; }
+  R.hostUrl = function (event, key, words) {
+    return location.origin + '/shared/guests.html#e=' + event + '&k=' + key + (wordsOf(words) ? '&w=' + wordsOf(words) : '');
   };
 
   /* ---------- 1) buyer page ---------- */
@@ -78,18 +84,19 @@
     var s = (window.ProductLink && ProductLink.session) || null;
     if (!s || s.mode !== 'hash' || !ID_RE.test(s.hash || '')) return Promise.resolve(null);
     var date = opts && typeof opts.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.date) ? opts.date : '';
+    var words = wordsOf(opts && opts.words);
     var cacheKey = 'wb.ev.' + s.hash, cached = readJson(cacheKey);
     if (cached && ID_RE.test(cached.event || '') && ID_RE.test(cached.key || '') && cached.date === date) {
-      return Promise.resolve({ event: cached.event, key: cached.key, hostUrl: R.hostUrl(cached.event, cached.key), deleteAt: cached.deleteAt || null });
+      return Promise.resolve({ event: cached.event, key: cached.key, hostUrl: R.hostUrl(cached.event, cached.key, words), deleteAt: cached.deleteAt || null });
     }
     var body = { hash: s.hash };
     if (date) body.date = date;
     return api('/api/event', body).then(function (r) {
       var b = r.body || {};
-      if (r.status === 400 && b.error === 'bad_date' && date) return R.event({}); // a date the service does not accept: the list still works
+      if (r.status === 400 && b.error === 'bad_date' && date) return R.event({ words: words }); // a date the service does not accept: the list still works
       if (r.status !== 200 || !b.ok || !ID_RE.test(b.event || '') || !ID_RE.test(b.key || '')) return null;
       store(cacheKey, JSON.stringify({ event: b.event, key: b.key, date: date, deleteAt: b.deleteAt || null }));
-      return { event: b.event, key: b.key, hostUrl: R.hostUrl(b.event, b.key), deleteAt: b.deleteAt || null };
+      return { event: b.event, key: b.key, hostUrl: R.hostUrl(b.event, b.key, words), deleteAt: b.deleteAt || null };
     }, function () { return null; });
   };
 
@@ -131,6 +138,7 @@
       var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box);
       wish = el('textarea', 'wbr-input wbr-wish', null, box);
       wish.maxLength = 200; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
+      if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
       wl.setAttribute('for', wish.id);
       wish.value = mine.wish || '';
       wishCount = el('p', 'wbr-small wbr-right', '', box);
@@ -201,7 +209,7 @@
   /* ---------- 3) host page: /shared/guests.html#e=…&k=… ---------- */
   R.hostPage = function () {
     var q = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
-    var event = q.get('e') || '', key = q.get('k') || '';
+    var event = q.get('e') || '', key = q.get('k') || '', W = WORDS[wordsOf(q.get('w'))] || null;
     var root = document.getElementById('wbr-host') || document.body;
     var timer = null, armed = null, last = null;
 
@@ -215,8 +223,13 @@
     function asText(d) {
       var lines = [];
       d.replies.forEach(function (r) {
-        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (r.wish ? ' — “' + r.wish + '”' : ''));
+        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (r.wish && !W ? ' — “' + r.wish + '”' : ''));
       });
+      var mem = W ? d.replies.filter(function (r) { return r.wish; }) : [];
+      if (mem.length) {
+        lines.push(''); lines.push(W.copy + ':');
+        mem.forEach(function (r) { lines.push('“' + r.wish + '” — ' + r.name); });
+      }
       lines.push('');
       lines.push('Coming: ' + plural(d.totals.people, 'person', 'people') + ' (' + plural(d.totals.yes, 'reply', 'replies') + ') · Can’t come: ' + d.totals.no);
       return lines.join('\n');
@@ -239,13 +252,23 @@
       if (!d.replies.length) {
         el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
+        var mem = W ? d.replies.filter(function (r) { return r.wish; }) : [];
+        if (mem.length) {   // the memories together, ready to read aloud at the table
+          var ms = el('section', 'wbr-memories', null, root);
+          el('h2', 'wbr-mhead', W.heading, ms);
+          mem.forEach(function (r) {
+            var q1 = el('blockquote', 'wbr-memory', null, ms);
+            el('p', 'wbr-mtext', '“' + r.wish + '”', q1);
+            el('p', 'wbr-mname', '— ' + r.name, q1);
+          });
+        }
         var ul = el('ul', 'wbr-list', null, root);
         d.replies.slice().reverse().forEach(function (r) {
           var li = el('li', 'wbr-row' + (r.yes ? ' wbr-row-yes' : ' wbr-row-no'), null, ul);
           var top = el('div', 'wbr-row-top', null, li);
           el('span', 'wbr-name', r.name, top);
           el('span', 'wbr-tag', r.yes ? (r.n > 1 ? 'coming · ' + r.n : 'coming') : 'can’t come', top);
-          if (r.wish) el('p', 'wbr-wishline', '“' + r.wish + '”', li);
+          if (r.wish && !W) el('p', 'wbr-wishline', '“' + r.wish + '”', li);
           var meta = el('div', 'wbr-row-meta', null, li);
           el('span', null, fmtWhen(r.at), meta);
           var rm = el('button', 'wbr-remove', 'Remove', meta); rm.type = 'button';
@@ -267,7 +290,7 @@
         else { fallbackCopy(text); ok(); }
       });
       el('p', 'wb-small wb-legal', 'Keep this link to yourself — anyone who has it can see your guest list. Save it in your notes or bookmarks. '
-        + 'Guests’ names and wishes are deleted on ' + fmtDay(d.deleteAt) + (d.partyAt ? ' (' + KEEP_DAYS + ' days after the party)' : '') + '.', root);
+        + 'Guests’ names and ' + (W ? W.noun : 'wishes') + ' are deleted on ' + fmtDay(d.deleteAt) + (d.partyAt ? ' (' + KEEP_DAYS + ' days after the party)' : '') + '.', root);
     }
     function fallbackCopy(text) {
       var t = el('textarea', null, null, document.body); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
