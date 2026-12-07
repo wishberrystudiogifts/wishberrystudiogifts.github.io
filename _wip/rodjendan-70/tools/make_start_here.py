@@ -153,6 +153,20 @@ PRODUCTS['birthday-50-1-hash'] = dict(title='Start here — 50th Birthday Invita
          ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
    files_h='Your 5 files', files=INV_FILES, note=NOTE)
 
+# 70th birthday invitation "The Long Lunch" (finish pass 7 Dec 2026, Opus) - third of the birthday series, same flow as the
+# 50th; the guest list gathers favorite MEMORIES (words:'memory'), not wishes. Cobalt band; alt text checked against the final face.
+PRODUCTS['birthday-70-1-hash'] = dict(title='Start here — 70th Birthday Invitation', dark='#1F3F7A', band='70th Birthday Invitation',
+   img='face.jpg', alt='The 70th birthday invitation: a white cotton card with the 7 and 0 on two hand-painted blue and white tiles, blue painted branches and one yellow lemon', h1='Your invitation is ready',
+   lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
+   btn='MAKE YOUR INVITATION', url='product/birthday-70-invitation-1-2026-12-06/personalize-%(code)s.html',
+   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, with how many are coming and their favorite memories. Save it.',
+          'Your page stays open for <b>30 days</b> after you first open it: up to 100 invitation links, 300 visits. Sent links and your files never expire.'],
+   urlintro='Button not working? Type this address:', h2='Three ways to use it',
+   ways=[('send', 'Send it online', 'Guests open the envelope, reply in one tap and can share a memory; you see every reply.'),
+         ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, with your details.'),
+         ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
+   files_h='Your 5 files', files=INV_FILES, note=NOTE)
+
 CSS = '''
 @font-face{font-family:'Lora';src:url('file:///usr/share/fonts/truetype/google-fonts/Lora-Variable.ttf');font-weight:400 700;font-style:normal}
 @font-face{font-family:'Barlow Semi Condensed';src:url('fonts/barlow-semi-condensed-latin-400-normal.woff2') format('woff2');font-weight:400}

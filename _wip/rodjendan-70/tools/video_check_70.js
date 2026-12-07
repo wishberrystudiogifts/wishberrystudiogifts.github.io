@@ -1,11 +1,11 @@
-// 50th (copy of the 60th tool): "Make it a video" through the buyer's page (mode 'direct'), the MP4 saved for checks.  usage: NODE_PATH=/opt/npm-tools/node_modules node video_check_50.js OUT.mp4
+// 70th (copy of the 50th tool): "Make it a video" through the buyer's page (mode 'direct'), the MP4 saved for checks.  usage: NODE_PATH=/opt/npm-tools/node_modules node video_check_70.js OUT.mp4
 const { chromium } = require('playwright'); const fs = require('fs');
-const BASE = 'http://127.0.0.1:8771/product/birthday-50-invitation-1-2026-12-03/';
+const BASE = 'http://127.0.0.1:8771/product/birthday-70-invitation-1-2026-12-06/';
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(BASE + 'personalize-f5zq.html'); await p.waitForSelector('#t');
+  await p.goto(BASE + 'personalize-qobu.html'); await p.waitForSelector('#t');
   const fill = { t: 'Thomas', y: '1957', h: 'Anna, Peter & the grandchildren', d: '2027-04-18', tm: '13:00', p: 'Villa Rosa, 18 Garden Lane, Napa', sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', n: 'Your presence is the only gift', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };
   for (const [k, v] of Object.entries(fill)) await p.fill('#' + k, v);
   const t0 = Date.now(); await p.click('#mkvid');

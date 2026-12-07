@@ -1,10 +1,10 @@
-NACRT — čeka pregled. LISTING — 70th Birthday Invitation „The Long Lunch" — NOV LISTING, nije objavljen. Nacrt 6. dec 2026 (Opus 5.5, priprema bez umetnosti), NIJE konačan: rečenice o sceni, koverti i licu proveriti posle umetnosti (pon 7. dec); tagovi 11–13 nisu mereni — proveriti u eRank-u pre objave. Varijanta NEUTRALNA (za mamu ili tatu): naslovna sa muškim imenom (Thomas), druga slika sa ženskim (Margaret).
+LISTING — 70th Birthday Invitation „The Long Lunch" — NOV LISTING, nije objavljen. KONAČAN TEKST 7. dec 2026 (Opus 5.5, završetak), usklađen sa scenom od lana (odluka Nikole 7. dec u 17:11 i 17:40: ide u objavu kao proba). Varijanta NEUTRALNA (za mamu ili tatu): naslovna sa muškim imenom (Thomas), druga slika sa ženskim (Margaret). Tekst primera („long lunch") i motiv limuna ostaju — Nikola ih nije menjao.
 
-eRank (USA, mesečno; 4. i 6. dec): 70th birthday invitation 600 / 6.337 / KD 51 · 70th birthday invitations 300 / 6.349 / 66 · 70th birthday invitation for men 104 / 1.524 / KD 58 („for women" < 20) · 70th birthday 1.438 / 27.695 · 70th birthday invite 106 / 5.318 · birthday brunch invitation 118 / 18.523 · iz serije: birthday invite 1.620, digital invite 248, party invitation 258, invite template 175, birthday invitation 11.806, digital invitation 2.132, invitation template 2.138, rsvp invitation 35. ISPOD 20 (ne koristiti): sve „70th birthday …" sa template / digital / editable / electronic / floral / gold / dinner / lunch / surprise / evite, „70th birthday party (invitation)", milestone birthday (i kao tag konkurencije), seventieth birthday (bez podatka), animated / video / gold birthday invitation, birthday evite.
+eRank (USA, mesečno / konkurencija; 4, 6. i 7. dec): 70th birthday invitation 600 / 6.337 / KD 51 · 70th birthday invitations 300 / 6.349 · 70th birthday invitation for men 104 / 1.524 · 70th birthday 1.438 / 27.695 · 70th birthday invite 106 / 5.318 · iz serije: birthday invite 1.620, digital invite 248, party invitation 258, invite template 175, birthday invitation 11.806, digital invitation 2.132, invitation template 2.138, rsvp invitation 35. **7. dec (2 grupne pretrage, 40 fraza):** brunch invitation 203 / 55.078 · birthday invitations 1.850 / 893.869 · invitation card 2.028 / 626.954 · digital invitations 1.589 · party invitations 286 · editable invitation 107 / 1.163.200 · ISPOD 20: lemon invitation, family lunch invite (nepoznato), blue birthday invite, blue invitation, elegant invitation, birthday lunch invite, lunch invitation, 70th party invite, 70 birthday invite, 70th bday invite, dad / mom birthday invite (nepoznato), grandpa / grandma birthday, blue and white, garden party invite, simple / classic / memory invitation, party invite, printable / online / electronic / text invitation, evite, rsvp invite, birthday party invite, adult birthday invite, dinner party invite, luncheon invitation, birthday brunch invite, surprise party invite.
 
-NASLOV (90 znakova, 14 reči, bez ponovljene reči; počinje „70th Birthday Invitation for Men or Women"):
-70th Birthday Invitation for Men or Women, Lemon Lunch Invite, Digital RSVP, Printable 5x7
-(„for Men or Women": eRank „…for men" 104 / 1.524, KD 58 — fraza sa kupcima i malom konkurencijom; „or Women" drži neutralnost. „Lunch" i „Lemon" opisuju proizvod (dugi porodični ručak, limun), nisu ciljane fraze — „70th birthday lunch" je < 20. „Animated" i „Template" namerno izostavljeni, kao u 50th.)
+NASLOV (99 znakova; počinje „70th Birthday Invitation for Men or Women"):
+70th Birthday Invitation for Men or Women, Blue and White Lunch Invite, Digital RSVP, Printable 5x7
+(„for Men or Women": eRank „…for men" 104 / 1.524, KD 58 — fraza sa kupcima i malom konkurencijom; „or Women" drži neutralnost. „Blue and White" i „Lunch" opisuju proizvod (plavo-bela kartica, porodični ručak), nisu ciljane fraze; „Lemon Lunch" izbačen (Nikola 7. dec). „Animated" i „Template" namerno izostavljeni, kao u 50th.)
 
 TAGOVI (13; svaki do 20 znakova):
 70th birthday invite (20) — 106
@@ -17,14 +17,14 @@ party invitation (16) — 258
 digital invite (14) — 248
 invite template (15) — 175
 rsvp invitation (15) — 35
-lemon invitation (16) — NEPROVERENO (proveriti u eRank-u; ako < 20 → „brunch invitation" (17) ili drugi predlog iz merenja)
-family lunch invite (19) — NEPROVERENO (proveriti; ako < 20 → „lunch invitation" (16) ako ima kupce)
-blue birthday invite (20) — NEPROVERENO (proveriti; ako < 20 → zameniti merenom frazom)
-(„birthday brunch invitation" 118 je duža od 20 znakova — ne može kao tag; „70th birthday invitations" 300 takođe > 20. Najčešći tagovi konkurencije 6. dec: milestone birthday (< 20 — ne koristimo), 70th birthday invite, digital invitation, birthday invitation, editable invitation, canva template — „editable invitation" i „canva template" nisu mereni, a „Canva" bi bio netačan opis: kupac ne dobija Canva šablon.)
+brunch invitation (17) — 203 (konkurencija 55.078 — najbolji odnos od novih)
+birthday invitations (20) — 1.850
+invitation card (15) — 2.028
+(Svih 13 provereno u eRank-u. „birthday brunch invitation" 118 i „70th birthday invitations" 300 su duže od 20 znakova — ne mogu kao tag. „lemon invitation", „family lunch invite", „blue birthday invite" iz nacrta su < 20 (7. dec) — izbačeni. Najčešći tagovi konkurencije 6. dec: milestone birthday (< 20 — ne koristimo), 70th birthday invite, digital invitation, birthday invitation, editable invitation, canva template — „editable invitation" 107 ima ogromnu konkurenciju (1,16 mil.) pa nije uzet; „canva template" bi bio netačan opis: kupac ne dobija Canva šablon.)
 
 CENA: 9.90 USD (bez reči o popustu; 12–15 $ posle recenzija). Konkurencija 6. dec: 1,99–10,83 $, najčešće 4,7–6,6 $ — naša cena je pri vrhu; vrednost nose spisak gostiju sa uspomenama, video i štampa.
 KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
-ATRIBUTI: Occasion/Celebration = Birthday · Orientation = Vertical · boje = Blue / Yellow (potvrditi posle umetnosti) · Instant Download
+ATRIBUTI: Occasion/Celebration = Birthday · Orientation = Vertical · boje = Blue / White · Instant Download
 VIDEO LISTINGA: listing-video.mp4 (~12 s, bez zvuka) · SLIKE: etsy-listing-1 … 10.jpg ovim redom
 OGLAS: Greater visibility (ulazi u postojeću kampanju; kampanja se ne menja do ~29. dec)
 POSLE OBJAVE: Etsy listing ID → service/config.json → "birthday-70-1".listingIds
@@ -32,11 +32,11 @@ POSLE OBJAVE: Etsy listing ID → service/config.json → "birthday-70-1".listin
 OPIS:
 Elegant 70th birthday invitation for a long family lunch — for him or for her — with a built-in guest list where guests share a favorite memory. Add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
 
-It does not arrive like an ordinary invitation. Your guests see a sunny table set for a long lunch — pale limestone, the shadows of leaves moving softly, lemons, olives and blue-and-white ceramics. A French-blue envelope drops onto the table, the air of its landing stirs two lemon leaves, a drop of lemon-yellow wax falls on the flap and a ceramic stamp presses a 70 into it, right in front of them. They tap the envelope: the flap lifts with its seal, the invitation slides out and turns upright — then blue lemon branches are painted around the words as if by hand, one lemon turns yellow and a glint of sun passes over the painted 7 and 0. Your details appear, with large, clear buttons to reply, add the date to their calendar and get directions.
+It does not arrive like an ordinary invitation. Your guests see a sunny linen table ready for a celebration — white roses and ranunculus in a blue-and-white vase, gifts tied with cobalt ribbon, the shadows of leaves moving softly. A French-blue envelope lined with painted lemon branches drops onto the linen, the air of its landing stirs two lemon leaves, a drop of lemon-yellow wax falls on the flap and a porcelain stamp presses a 70 into it, right in front of them. They tap the envelope: the flap lifts with its seal, the invitation slides out and turns upright — then blue branches are painted around the words as if by hand, one lemon turns yellow and a glint of sun passes over the painted 7 and 0. Your details appear, with large, clear buttons to reply, add the date to their calendar and get directions.
 
 Easy for guests of every age: big text, big buttons, nothing to install.
 
-The invitation: a white cotton card with a softly embossed frame, the 7 and 0 on two hand-painted tiles, blue lemon branches and one yellow lemon. Every line is yours — the first line ("Please join us for a long lunch celebrating"), the line above the name ("Seventy Years of"), the name, date, time and place. Optional lines appear only if you fill them in: year of birth ("Est. 1957"), the lunch ("1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts"), dress code, a short note ("Your presence is the only gift"), reply-by date and hosts. Warm ready-made lines are one tap away — "Seventy Years Loved", "A Long Lunch for", "The 70th Birthday of" — or write your own.
+The invitation: a white cotton card with a softly embossed frame, the 7 and 0 on two hand-painted tiles, blue painted branches and one yellow lemon. Every line is yours — the first line ("Please join us for a long lunch celebrating"), the line above the name ("Seventy Years of"), the name, date, time and place. Optional lines appear only if you fill them in: year of birth ("Est. 1957"), the lunch ("1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts"), dress code, a short note ("Your presence is the only gift"), reply-by date and hosts. Warm ready-made lines are one tap away — "Seventy Years Loved", "A Long Lunch for", "The 70th Birthday of" — or write your own.
 
 Guests reply right on the invitation and can share a favorite memory — you see every reply on your private guest list, lovely to read aloud at the table. Replies are stored privately and deleted 60 days after the party. Guests tap "I'll be there" or "Can't make it", add how many are coming and, if they like, a memory. There are no names to type in: the list fills itself, with the head count and all the memories gathered together. No app, no account.
 
@@ -50,7 +50,7 @@ Prefer a video? On the same page, tap "Make it a video": your phone or computer 
 • 05 Animated preview (MP4, 12 seconds, vertical for phones, no music) — what your guests see when they open your link, shown with sample details
 
 ► PERFECT FOR
-• 70th birthday lunches and garden parties, at home or at a favorite restaurant
+• 70th birthday lunches, brunches and family dinners, at home or at a favorite restaurant
 • A dad, a mom, a grandpa or a grandma — planned by a partner, children or grandchildren
 • Surprise 70th celebrations
 • Family and friends near and far — one link for everyone, and every memory in one place
@@ -82,26 +82,17 @@ Prefer a video? On the same page, tap "Make it a video": your phone or computer 
 
 Questions? Message us — we reply within 24 hours.
 
-ALT TEKSTOVI (slika → tekst; proveriti posle umetnosti):
-1: 70th birthday invitation on a sunny limestone table with lemons, olives and blue-and-white ceramics: a French-blue envelope sealed with lemon-yellow wax stamped 70, and a phone showing the open invitation for Thomas with large reply buttons
-2: The same 70th birthday invitation made for Margaret: the white card with the 7 and 0 on painted tiles, blue lemon branches and one yellow lemon, beside the sealed blue envelope
+ALT TEKSTOVI (slika → tekst; usklađeno sa konačnim slikama 7. dec):
+1: 70th birthday invitation for Thomas: a white card with the 7 and 0 on hand-painted blue and white tiles, coming out of a French-blue envelope lined with painted lemons, a second envelope sealed with lemon-yellow wax stamped 70, and a phone showing the open invitation with large reply buttons, on linen with white roses and gifts tied with blue ribbon
+2: The same 70th birthday invitation made for Margaret: the white card with the 7 and 0 on painted tiles, blue painted branches and one yellow lemon, for Mom or for Dad
 3: Three phone screens: the envelope sealed with a 70, blue branches painted around the invitation and a lemon turning yellow, the 70th birthday details with large reply buttons
 4: Memories from your guests: guests reply on the invitation with their name, how many are coming and a favorite memory; the host sees every reply and all the memories on a private guest list
-5: A ceramic stamp with a blue band pressing 70 into a drop of lemon-yellow wax on a French-blue envelope, two lemon leaves and a white blossom under the seal
+5: A lemon-yellow wax seal stamped 70 on a French-blue envelope, two lemon leaves and a white blossom under the seal, and the white porcelain stamp with a blue band beside it
 6: Three phone screens: open your page with your Etsy order number, add the 70th birthday lunch details with ready-made lines, send one link
-7: The invitation up close: white cotton card, the 7 and 0 on hand-painted tiles, Seventy Years of Thomas in blue script, blue lemon branches and one lemon
+7: The invitation up close: white cotton card, the 7 and 0 on hand-painted tiles, Seventy Years of Thomas in blue script, blue painted branches and one lemon
 8: Make it a video: three frames of the 12-second vertical video - the sealed envelope, the painted branches, your 70th birthday details
-9: The five files included: Start Here PDF, print-shop PDF, print-at-home PDF, JPG and PNG images, animated preview video; questions and answers about the personal page
+9: The five files included: Start Here PDF, print-shop PDF, print-at-home PDF, JPG and PNG images, animated preview video; short questions and answers about the personal page
 10: The invitation printed with your details and the write-in version, and instant download in three steps
 
-PLAN SLIKA (10; make_listing_70.py posle umetnosti):
-01 NASLOVNA, BEZ promotivnog teksta i bedževa: scena (svetao krečnjak, senke lišća, limunovi, masline, belo-plava keramika) + telefon sa OTVORENOM pozivnicom (ime Thomas) + plava koverta sa žutim pečatom 70 (pečat vidljiv). Cifre 7 i 0 na pločicama VELIKE, kobalt na belom, čitljive na 190 px; svetla naslovna (12 od 15 prvih kod konkurencije su svetle — ne smemo se utopiti: plavo-belo-limun je jedina takva paleta u prvih 20). Ton zreo i miran: keramika, kamen i maslina nose scenu; limun je akcenat.
-02 ISTI proizvod sa ženskim imenom (Margaret): kartica izbliza + koverta — kupac vidi da je za mamu ili tatu.
-03 Šta gosti vide (tri telefona: pečat · naslikano rukom · detalji).
-04 SPISAK USPOMENA (posebna slika): „Memories from your guests" na telefonu domaćina — 3–4 tople uspomene + broj gostiju; naslov slike npr. „Every reply — and every memory — in one place". Naš odgovor na listinge sa fotografijom slavljenika (najprodavaniji kod konkurencije; mi to nemamo).
-05 Pečat izbliza (keramički pečatnik, žut vosak 70, listovi i beli cvet).
-06 Gotovo za 2 minuta (tri ekrana kupca).
-07 Kartica izbliza („Lemon & cobalt").
-08 Video (tri kadra).
-09 Šta dobijate + pitanja.
-10 Štampa + preuzimanje.
+SLIKE (10; make_listing_70.py, 7. dec) — naslovna se NE oslanja na scenu (odluka 7. dec): kartica krupno sa pločicama 7 0 izlazi iz otvorene koverte sa postavom limunova, druga koverta sa žutim pečatom 70, telefon sa otvorenom pozivnicom; lan sa cvećem i poklonima samo kao rub (blago zamućen). Bez teksta. 70 čitljiv na 190 px (provereno).
+01 naslovna (Thomas) · 02 Margaret — „For Mom or for Dad" · 03 šta gosti vide (pečat · naslikano rukom · detalji) · 04 spisak uspomena · 05 pečat izbliza sa pečatnikom · 06 gotovo za 2 minuta · 07 kartica izbliza („Cobalt & lemon, painted by hand") · 08 video (tri kadra) · 09 šta dobijate + kratka pitanja · 10 štampa + preuzimanje.

@@ -127,8 +127,9 @@ def lay_art(base, lemon='fill'):
 full = lay_art(lay_tiles(paper.copy()))
 Image.fromarray(np.clip(full, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'face-full.jpg'), quality=93, subsampling=0)
 
-# ---------- sample words, set as the page sets them (invite.css .itop / .iest / .iin, fitted font 9.75 px)
-E = 9.75
+# ---------- sample words, set as the page sets them (invite.css .itop / .iest / .iin, fitted font 9.25 px since 7 Dec: the
+# ornament sits 2.05 em under the name so script descenders - Margaret, Gregory - never touch it)
+E = 9.25
 def words(name=True):
     m = np.zeros((H, W), np.float32)
     def add(mm):
@@ -139,7 +140,7 @@ def words(name=True):
     add(T('Seventy Years of', GOUDY, 3.1 * E, 240, y + 3.1 * E * 0.55)); y += 3.1 * E * 1.1 + 0.02 * 5.6 * E
     if name: add(T(NAME, SCRIPT, 5.6 * E, 240, y + 5.6 * E * 0.54))
     y += 5.6 * E * 1.08
-    y += 0.7 * E; orn_y = y + 0.3 * E; y += 0.6 * E + 0.85 * E
+    y += 2.05 * E; orn_y = y + 0.3 * E; y += 0.6 * E + 0.8 * E
     return m, y, orn_y
 def details(m, y):
     def add(mm):
