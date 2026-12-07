@@ -120,6 +120,42 @@ for (const [key, p] of Object.entries(site.products || {})) {
   }
 }
 
+// Guest list words (6 Dec 2026, 70th "The Long Lunch"): a product whose guests share a favorite MEMORY instead of a wish
+// labels the field so on the guest page AND asks for the host link with words 'memory' on the buyer page - otherwise the
+// host page would call the memories "wishes". Both pages must load shared/rsvp.js of 2026-12-06 or later (the version that
+// knows these options), or a cached older file would silently ignore them.
+for (const [key, p] of Object.entries(site.products || {})) {
+  const dir = path.join(REPO, p.folder || '');
+  if (!fs.existsSync(dir)) continue;
+  const files = fs.readdirSync(dir).filter((f) => /\.(js|html)$/.test(f));
+  const all = files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const memGuest = /wishLabel:\s*'[^']*memory/i.test(all);
+  const memBuyer = /WBRsvp\.event\(\{[^}]*words:\s*'memory'/.test(all);
+  if (memGuest !== memBuyer) err(`product "${key}": the guest page ${memGuest ? 'asks for a memory' : 'asks for a wish'} but the buyer page ${memBuyer ? 'asks for the memory host link' : 'does not ask for the memory host link (words: \'memory\')'} — the host list would name the replies wrongly`);
+  if (memGuest || memBuyer) {
+    for (const f of files.filter((x) => x.endsWith('.html'))) {
+      const m = /\/shared\/rsvp\.js\?v=(\d{8})/.exec(fs.readFileSync(path.join(dir, f), 'utf8'));
+      if (m && m[1] < '20261206') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the memory words need ?v=20261206a or later`);
+    }
+  }
+  // the 70th's finale: the full branch picture takes over exactly when the last brush stroke ends (invite.js STROKES and
+  // FINALE vs the times in invite.css) - the base video is recorded from the page, so this one place must agree with itself
+  const js = path.join(dir, 'invite.js'), css = path.join(dir, 'invite.css');
+  if (fs.existsSync(js) && fs.existsSync(css) && /var STROKES = \{/.test(fs.readFileSync(js, 'utf8'))) {
+    const J = fs.readFileSync(js, 'utf8'), C = fs.readFileSync(css, 'utf8');
+    const st = /var STROKES = \{ n: (\d+), step: ([\d.]+), dur: ([\d.]+)/.exec(J), fi = /var FINALE = \{ branches: ([\d.]+), lemonOutline: ([\d.]+), lemon: ([\d.]+), glint: ([\d.]+) \}/.exec(J);
+    const end = st && fi ? Math.round((+fi[1] + (st[1] - 1) * st[2] + +st[3]) * 100) / 100 : NaN;
+    const take = /\.open \.brfull\{animation:fadein [\d.]+s linear ([\d.]+)s/.exec(C), lem = /\.open \.lemon\.fill\{animation:lemonfill [\d.]+s [^ ]+ ([\d.]+)s/.exec(C);
+    const ol = /\.open \.lemon\.ol\{animation:lemonol [\d.]+s linear ([\d.]+)s/.exec(C), sun = /\.open \.tile \.sun\{animation:sunglint [\d.]+s [^ ]+ ([\d.]+)s/.exec(C);
+    if (!st || !fi || !take || !lem || !ol || !sun) err(`product "${key}": the finale numbers (STROKES / FINALE in invite.js, .brfull / .lemon / .tile .sun in invite.css) could not be read`);
+    else {
+      if (+take[1] !== end) err(`product "${key}": the last brush stroke ends at ${end} s but invite.css shows the full branches at ${take[1]} s`);
+      if (+lem[1] !== +fi[3] || +ol[1] !== +fi[2] || +sun[1] !== +fi[4]) err(`product "${key}": FINALE in invite.js (lemon ${fi[3]}, outline ${fi[2]}, glint ${fi[4]}) differs from invite.css (${lem[1]}, ${ol[1]}, ${sun[1]})`);
+      if (+fi[4] + 0.5 > 4.5 || end > 4.5) err(`product "${key}": the finale must be over before the words appear at 4.5 s`);
+    }
+  }
+}
+
 for (const key of Object.keys(svc.products || {})) {
   if (key[0] === '_') continue;
   if (!site.products[key]) warn(`service/config.json has product "${key}" that shared/config.js does not list`);
