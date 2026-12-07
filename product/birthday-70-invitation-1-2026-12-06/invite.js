@@ -205,22 +205,22 @@
   }
   // "RSVP ... · Hosted by ..." that wraps right after the dot left a lonely dot at the end of the line (fresh eye, 5 Dec 2026):
   // then the dot becomes a line break (one text node - the video reads the same text; .rsvp keeps line breaks)
-  function breakAtDot(f) {   // 70th: the same for the schedule line ("1:00 … · 2:00 … · 4:00 …"), and for every dot of a line
+  function breakAtDot(f) {   // 70th: the schedule line ("1:00 … · 2:00 … · 4:00 …") and the RSVP line ("RSVP … · Hosted by …")
+    // 7 Dec (finish pass): ALL or nothing - when such a line does not fit on one line, EVERY dot becomes a line break, so the
+    // guest page, the print and the video maker's measuring frame (which refits at its own size) always show the same lines
+    // and a phrase like "Hosted by" never ends a line apart from its names.
     var changed = false, SEP = '  \u00b7  ', SEP1 = ' \u00b7 ';
     ['.rsvp', '.sched'].forEach(function (sel) {
       var el = f.inner.querySelector(sel), node = el && el.firstChild;
       if (!node || node.nodeType !== 3) return;
-      var sep = sel === '.rsvp' ? SEP : SEP1, from = 0, i;
-      while ((i = node.data.indexOf(sep, from)) >= 0) {
-        var rg = document.createRange(), d0 = sep.indexOf('\u00b7');
-        rg.setStart(node, i + d0); rg.setEnd(node, i + d0 + 1); var a = rg.getBoundingClientRect();
-        rg.setStart(node, i + sep.length); rg.setEnd(node, i + sep.length + 1); var b = rg.getBoundingClientRect();
-        rg.setStart(node, Math.max(0, i - 1)); rg.setEnd(node, i); var c = rg.getBoundingClientRect();
-        // the dot stays only when it shares its line with the words before AND after it (no dot ending or starting a line)
-        if (Math.abs(b.top - a.top) < a.height * 0.5 && Math.abs(c.top - a.top) < a.height * 0.5) { from = i + sep.length; continue; }
-        node.data = node.data.slice(0, i) + '\n' + node.data.slice(i + sep.length);
-        changed = true; from = i + 1;
-      }
+      var sep = sel === '.rsvp' ? SEP : SEP1;
+      if (node.data.indexOf(sep) < 0) return;
+      var rg = document.createRange();
+      rg.setStart(node, 0); rg.setEnd(node, 1); var a = rg.getBoundingClientRect();
+      rg.setStart(node, node.data.length - 1); rg.setEnd(node, node.data.length); var z = rg.getBoundingClientRect();
+      if (Math.abs(z.top - a.top) < a.height * 0.5) return;   // one line: the dots stay
+      node.data = node.data.split(sep).join('\n');
+      changed = true;
     });
     return changed;
   }
