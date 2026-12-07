@@ -35,21 +35,34 @@ if mode == 'split':
 
 a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255
 if mode == 'chroma':
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    key = g - np.maximum(r, b)                                     # > 0 only where the picture is green
-    bgk = float(np.median(border_med(key[..., None])))             # how green the backdrop is
-    # the backdrop and the stamp's shadow on it are both strongly green (the shadow is only darker): everything strongly
-    # green that is reached from the border is background
-    bgm = (key > 0.30 * bgk).astype(np.uint8)
+    # White glazed porcelain mirrors the green backdrop (the middle of the handle is as green as the backdrop, only darker),
+    # so colour alone cannot key it. The object is found by SHAPE: (1) the bright green reached from the border is backdrop;
+    # (2) above the brass head everything else is the handle; (3) the head itself = the convex hull of what is surely not
+    # green there (its lower rim mirrors the floor and would leak into the stamp's shadow). Then the green is taken out:
+    # a mirrored backdrop becomes a neutral reflection of the same brightness (porcelain) or brass-coloured (the head).
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]; lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    key = g - np.maximum(r, b)
+    bgk = float(np.median(border_med(key[..., None]))); bgl = float(np.median(border_med(lum[..., None])))
+    bgm = ((key > 0.80 * bgk) & (lum > 0.80 * bgl)).astype(np.uint8)
     n, lab = cv2.connectedComponents(bgm, connectivity=4)
     brd = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); brd = brd[brd != 0]
-    obj = biggest(~np.isin(lab, brd), 0.2)
-    obj = cv2.morphologyEx(obj, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    notbg = (~np.isin(lab, brd)).astype(np.uint8)
+    yellow = ((r - b > 0.12) & (key < 0.05) & (notbg > 0))
+    rows = np.where(yellow.sum(1) >= 8)[0]; y0 = int(rows.min())                       # the top of the brass head
+    obj = np.zeros_like(notbg); top = notbg.copy(); top[y0:] = 0
+    top = biggest(cv2.morphologyEx(top, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), 0.5)
+    sure = (((key < 0.03) | (r - b > 0.06)) & (notbg > 0)); sure[:y0] = False        # brass keeps red far above blue even where it mirrors the green floor
+    sure = biggest(cv2.morphologyEx(sure.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), 0.02)
+    hull = cv2.convexHull(np.argwhere(sure > 0)[:, ::-1].astype(np.int32)); head = np.zeros_like(notbg); cv2.fillConvexPoly(head, hull, 1)
+    obj = np.maximum(top, head)
+    cnt, _ = cv2.findContours(obj, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); obj[:] = 0; cv2.drawContours(obj, cnt, -1, 1, -1)   # no holes
     obj = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))                 # one pixel in: no green rim
     al = cv2.GaussianBlur(obj.astype(np.float32), (0, 0), 1.0)
-    # de-spill: green may not exceed the mean of red and blue by more than a hair (white glaze stays white)
-    lim = (r + b) / 2 + 0.012; g2 = np.minimum(g, lim); rgb = np.dstack([r, g2, b])
-    # the outermost pixels take the colour from just inside (no fringe)
+    spill = np.clip(key / (0.55 * bgk), 0, 1)[..., None]
+    brass = a[yellow].mean(0); brass = brass / (brass @ np.array([0.299, 0.587, 0.114], np.float32))
+    neutral = lum[..., None] * np.array([0.985, 1.0, 1.02], np.float32)                           # porcelain: a cool neutral reflection
+    neutral[y0:] = (lum[y0:, :, None] * brass)                                                    # the head: brass
+    rgb = a * (1 - spill) + neutral * spill
     inner = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))).astype(np.float32)
     num = cv2.GaussianBlur(rgb * inner[..., None], (0, 0), 3); den = cv2.GaussianBlur(inner, (0, 0), 3)[..., None] + 1e-4
     edge = np.clip(1 - cv2.GaussianBlur(inner, (0, 0), 1.2), 0, 1)[..., None]
@@ -68,13 +81,13 @@ elif mode == 'dark':
 elif mode == 'tile':
     side = int(sys.argv[4]) if len(sys.argv) > 4 else 720
     lum = a @ np.array([0.299, 0.587, 0.114], np.float32); bg = float(np.median(border_med(lum[..., None])))
-    m = biggest((lum > bg + 0.5 * (np.percentile(lum, 90) - bg)), 0.5)
+    m = biggest((lum > bg + 0.22 * (np.percentile(lum, 90) - bg)), 0.5)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); c = max(cnt, key=cv2.contourArea)
     # the four corners of the tile (it is photographed almost square on): extreme points along the diagonals
     pts = c.reshape(-1, 2).astype(np.float32); s_ = pts.sum(1); d_ = pts[:, 0] - pts[:, 1]
     quad = np.array([pts[s_.argmin()], pts[d_.argmax()], pts[s_.argmax()], pts[d_.argmin()]], np.float32)
-    cen = quad.mean(0); quad = cen + (quad - cen) * 0.972                                        # a hair inside: no dark rim, the page rounds the corners
+    cen = quad.mean(0); quad = cen + (quad - cen) * float(__import__("os").environ.get("TILE_K", 1.0))                                        # a hair inside: no dark rim, the page rounds the corners
     Mx = cv2.getPerspectiveTransform(quad, np.array([[0, 0], [side, 0], [side, side], [0, side]], np.float32))
     t = cv2.warpPerspective(a, Mx, (side, side), flags=cv2.INTER_AREA)
     Image.fromarray((np.clip(t, 0, 1) * 255).astype(np.uint8)).save(out); print(out, quad.round().tolist())

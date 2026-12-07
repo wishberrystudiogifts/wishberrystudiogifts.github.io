@@ -77,7 +77,7 @@ def fibres(seed, n=1500):
     return cv2.GaussianBlur(cv_, (0, 0), 0.45)
 def laid(seed, tone=1.0, vertical=False):
     sh = xx.shape
-    t = 0.016 * noise(sh, 0.6, seed + 3) + 0.012 * noise(sh, 1.6, seed + 5) + 0.020 * noise(sh, 34 * S / 3, seed + 4) + 0.012 * noise(sh, 7 * S, seed + 6)
+    t = 0.016 * noise(sh, 0.6, seed + 3) + 0.012 * noise(sh, 1.6, seed + 5) + 0.014 * noise(sh, 34 * S / 3, seed + 4) + 0.010 * noise(sh, 7 * S, seed + 6)
     out = IVORY[None, None, :] * tone * (1 + t[..., None])
     fb = fibres(seed + 9)
     out = out + (fb * 15)[..., None] * np.array([1.0, 0.98, 0.92], np.float32)          # pale fibres
@@ -163,7 +163,7 @@ dc = np.hypot(xx - SC[0], yy - SC[1]); ang = np.arctan2(yy - SC[1], xx - SC[0])
 L3 = np.array([LX * 0.9, -0.80, 0.62], np.float32); L3 /= np.linalg.norm(L3)
 Hv = L3 + np.array([0, 0, 1], np.float32); Hv /= np.linalg.norm(Hv)
 WAX = np.array([238, 190, 44], np.float32)         # lemon-yellow sealing wax (opaque, glossy; its shadows go amber, never green)
-AMBER = np.array([196, 118, 14], np.float32)
+AMBER = np.array([208, 138, 18], np.float32)
 def shade(hgt, base, spec=0.95, gloss=46, amb=0.42):
     gx = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, ksize=3) * S / 8; gy = cv2.Sobel(hgt, cv2.CV_32F, 0, 1, ksize=3) * S / 8
     n = np.dstack([-gx, -gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
