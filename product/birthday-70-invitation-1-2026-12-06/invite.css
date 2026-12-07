@@ -63,9 +63,11 @@ html,body{margin:0;height:100%;background:#EDE6D8;overflow:hidden;font-family:'M
 .open .hint,.wait .hint{opacity:0;animation:none}
 #stage.wait{cursor:progress}
 
-/* ---------- 70th: leaf shadows over the scene and the card (one small tile, multiply), two lemon leaves on the table ---------- */
+/* ---------- 70th: leaf shadows over the scene and the card (one small tile shown LARGE - about as wide as the stage - multiply:
+   two sparse sprays of olive leaves, so the words are never under a dense shade), two lemon leaves on the table ---------- */
 .leaves{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
-.leaves i{position:absolute;inset:0;display:block;background:url(assets/leafshadow.webp) 0 0/320px 320px repeat;mix-blend-mode:multiply;opacity:.22;transform:scale(1.04);animation:ldrift 9s ease-in-out infinite alternate}
+.leaves i{position:absolute;inset:0;display:block;background:url(assets/leafshadow.webp) 40px 60px/620px 620px repeat;mix-blend-mode:multiply;opacity:.24;transform:scale(1.04);animation:ldrift 9s ease-in-out infinite alternate}
+@media (min-aspect-ratio:9/10){.leaves i{background-size:1040px 1040px;background-position:120px 30px}}   /* wide layout (pickLayout: w/h >= .9): one tile about as wide as the stage, so the sprays never read as a pattern */
 @keyframes ldrift{from{transform:translate(-7px,-3px) rotate(-.5deg) scale(1.04)}to{transform:translate(7px,3px) rotate(.5deg) scale(1.04)}}
 .arrive .leaves{animation:lshiver .3s ease-out 1.0s both}
 @keyframes lshiver{0%{transform:translate(0px,0px)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,0px)}100%{transform:translate(0px,0px)}}
@@ -84,7 +86,7 @@ html,body{margin:0;height:100%;background:#EDE6D8;overflow:hidden;font-family:'M
 .tiles{position:absolute;left:0;top:0;width:0;height:0}
 .tile{position:absolute;overflow:hidden;border-radius:7px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tile .dg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Sorts Mill Goudy',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;color:#1F3F7A;line-height:1;padding-top:.06em}
+.tile .dg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Sorts Mill Goudy',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;color:#1F3F7A;line-height:1;padding-top:.06em;mix-blend-mode:multiply;opacity:.94}
 .tile .sun{position:absolute;left:-70%;top:-30%;width:55%;height:160%;display:block;background:linear-gradient(100deg,rgba(255,248,226,0) 0%,rgba(255,250,232,.55) 50%,rgba(255,248,226,0) 100%);transform:translateX(0%) skewX(-14deg);opacity:0}
 .paint{position:absolute;left:0;top:0;width:480px;height:672px;pointer-events:none}
 #stage .paint{opacity:0}
