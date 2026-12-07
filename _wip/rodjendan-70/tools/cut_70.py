@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# 70th "The Long Lunch": cutting our own ComfyUI pictures out of their plain backgrounds (the cases cut_props_70.py does
+# not cover: WHITE objects and painted pictures).
+#   chroma SRC OUT.png        a white glazed object on a GREEN backdrop (the ceramic seal stamp): alpha from "how green",
+#                             green spill taken out of the glaze, the photograph's own shadow dropped
+#   dark SRC OUT.png          a pale object on BLACK (the white blossom): the black reached from the border is background
+#   tile SRC OUT.png [side]   one square tile on a dark ground -> the tile alone, squared up (default 720 px)
+#   ink SRC OUT.png           blue brush painting on WHITE paper -> the paint alone (alpha = how much pigment), so it can lie
+#                             on our own card paper; the paper's white never comes along
+#   split SRC.png PREFIX      an RGBA cut-out with several separate things -> PREFIX-1.png, PREFIX-2.png ... (largest first)
+import sys, numpy as np, cv2
+from PIL import Image
+mode, src, out = sys.argv[1], sys.argv[2], sys.argv[3]
+def border_med(a, n=10): return np.median(np.concatenate([a[:n].reshape(-1, a.shape[2]), a[-n:].reshape(-1, a.shape[2]), a[:, :n].reshape(-1, a.shape[2]), a[:, -n:].reshape(-1, a.shape[2])]), 0)
+def biggest(mask, keep_rel=0.03):
+    n, lab, st, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), 8); keep = np.zeros(mask.shape, np.uint8)
+    if n > 1:
+        big = st[1:, cv2.CC_STAT_AREA].max()
+        for i in range(1, n):
+            if st[i, cv2.CC_STAT_AREA] > keep_rel * big: keep[lab == i] = 1
+    return keep
+def crop_save(rgb, al, out, pad=4):
+    ys, xs = np.where(al > 0.04); y0, y1, x0, x1 = max(ys.min() - pad, 0), ys.max() + 1 + pad, max(xs.min() - pad, 0), xs.max() + 1 + pad
+    im = Image.fromarray((np.dstack([np.clip(rgb, 0, 1), np.clip(al, 0, 1)])[y0:y1, x0:x1] * 255).astype(np.uint8), 'RGBA'); im.save(out); print(out, im.size)
+
+if mode == 'split':
+    im = Image.open(src).convert('RGBA'); a = np.asarray(im); n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8), 8)
+    order = sorted(range(1, n), key=lambda i: -st[i, cv2.CC_STAT_AREA]); k = 0
+    for i in order:
+        if st[i, cv2.CC_STAT_AREA] < 0.08 * st[order[0], cv2.CC_STAT_AREA]: break
+        k += 1; m = cv2.dilate((lab == i).astype(np.uint8), np.ones((5, 5), np.uint8)); b = a.copy(); b[..., 3] = b[..., 3] * m
+        x, y, w, h = st[i, cv2.CC_STAT_LEFT], st[i, cv2.CC_STAT_TOP], st[i, cv2.CC_STAT_WIDTH], st[i, cv2.CC_STAT_HEIGHT]
+        Image.fromarray(b[max(y - 4, 0):y + h + 4, max(x - 4, 0):x + w + 4], 'RGBA').save('%s-%d.png' % (out, k)); print('%s-%d.png' % (out, k), w, h)
+    sys.exit(0)
+
+a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255
+if mode == 'chroma':
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    key = g - np.maximum(r, b)                                     # > 0 only where the picture is green
+    bgk = float(np.median(border_med(key[..., None])))             # how green the backdrop is
+    # the backdrop and the stamp's shadow on it are both strongly green (the shadow is only darker): everything strongly
+    # green that is reached from the border is background
+    bgm = (key > 0.30 * bgk).astype(np.uint8)
+    n, lab = cv2.connectedComponents(bgm, connectivity=4)
+    brd = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); brd = brd[brd != 0]
+    obj = biggest(~np.isin(lab, brd), 0.2)
+    obj = cv2.morphologyEx(obj, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    obj = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))                 # one pixel in: no green rim
+    al = cv2.GaussianBlur(obj.astype(np.float32), (0, 0), 1.0)
+    # de-spill: green may not exceed the mean of red and blue by more than a hair (white glaze stays white)
+    lim = (r + b) / 2 + 0.012; g2 = np.minimum(g, lim); rgb = np.dstack([r, g2, b])
+    # the outermost pixels take the colour from just inside (no fringe)
+    inner = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))).astype(np.float32)
+    num = cv2.GaussianBlur(rgb * inner[..., None], (0, 0), 3); den = cv2.GaussianBlur(inner, (0, 0), 3)[..., None] + 1e-4
+    edge = np.clip(1 - cv2.GaussianBlur(inner, (0, 0), 1.2), 0, 1)[..., None]
+    rgb = rgb * (1 - edge) + (num / den) * edge
+    crop_save(rgb, al, out)
+elif mode == 'dark':
+    lum = a.max(2); bgm = (lum < 0.16).astype(np.uint8)
+    n, lab = cv2.connectedComponents(bgm, connectivity=4)
+    brd = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); brd = brd[brd != 0]
+    obj = biggest(~np.isin(lab, brd), 0.2); obj = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    al = cv2.GaussianBlur(obj.astype(np.float32), (0, 0), 1.0)
+    inner = cv2.erode(obj, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))).astype(np.float32)
+    num = cv2.GaussianBlur(a * inner[..., None], (0, 0), 3); den = cv2.GaussianBlur(inner, (0, 0), 3)[..., None] + 1e-4
+    edge = np.clip(1 - cv2.GaussianBlur(inner, (0, 0), 1.2), 0, 1)[..., None]
+    crop_save(a * (1 - edge) + (num / den) * edge, al, out)
+elif mode == 'tile':
+    side = int(sys.argv[4]) if len(sys.argv) > 4 else 720
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32); bg = float(np.median(border_med(lum[..., None])))
+    m = biggest((lum > bg + 0.5 * (np.percentile(lum, 90) - bg)), 0.5)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); c = max(cnt, key=cv2.contourArea)
+    # the four corners of the tile (it is photographed almost square on): extreme points along the diagonals
+    pts = c.reshape(-1, 2).astype(np.float32); s_ = pts.sum(1); d_ = pts[:, 0] - pts[:, 1]
+    quad = np.array([pts[s_.argmin()], pts[d_.argmax()], pts[s_.argmax()], pts[d_.argmin()]], np.float32)
+    cen = quad.mean(0); quad = cen + (quad - cen) * 0.972                                        # a hair inside: no dark rim, the page rounds the corners
+    Mx = cv2.getPerspectiveTransform(quad, np.array([[0, 0], [side, 0], [side, side], [0, side]], np.float32))
+    t = cv2.warpPerspective(a, Mx, (side, side), flags=cv2.INTER_AREA)
+    Image.fromarray((np.clip(t, 0, 1) * 255).astype(np.uint8)).save(out); print(out, quad.round().tolist())
+elif mode == 'ink':
+    paper = np.percentile(a.reshape(-1, 3), 99, axis=0)                                           # the paper's white
+    d = np.clip((paper - a) / paper, 0, 1)                                                        # how much each channel is absorbed
+    al = np.clip(d.max(2) * 1.12 - 0.035, 0, 1)                                                   # pigment density (red is absorbed most by cobalt)
+    al = al * (cv2.GaussianBlur((al > 0.10).astype(np.float32), (0, 0), 2.0) > 0.02)               # drop the paper's faint grain
+    rgb = np.clip((a - paper * (1 - al[..., None])) / np.maximum(al[..., None], 0.12), 0, 1)       # un-premultiplied paint colour
+    core = np.percentile(a[al > 0.6], 50, axis=0) if (al > 0.6).any() else np.array([0.12, 0.25, 0.48])
+    thin = np.clip((0.35 - al) / 0.25, 0, 1)[..., None]; rgb = rgb * (1 - thin) + core * thin      # the faintest wash keeps the paint's hue
+    crop_save(rgb, al, out, pad=6)
