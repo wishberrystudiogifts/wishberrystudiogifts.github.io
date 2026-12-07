@@ -56,10 +56,10 @@ S = {}
 # ---- 1 cover, no text: the card with the big painted 7 and 0 coming out of the open envelope (painted lemon lining), the sealed
 #      envelope with the lemon-yellow 70, the phone with the open invitation; the linen table with gifts and flowers only at the edges
 S['li-01'] = page(linen('50% 50%', 0, 'cover', 1.2) +
-      env('open.png', 18, 92, 330, -8) +
-      face(FA + 'face-sample.jpg', 236, 58, 360, 3, 'box-shadow:0 24px 40px rgba(40,34,22,.34),0 3px 8px rgba(40,34,22,.26)') +
-      env('closed.png', 4, 452, 268, -6) +
-      phone(LS + 'guest-done.png', 650, 104, 200, 5))
+      env('open.png', -40, 150, 300, -10) +
+      face(FA + 'face-sample.jpg', 168, 22, 440, 2, 'box-shadow:0 24px 40px rgba(40,34,22,.34),0 3px 8px rgba(40,34,22,.26)') +
+      env('closed.png', -22, 470, 250, -7) +
+      phone(LS + 'guest-done.png', 668, 132, 192, 5))
 # ---- 2 the same invitation for her
 S['li-02'] = page(linen('50% 50%', .5, 'cover', 1.2) +
       env('open.png', 30, 160, 300, -9) +

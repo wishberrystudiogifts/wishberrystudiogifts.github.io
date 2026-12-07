@@ -160,7 +160,7 @@ PRODUCTS['birthday-70-1-hash'] = dict(title='Start here — 70th Birthday Invita
    lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
    btn='MAKE YOUR INVITATION', url='product/birthday-70-invitation-1-2026-12-06/personalize-%(code)s.html',
    after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, with how many are coming and their favorite memories. Save it.',
-          'Your page stays open for <b>30 days</b> after you first open it: up to 100 invitation links, 300 visits. Sent links and your files never expire.'],
+          'Your page stays open for <b>30 days</b> after you first open it (up to 100 invitation links). Sent links and your files never expire. Replies and memories stay on your guest list until 60 days after the party &mdash; tap <b>Copy the list</b> to keep them.'],
    urlintro='Button not working? Type this address:', h2='Three ways to use it',
    ways=[('send', 'Send it online', 'Guests open the envelope, reply in one tap and can share a memory; you see every reply.'),
          ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, with your details.'),
