@@ -225,7 +225,7 @@ save(cs * sa[..., None], np.maximum(sa, cast(sa, 0.55)), 'env-seal.webp', q=92)
 # ---------- contact shadow on the stone (padded): sun from the upper left -> a short, fairly crisp shadow down-right
 P = 36; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
 body_p = aa(rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.6, xs, ys))
-sh = blur(shift(body_p, -7.0 * LX * 2.2, 5.0), 4.2) * 0.50 + blur(shift(body_p, -1.2 * LX, 1.3), 0.9) * 0.70
+sh = blur(shift(body_p, -7.0 * LX * 2.7, 6.2), 4.4) * 0.60 + blur(shift(body_p, -1.2 * LX, 1.3), 0.9) * 0.72 + blur(shift(body_p, 2.0, 4.0), 13.0) * 0.14
 save(np.zeros(sh.shape + (3,), np.float32) + np.array([38, 34, 44], np.float32), np.clip(sh, 0, 0.86), 'env-dropshadow.png')
 
 # ---------- checks

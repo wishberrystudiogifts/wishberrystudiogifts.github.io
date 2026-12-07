@@ -2,12 +2,12 @@
 # 70th "The Long Lunch": puts the finished art into the product's assets/ folder, in the sizes the page uses
 # (same file names as the placeholders of 6 Dec, so the page, the video template and the tests keep working).
 # usage: build_assets_70.py ENVDIR FACEDIR SCENE_TALL SCENE_WIDE43 STAMP.png LEAF_A.png LEAF_B.png LEAFSHADOW.webp
-#                           BRANCH_LEFT.png LEMON_OL.png LEMON_FILL.png ASSETS_OUT
-#   BRANCH_LEFT = RGBA 1440 x 2016 (the whole card x 3, the branch in the left margin); the right one is its mirror image
+#                           BRANCH_LEFT.png BRANCH_RIGHT.png LEMON_OL.png LEMON_FILL.png ASSETS_OUT
+#   BRANCH_* = RGBA 1440 x 2016 (the whole card x 3, the branch in its margin); the right one has no leaves where the lemon hangs
 #   env: T_EXPO / W_EXPO, T_SAT / W_SAT (scene grade)
 import sys, os, shutil, numpy as np, cv2
 from PIL import Image
-ENV, FACE, ST, SW43, STAMP, LEAFA, LEAFB, LSH, BRANCH, LOL, LFILL, OUT = sys.argv[1:13]; os.makedirs(OUT, exist_ok=True)
+ENV, FACE, ST, SW43, STAMP, LEAFA, LEAFB, LSH, BRANCH, BRANCHR, LOL, LFILL, OUT = sys.argv[1:14]; os.makedirs(OUT, exist_ok=True)
 E = lambda k, d: float(os.environ.get(k, d))
 for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapin.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'env-dropshadow.png'):
     shutil.copy(os.path.join(ENV, n), os.path.join(OUT, n))
@@ -64,7 +64,8 @@ Image.open(os.path.join(FACE, 'face-full.jpg')).convert('RGB').resize((300, 420)
 for i in (1, 2): Image.open(os.path.join(FACE, 'tile-%d.png' % i)).convert('RGB').resize((360, 360), Image.LANCZOS).save(os.path.join(OUT, 'tile-%d.webp' % i), quality=88, method=6)
 b = Image.open(BRANCH).convert('RGBA'); assert b.size == (1440, 2016), b.size
 b.save(os.path.join(OUT, 'branch-left.webp'), quality=88, method=6, alpha_quality=92)
-b.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, 'branch-right.webp'), quality=88, method=6, alpha_quality=92)
+b = Image.open(BRANCHR).convert('RGBA'); assert b.size == (1440, 2016), b.size
+b.save(os.path.join(OUT, 'branch-right.webp'), quality=88, method=6, alpha_quality=92)
 for src, name in ((LOL, 'lemon-outline.webp'), (LFILL, 'lemon-fill.webp')):
     im = Image.open(src).convert('RGBA'); assert im.size == (168, 150), im.size; im.save(os.path.join(OUT, name), quality=92, method=6, alpha_quality=95)
 tot = 0

@@ -11,7 +11,7 @@
 # Outputs -> OUT: face-bg.jpg (paper + deboss only), face-full.jpg (+ tiles, digits, branches, lemon), face-sample.jpg
 #   (+ sample words), face-thumb.jpg, face-writein.jpg/png, face-crop-1to1.jpg, tile-1.png / tile-2.png (360, for the page).
 # usage: build_face_70.py OUT FONTDIR   env: AGE (70), NAME (Thomas), YEAR (1957), TILE1, TILE2 (square pictures),
-#        BRANCH (RGBA 1440 x 2016, the LEFT branch on the whole card), LEMON_OL, LEMON_FILL (RGBA 168 x 150)
+#        BRANCH, BRANCH_R (RGBA 1440 x 2016: the left and the right branch on the whole card), LEMON_OL, LEMON_FILL (RGBA 168 x 150)
 import os, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -81,6 +81,7 @@ TY, TS, TG, TD = 100.0, 118.0, 12.0, 94.0                  # = TILES in invite.j
 def tile_pic(path, digit, seed):
     t = Image.open(path).convert('RGB').resize((360, 360), Image.LANCZOS)
     S_ = 360; a = np.asarray(t).astype(np.float32)
+    g_ = np.median(a[120:240, 120:240].reshape(-1, 3), 0); a = np.clip(a * (np.array([246.0, 245.0, 241.0]) / g_), 0, 255)   # the glaze as white as the card's light (the photograph is a little grey)
     f = font(GOUDY, round(TD / TS * S_ * 4)); im = Image.new('L', (S_ * 4, S_ * 4), 0); box = f.getbbox(digit, features=['lnum'])   # LINING figures, as on the page
     ImageDraw.Draw(im).text((S_ * 2 - (box[0] + box[2]) / 2, S_ * 2 - (box[1] + box[3]) / 2 + 0.012 * S_ * 4), digit, fill=255, font=f, features=['lnum'])
     m = cv2.resize(np.asarray(im).astype(np.float32) / 255, (S_, S_), interpolation=cv2.INTER_AREA)
@@ -115,7 +116,8 @@ def lay_art(base, lemon='fill'):
     b = os.environ.get('BRANCH')
     if b:
         im = Image.open(b).convert('RGBA').resize((W, H), Image.LANCZOS)
-        base = over(base, im, 0, 0); base = over(base, im.transpose(Image.FLIP_LEFT_RIGHT), 0, 0)
+        base = over(base, im, 0, 0)
+        br = os.environ.get('BRANCH_R'); base = over(base, Image.open(br).convert('RGBA').resize((W, H), Image.LANCZOS) if br else im.transpose(Image.FLIP_LEFT_RIGHT), 0, 0)
     l = os.environ.get('LEMON_FILL' if lemon == 'fill' else 'LEMON_OL')
     if l:
         im = Image.open(l).convert('RGBA').resize((round(56 * K), round(50 * K)), Image.LANCZOS)
