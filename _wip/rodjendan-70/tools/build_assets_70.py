@@ -27,10 +27,12 @@ s = Image.open(STAMP).convert('RGBA'); s = s.crop(s.getbbox())
 k = min(240 / s.width, 571 / s.height); s = s.resize((round(s.width * k), round(s.height * k)), Image.LANCZOS)
 cv_ = Image.new('RGBA', (240, 571), (0, 0, 0, 0)); cv_.alpha_composite(s, ((240 - s.width) // 2, 571 - s.height)); cv_.save(os.path.join(OUT, 'stamp.webp'), quality=90, method=6)
 
-# ---------- the two lemon leaves on the stone beside the envelope: 220 x 132, the tip to the RIGHT, a soft small sun shadow
+# ---------- the two small things lying beside the envelope (first lemon leaves on the stone; since 7 Dec 17:20 two white rose
+# petals on the linen - LEAF_A / LEAF_B are then the petal cut-outs): 220 x 132, a soft small sun shadow
 def leaf(src, name):
     im = Image.open(src).convert('RGBA'); im = im.crop(im.getbbox())
-    k = min(206 / im.width, 112 / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    fw, fh = (float(v) for v in os.environ.get('LEAF_FIT', '206x112').split('x'))        # petals are shown smaller than leaves: LEAF_FIT=132x104
+    k = min(fw / im.width, fh / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     c = Image.new('RGBA', (220, 132), (0, 0, 0, 0)); c.alpha_composite(im, ((220 - im.width) // 2, (124 - im.height) // 2))
     a = np.asarray(c).astype(np.float32); al = a[..., 3] / 255
     sh = cv2.GaussianBlur(np.roll(np.roll(al, 5, 0), 3, 1), (0, 0), 2.6) * 0.42 * (1 - al)             # the leaf's own shadow on the stone
