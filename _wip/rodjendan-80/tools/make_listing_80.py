@@ -6,7 +6,7 @@
 # The Garden Room); picture 2 William. No photographs of people anywhere.
 # usage: make_listing_80.py OUTDIR FONTDIR LSHOTS LSCENES FACEDIR ENVDIR SCENE_S STAMP [names...]
 #   FONTDIR = the product's fonts/ (woff2); LSHOTS = listing_shots_80.js output; LSCENES = listing_scenes_80.js output + v-*.png
-#   (frames of the 05 video); FACEDIR = out/face (face-sample.jpg, face-sample-robert.jpg, face-writein.jpg); ENVDIR = out/env
+#   (frames of the 05 video); FACEDIR = out/face (face-sample.jpg, face-sample-william.jpg, face-writein.jpg); ENVDIR = out/env
 #   (open.png, closed.png); SCENE_S = out/layers/scena-s.png; STAMP = out/layers/stamp.png
 import sys, os, asyncio
 OUT, FD, LS, SC, FA, EN, SCN, STP = sys.argv[1:9]; ONLY = sys.argv[9:]

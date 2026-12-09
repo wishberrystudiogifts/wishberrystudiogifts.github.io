@@ -110,7 +110,7 @@ Pozornica #0c120e, veo #08100b (ispod koverte), forma gosta: `--wbr-*` tamnozele
   bash tools/serve_series.sh
   NODE_PATH=/opt/npm-tools/node_modules node tools/face_layout_80.js out/face/layout-eleanor.json Eleanor
   LAYOUT=out/face/layout-eleanor.json python3 tools/build_face_80.py out/face tools/fonts-ttf
-  (isto Robert: NAME=Robert SUFFIX=-robert, izlaz u /tmp/face-r, pa face-sample-robert.jpg + face-thumb-robert.jpg u out/face)
+  (isto William: face_layout_80.js … layout-william.json William; NAME=William SUFFIX=-william, izlaz u /tmp/face-w, pa face-sample-william.jpg + face-thumb-william.jpg u out/face)
   ```
 
 ### B. Videi (render_series.js, jednom)
@@ -136,3 +136,22 @@ Pozadina naslovne = gornji deo uspravne scene (torta sa upaljenim svećicama). �
 
 ### E. Testovi: `npm test` 143 + 82 + 58 + 19 + 14 + 37 + 11 = **364/364**, check-consistency u redu.
 ### F. Folder za računar: `out/racunar/12-Pozivnica-80-rodjendan/` (NIJE u gitu).
+
+## REVIZIJA (posle svežeg oka) — 9. dec 2026, ~14:30
+- Primer rasporeda bez sati: **„Afternoon tea · Toasts & stories · Cake"** (prvi predlog na stranici kupca; sa satima je drugi).
+  Fit primera Eleanor/William sada **9,75 px** (bilo 9,25), ime 8.1em bez smanjenja, 12 redova.
+- Pečatnik nikad providan: dolazi odozgo IZVAN pozornice i odlazi gore potpuno neproziran (`--sup` = −(sealY + 0.22·sw + 120) iz
+  invite.js); bledi samo u poslednjih 12 % puta, kad je već van slike. Kontakt i vreme serije isti. Kadrovi 2,4/2,5/2,6/2,7 s
+  (uspravno i široko): 2,4 neproziran visoko, od 2,5 van kadra.
+- „You are invited": #E9CF8E, 40 px, jača senka; čitljivo, ispod repova trake. „Watch again": `gap:.4em`. Stranica kupca:
+  „Tip: fewer lines mean bigger text for your guests."
+- Drugo ime **William** (umesto Robert) — `face-sample-william.jpg` iz rasporeda stranice; Robert fajlovi uklonjeni.
+- Videi ponovo (osnovni, 05, listing): geometrija kartice ista (1036,802 × 1451,522 na 21,604; 142,086). „Skokovi": osnovni i
+  lični 3,53/3,57 (preklop); 05 + 0,43 (pojavljivanje koverte); listing + 2,13/2,17 (pečatnik sada pada sa veće visine u istom
+  vremenu — brz, ali neprekidan pokret). Lični video = 05 red za red (razlika položaja redova ≤ 1 px).
+- 05 u paketu ponovo kodiran CRF 19 (3,54 MB; ispod 3,8 MB za otpremanje kroz Claude in Chrome); isti fajl je i `out/video/05-video.mp4`.
+- Listing: naslovna bez otvorene koverte (telefon 236 px umesto 188, ispred; zatvorena koverta sa senkom dodira i svetlom
+  odozgo levo); slika 2 William + nova rečenica; slike 3 i 8: srednji telefon = zlatno 80 tek sletelo (3,98 s posle dodira) —
+  red mini-pločica „60 → 70 → 80" NIJE dodat (nema mesta između telefona i natpisa); slika 4 „Tom (grandson)"; slika 5
+  „Sealed while your guests watch", pečatnik sa senkom i mirnijim mesingom; slika 9 „Can I add a photo?".
+- Testovi 364/364.
