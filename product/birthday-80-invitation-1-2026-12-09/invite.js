@@ -363,7 +363,8 @@
     var dw = L.stamp * 0.30;
     img(A + 'drop.webp', 'drop', 'left:' + (sealC[0] - dw / 2) + 'px;top:' + (sealC[1] - dw * 1.5) + 'px;width:' + dw + 'px;height:' + (dw * 1.6) + 'px', cam);
     var sw = L.stamp, sh = sw * 772 / 240;   // 80th: brass head + tall ebony handle (240 x 772); head width and contact point as in the series
-    img(A + 'stamp.webp', 'stamp', 'left:' + (sealC[0] - sw / 2) + 'px;top:' + (sealC[1] - sh + sw * 0.22) + 'px;width:' + sw + 'px;height:' + sh + 'px', cam);
+    var st = img(A + 'stamp.webp', 'stamp', 'left:' + (sealC[0] - sw / 2) + 'px;top:' + (sealC[1] - sh + sw * 0.22) + 'px;width:' + sw + 'px;height:' + sh + 'px', cam);
+    st.style.setProperty('--sup', (-(sealC[1] + sw * 0.22 + 120)).toFixed(1) + 'px');   // from / back to fully above the stage (opaque all the way)
 
     el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient); under the envelope (z 1): the envelope stays in the light - darkened it turned olive (fresh eye 5 Dec)
 

@@ -2,7 +2,7 @@
 // usage: NODE_PATH=/opt/npm-tools/node_modules node listing_scenes_80.js OUTDIR (serve_series.sh running)
 const { chromium } = require('playwright');
 const OUT = process.argv[2]; const PR = 'http://127.0.0.1:8771/product/birthday-80-invitation-1-2026-12-09/';
-const DATA = { v: 'a', t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah', sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' };
+const DATA = { v: 'a', t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah', sc: 'Afternoon tea · Toasts & stories · Cake', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' };
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });

@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;background:#0c120e;overflow:hidden;font-family:'S
 .flapF .wax0,.flapF .seal{opacity:0}
 .pshadow{position:absolute;width:92px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,6,.55),rgba(20,8,6,0));opacity:0}
 .glint{position:absolute;width:120px;height:120px;display:block;opacity:0}
-.elabel{position:absolute;left:0;right:0;top:212px;text-align:center;font:400 36px/1.2 'Mrs Saint Delafield',Georgia,serif;color:#E3C67E;word-spacing:.14em;opacity:0;white-space:nowrap;text-shadow:0 1px 1px rgba(20,10,4,.55)}
+.elabel{position:absolute;left:0;right:0;top:208px;text-align:center;font:400 40px/1.2 'Mrs Saint Delafield',Georgia,serif;color:#E9CF8E;word-spacing:.14em;opacity:0;white-space:nowrap;text-shadow:0 1px 1px rgba(20,10,4,.7),0 0 1px rgba(20,10,4,.5),.3px 0 0 #E9CF8E}
 .drop{z-index:6;opacity:0}
 .stamp{z-index:6;opacity:0;transform-origin:50% 100%}
 .cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
@@ -117,14 +117,16 @@ html,body{margin:0;height:100%;background:#0c120e;overflow:hidden;font-family:'S
 .arrive .wax0{animation:wspread .3s cubic-bezier(.2,.7,.3,1) 1.62s both,fadeout .08s linear 2.22s forwards}
 @keyframes wspread{0%{transform:scale(.25);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
 .arrive .stamp{animation:stampdown 0.85s linear 1.8s both}
+/* 80th (9 Dec, revision): the stamp is NEVER see-through over the scene - it comes down from outside the stage and lifts back out
+   of it fully opaque (--sup = from above the top edge of the stage, set by invite.js); it fades only in the last 12 % of its
+   travel, when it is already outside the picture. Contact (41-59 %) and timing are the series'. */
 @keyframes stampdown{
-  0%{transform:translateY(-190px) scale(1.18);opacity:0;animation-timing-function:cubic-bezier(.35,0,.8,.5)}
-  12%{opacity:1}
+  0%{transform:translateY(var(--sup)) scale(1.18);opacity:1;animation-timing-function:cubic-bezier(.35,0,.8,.5)}
   41%{transform:translateY(0px) scale(1);animation-timing-function:ease-out}
   50%{transform:translateY(3px) scale(1,.985)}
   59%{transform:translateY(0px) scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  90%{opacity:1}
-  100%{transform:translateY(-170px) scale(1.16);opacity:0}}
+  88%{opacity:1}
+  100%{transform:translateY(var(--sup)) scale(1.16);opacity:0}}
 .arrive .pshadow{animation:pshadow .85s linear 1.8s both}
 @keyframes pshadow{0%{opacity:0;transform:translate(-30px,40px) scale(1.6)}41%,59%{opacity:1;transform:translate(0px,0px) scale(.9)}100%{opacity:0;transform:translate(-26px,36px) scale(1.5)}}
 .arrive .seal{animation:fadein .06s linear 2.2s both}
@@ -214,7 +216,7 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 #controls:not(.wide) .crow:last-child{display:flex;width:auto}
 #controls:not(.wide) .crow>.cbtn:only-child{grid-column:1/-1}
 .cbtn.again,.cbtn.shop{background:rgba(12,18,14,.72);border-color:transparent;box-shadow:none;font-size:16px;padding:8px 14px;min-height:44px;color:#F7F1E4;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(247,241,228,.5)}
-.cbtn.again{text-decoration:none}
+.cbtn.again{text-decoration:none;gap:.4em}   /* a visible space between the icon and the words */
 @media (max-width:420px){.cbtn{font-size:17px;padding:13px 14px}}
 
 /* ---------- face-only preview ---------- */

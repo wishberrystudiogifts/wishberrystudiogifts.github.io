@@ -161,7 +161,7 @@ def details(m, y):
     line('3:00 PM', 1.2 * E, 0.14, 1.35, 0.5 * 1.2 * E)
     line('THE GARDEN ROOM, SAVANNAH', 1.2 * E, 0.12, 1.35, 0.35 * 1.2 * E)
     s = 1.08 * E
-    line('3:00 AFTERNOON TEA', s, 0.12, 1.4, 1.0 * s); line('4:00 TOASTS & STORIES', s, 0.12, 1.4, 0); line('5:00 CAKE', s, 0.12, 1.4, 0)
+    line('AFTERNOON TEA · TOASTS & STORIES · CAKE', s, 0.12, 1.4, 0.65 * s)
     y += 0.6 * 1.9 * E; add(T('Please bring a favorite photograph', OS_I, 1.9 * E, 240, y + 1.9 * E * 0.6)); y += 1.9 * E * 1.2
     line('RSVP TO ANNA BY MAY 1', s, 0.12, 1.4, 1.0 * s); line('HOSTED BY ANNA, PETER & THE GRANDCHILDREN', s, 0.12, 1.4, 0)
     line('+1 555 014 2233', s, 0.08, 1.4, 0.2 * s)
