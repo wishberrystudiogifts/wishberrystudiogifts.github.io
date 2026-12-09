@@ -166,3 +166,11 @@ Pozadina naslovne = gornji deo uspravne scene (torta sa upaljenim svećicama). �
 - Primećeno, NIJE menjano (stranica je zaključana): Spectral SC na kartici crta STARINSKE cifre („3:oo PM", „MAY 15"); za starije
   goste bi ravne cifre (`font-variant-numeric:lining-nums` na .iin) bile čitljivije — traži ponovo videe, lica i slike.
 - Testovi 364/364.
+
+## RAVNE CIFRE (poslednji mehanički prolaz) — 9. dec 2026
+- Spectral SC ima always-on `ccmp` koji cifre pretvara u starinske („3:oo"); canvas videomakera ne može da traži `lnum`. Zato
+  `fonts/spectral-sc-latin-500-normal-lnum.woff2` (i `tools/fonts-ttf/…-lnum.ttf`) = kopija bez cifara u `ccmp` (fontTools; OFL 1.1,
+  bez rezervisanog imena) → detalji kartice svuda ravne cifre (stranica, štampa, lica, lični video). Godine na pločici zadržavaju
+  starinske cifre: `'Spectral SC Years'` = nepromenjen fajl. `.iin` dobio i `font-variant-numeric:lining-nums`.
+- Osnova primera i dalje 9,75 px. Ponovo: 05, listing video (osnovni NE — nema reči), lica Eleanor/William, svih 10 slika, START-HERE,
+  paket 05. Lični video = 05 (redovi ±1 px, iste ravne cifre i starinske godine). Testovi 364/364.
