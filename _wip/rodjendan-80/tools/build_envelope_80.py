@@ -113,15 +113,15 @@ def marble(X, Y, seed):
     out = cv2.remap(_LIN, np.clip(mx, 0, w - 1), np.clip(my, 0, h - 1), cv2.INTER_AREA if k > S else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return out * (1 + 0.012 * noise(X.shape, 0.6, seed + 3))[..., None]
 
-# ---------- shop signature, blind embossed (Sacramento, only ever used for this)
-def signature(cx=W / 2, cy=296.0, wid=88.0):
-    f = ImageFont.truetype(os.path.join(FONTS, 'sacramento-latin.ttf'), 160)
+# ---------- shop signature: a small OLD-GOLD stamp (Sacramento, only ever used for this). Blind embossing read as a smudge
+# on the brown paper (two independent reviews, 9 Dec) - gold reads as a maker's mark, like the tooled line on the flap.
+def signature(cx=W / 2, cy=294.0, wid=104.0):
+    f = ImageFont.truetype(os.path.join(FONTS, 'sacramento-latin.ttf'), 220)
     box = f.getbbox('Wishberry Studio'); im = Image.new('L', (box[2] - box[0] + 40, box[3] - box[1] + 40), 0)
     ImageDraw.Draw(im).text((20 - box[0], 20 - box[1]), 'Wishberry Studio', fill=255, font=f)
     m = np.asarray(im).astype(np.float32) / 255; bw = round(wid * S); bh = round(bw * m.shape[0] / m.shape[1]); m = cv2.resize(m, (bw, bh), interpolation=cv2.INTER_AREA)
     full = np.zeros((H * S, W * S), np.float32); x0, y0 = round(cx * S - bw / 2), round(cy * S - bh / 2); full[y0:y0 + bh, x0:x0 + bw] = m
-    hgt = blur(full, 0.2); gx = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(hgt, cv2.CV_32F, 0, 1, ksize=3)
-    return 1 + np.clip((gx * light[0] + gy * light[1]) * 0.42, -0.15, 0.10) - blur(full, 0.15) * 0.05
+    return np.clip(blur(full, 0.10) * 1.25, 0, 1)
 
 # ---------- POCKET (front): two side flaps, the bottom flap on top of them
 pk = laid(1)
@@ -131,7 +131,10 @@ bfd = BFLAP                                                                     
 pk *= (1 - 0.20 * np.exp(-np.maximum(bfd, 0) / 2.4) * (bfd > 0))[..., None]
 pk *= (1 + 0.055 * np.exp(-((bfd + 1.1) / 1.1) ** 2))[..., None]
 pk *= (1 + 0.02 * np.clip(-bfd / 50, 0, 1))[..., None]
-pk *= signature()[..., None]
+sg = signature()
+sgold = np.array([226, 190, 112], np.float32)[None, None] * (0.96 + 0.08 * np.sin((xx * 0.8 + yy) / 15.0))[..., None]
+pk = pk * (1 - 0.14 * np.clip(blur(shift(sg, 0.25, 0.3), 0.2) - sg, 0, 1))[..., None]      # pressed in: a hair of shade
+pk = pk * (1 - 0.88 * sg[..., None]) + sgold * 0.88 * sg[..., None]
 pal = aa(BODY) * aa(-THROAT)
 pk *= edge_light(np.maximum(BODY, -THROAT), 1.3, 0.07)[..., None]
 pk *= LIGHT
@@ -257,6 +260,7 @@ save(cs * sa[..., None], np.maximum(sa, cast(sa, 0.55)), 'env-seal.webp', q=92)
 P = 36; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
 body_p = aa(rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.6, xs, ys))
 sh = blur(shift(body_p, -7.0 * LX * 2.9, 7.4), 5.2) * 0.60 + blur(shift(body_p, -1.2 * LX, 1.3), 0.9) * 0.72 + blur(shift(body_p, 2.0, 4.0), 13.0) * 0.14
+sh = blur(sh, 2.8)                                                              # soft everywhere: no hard box while it falls
 save(np.zeros(sh.shape + (3,), np.float32) + np.array([8, 16, 11], np.float32), np.clip(sh, 0, 0.86), 'env-dropshadow.png')
 
 # ---------- checks
