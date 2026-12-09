@@ -230,6 +230,27 @@
             settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
   };
 
+  /* 80th birthday invitation "The Family Album" (9 Dec 2026; fourth of the birthday series, built from the 70th): the same
+     layout and the same timeline as the 60th, 50th and 70th (series signature) - sealed by 3.0 s, the tap at 3.067 s, the
+     finale "pages of the album" (the decades turn on the green plaque 2.75-3.95 s after the tap, the gold 80 stays, one sweep
+     of light 3.95-4.45 s) is inside the base video, the card reaches its reading size at 7.567 s and the details fade in right
+     then. The years line on the plaque ("1947  —  2027", gold Spectral SC) is one of the details: it is read from the guest
+     page like every other line (.iin child, its own place, size, colour and letter spacing), so nothing extra is needed here.
+     The base video is rendered after the art pass (_wip/rodjendan-80/tools/render_series.js) and the geometry is measured on
+     its frames again then; until it exists "Make it a video" of this product is not offered for sale.
+     9 Dec (phase 2): base video rendered (render_series.js, FILL=1.8, bframes=0); MEASURE on every frame: card 1036.802 x
+     1451.522 px at (21.604, 142.086) from 7.5667 s on. The frame scale here is min(1080/600, 1920/1100) = 1.74545 (the stage
+     is fitted, not filled), so the series numbers (cx 300, bottom 902, s 1.2) put the words 3 % too small and up to ~24 px off
+     on a FILL=1.8 base; the numbers below are the measured card in this row's own terms (s 1.2375 x 1.74545 = 2.16 px per unit,
+     = 1.2 x 1.8). Checked: the personal video's words sit on the same pixels as the page-rendered 05 video. */
+  TEMPLATES['birthday-80-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'birthday-80-1-a-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300.003, bottom: 913.005, s0: 1.2375024, s1: 1.2375024, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

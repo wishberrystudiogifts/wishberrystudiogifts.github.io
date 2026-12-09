@@ -138,6 +138,19 @@ for (const [key, p] of Object.entries(site.products || {})) {
       if (m && m[1] < '20261206') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the memory words need ?v=20261206a or later`);
     }
   }
+  // Guest list words 'decade' (9 Dec 2026, 80th "The Family Album"): the guest form asks "How long have you known …?" only
+  // when the buyer page asks for the host link with words 'decade' (and the other way round) - otherwise the host page would
+  // show the "[1970s]" prefixes raw, or group nothing. Both pages must load shared/rsvp.js of 2026-12-09 or later.
+  const decGuest = /WBRsvp\.form\([^;]*words:\s*'decade'/.test(all);
+  const decBuyer = /WBRsvp\.event\(\{[^}]*words:\s*'decade'/.test(all);
+  if (decGuest !== decBuyer) err(`product "${key}": the guest page ${decGuest ? 'asks for a decade' : 'does not ask for a decade'} but the buyer page ${decBuyer ? 'asks for the decade host link' : 'does not ask for the decade host link (words: \'decade\')'} — the host list would not group the guests right`);
+  if (decGuest || decBuyer) {
+    for (const f of files.filter((x) => x.endsWith('.html'))) {
+      const t = fs.readFileSync(path.join(dir, f), 'utf8'), m = /\/shared\/rsvp\.js\?v=(\d{8})/.exec(t);
+      if (!m) err(`product "${key}": ${f} does not load /shared/rsvp.js?v=… — the decade words need ?v=20261209a or later`);
+      else if (m[1] < '20261209') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the decade words need ?v=20261209a or later`);
+    }
+  }
   // the 70th's finale: the full branch picture takes over exactly when the last brush stroke ends (invite.js STROKES and
   // FINALE vs the times in invite.css) - the base video is recorded from the page, so this one place must agree with itself
   const js = path.join(dir, 'invite.js'), css = path.join(dir, 'invite.css');
@@ -154,6 +167,26 @@ for (const [key, p] of Object.entries(site.products || {})) {
       if (+fi[4] + 0.5 > 4.5 || end > 4.5) err(`product "${key}": the finale must be over before the words appear at 4.5 s`);
     }
   }
+}
+
+// the 80th's finale "pages of the album" (9 Dec 2026): PAGES in invite.js is the only definition of the turning pages - one
+// time per decade and one for the gold page; the last page must land exactly when the sweep of light starts (invite.css
+// .sweep i), the sweep must be over before the words appear at 4.5 s, and the turns may only get slower toward the end.
+for (const [key, p] of Object.entries(site.products || {})) {
+  const dir = path.join(REPO, p.folder || ''), js = path.join(dir, 'invite.js'), css = path.join(dir, 'invite.css');
+  if (!fs.existsSync(js) || !fs.existsSync(css) || !/var PAGES = \{/.test(fs.readFileSync(js, 'utf8'))) continue;
+  const J = fs.readFileSync(js, 'utf8'), C = fs.readFileSync(css, 'utf8');
+  const pg = /var PAGES = \{ at: ([\d.]+), glint: ([\d.]+), d: \[([\d., ]+)\] \}/.exec(J);
+  const age = /var AGE = String\(CFG\.age \|\| '(\d+)'\)/.exec(J);
+  const sw = /\.open \.sweep i\{animation:goldsweep ([\d.]+)s [^ ]+ ([\d.]+)s/.exec(C);
+  const words = /\.open \.itxt\{animation:fadein [\d.]+s [^ ]+ ([\d.]+)s/.exec(C);
+  if (!pg || !age || !sw || !words) { err(`product "${key}": the finale numbers (PAGES / AGE in invite.js, .sweep i / .itxt in invite.css) could not be read`); continue; }
+  const d = pg[3].split(',').map(Number), land = Math.round((+pg[1] + d.reduce((a, b) => a + b, 0)) * 1000) / 1000;
+  if (d.length !== Math.ceil(+age[1] / 10)) err(`product "${key}": PAGES has ${d.length} page times but the age ${age[1]} needs ${Math.ceil(+age[1] / 10)} (one per decade below it and one for the gold page)`);
+  if (d.some((x, i) => i && x < d[i - 1])) err(`product "${key}": the page turns must get slower toward the end (PAGES.d ascending)`);
+  if (land !== +pg[2]) err(`product "${key}": the last page lands at ${land} s but PAGES.glint is ${pg[2]} s`);
+  if (+sw[2] !== +pg[2]) err(`product "${key}": the sweep of light starts at ${sw[2]} s in invite.css but PAGES.glint is ${pg[2]} s in invite.js`);
+  if (+sw[2] + +sw[1] > +words[1] || land > +words[1]) err(`product "${key}": the finale must be over before the words appear at ${words[1]} s (sweep ends ${(+sw[2] + +sw[1]).toFixed(2)} s)`);
 }
 
 for (const key of Object.keys(svc.products || {})) {

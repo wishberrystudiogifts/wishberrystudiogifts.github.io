@@ -83,6 +83,13 @@ window.WB_CONFIG = {
       name: '70th Birthday invitation',
       kind: 'invitation'
     },
+    'birthday-80-1': {
+      mode: 'hash',   // SWITCH of the 80th birthday invitation "The Family Album" — this ONE line: 'hash' or 'direct'
+      folder: 'product/birthday-80-invitation-1-2026-12-09',
+      entry: 'personalize-kz3w.html',
+      name: '80th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

@@ -69,6 +69,12 @@
       "rsvp": true,
       "listingIds": [4634833961]
     },
+    "birthday-80-1": {
+      "_note": "80th birthday invitation 'The Family Album' - fourth of the birthday series (code 9 Dec 2026, art in parallel). Guest list on; guests tap how long they have known the guest of honor (Family / a decade) - the choice travels as a prefix of the same field 'wish' (e.g. '[1970s] text'), nothing changes in the service. Fill listingIds right after the listing is published.",
+      "name": "80th Birthday invitation - The Family Album",
+      "rsvp": true,
+      "listingIds": []
+    },
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
@@ -131,6 +137,7 @@
       "1000000301": { "status": "paid", "products": ["christmas-party-1"] },
       "1000000302": { "status": "paid", "products": ["christmas-party-1"] },
       "1000000971": { "status": "paid", "products": ["birthday-70-1"] },
+      "1000000981": { "status": "paid", "products": ["birthday-80-1"] },
       "1000000402": { "status": "unpaid" },
       "1000000404": { "status": "not_found" },
       "1000000500": { "status": "error" },
