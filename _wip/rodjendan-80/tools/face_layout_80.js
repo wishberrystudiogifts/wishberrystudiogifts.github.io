@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const OUT = process.argv[2], NAME = process.argv[3] || 'Eleanor';
 const BASE = 'http://127.0.0.1:8771/product/birthday-80-invitation-1-2026-12-09/';
-const D = { k: 'Please join us to celebrate', s: 'Eighty Years of', t: NAME, y: process.env.YEAR || '1947', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, 12 Elm Street, Savannah',
+const D = { k: 'Please join us to celebrate', s: 'Eighty Years of', t: NAME, y: process.env.YEAR || '1947', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah',
   sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', n: 'Please bring a favorite photograph', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' };
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });

@@ -21,7 +21,7 @@ CSS = '''
 @font-face{font-family:'Sc';src:url({f}spectral-sc-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Ms';src:url({f}mrs-saint-delafield-latin-400-normal.woff2) format('woff2')}
 *{box-sizing:border-box}html,body{margin:0}
-.s{width:900px;height:675px;position:relative;overflow:hidden;background:#F7F1E4;font-family:'Os',Georgia,serif;color:#16271E}
+.s{width:900px;height:675px;position:relative;overflow:hidden;background:#F7F1E4;font-family:'Os',Georgia,serif;color:#16271E;font-variant-numeric:lining-nums}
 .abs{position:absolute}
 .h{position:absolute;left:30px;right:30px;top:22px;text-align:center}
 .h h1{margin:0;font-family:'Os';font-weight:400;font-size:43px;line-height:1.06;color:#1E3C2F}
@@ -58,17 +58,19 @@ S = {}
 # ---- 1 cover, NO text: the card (Eleanor) large with the gold 80, out of the OPEN envelope (green-and-gold lining behind it),
 #      the CLOSED envelope with the green wax 80 lower left, the phone with the open invitation on the right; the leather scene
 #      with the cake (lit candles) and gifts as the surround, a little soft
-S['etsy-listing-1'] = page(leather('20% 10%', 0, '1350px auto', 1.6) +
-      env('open.png', 10, 100, 330, -9) +
-      face(FA + 'face-sample.jpg', 178, 26, 430, 2) +
-      env('closed.png', -36, 470, 290, -8) +
-      phone(LS + 'guest-done.png', 662, 128, 196, 5))
+COVER = SC + 'cover-bg.jpg'   # the top of the upright scene (0..1152 x 0..864): the cake with its lit candles, gifts, flowers, the album
+S['etsy-listing-1'] = page('<div class="bg" style="background-image:url(%s);background-size:cover;background-position:50%% 0;filter:blur(1.3px);inset:-10px"></div>' % COVER +
+      '<div class="abs" style="inset:0;background:radial-gradient(ellipse at 48% 45%,rgba(8,16,11,0) 45%,rgba(8,16,11,.35))"></div>' +
+      env('open.png', -46, 190, 330, -8) +
+      face(FA + 'face-sample.jpg', 92, 38, 392, -3) +
+      env('closed.png', 452, 452, 260, 6) +
+      phone(LS + 'guest-done.png', 690, 118, 188, 5))
 # ---- 2 the same invitation for him
 S['etsy-listing-2'] = page(leather('20% 10%', .55, '1350px auto', 2, True) +
       env('open.png', 20, 150, 300, -9) +
       face(FA + 'face-sample-robert.jpg', 140, 36, 405, -2) +
       '<div class="abs" style="left:592px;top:112px;width:290px;font-size:18px;line-height:1.45;color:#EFE6D2">'
-      '<div style="font-family:Os;font-size:34px;line-height:1.08;color:#F7F1E4;margin-bottom:4px">For Mom or for Dad</div>'
+      '<div style="font-family:Os;font-size:31px;line-height:1.08;color:#F7F1E4;margin-bottom:4px;white-space:nowrap">For Mom or for Dad</div>'
       '<div style="font-family:Ms;font-size:40px;line-height:1.1;color:%s;margin-bottom:14px">the same invitation</div>'
       'Type the name &mdash; Robert, Eleanor, Grandma, Papa &mdash; and every other line is yours too: the heading, the afternoon, the note.'
       '<div style="margin-top:14px;font-size:16px;color:#D9C9A0">Green and gold like an old family album &mdash; for him or for her.</div></div>' % PG +
@@ -81,15 +83,15 @@ S['etsy-listing-3'] = page('<div class="bg" style="background:#EFE8D8"></div>' +
 # ---- 4 friends from every decade
 S['etsy-listing-4'] = page(head('Friends from every decade', 'your private guest list &middot; no app &middot; no account') +
       phone(LS + 'guest-reply.png', 100, 108, 196, -3) + phone(LS + 'host-groups.png', 360, 108, 196, 3) +
-      '<div class="cap" style="left:70px;top:540px"><b>Guests reply</b>name &middot; how many &middot; since when they&rsquo;ve known her &middot; a wish</div>'
+      '<div class="cap" style="left:70px;top:540px"><b>Guests reply</b>name &middot; how many<br>since when &middot; a wish</div>'
       '<div class="cap" style="left:330px;top:540px"><b>You see the list</b>grouped by decade, the head count, every message</div>' +
-      '<div class="abs" style="left:628px;top:150px;width:246px;font-size:18px;line-height:1.42"><div style="font-family:Ms;font-size:42px;line-height:1.05;color:%s;margin-bottom:12px">a whole life in one list</div>Each guest taps how long they have known the guest of honor &mdash; Family, the 1950s, the 60s, the 70s&hellip; Your list gathers them decade by decade, lovely to read aloud before the cake.<div style="margin-top:12px;font-size:15px;color:%s">Replies are stored privately and deleted 60 days after the party.</div></div>' % (GRN, MUT) +
+      '<div class="abs" style="left:628px;top:150px;width:246px;font-size:18px;line-height:1.42"><div style="font-family:Ms;font-size:36px;line-height:1.05;color:%s;margin-bottom:12px;white-space:nowrap">a whole life in one list</div>Each guest taps how long they have known the guest of honor &mdash; Family, the 1950s, the 60s, the 70s&hellip; Your list gathers them decade by decade, lovely to read aloud before the cake.<div style="margin-top:12px;font-size:15px;color:%s">Replies are stored privately and deleted 60 days after the party.</div></div>' % (GRN, MUT) +
       band('One price for the whole guest list &mdash; <b>no fee per guest</b>'))
 # ---- 5 the seal, close: the green wax 80 with its gold ribbon tails, the brass-and-ebony stamp just lifted beside it
 S['etsy-listing-5'] = page(leather('50% 80%', .15, 'cover', 3, True) +
       env('closed.png', 18, 110, 860, -2) +
       '<img class="env" src="%s" style="left:640px;top:96px;width:78px;transform:rotate(7deg)">' % STP +
-      '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(8,16,11,.9) 55%%,rgba(8,16,11,0))"></div>' +
+      '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(8,16,11,.94) 62%%,rgba(8,16,11,0))"></div>' +
       head('Sealed in front of your guests', 'a drop of forest-green wax &middot; a brass stamp &middot; the number 80') +
       band('The envelope, the seal and the turning pages are <b>animated &mdash; on their phone</b>'), 'dark')
 # ---- 6 how you make it
@@ -99,7 +101,7 @@ S['etsy-listing-6'] = page(head('Ready in about two minutes', 'on your phone or 
       band('Change something? Edit and send again &mdash; <b>as often as you like</b>'))
 # ---- 7 the invitation itself
 S['etsy-listing-7'] = page(leather('80% 20%', .6, '1350px auto', 2.5, True) +
-      face(FA + 'face-sample.jpg', 86, 36, 424, -2) +
+      face(FA + 'face-sample.jpg', 96, 26, 396, -2) +
       '<div class="abs" style="left:560px;top:96px;width:310px;font-size:18px;line-height:1.45;color:#EFE6D2">'
       '<div style="font-family:Os;font-size:36px;line-height:1.08;color:#F7F1E4;margin-bottom:14px">Green &amp; gold, like a family album</div>'
       'A cream card like an album page with a fine gold frame. The golden <span style="color:%s">80</span> sits on a dark green plaque held by four photo corners, with the years under it.'

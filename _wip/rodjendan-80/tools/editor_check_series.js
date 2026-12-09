@@ -9,7 +9,7 @@ const FOLDER = process.argv[2], ENTRY = process.argv[3], OUT = process.argv[4]; 
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(BASE + ENTRY);
   await p.waitForSelector('#t');
-  const fill = /birthday-80/.test(FOLDER) ? { t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, 12 Elm Street, Savannah', sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', dc: 'Sunday best', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' }
+  const fill = /birthday-80/.test(FOLDER) ? { t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah', sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', dc: 'Sunday best', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' }
     : { t: 'Thomas', y: '1957', h: 'Anna, Peter & the grandchildren', d: '2027-04-18', tm: '13:00', p: 'Villa Rosa, 18 Garden Lane, Napa', sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', dc: 'Garden casual', n: 'Your presence is the only gift', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };
   for (const [k, v] of Object.entries(fill)) await p.fill('#' + k, v);
   await p.waitForTimeout(1500);

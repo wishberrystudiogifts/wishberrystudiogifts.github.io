@@ -39,7 +39,7 @@ async function buyer(browser, svcUrl, pagesUrl, entry, order, name) {
   await bp.fill('#wb-order', order);
   await bp.click('#wb-gate button[type=submit]');
   await bp.waitForSelector('#send', { state: 'visible', timeout: 15000 });
-  await bp.fill('#t', name); await bp.fill('#d', '2027-05-15'); await bp.fill('#tm', '15:00'); await bp.fill('#p', 'The Garden Room, 12 Elm Street, Savannah'); await bp.fill('#r', 'Anna');
+  await bp.fill('#t', name); await bp.fill('#d', '2027-05-15'); await bp.fill('#tm', '15:00'); await bp.fill('#p', 'The Garden Room, Savannah'); await bp.fill('#r', 'Anna');
   await bp.fill('#c', 'anna@example.com').catch(() => {});
   await bp.click('#send');
   await bp.waitForFunction(() => !document.getElementById('sendbox').hidden || !document.getElementById('linkerr').hidden, null, { timeout: 15000 });

@@ -7,7 +7,7 @@ const TO = (process.argv[6] || '0.3,0.8,1.5,2.3,2.9,3.2,3.6,4.5,5.2').split(',')
 const BASE = 'http://127.0.0.1:8771/product/' + FOLDER + '/';   // 80th (9 Dec): the 80th sample words when FOLDER is the 80th
 const PNG = process.env.FMT === 'png';   // FMT=png: lossless frames for review
 const shot = (path, q) => PNG ? { path: path.replace(/\.jpg$/, '.png') } : { path, quality: q };
-const D80 = { k: 'Please join us to celebrate', s: 'Eighty Years of', t: process.env.NAME || 'Eleanor', y: '1947', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, 12 Elm Street, Savannah',
+const D80 = { k: 'Please join us to celebrate', s: 'Eighty Years of', t: process.env.NAME || 'Eleanor', y: '1947', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah',
   sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', n: 'Please bring a favorite photograph', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233' };
 const D70 = { k: 'Please join us for a long lunch celebrating', s: 'Seventy Years of', t: process.env.NAME || 'Thomas', y: '1957', d: '2027-04-18', tm: '13:00', p: 'Villa Rosa, 18 Garden Lane, Napa',
   sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', n: 'Your presence is the only gift', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };

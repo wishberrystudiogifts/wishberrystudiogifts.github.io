@@ -159,7 +159,7 @@ def details(m, y):
         nonlocal y; y += mt; add(T(txt, CAPS, size, 240, y + size * lh / 2, track)); y += size * lh
     line('SATURDAY, MAY 15', 1.55 * E, 0.15, 1.3, 0)
     line('3:00 PM', 1.2 * E, 0.14, 1.35, 0.5 * 1.2 * E)
-    line('THE GARDEN ROOM, 12 ELM STREET, SAVANNAH', 1.2 * E, 0.12, 1.35, 0.35 * 1.2 * E)
+    line('THE GARDEN ROOM, SAVANNAH', 1.2 * E, 0.12, 1.35, 0.35 * 1.2 * E)
     s = 1.08 * E
     line('3:00 AFTERNOON TEA', s, 0.12, 1.4, 1.0 * s); line('4:00 TOASTS & STORIES', s, 0.12, 1.4, 0); line('5:00 CAKE', s, 0.12, 1.4, 0)
     y += 0.6 * 1.9 * E; add(T('Please bring a favorite photograph', OS_I, 1.9 * E, 240, y + 1.9 * E * 0.6)); y += 1.9 * E * 1.2

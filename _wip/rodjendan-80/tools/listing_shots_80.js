@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const OUT = process.argv[2]; const BASE = 'http://127.0.0.1:8771/'; const PR = BASE + 'product/birthday-80-invitation-1-2026-12-09/';
 const EV = 'Smpl50aBcDeFgHiJkLmNo1', KEY = 'Kk50aBcDeFgHiJkLmNoPq2';
-const DATA = { v: 'a', t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, 12 Elm Street, Savannah', sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233', ev: EV };
+const DATA = { v: 'a', t: process.env.NAME || 'Eleanor', y: '1947', h: 'Anna, Peter & the grandchildren', d: '2027-05-15', tm: '15:00', p: 'The Garden Room, Savannah', sc: '3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake', n: 'Please bring a favorite photograph', r: 'Anna', rd: '2027-05-01', c: '+1 555 014 2233', ev: EV };
 const NOW = Date.UTC(2027, 3, 24, 15, 0);
 const LIST = { ok: true, partyAt: Date.UTC(2027, 4, 15, 12), deleteAt: Date.UTC(2027, 6, 14, 12), now: NOW, totals: { people: 11, no: 1, replies: 8 },
   replies: [

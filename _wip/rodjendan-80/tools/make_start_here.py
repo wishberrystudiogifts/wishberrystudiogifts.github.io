@@ -167,6 +167,20 @@ PRODUCTS['birthday-70-1-hash'] = dict(title='Start here — 70th Birthday Invita
          ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
    files_h='Your 5 files', files=INV_FILES, note=NOTE)
 
+# 80th birthday invitation "The Family Album" (9 Dec 2026, Opus) - fourth of the birthday series, same flow; guests tap how long
+# they have known the guest of honor (words:'decade') and the guest list groups them "Friends from every decade". Dark green band.
+PRODUCTS['birthday-80-1-hash'] = dict(title='Start here — 80th Birthday Invitation', dark='#1E3C2F', band='80th Birthday Invitation',
+   img='face.jpg', alt='The 80th birthday invitation: a cream card like an album page with a golden 80 on a dark green plaque held by four photo corners', h1='Your invitation is ready',
+   lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
+   btn='MAKE YOUR INVITATION', url='product/birthday-80-invitation-1-2026-12-09/personalize-%(code)s.html',
+   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, grouped by how long they have known the guest of honor (<b>Friends from every decade</b>). Save it.',
+          'Your page stays open for <b>30 days</b> after you first open it (up to 100 invitation links). Sent links and your files never expire. Replies stay on your guest list until 60 days after the party &mdash; tap <b>Copy the list</b> to keep them.'],
+   urlintro='Button not working? Type this address:', h2='Three ways to use it',
+   ways=[('send', 'Send it online', 'Guests open the envelope, reply in one tap and tell you since when they have known the guest of honor.'),
+         ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, with your details.'),
+         ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
+   files_h='Your 5 files', files=INV_FILES, note=NOTE)
+
 CSS = '''
 @font-face{font-family:'Lora';src:url('file:///usr/share/fonts/truetype/google-fonts/Lora-Variable.ttf');font-weight:400 700;font-style:normal}
 @font-face{font-family:'Barlow Semi Condensed';src:url('fonts/barlow-semi-condensed-latin-400-normal.woff2') format('woff2');font-weight:400}
