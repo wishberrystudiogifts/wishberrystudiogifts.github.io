@@ -175,7 +175,8 @@ def ornament(base, orn_y):
 # (every character at the x the browser gave it, on the line's baseline, same font file and size), so the sample face of the
 # listing and the package = the guest page / print / video. Without LAYOUT the older E-based approximation below is used.
 FONTFILE = {('Old Standard TT', 'normal', '400'): OS, ('Old Standard TT', 'italic', '400'): OS_I, ('Old Standard TT', 'normal', '700'): OS_B,
-            ('Mrs Saint Delafield', 'normal', '400'): SCRIPT, ('Spectral SC', 'normal', '500'): CAPS}
+            ('Mrs Saint Delafield', 'normal', '400'): SCRIPT, ('Spectral SC', 'normal', '500'): 'spectral-sc-latin-500-normal-lnum.ttf',
+            ('Spectral SC Years', 'normal', '500'): CAPS}   # final pass: lining figures in the details (the page's -lnum copy), old-style in the years
 def layout_masks(path):
     import json
     L = json.load(open(path)); KK = 2

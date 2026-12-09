@@ -420,7 +420,7 @@
       i.src = A + n;
     });
   }
-  var FACE_FONTS = { a: ["400 30px 'Old Standard TT'", "italic 400 18px 'Old Standard TT'", "700 92px 'Old Standard TT'", "400 30px 'Mrs Saint Delafield'", "500 16px 'Spectral SC'"] };
+  var FACE_FONTS = { a: ["400 30px 'Old Standard TT'", "italic 400 18px 'Old Standard TT'", "700 92px 'Old Standard TT'", "400 30px 'Mrs Saint Delafield'", "500 16px 'Spectral SC'", "500 13.5px 'Spectral SC Years'"] };
   function preload() {  // the arrival never starts with a half-loaded scene or envelope; the finale's pictures load meanwhile
     var S = state.L.scene, v = designOf(state.data.v);
     var first = IMAGES.concat(['bg' + S.sfx + '.jpg', 'front-' + v + '.jpg']);

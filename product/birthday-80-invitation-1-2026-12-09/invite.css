@@ -21,7 +21,12 @@
 @font-face{font-family:'Old Standard TT';font-weight:700;src:url(fonts/old-standard-tt-latin-ext-700-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Mrs Saint Delafield';font-weight:400;src:url(fonts/mrs-saint-delafield-latin-400-normal.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Mrs Saint Delafield';font-weight:400;src:url(fonts/mrs-saint-delafield-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Spectral SC';font-weight:500;src:url(fonts/spectral-sc-latin-500-normal.woff2) format('woff2');font-display:block}
+/* lining figures (final pass, 9 Dec): 'Spectral SC' uses a copy of the font whose always-on 'ccmp' no longer turns the figures
+   into old-style ones (fonts/spectral-sc-latin-500-normal-lnum.woff2, made with fontTools; OFL 1.1, no reserved name) - so the
+   page, the print, the composed faces AND the video maker's canvas (which cannot ask for 'lnum') all draw "3:00 PM" with lining
+   figures. The years on the plaque keep the original old-style figures: 'Spectral SC Years' = the unmodified file. */
+@font-face{font-family:'Spectral SC';font-weight:500;src:url(fonts/spectral-sc-latin-500-normal-lnum.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Spectral SC Years';font-weight:500;src:url(fonts/spectral-sc-latin-500-normal.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Spectral SC';font-weight:500;src:url(fonts/spectral-sc-latin-ext-500-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0c120e;overflow:hidden;font-family:'Spectral SC',Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent}
@@ -177,9 +182,9 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iface{position:absolute;inset:0;overflow:hidden;background:#F7F1E4}
 .iface img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .itop{position:absolute;left:-38px;right:-38px;top:-214px;height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 400 17.5px/1.35 'Old Standard TT',Georgia,serif;letter-spacing:.01em;color:#1E3C2F;text-wrap:balance;overflow-wrap:anywhere}
-.iyrs{position:absolute;left:0;right:0;top:-46.25px;height:13.5px;text-align:center;font:500 13.5px/13.5px 'Spectral SC',Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:.16em;text-indent:.16em;white-space:pre;color:#D9B56A}
+.iyrs{position:absolute;left:0;right:0;top:-46.25px;height:13.5px;text-align:center;font:500 13.5px/13.5px 'Spectral SC Years','Spectral SC',Georgia,serif;letter-spacing:.16em;text-indent:.16em;white-space:pre;color:#D9B56A}
 .itxt{position:absolute;left:78px;right:78px;top:256px;height:334px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
-.iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1E3C2F;font-family:'Spectral SC',Georgia,serif;font-weight:500}
+.iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1E3C2F;font-family:'Spectral SC',Georgia,serif;font-weight:500;font-variant-numeric:lining-nums}
 .iin .scr{font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-size:2.8em;line-height:1.1;color:#1E3C2F;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
 .iin .title{margin-top:.1em;font-family:'Mrs Saint Delafield',Georgia,serif;font-weight:400;font-size:8.1em;line-height:1;word-spacing:.14em;color:#1E3C2F;white-space:nowrap;max-width:100%}
 .iin .orn{margin:2.05em 0 .8em;display:flex;align-items:center;gap:.7em;color:#B98A3A}
