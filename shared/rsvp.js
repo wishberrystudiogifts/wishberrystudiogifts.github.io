@@ -10,11 +10,17 @@
       Option words: 'memory' (6 Dec 2026, 70th "The Long Lunch") = the guests' optional words are a favorite MEMORY, not a
       wish: the host link then carries &w=memory and the host page gathers them under "Memories from your guests".
       Same field, same API, nothing changes in the service.
+      Option words: 'decade' (9 Dec 2026, 80th "The Family Album") = the guest also taps how long they have known the guest of
+      honor (Family, 1950s … 2020s); the choice travels at the very start of the same field as "[1970s] " (+ the guest's own
+      words, so those are at most 191 characters). The host link then carries &w=decade and the host page groups the coming
+      guests under "Friends from every decade" (Family first, then "Since the 1950s" …, "More guests" without a choice).
+      A host page opened without &w=decade shows such a message as it is (prefix visible).
 
    2) Recipient (guest) page — the reply form:
         WBRsvp.form(container, { event: data.ev, fallback: function (answer) { …open the old SMS/e-mail message… } })
       Options (all optional except event): host (whose name the thanks line uses), yesText, noText, preset (true/false =
       the answer the guest already tapped), wish (false = no wish field), wishLabel, wishPlaceholder, title, maxParty (default 10),
+      words ('decade' = the "How long have you known {who}?" chips, shown with "how many of you"), who (the guest of honor's name),
       onDone(answer, how) — how is 'list' (saved on the guest list) or 'message' (fallback was used). Without an event id the form is not shown.
 
    3) Host page — /shared/guests.html#e=<event>&k=<key>  (WBRsvp.hostPage(), nothing else to do).
@@ -25,7 +31,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-06a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-09a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -73,7 +79,16 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
   // what the guests' optional words are, per product (the host page names them so); only these values are ever used
-  var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' } };
+  var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' },
+    decade: { heading: 'Friends from every decade', noun: 'messages', groups: true } };
+  // words 'decade': the guest's choice is stored as a prefix of the reply's words - only these exact tokens, at the very start
+  var DECADES = ['Family', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
+  var DECADE_RE = /^\[(Family|1950s|1960s|1970s|1980s|1990s|2000s|2010s|2020s)\](?: ([\s\S]*))?$/;
+  var WISH_MAX = 200, DECADE_ROOM = WISH_MAX - '[Family] '.length;   // the service keeps 200 characters in all
+  function splitDecade(w) { var m = DECADE_RE.exec(w || ''); return m ? { tag: m[1], text: m[2] || '' } : { tag: '', text: w || '' }; }
+  function joinDecade(tag, text) { return tag ? '[' + tag + ']' + (text ? ' ' + text : '') : text; }
+  function decadeTitle(tag) { return tag === 'Family' ? 'Family' : 'Since the ' + tag; }
+  R.splitDecade = splitDecade; R.joinDecade = joinDecade; R.decades = DECADES.slice();
   function wordsOf(w) { return Object.prototype.hasOwnProperty.call(WORDS, w) ? w : ''; }
   R.hostUrl = function (event, key, words) {
     return location.origin + '/shared/guests.html#e=' + event + '&k=' + key + (wordsOf(words) ? '&w=' + wordsOf(words) : '');
@@ -109,6 +124,8 @@
     var mine = readJson(mineKey) || {};
     if (!ID_RE.test(mine.g || '')) mine = { g: randomId() };
     var state = { yes: typeof mine.yes === 'boolean' ? mine.yes : null, n: mine.n >= 1 ? Math.min(mine.n, max) : 1 };
+    var byDecade = o.words === 'decade', prev = byDecade ? splitDecade(mine.wish) : { tag: '', text: mine.wish || '' };
+    state.tag = prev.tag;
     if (typeof o.preset === 'boolean') state.yes = o.preset; // the guest already tapped "I'll be there" / "Can't make it"
 
     while (container.firstChild) container.removeChild(container.firstChild);
@@ -132,15 +149,28 @@
     var minus = el('button', 'wbr-step', '−', countRow); minus.type = 'button'; minus.setAttribute('aria-label', 'One fewer');
     var num = el('output', 'wbr-num', String(state.n), countRow); num.setAttribute('aria-live', 'polite');
     var plus = el('button', 'wbr-step', '+', countRow); plus.type = 'button'; plus.setAttribute('aria-label', 'One more');
+    var decRow = null, decBtns = [];
+    if (byDecade) {   // "How long have you known …?" - optional, one choice; tap it again to take it back
+      decRow = el('div', 'wbr-decade', null, box);
+      var dq = el('p', 'wbr-label', 'How long have you known ' + (o.who ? String(o.who) : 'them') + '?', decRow);
+      dq.id = 'wbr-dq-' + o.event.slice(0, 6);
+      var grid = el('div', 'wbr-decades', null, decRow);
+      grid.setAttribute('role', 'group'); grid.setAttribute('aria-labelledby', dq.id);
+      DECADES.forEach(function (tag) {
+        var b = el('button', 'wbr-dec', tag, grid); b.type = 'button'; b.setAttribute('data-tag', tag);
+        b.addEventListener('click', function () { state.tag = state.tag === tag ? '' : tag; paint(); });
+        decBtns.push(b);
+      });
+    }
 
     var wish = null, wishCount = null;
     if (o.wish !== false) {
       var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box);
       wish = el('textarea', 'wbr-input wbr-wish', null, box);
-      wish.maxLength = 200; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
+      wish.maxLength = byDecade ? DECADE_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
       if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
       wl.setAttribute('for', wish.id);
-      wish.value = mine.wish || '';
+      wish.value = prev.text;
       wishCount = el('p', 'wbr-small wbr-right', '', box);
     }
     var err = el('p', 'wbr-err', null, box); err.hidden = true; err.setAttribute('role', 'alert');
@@ -152,9 +182,10 @@
       yesB.setAttribute('aria-pressed', state.yes === true ? 'true' : 'false');
       noB.setAttribute('aria-pressed', state.yes === false ? 'true' : 'false');
       countRow.hidden = state.yes !== true;
+      if (decRow) { decRow.hidden = state.yes !== true; decBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tag') === state.tag ? 'true' : 'false'); }); }
       num.textContent = String(state.n);
       minus.disabled = state.n <= 1; plus.disabled = state.n >= max;
-      if (wishCount) wishCount.textContent = wish.value.length ? (200 - Array.from(wish.value).length) + ' characters left' : '';
+      if (wishCount) wishCount.textContent = wish.value.length ? (wish.maxLength - Array.from(wish.value).length) + ' characters left' : '';
     }
     yesB.addEventListener('click', function () { state.yes = true; err.hidden = true; paint(); });
     noB.addEventListener('click', function () { state.yes = false; err.hidden = true; paint(); });
@@ -164,7 +195,11 @@
     paint();
 
     function fail(t) { err.textContent = t; err.hidden = false; send.disabled = false; send.textContent = 'Send my reply'; }
-    function answer() { return { name: name.value.trim(), yes: state.yes, n: state.yes ? state.n : 0, wish: wish ? wish.value.trim() : '' }; }
+    function answer() {
+      var w = wish ? wish.value.trim() : '';
+      if (byDecade) w = joinDecade(state.yes ? state.tag : '', w);   // the decade only for a guest who comes
+      return { name: name.value.trim(), yes: state.yes, n: state.yes ? state.n : 0, wish: w };
+    }
     function showDone(a, how) {
       box.hidden = true; done.hidden = false;
       while (done.firstChild) done.removeChild(done.firstChild);
@@ -222,6 +257,11 @@
     }
     function asText(d) {
       var lines = [];
+      if (W && W.groups) {
+        lines = groupsText(d); lines.push('');
+        lines.push('Coming: ' + plural(d.totals.people, 'person', 'people') + ' (' + plural(d.totals.yes, 'reply', 'replies') + ') · Can’t come: ' + d.totals.no);
+        return lines.join('\n');
+      }
       d.replies.forEach(function (r) {
         lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (r.wish && !W ? ' — “' + r.wish + '”' : ''));
       });
@@ -249,7 +289,9 @@
       el('span', null, 'can’t come', c2);
       el('p', 'wb-small', plural(d.totals.replies, 'reply', 'replies') + ' so far · updated ' + fmtWhen(d.now), root);
 
-      if (!d.replies.length) {
+      if (d.replies.length && W && W.groups) {
+        renderGroups(d);
+      } else if (!d.replies.length) {
         el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
         var mem = W ? d.replies.filter(function (r) { return r.wish; }) : [];
@@ -291,6 +333,59 @@
       });
       el('p', 'wb-small wb-legal', 'Keep this link to yourself — anyone who has it can see your guest list. Save it in your notes or bookmarks. '
         + 'Guests’ names and ' + (W ? W.noun : 'wishes') + ' are deleted on ' + fmtDay(d.deleteAt) + (d.partyAt ? ' (' + KEEP_DAYS + ' days after the party)' : '') + '.', root);
+    }
+    // words 'decade': the coming guests grouped by how long they have known the guest of honor (Family first, then the
+    // decades in order, then "More guests" without a choice), then "Can't come"; each reply shows its words without the prefix
+    function groupsOf(d) {
+      var by = {}, more = [], no = [];
+      d.replies.slice().reverse().forEach(function (r) {
+        var x = splitDecade(r.wish);
+        var item = { r: r, text: x.text };
+        if (!r.yes) no.push(item); else if (x.tag) (by[x.tag] = by[x.tag] || []).push(item); else more.push(item);
+      });
+      var out = [];
+      DECADES.forEach(function (tag) { if (by[tag]) out.push({ title: decadeTitle(tag), items: by[tag] }); });
+      if (more.length) out.push({ title: 'More guests', items: more });
+      if (no.length) out.push({ title: 'Can’t come', items: no, no: true });
+      return out;
+    }
+    function renderGroups(d) {
+      el('h2', 'wbr-mhead', W.heading, root);
+      groupsOf(d).forEach(function (g) {
+        var sec = el('section', 'wbr-group' + (g.no ? ' wbr-group-no' : ''), null, root);
+        var people = 0; g.items.forEach(function (it) { people += it.r.yes ? it.r.n : 0; });
+        var h = el('h3', 'wbr-ghead', null, sec);
+        el('span', null, g.title, h);
+        el('span', 'wbr-gcount', g.no ? String(g.items.length) : plural(people, 'person', 'people'), h);
+        var ul = el('ul', 'wbr-list', null, sec);
+        g.items.forEach(function (it) {
+          var r = it.r;
+          var li = el('li', 'wbr-row' + (r.yes ? ' wbr-row-yes' : ' wbr-row-no'), null, ul);
+          var top = el('div', 'wbr-row-top', null, li);
+          el('span', 'wbr-name', r.name, top);
+          el('span', 'wbr-tag', r.yes ? (r.n > 1 ? 'coming · ' + r.n : 'coming') : 'can’t come', top);
+          if (it.text) el('p', 'wbr-wishline', '“' + it.text + '”', li);
+          var meta = el('div', 'wbr-row-meta', null, li);
+          el('span', null, fmtWhen(r.at), meta);
+          var rm = el('button', 'wbr-remove', 'Remove', meta); rm.type = 'button';
+          rm.addEventListener('click', function () {
+            if (armed !== r.id) { armed = r.id; rm.textContent = 'Tap again to remove'; rm.classList.add('wbr-armed'); return; }
+            rm.disabled = true;
+            api('/api/guests', { event: event, key: key, remove: r.id }).then(function (x) { if (x.status === 200 && x.body.ok) render(x.body); else load(); }, load);
+          });
+        });
+      });
+    }
+    function groupsText(d) {
+      var lines = [W.heading];
+      groupsOf(d).forEach(function (g) {
+        lines.push(''); lines.push(g.title);
+        g.items.forEach(function (it) {
+          var r = it.r;
+          lines.push('• ' + r.name + (r.yes ? (r.n > 1 ? ' (' + r.n + ')' : '') : '') + (it.text ? ' — “' + it.text + '”' : ''));
+        });
+      });
+      return lines;
     }
     function fallbackCopy(text) {
       var t = el('textarea', null, null, document.body); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';

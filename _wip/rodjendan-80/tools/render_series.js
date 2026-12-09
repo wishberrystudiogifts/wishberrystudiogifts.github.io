@@ -29,7 +29,8 @@ const BASE = 'http://127.0.0.1:8771/';
     await p.waitForFunction(() => document.getElementById('stage').classList.contains('arrive'), null, { timeout: 20000 });
     const fill = process.env.FILL ? `#stage{transform:translate(-50%,-50%) scale(${process.env.FILL})!important}` : '';
     await p.addStyleTag({ content: '.hint{display:none!important}' + fill + (extraCss || '') });
-    const FONTS70 = ["400 20px 'Sorts Mill Goudy'", "italic 400 20px 'Sorts Mill Goudy'", "400 20px 'La Belle Aurore'", "400 16px 'Marcellus'"];
+    const FONTS70 = /birthday-80/.test(url) ? ["400 20px 'Old Standard TT'", "italic 400 20px 'Old Standard TT'", "700 92px 'Old Standard TT'", "400 20px 'Mrs Saint Delafield'", "500 16px 'Spectral SC'"]   // 80th (9 Dec)
+      : ["400 20px 'Sorts Mill Goudy'", "italic 400 20px 'Sorts Mill Goudy'", "400 20px 'La Belle Aurore'", "400 16px 'Marcellus'"];
     await p.evaluate((F) => Promise.all(F.map(f => document.fonts.load(f))), FONTS70);
     for (const f of FONTS70) if (!(await p.evaluate(f => document.fonts.check(f), f))) throw new Error('font not loaded: ' + f);
     await p.evaluate(() => { window.__seen = new Map(); });

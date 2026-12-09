@@ -59,4 +59,16 @@
 .wbr-memory { margin: 0 0 10px; background: #fff; border: 2px solid #EADFCB; border-radius: 12px; padding: 12px 14px; }
 .wbr-mtext { margin: 0 !important; font-size: 18px; line-height: 1.45; font-style: italic; color: #3D362E !important; word-break: break-word; }
 .wbr-mname { margin: 6px 0 0 !important; font-size: 16px; color: #5B5248 !important; }
+/* guest form: "How long have you known …?" (words 'decade', 9 Dec 2026) - nine big chips, three in a row */
+.wbr-decade { margin: 14px 0 0; }
+.wbr-decade[hidden] { display: none; }
+.wbr-decade .wbr-label { margin: 0 0 8px; }
+.wbr-decades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wbr-dec { min-height: 48px; border-radius: 12px; border: 2px solid var(--_line); background: var(--wbr-chip, var(--_paper)); color: var(--_ink); font-weight: 700; font-size: 17px; line-height: 1.2; font-family: inherit; cursor: pointer; padding: 8px 4px; }
+.wbr-dec[aria-pressed="true"] { border-color: var(--_accent); background: var(--_accent); color: var(--_accent-ink); }
+/* host page: guests grouped by decade */
+.wbr-group { margin: 16px 0 4px; }
+.wbr-ghead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 600 20px/1.25 'Fraunces', Georgia, serif; color: #1F3326; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid #EADFCB; }
+.wbr-gcount { font: 700 16px/1.2 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #5B5248; }
+.wbr-group .wbr-list { margin-top: 8px; }
 @media print { .wbr-remove, .wb-btns { display: none !important; } }
