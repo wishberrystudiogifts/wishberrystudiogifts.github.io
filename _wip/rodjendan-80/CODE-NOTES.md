@@ -1,0 +1,90 @@
+# 80th „The Family Album" — CODE-NOTES (mehanički deo, sre 9. dec 2026, Opus pomoćni agent)
+
+Grana `rodjendan-80-wip` (od `main` 8fb1439). `main` i živi sajt NISU dirani. Umetnost radi glavni razgovor (NOTES.md).
+
+## Proizvod i registracija
+- Folder `product/birthday-80-invitation-1-2026-12-09/` · ključ `birthday-80-1` (mode `hash`) · stranica kupca `personalize-kz3w.html`
+  · probna porudžbina (lokalno / preview) `1000000981`.
+- `shared/config.js` (unos kao 70th) · `service/config.json` (`rsvp: true`, `listingIds: []`, mock 1000000981) ·
+  `video/videomaker.js` — SAMO dodat red `birthday-80-1` (osnovni video `birthday-80-1-a-base.mp4` JOŠ NE POSTOJI; geometrija
+  ista kao 60/50/70) · `404.html` i nove stranice `config.js?v=20261209a` · `invite.*?v=20261209a`.
+- Red za godine u videu: ništa posebno — videomaker čita SVE redove `.iin` sa stranice (mesto, font, boju, razmak slova), pa
+  „1947  —  2027" dolazi kao i ostali detalji u 7,567 s. Proveriti kad postoji osnovni video (`video_check`).
+
+## Šta je isto kao 70th (potpis serije)
+Raspored i vremena koverte/kartice (LAYOUTS, ENV, keyframes), `drophid`, meka senka, `.iin .orn` margin 2.05em,
+`breakAtDot` sve-ili-ništa, tekst 4,5 s, dugmad 5,3 s. Uklonjeno sve iz 70th: grane, limun, senke lišća, listovi pored koverte,
+pločice, STROKES/LEMON/TILES, njihovi CSS/preload.
+
+## Lice
+- Zone serije: gornji red 42–94, pločica 100–236 (slika 126..354 × 90..250), detalji 270–590 (x 78–402).
+- Pločica = slika `plaque.webp`; zlatno 80 = `plaque-80.webp` (statično svuda; na stranici gosta poslednja „strana" finala).
+- Godine `.iyrs`: Spectral SC 500, 13.5 jed., .16em, #D9B56A, centar (240, 216), `white-space:pre`, sakriven kad je godina prazna.
+  Fiksne px veličine (ne smanjuje se sa fit-om), kao „Est." kod 70th.
+- Ime: Mrs Saint Delafield 8.1em (= 1,45 × 5.6em 70th), JEDAN red (`nowrap`), `fitName()` meri MASTILO (canvas
+  `actualBoundingBox`, uz potez) i smanjuje em dok mastilo ne stane u x 78–402. Izmereno (lice 480×672, ceo primer):
+  Eleanor 68,9 px (bez smanjenja) mastilo x 165–325 · Robert 174–339 · Christopher 140–348 · Margaret Anne 55,7 px 111–375 ·
+  Grandma Dorothy 53,1 px 107–379 · Wolfgang 142–341. Rep slova najniže y 382 (Wolfgang), ukras počinje 398 → ne dodiruje;
+  potez gore najviše y 298,5 (Maximiliana Jo), red „Eighty Years of" završava 297 → ne dodiruje (`.title` margin-top .1em, lh 1.12).
+- Mala slova: Spectral SC BEZ `text-transform` (prava kapitalka: veliko početno + mala kapitala). Fit primera Eleanor: 8,5 px
+  (70th primer: 9,75). Veće ime košta visinu; sitna kapitala je mala za 80+ — vidi „Otvoreno".
+- Fontovi (SIL OFL 1.1, @fontsource 5.3.1, LICENSE u `fonts/`): Old Standard TT 400/400 italic/700, Mrs Saint Delafield 400,
+  Spectral SC 500 — svi imaju i latin i latin-ext (ništa ne fali).
+
+## Finale „stranice albuma" (`PAGES` u invite.js, jedina definicija)
+- `PAGES = { at: 2.75, glint: 3.95, d: [0.111, 0.121, 0.133, 0.144, 0.156, 0.167, 0.178, 0.190] }` — 8 okretaja (10,20,…,70, pa
+  zlatno 80), svaki sporiji; 70 pada u 3,759 s, zlatno 80 se okreće 3,759–3,95 i ostaje; prelaz svetla 3,95–4,45 (maskiran
+  samim zlatom `plaque-80.webp`, ne celom pločicom). Strana ulazi oko gornje ivice (rotateX −90° → 0, providnost .25 → 1),
+  prethodna odlazi nadole oko donje ivice (0 → 88°, nestaje). Samo transform/opacity. Pre finala pločica je PRAZNA.
+- `prefers-reduced-motion`: sve strane trenutno, ostaje zlatno 80, bez svetla (provereno: `.pg` opacity 0×7 + 1, sweep 0).
+  „Watch again": strane se vraćaju na prazno i ponovo okreću (provereno).
+- `check-consistency`: nova provera za proizvode sa `PAGES` — broj vremena = decenije + 1, rastuća, poslednja strana pada
+  tačno u `PAGES.glint`, svetlo u invite.css počinje u istom trenutku, sve gotovo do 4,5 s (provera 70th ostaje za 70th).
+
+## Spisak gostiju po decenijama (`words:'decade'`)
+- `shared/rsvp.js` (`R.version 2026-12-09a`), `shared/rsvp.css`, `shared/guests.html` (`rsvp.*?v=20261209a`). Servis, API i
+  baza NEPROMENJENI. Bez `words:'decade'` sve kao pre (LAB/60/50/70 — test potvrđuje za LAB).
+- Gost (samo uz „I'll be there"): „How long have you known {ime}?" — 9 dugmića 3×3 (≥ 48 px, na 390 px tri u redu), jedan izbor,
+  ponovni dodir ga skida; poruka: oznaka „Your message (optional)", placeholder „A birthday wish or a favorite memory (optional)".
+- Čuvanje: `[1970s] tekst` / `[Family]` u polju `wish`; sopstveni tekst najviše 191 znak (+ „[Family] " = 200). Strogo:
+  `^\[(Family|1950s|…|2020s)\](?: (.*))?$`. „Change my reply" vraća izbor i tekst bez prefiksa.
+- Domaćin (`&w=decade`): „Friends from every decade", grupe Family → Since the 1950s … → More guests → Can’t come (samo
+  neprazne), broj osoba po grupi, tekst bez prefiksa; ukupno, Refresh, Copy the list (grupisano), Remove, osvežavanje, napomena
+  o brisanju („names and messages"). Bez `&w=decade` prefiks se vidi (prihvaćeno).
+- `check-consistency`: gost traži deceniju ⇔ kupac traži link sa `words:'decade'`, i obe stranice `rsvp.js?v=20261209`+.
+
+## Ispravka koja važi i za 70th (NIJE menjano u 70th)
+`breakAtDot` je merio „jedan red" po pravougaonicima na ekranu; na stranici gosta kartica je u trenutku merenja okrenuta
+na bok, pa je SVAKI red sa tačkama proglašavan prelomljenim → stranica gosta je lomila raspored/RSVP, a lice / štampa / merni
+okvir videa nisu (različiti redovi i veličina: 8 vs 8,5 px). U 80th: meri se visina rasporeda (`offsetHeight` / line-height), a
+svako novo prilagođavanje kreće od originalnog teksta (`data-text`). Sada stranica gosta = lice = štampa (8,5 px).
+**Isto ponašanje verovatno postoji na živom 70th** (i 50th/60th ako imaju isti kod) — predlog: ista ispravka tamo posle provere.
+
+## Boje i kontrast (WCAG)
+| tekst / pozadina | odnos |
+|---|---|
+| dugme „I'll be there": #16271E na #E9CF8E | **10,26 : 1** |
+| ostala dugmad: #F7F1E4 na #1E3C2F (+ 1px #B98A3A) | **10,71 : 1** |
+| mastilo lica #1E3C2F na papiru #F7F1E4 | 10,71 : 1 |
+| uputstvo (hint) #EFE6D2 na #0c120e | 15,26 : 1 |
+| godine #D9B56A na platnu ≈ #1F4231 | 5,72 : 1 (ukrasni red, 13.5 jed.) |
+| beli tekst forme na #1E3C2F | 12,05 : 1 |
+Pozornica #0c120e, veo #08100b (ispod koverte), forma gosta: `--wbr-*` tamnozelena + staro zlato, stranica kupca: #1E3C2F + #B98A3A.
+
+## Testovi i provere (9. dec)
+- `npm test`: 143 API + 82 pregledač + 58 spisak + 19 telefon (LAB) + 14 uspomene (70th) + **37 decenije (80th, nov
+  `service/test/rsvp-decade.test.mjs`, u `run-all.mjs`)** + 11 primer = **364/364**; `check-consistency` u redu (napomena:
+  prazan listingIds — očekivano).
+- Kadrovi: `out/frames-code/` (port + land; dolazak 0,3–3,0 s, posle dodira 0,6–5,5 s + done) — sa pravom scenom, kovertom,
+  pečatnikom i licem (`build_assets_80.py`, 13:30). Pregledano: koverta bez providnih slojeva, meka senka, pečat 80, broj se
+  okreće, zlatno 80 na kraju, godine u pločici, imena staju, ništa od 70th.
+- `editor_check_series.js` (stranica kupca, pregled, najduži tekst „Grandma Dorothy" + sva polja do granice: fit 7,5 px, staje),
+  štampa 5×7 i Letter pogledane.
+
+## Otvoreno / za odluku
+1. Sitna kapitala detalja (8,5 px osnova): čitljiva, ali manja od 70th. Ako Nikola želi krupnije: ili `text-transform:uppercase`
+   (pun verzal, kao 70th), ili ime 7.2em umesto 8.1em.
+2. Natpis „You’re invited" (Mrs Saint Delafield) — apostrof ima vidljiv razmak („You’ re") u tom fontu; po potrebi
+   `letter-spacing` ili drugi oblik.
+3. `thumb-a.jpg` stranica kupca ne prikazuje (jedan dizajn, kao 70th).
+4. Osnovni video, listing video, slike, START-HERE, paket — posle umetnosti (render_series.js već zna fontove 80th).

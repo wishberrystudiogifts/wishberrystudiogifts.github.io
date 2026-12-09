@@ -1,4 +1,4 @@
-/* 80th birthday invitation "The Family Album" (9 Dec 2026) - guest page. Fourth of the birthday series (from the 70th).
+/* 80th birthday invitation "The Family Album" (9 Dec 2026) - guest page. Fourth of the birthday series (built from the third).
    Late afternoon indoors: dark bottle-green leather, a cake with candles, gifts, cream flowers, a closed leather album, letters.
    Lettering (80th): Old Standard TT (top line italic, the line above the name, the note italic, the numbers on the plaque),
    Mrs Saint Delafield (the name, the envelope), Spectral SC (small capitals: date, place, schedule, RSVP, hosts, buttons)
@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;background:#0c120e;overflow:hidden;font-family:'S
 
 /* ---------- 1. ARRIVAL: dropped onto the napkin, then sealed in front of the guest ---------- */
 .arrive .slide{animation:drop 1.05s linear .2s both}
-/* series fix (70th, 7 Dec): the back (lining) and the card inside fade in only when the front is already opaque - each root
+/* series fix (7 Dec): the back (lining) and the card inside fade in only when the front is already opaque - each root
    has its own opacity, so a shared fade showed the inside card and the lining through the envelope */
 .arrive .rb .slide,.arrive .rc .slide{animation-name:drophid}
 @keyframes drophid{
@@ -195,7 +195,7 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 
 /* ---------- guest buttons: large and plain - guests of an 80th are often 80+ (text 18 px, buttons 48 px and more).
    Dark stage: dark green buttons with ivory words and an old-gold hairline; the first answer in pale gold with dark green
-   words. Contrast (WCAG): #16271E on #E9CF8E 10.9:1, #F7F1E4 on #1E3C2F 11.0:1 (CODE-NOTES.md) ---------- */
+   words. Contrast (WCAG): #16271E on #E9CF8E 10.3:1, #F7F1E4 on #1E3C2F 10.7:1 (CODE-NOTES.md) ---------- */
 #controls{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5;opacity:0;transition:opacity .9s;pointer-events:none;padding:0 10px}
 #controls.show{opacity:1;pointer-events:auto}
 .crows{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
