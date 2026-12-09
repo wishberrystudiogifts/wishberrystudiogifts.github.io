@@ -155,3 +155,14 @@ Pozadina naslovne = gornji deo uspravne scene (torta sa upaljenim svećicama). �
   red mini-pločica „60 → 70 → 80" NIJE dodat (nema mesta između telefona i natpisa); slika 4 „Tom (grandson)"; slika 5
   „Sealed while your guests watch", pečatnik sa senkom i mirnijim mesingom; slika 9 „Can I add a photo?".
 - Testovi 364/364.
+
+## ZAVRŠNI PROLAZ (drugo sveže oko) — 9. dec 2026, ~15:00
+- Novi slojevi koverte (zlatni otisak potpisa, meka senka iz alata) kroz `build_assets_80.py`; dodatno omekšavanje senke se NE
+  primenjuje (najveći skok alfe 11 < 20). „You are invited" i potpis „Wishberry Studio" su jasno razdvojeni (provereno na kadru 3,0 s).
+- Red vremena 1.45em (14,1 jed. kod 9,75 px; datum 1.55em ostaje najveći). Osnova primera Eleanor/William i dalje **9,75 px**.
+- Videi ponovo: osnovni / 05 / listing 12,4 s, geometrija kartice ista; lični video = 05 (redovi ±1 px). 05 kodiran CRF 19 (3,37 MB).
+- Naslovna na `out/layers/naslovna-pozadina.png` (torta sa sedam svećica bez mašne); slike 2 i 7 takođe (zamućeno); slika 5 senka
+  pečata jača, pečatnika mekša; tekstovi slika 2, 3, 9 po reviziji; cifre u slikama sada ravne (lining) — `font` shorthand ih je vraćao na starinske.
+- Primećeno, NIJE menjano (stranica je zaključana): Spectral SC na kartici crta STARINSKE cifre („3:oo PM", „MAY 15"); za starije
+  goste bi ravne cifre (`font-variant-numeric:lining-nums` na .iin) bile čitljivije — traži ponovo videe, lica i slike.
+- Testovi 364/364.
