@@ -187,7 +187,7 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .iin .orn b{display:block;width:.6em;height:.6em;transform:rotate(45deg);background:#B98A3A}
 .iin .date{font-size:1.55em;letter-spacing:.15em;text-indent:.15em;text-transform:uppercase;line-height:1.3}
 .iin .time,.iin .place{margin-top:.35em;font-size:1.2em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .time{margin-top:.4em}
+.iin .time{margin-top:.4em;font-size:1.45em;letter-spacing:.12em;text-indent:.12em}   /* the time is key for older guests (revision 2): one step above the place line; the date stays the largest */
 .iin .sched,.iin .dress{margin-top:.35em;font-size:1.08em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .sched{margin-top:.65em;white-space:pre-line}
 .iin .note{margin-top:.5em;font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-style:italic;font-size:1.8em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}

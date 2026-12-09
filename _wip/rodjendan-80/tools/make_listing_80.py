@@ -23,6 +23,7 @@ CSS = '''
 *{box-sizing:border-box}html,body{margin:0}
 .s{width:900px;height:675px;position:relative;overflow:hidden;background:#F7F1E4;font-family:'Os',Georgia,serif;color:#16271E;font-variant-numeric:lining-nums}
 .abs{position:absolute}
+.s *{font-variant-numeric:lining-nums!important}   /* the `font` shorthand resets it - Spectral SC 01 read as o1 */
 .h{position:absolute;left:30px;right:30px;top:22px;text-align:center}
 .h h1{margin:0;font-family:'Os';font-weight:400;font-size:43px;line-height:1.06;color:#1E3C2F}
 .h p{margin:8px 0 0;font-family:'Sc';font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#8A6A2E}
@@ -58,7 +59,7 @@ S = {}
 # ---- 1 cover, NO text: the card (Eleanor) large with the gold 80, out of the OPEN envelope (green-and-gold lining behind it),
 #      the CLOSED envelope with the green wax 80 lower left, the phone with the open invitation on the right; the leather scene
 #      with the cake (lit candles) and gifts as the surround, a little soft
-COVER = SC + 'cover-bg.jpg'   # the top of the upright scene (0..1152 x 0..864): the cake with its lit candles, gifts, flowers, the album
+COVER = SCN   # revision 2: the cover backdrop out/layers/naslovna-pozadina.png (cake with seven lit candles, no bow), passed as SCENE
 # revision 9 Dec: NO open envelope on the cover (the green-and-gold lining read as Christmas); the phone 25 % larger and in front;
 # the closed envelope lies on the leather: a soft contact shadow and a gentle light from the upper left (like the scene)
 def lying_env(x, y, w, rot):
@@ -68,11 +69,11 @@ def lying_env(x, y, w, rot):
             '<div class="abs" style="left:1%%;right:1%%;top:2%%;bottom:0;border-radius:3px;background:rgba(4,8,5,.5);filter:blur(2.5px);transform:translate(1px,2px)"></div>' +
             '<img src="%sclosed.png" style="position:absolute;inset:0;width:100%%;height:100%%">' % EN +
             '<div class="abs" style="inset:0;-webkit-mask:url(%sclosed.png) 0 0/100%% 100%%;mask:url(%sclosed.png) 0 0/100%% 100%%;background:linear-gradient(135deg,rgba(255,236,200,.22) 0%%,rgba(255,236,200,0) 45%%,rgba(0,0,0,.16) 100%%)"></div></div>' % (EN, EN))
-S['etsy-listing-1'] = page('<div class="bg" style="background-image:url(%s);background-size:cover;background-position:50%% 0;filter:blur(1.3px);inset:-10px"></div>' % COVER +
+S['etsy-listing-1'] = page('<div class="bg" style="background-image:url(%s);background-size:950px auto;background-position:14px -24px;background-repeat:no-repeat;filter:blur(1.1px);inset:-10px"></div>' % COVER +
       '<div class="abs" style="inset:0;background:radial-gradient(ellipse at 48% 45%,rgba(8,16,11,0) 45%,rgba(8,16,11,.35))"></div>' +
-      face(FA + 'face-sample.jpg', 46, 34, 396, -3) +
-      lying_env(404, 494, 268, 5) +
-      phone(LS + 'guest-done.png', 630, 66, 236, 4))
+      face(FA + 'face-sample.jpg', 36, 34, 396, -3) +
+      lying_env(392, 486, 252, 4) +
+      phone(LS + 'guest-done.png', 652, 70, 232, 4))
 # ---- 2 the same invitation for him
 S['etsy-listing-2'] = page(leather('20% 10%', .55, '1350px auto', 2, True) +
       env('open.png', 20, 150, 300, -9) +
@@ -80,14 +81,15 @@ S['etsy-listing-2'] = page(leather('20% 10%', .55, '1350px auto', 2, True) +
       '<div class="abs" style="left:592px;top:112px;width:290px;font-size:18px;line-height:1.45;color:#EFE6D2">'
       '<div style="font-family:Os;font-size:31px;line-height:1.08;color:#F7F1E4;margin-bottom:4px;white-space:nowrap">For Mom or for Dad</div>'
       '<div style="font-family:Ms;font-size:40px;line-height:1.1;color:%s;margin-bottom:14px">the same invitation</div>'
-      'Type the name &mdash; William, Eleanor, Grandma, Papa &mdash; and every line is yours: the heading, the afternoon, the note.'
-      '<div style="margin-top:14px;font-size:16px;color:#D9C9A0">Green and gold like an old family album &mdash; for him or for her.</div></div>' % PG +
+      'Type the name &mdash; William, Eleanor, Grandma, Papa &mdash; and every line is yours: the heading, the schedule, the note.'
+      '<div style="margin-top:12px;font-size:16px;color:#E9CF8E">Only the words change &mdash; the card has no photo.</div>'
+      '<div style="margin-top:12px;font-size:16px;color:#D9C9A0">Green and gold like an old family album &mdash; for him or for her.</div></div>' % PG +
       band('One design for <b>an 80th for him or for her</b>'), 'dark')
 # ---- 3 what the guests see
 S['etsy-listing-3'] = page('<div class="bg" style="background:#EFE8D8"></div>' + head('What your guests see', 'one link &middot; opens on any phone &middot; nothing to install') +
       three([LS + 'guest-sealed.png', LS + 'guest-gold.png', LS + 'guest-done.png'],
-            [('The seal', 'The envelope lands on the table; a brass stamp presses the 80 into green wax.'), ('The album turns', 'The decades turn like album pages &mdash; until a golden 80 stays.'), ('The details', 'Date, place, the afternoon &mdash; and big buttons to reply.')]) +
-      band('Made for guests of every age: <b>large, clear text and buttons</b>'))
+            [('The seal', 'The envelope lands on the table; a brass stamp presses the 80 into green wax.'), ('The decades turn', 'The decades flip by like album pages &mdash; 10, 20, 30&hellip; &mdash; and stop at a golden 80.'), ('The details', 'Date, place, the afternoon &mdash; and big buttons to reply.')]) +
+      band('Made for guests of every age: <b>clear text and big buttons</b>'))
 # ---- 4 friends from every decade
 S['etsy-listing-4'] = page(head('Friends from every decade', 'your private guest list &middot; no app &middot; no account') +
       phone(LS + 'guest-reply.png', 100, 108, 196, -3) + phone(LS + 'host-groups.png', 360, 108, 196, 3) +
@@ -98,7 +100,9 @@ S['etsy-listing-4'] = page(head('Friends from every decade', 'your private guest
 # ---- 5 the seal, close: the green wax 80 with its gold ribbon tails, the brass-and-ebony stamp just lifted beside it
 S['etsy-listing-5'] = page(leather('50% 80%', .15, 'cover', 3, True) +
       env('closed.png', 18, 110, 860, -2) +
-      '<div class="abs" style="left:616px;top:331px;width:96px;height:22px;border-radius:50%;background:rgba(10,6,3,.75);filter:blur(6px)"></div>' +
+      '<div class="abs" style="left:%dpx;top:%dpx;width:150px;height:70px;border-radius:50%%;background:rgba(20,10,4,.5);filter:blur(8px);transform:translate(-2px,14px) rotate(-2deg)"></div>' % (18 + 860 * 645 / 1290 - 75, 110 + 860 * 504 / 1290 - 35) +
+      '<img class="abs" src="%sclosed.png" style="left:18px;top:110px;width:860px;transform:rotate(-2deg);-webkit-mask:radial-gradient(circle 70px at 50%% 53.8%%,#000 0,#000 66px,transparent 70px);mask:radial-gradient(circle 70px at 50%% 53.8%%,#000 0,#000 66px,transparent 70px)">' % EN +
+      '<div class="abs" style="left:612px;top:329px;width:104px;height:26px;border-radius:50%;background:rgba(10,6,3,.5);filter:blur(9px)"></div>' +
       '<img src="%s" style="position:absolute;left:640px;top:96px;width:78px;transform:rotate(7deg);filter:saturate(.75) brightness(.93) drop-shadow(0 6px 6px rgba(0,0,0,.35))">' % STP +
       '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(8,16,11,.94) 62%%,rgba(8,16,11,0))"></div>' +
       head('Sealed while your guests watch', 'a drop of forest-green wax &middot; a brass stamp &middot; the number 80') +
@@ -123,9 +127,9 @@ S['etsy-listing-8'] = page(head('Or make it a video', '12 seconds &middot; your 
       'Tap <span style="color:%s">&ldquo;Make it a video&rdquo;</span> on your page. A few seconds later you have an MP4 with your details &mdash; to send in any chat or to keep.<div style="margin-top:14px;font-size:15px;color:%s">Vertical 1080 &times; 1920, no music. Safari on iPhone (iOS 16.4+) or Chrome.</div></div>' % (GRN, GRN, MUT) +
       band('Link, video or print &mdash; <b>all three are included</b>'))
 # ---- 9 what you get + the short questions
-FILES = [('01', 'Start Here', 'PDF &middot; the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks (write-in)'), ('03', 'Print-at-home PDF', 'US Letter and A4, with cut marks'), ('04', 'JPG + PNG images', '1500 &times; 2100 px, 300 dpi, in one ZIP'), ('05', 'Animated preview', 'MP4, 12 s, vertical &mdash; what guests see')]
+FILES = [('01', 'Start Here', 'PDF &middot; the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; to fill in by hand'), ('03', 'Print-at-home PDF', 'US Letter and A4, with cut marks'), ('04', 'JPG + PNG images', '1500 &times; 2100 px, 300 dpi, in one ZIP'), ('05', 'Animated preview', 'MP4, 12 s, vertical &mdash; what guests see')]
 rows = ''.join('<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><div style="flex:none;width:50px;height:50px;border-radius:14px;background:%s;color:%s;font:500 20px/51px Sc;text-align:center">%s</div><div><div style="font-family:Os;font-size:21px;color:#1E3C2F">%s</div><div style="font-size:15.5px;color:#4A5A50">%s</div></div></div>' % (((GRN, CRM) if i % 2 == 0 else (PG, INK)) + (n, t, d)) for i, (n, t, d) in enumerate(FILES))
-QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'), ('How long does my page work?', '30 days from the first opening; up to 100 invitation links.'), ('And after that?', 'Your files are yours forever; every link you sent keeps working.'), ('Can I add a photo?', 'No &mdash; the card and the scene are the same for everyone; only the words are yours.')]
+QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'), ('How long can I edit my invitation?', 'Your personal page stays open for 30 days from the first opening (up to 100 invitation links).'), ('And the invitations I already sent?', 'They keep working &mdash; and your files are yours forever.'), ('Can I add a photo?', 'No &mdash; the card and the scene are the same for everyone; only the words are yours.')]
 qa = ''.join('<div style="background:#fff;border:2px solid #E2D6B8;border-radius:16px;padding:11px 16px;margin-bottom:11px"><div style="font-family:Os;font-size:20px;color:#1E3C2F;margin-bottom:2px">%s</div><div style="font-size:16px;line-height:1.3">%s</div></div>' % q for q in QA)
 S['etsy-listing-9'] = page(head('What you get', '5 files &middot; instant download &middot; the short answers') +
       '<div class="abs" style="left:46px;top:132px;width:440px">' + rows + '</div>' +
