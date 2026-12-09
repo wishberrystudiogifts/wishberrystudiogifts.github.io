@@ -11,7 +11,7 @@ bash $T/serve_series.sh && NODE_PATH=/opt/npm-tools/node_modules node $T/preview
 ```
 Zamene bez umetnosti: `python3 $T/make_placeholders_80.py <assets> $T/fonts-ttf [ENV] [FACE_OUT]`.
 
-Stanje 9. dec ~13:30: scena (u + s), koverta, pečatnik i lice (face-bg, plaque, plaque-80, face-full) su PRAVA umetnost iz
+Stanje 9. dec ~13:30 (faza 2, 9. dec popodne: lica-primeri prave `build_face_80.py` sa `LAYOUT=` iz `tools/face_layout_80.js` — tačan raspored stranice; zona detalja sada 256–590): scena (u + s), koverta, pečatnik i lice (face-bg, plaque, plaque-80, face-full) su PRAVA umetnost iz
 `out/` (build_assets_80.py); `preview.jpg` je napravljen sa pravom scenom i kovertom.
 
 ## Jedinice

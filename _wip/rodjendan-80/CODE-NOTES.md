@@ -81,10 +81,58 @@ Pozornica #0c120e, veo #08100b (ispod koverte), forma gosta: `--wbr-*` tamnozele
 - `editor_check_series.js` (stranica kupca, pregled, najduži tekst „Grandma Dorothy" + sva polja do granice: fit 7,5 px, staje),
   štampa 5×7 i Letter pogledane.
 
-## Otvoreno / za odluku
+## Otvoreno / za odluku (faza 1; tačke 1 i 2 rešene u fazi 2)
 1. Sitna kapitala detalja (8,5 px osnova): čitljiva, ali manja od 70th. Ako Nikola želi krupnije: ili `text-transform:uppercase`
    (pun verzal, kao 70th), ili ime 7.2em umesto 8.1em.
 2. Natpis „You’re invited" (Mrs Saint Delafield) — apostrof ima vidljiv razmak („You’ re") u tom fontu; po potrebi
    `letter-spacing` ili drugi oblik.
 3. `thumb-a.jpg` stranica kupca ne prikazuje (jedan dizajn, kao 70th).
 4. Osnovni video, listing video, slike, START-HERE, paket — posle umetnosti (render_series.js već zna fontove 80th).
+
+## FAZA 2 — 9. dec 2026 popodne (Opus): krupniji tekst, videi, listing, paket
+
+### A. Izmene stranice
+- **Verzal**: datum, vreme, mesto, raspored, oblačenje, RSVP/domaćini u PUNOM verzalu (Spectral SC + `text-transform:uppercase`,
+  razmaci kao 70th: .15/.14/.12em; veličine 1.55/1.2/1.08em kao 70th).
+- **Novi fit** (`FIT` u invite.js): veličine se probaju od 11 px NADOLE; na svakoj veličini red sa „ · " koji ne staje u jedan red
+  lomi se na SVAKOJ tački (sve-ili-ništa); ime dobija najveći em kojim mastilo staje u x 78–402; uzima se PRVA (najveća) veličina
+  koja staje u zonu. Pre nego što padne ispod 9,25 px, ime se smanjuje (do 7.2em). Izabrana veličina je na `.iin` u px (ne na
+  `.itxt`), pa merni okvir videa (koji .itxt namešta od 10 px naniže) čita TAČNO iste redove.
+- Zona detalja počinje na **256** (bila 270; senka pločice se završava na 250), `itop`/`iyrs` pomereni da ostanu na 42 / 216.
+  Ime `line-height` 1, `word-spacing .14em` (u skripti „MargaretAnne" se slepljivalo); razmaci rasporeda/RSVP .65em, napomena .5em.
+- **Primer (Eleanor / Robert): osnova 9,25 px**, ime 7.6em; najduži primer „Grandma Dorothy" 9,5 px; sva polja do granice 8 px.
+- Mesto u primeru **„The Garden Room, Savannah"** (jedan red) — stranica kupca, alati, test; nema reda od jedne reči.
+- Koverta: **„You are invited"** (apostrof skripte ostavljao rupu), `word-spacing .14em`; centriran, ispod repova trake.
+- Lice za listing/paket: `tools/face_layout_80.js` izvlači sa stranice položaj SVAKOG slova (font, veličina, osnovna linija) →
+  `LAYOUT=out/face/layout-<ime>.json python3 tools/build_face_80.py …` (izmenjen samo deo sa rečima). Poređenje sa štampom 5×7
+  stranice (1500×2100): redovi ±1–2 px (u gornjem delu još +3 px pomak isečka snimka), vodoravno 0–2 px.
+  ```
+  bash tools/serve_series.sh
+  NODE_PATH=/opt/npm-tools/node_modules node tools/face_layout_80.js out/face/layout-eleanor.json Eleanor
+  LAYOUT=out/face/layout-eleanor.json python3 tools/build_face_80.py out/face tools/fonts-ttf
+  (isto Robert: NAME=Robert SUFFIX=-robert, izlaz u /tmp/face-r, pa face-sample-robert.jpg + face-thumb-robert.jpg u out/face)
+  ```
+
+### B. Videi (render_series.js, jednom)
+- `video/birthday-80-1-a-base.mp4`: FILL 1.8, bframes=0, 372 sličice / 12,4 s, bez reči i dugmadi, sa zlatnim 80. MEASURE na svakoj
+  sličici: kartica 1036,802 × 1451,522 na (21,604; 142,086) od 7,5667 s — isto kao serija.
+- **Nađeno — greška serije u šablonu videa:** `faceMatrix` računa razmeru kao min(1080/600, 1920/1100) = 1,745, a osnovni videi
+  serije su snimljeni sa FILL 1,8. Redovi 60th/50th/70th (cx 300, bottom 902, s 1.2) zato crtaju reči ~3 % sitnije i do ~24 px
+  pomerene u odnosu na karticu u videu (proverom na 80th: lični video vs 05 — vidljivo pomeranje). Za 80th je u NOVOM redu
+  upisana izmerena kartica u jedinicama reda: `cx 300.003, bottom 913.005, s0 = s1 = 1.2375024` → lični video i 05 su sada
+  piksel u piksel (prosečna razlika na kartici 3/255 = šum kodiranja). **Redovi 60th/50th/70th NISU dirani** — predlog: ista
+  zamena brojeva i za njih (posle provere jednog ličnog videa po proizvodu).
+- `out/video/05-video.mp4` (1080×1920, primer, sa dugmadi) i `out/video/listing-video.mp4` (1920×1080, FILL 1.4, bez dugmadi),
+  oba 12,4 s; lični video kroz `personalize-kz3w.html` (`tools/video_check_80.js`) za 6,7 s, isti redovi i mesta kao 05.
+- Provera tečnosti: ponovljene sličice samo u mirnim trenucima; **„skokovi"**: 3,53 i 3,57 s (preklop koverte se otvara —
+  najbrži deo krive serije; braon preklop nad krem karticom daje veći kontrast nego plavo kod 70th, gde je bilo 0) i u 05 još
+  0,43 s (kraj pojavljivanja koverte, opacity 0→1 serije). Nisu preskočene sličice; vreme serije nije menjano.
+
+### C. Slike listinga — `tools/make_listing_80.py` (+ `listing_shots_80.js`, `listing_scenes_80.js`) → `out/listing/etsy-listing-1…10.jpg`
+Pozadina naslovne = gornji deo uspravne scene (torta sa upaljenim svećicama). „80" čitljivo na 190 px (provereno).
+
+### D. Paket — `out/paket/` 01 START-HERE (fit 14,02 pt / dugme 20,25 pt, link kz3w), 02 (1,93 MB), 03 (0,94 MB), 04 (2,71 MB),
+05 (3,79 MB = 05-video). Fontovi Barlow iz npm @fontsource 5.3.1 (u /tmp, samo za PDF). preview.jpg ponovo (1200×630).
+
+### E. Testovi: `npm test` 143 + 82 + 58 + 19 + 14 + 37 + 11 = **364/364**, check-consistency u redu.
+### F. Folder za računar: `out/racunar/12-Pozivnica-80-rodjendan/` (NIJE u gitu).
