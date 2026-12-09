@@ -2,8 +2,8 @@
 
 Počelo: sre 9. dec 2026 u 12:07 (Fable 5.2; Nikola: „Počni 80th birthday“). Dokument projekta: „DORADA 80th The Family Album - stanje rada“.
 
-## Stanje (9. dec ~12:35)
-- **Računar se ugasio / veza pala ~12:16** usred druge slike u ComfyUI (kao 7. dec). Stigla je samo `scenaA-u_00001_` (u `src/`).
+## Stanje (9. dec u 12:23)
+- **Računar je prestao da odgovara ~12:15 (veza sa Claude aplikacijom pala)** usred druge slike u ComfyUI (kao 7. dec). Stigla je samo `scenaA-u_00001_` (u `src/`).
   U redu je ostalo 5 slika (A 8002, B 8101/8102, C 8201/8202) — posle paljenja red je PRAZAN, poslati ponovo (promptovi dole).
 - Koverta 80th: `tools/build_envelope_80.py` → `out/env/` (GOTOVA prva verzija, 9 s).
 - Lice: samo PROTOTIP `tools/proto_face_80.py` → `out/proto/face-mrs.jpg` (konačno lice praviti iz `build_face_70.py`, iste zone teksta kao serija).
