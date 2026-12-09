@@ -1,0 +1,99 @@
+LISTING — 80th Birthday Invitation „The Family Album" — NOV LISTING, nije objavljen. NACRT 9. dec 2026 (Fable 5.2). Varijanta NEUTRALNA (za mamu ili tatu, baku ili deku): naslovna sa ženskim imenom (Eleanor), druga slika sa muškim (Robert). U sceni NEMA fotografija ljudi (odluka Nikole 9. dec u 13:02).
+
+eRank (USA, mesečno / konkurencija): 80th birthday invitation 837 / 5.022 / KD 39 · 80th birthday 1.210 / 19.861 · „80th birthday invite" < 20 (NE koristiti) — 4. dec. Iz serije (provereno 3–7. dec): birthday invite 1.620, birthday invitation 11.806, birthday invitations 1.850, digital invitation 2.132, digital invitations 1.589, invitation template 2.138, invite template 175, party invitation 258, party invitations 286, digital invite 248, invitation card 2.028, rsvp invitation 35.
+NIJE PROVERENO 9. dec (eRank traži prijavu; Google prozor za prijavu Claude ne može da otvori — prijavljuje se Nikola): „80th birthday invitation for men", „80th birthday party", Top Listings za 80th. Posle prijave: proveriti „for Men or Women" u naslovu i zameniti dva najslabija taga ako neka 80th fraza ima ≥ 20 pretraga.
+
+NASLOV (počinje „80th Birthday Invitation"):
+80th Birthday Invitation for Men or Women, Green and Gold Digital Invite with RSVP, Printable 5x7
+(„for Men or Women" po uzoru na 70th, gde je „…for men" imao 104 pretrage uz malu konkurenciju — za 80th NEPROVERENO. „Green and Gold" opisuje proizvod. „Animated" i „Template" namerno izostavljeni, kao u seriji.)
+
+TAGOVI (13; svaki do 20 znakova; svi provereni u eRank-u 3–7. dec):
+80th birthday (13) — 1.210
+birthday invite (15) — 1.620
+birthday invitation (19) — 11.806
+birthday invitations (20) — 1.850
+digital invitation (18) — 2.132
+digital invitations (19) — 1.589
+invitation template (19) — 2.138
+invite template (15) — 175
+party invitation (16) — 258
+party invitations (17) — 286
+digital invite (14) — 248
+invitation card (15) — 2.028
+rsvp invitation (15) — 35
+(„80th birthday invitation" ima 24 znaka — ne može kao tag, zato je u naslovu. „80th birthday invite" < 20 — ne koristimo. „milestone birthday" < 20 — ne koristimo. „canva template" bi bio netačan opis.)
+
+CENA: 9.90 USD (bez reči o popustu; 12–15 $ posle recenzija).
+KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
+ATRIBUTI: Occasion/Celebration = Birthday · Orientation = Vertical · boje = Green / Gold · Instant Download
+VIDEO LISTINGA: listing-video.mp4 (~12 s, bez zvuka) · SLIKE: etsy-listing-1 … 10.jpg ovim redom
+OGLAS: Greater visibility (ulazi u postojeću kampanju; kampanja se ne menja do ~29. dec)
+POSLE OBJAVE: Etsy listing ID → service/config.json → "birthday-80-1".listingIds
+
+OPIS:
+Elegant 80th birthday invitation in deep green and gold — for him or for her — with a built-in guest list that gathers friends from every decade of a long life. Add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
+
+It does not arrive like an ordinary invitation. Your guests see a table of dark green leather in late-afternoon light, set for a celebration — a birthday cake with its candles lit, gifts tied with velvet and gold ribbon, cream roses, an old leather album and a bundle of letters. An envelope the color of that old album drops onto the leather, a drop of forest-green wax falls on the flap and a brass stamp presses an 80 into it, right in front of them. They tap the envelope: the flap lifts with its seal, showing a green and gold lining, the invitation slides out and turns upright — then the decades turn like the pages of an album, 10, 20, 30… until a golden 80 settles in its frame and a glint of light passes over it. Your details appear, with large, clear buttons to reply, add the date to their calendar and get directions.
+
+Easy for guests of every age: big text, big buttons, nothing to install.
+
+The invitation: a cream card like the page of a family album, with a golden 80 on a dark green plaque held by four photo corners, a fine gold frame and the name in graceful handwriting. Every line is yours — the first line ("Please join us to celebrate"), the line above the name ("Eighty Years of"), the name, date, time and place. Optional lines appear only if you fill them in: the years ("1947 — 2027", from the year of birth), the afternoon ("3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake"), dress code, a short note ("Please bring a favorite photograph"), reply-by date and hosts. Warm ready-made lines are one tap away — "Eighty Years Loved", "A Life Well Loved", "The 80th Birthday of" — or write your own.
+
+Guests reply right on the invitation. They tap "I'll be there" or "Can't make it", add how many are coming, tell you how long they have known the guest of honor — family, or a friend since the 1950s, the 60s, the 70s… — and, if they like, leave a wish or a favorite memory. Your private guest list gathers them as "Friends from every decade", with the head count and every message — lovely to read aloud before the cake. There are no names to type in: the list fills itself. Replies are stored privately and deleted 60 days after the party. No app, no account.
+
+Prefer a video? On the same page, tap "Make it a video": your phone or computer makes a 12-second personalized video with your details — ready to send in the family chat or to keep.
+
+► WHAT YOU GET (5 files)
+• 01 Start Here PDF — the link to your personal invitation page (send a link, make a video or print) + simple instructions, easy to read on a phone
+• 02 Print-shop PDF — a write-in invitation, 5x7" (12.7 × 17.8 cm), with bleed and cut marks for any print shop, plus a clean 5x7 page
+• 03 Print-at-home PDF — the write-in invitation on US Letter & A4 pages with cut marks
+• 04 High-resolution JPG & PNG of the write-in invitation (1500 × 2100 px, 300 DPI), in one ZIP file
+• 05 Animated preview (MP4, 12 seconds, vertical for phones, no music) — what your guests see when they open your link, shown with sample details
+
+► PERFECT FOR
+• 80th birthday parties, afternoon teas, lunches and family dinners, at home or at a favorite restaurant
+• A mom, a dad, a grandma or a grandpa — planned by children or grandchildren
+• Surprise 80th celebrations
+• Family and friends near and far — one link for everyone, and every reply in one place
+• Last-minute invitations — ready to send in about two minutes
+
+► HOW IT WORKS
+1. Download your files from Etsy — they are yours to keep (open etsy.com in a web browser, not the Etsy app → You → Purchases → Download files)
+2. Open the link in "01 Start Here" and type your Etsy order number
+3. Add your details. Send your invitation as a link or a video, or print it with your details (5x7, Letter or A4) — and open your guest list any time
+
+► YOUR PERSONAL PAGE — GOOD TO KNOW
+• The personal page is a free extra that comes with your files. It opens with your Etsy order number.
+• Your personal invitation page stays open for 30 days after you first open it — make up to 100 invitation links (the page can be opened up to 300 times). One link is enough for your whole guest list.
+• After that the page closes, but nothing you have is lost: your 5 files are yours forever, and every invitation link you sent keeps working.
+• Need more time? Message us with your order number and we will reopen your page.
+
+► GOOD TO KNOW
+• The invitation artwork and the animated scene were designed by us with the help of AI image tools, then edited and finished in our studio.
+• One design, exactly as shown in the photos; the number 80 is part of the design. Looking for another age? Check our shop.
+• The invitation does not include a photo of the guest of honor — the card and the scene are the same for every buyer; only the words are yours.
+• Photos show the invitation and its animated envelope in styled scenes — you receive the 5 digital files listed above
+• The envelope, the wax seal and the turning numbers are part of the animation your guests see on screen — there is no physical envelope
+• Guest list: replies are stored privately (up to 300 replies) and deleted 60 days after the party. Only you, with your private guest list link, can see them
+• One price for your whole guest list — no fees per guest
+• The personalized video is made on your own phone or computer in a few seconds — no app and no account (Safari on iPhone with iOS 16.4 or newer, Chrome on Android and computers); it is vertical (1080 × 1920), made for phones
+• No music — your invitation page and the videos are silent
+• Your guests' invitation page shows a small "Send an invitation like this" button that links to our shop
+• Downloads work in a web browser, not in the Etsy app
+• This is a digital product — no physical item will be shipped
+
+Questions? Message us — we reply within 24 hours.
+
+ALT TEKSTOVI (slika → tekst; uskladiti sa konačnim slikama):
+1: 80th birthday invitation for Eleanor: a cream card with a golden 80 on a dark green plaque held by photo corners, coming out of a leather-brown envelope lined in green and gold, a second envelope sealed with green wax stamped 80, and a phone showing the open invitation with large reply buttons, on dark green leather with a birthday cake, gifts and cream roses
+2: The same 80th birthday invitation made for Robert: the cream card with the golden 80 on its green plaque, for Mom or for Dad
+3: Three phone screens: the envelope sealed with an 80, the decades turning on the invitation until a golden 80 appears, the 80th birthday details with large reply buttons
+4: Friends from every decade: guests reply on the invitation with their name, how many are coming, how long they have known the guest of honor and a wish; the host sees every reply on a private guest list
+5: A forest-green wax seal stamped 80 with two gold ribbon tails on a leather-brown envelope, and the brass and ebony stamp beside it
+6: Three phone screens: open your page with your Etsy order number, add the 80th birthday details with ready-made lines, send one link
+7: The invitation up close: cream card, golden 80 on a dark green plaque with the years 1947 – 2027, Eighty Years of Eleanor in green handwriting
+8: Make it a video: three frames of the 12-second vertical video - the sealed envelope, the turning decades, your 80th birthday details
+9: The five files included: Start Here PDF, print-shop PDF, print-at-home PDF, JPG and PNG images, animated preview video; short questions and answers about the personal page
+10: The invitation printed with your details and the write-in version, and instant download in three steps
+
+SLIKE (10; plan): 01 naslovna BEZ teksta (Eleanor): kartica krupno sa zlatnim 80 izlazi iz otvorene koverte sa zeleno-zlatnom postavom, druga koverta zatvorena sa zelenim pečatom 80, telefon sa otvorenom pozivnicom; zelena koža sa tortom i poklonima kao rub — 80 čitljiv na 190 px · 02 Robert — „For Mom or for Dad" · 03 šta gosti vide (pečat · listanje decenija · detalji) · 04 „Friends from every decade" · 05 pečat izbliza sa pečatnikom · 06 gotovo za 2 minuta · 07 kartica izbliza („Green & gold, like a family album") · 08 video (tri kadra) · 09 šta dobijate + kratka pitanja · 10 štampa + preuzimanje.
