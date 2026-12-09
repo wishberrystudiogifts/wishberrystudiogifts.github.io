@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;background:#0c120e;overflow:hidden;font-family:'S
 .flapF .wax0,.flapF .seal{opacity:0}
 .pshadow{position:absolute;width:92px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,6,.55),rgba(20,8,6,0));opacity:0}
 .glint{position:absolute;width:120px;height:120px;display:block;opacity:0}
-.elabel{position:absolute;left:0;right:0;top:212px;text-align:center;font:400 36px/1.2 'Mrs Saint Delafield',Georgia,serif;color:#E3C67E;opacity:0;white-space:nowrap;text-shadow:0 1px 1px rgba(20,10,4,.55)}
+.elabel{position:absolute;left:0;right:0;top:212px;text-align:center;font:400 36px/1.2 'Mrs Saint Delafield',Georgia,serif;color:#E3C67E;word-spacing:.14em;opacity:0;white-space:nowrap;text-shadow:0 1px 1px rgba(20,10,4,.55)}
 .drop{z-index:6;opacity:0}
 .stamp{z-index:6;opacity:0;transform-origin:50% 100%}
 .cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
@@ -171,26 +171,26 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 /* ---------- invitation face (80th): a cream album page (paper in the picture front-a.jpg, ~#F7F1E4), the green cloth plaque
    with the gold 80 (pictures), dark green ink, the name in Mrs Saint Delafield. Card 480 x 672 = 5 x 7 in: nothing closer than
    0.3 in (29 px) to the edge. Zones (the series'): top line 42-94, plaque 100-236 (box 90-250) with the years line at 216,
-   details 270-590 (x 78-402). The name is fitted to one line between x 78 and 402 by its INK (fitName in invite.js). */
+   details 256-590 (x 78-402; from 256 since 9 Dec phase 2 - the plaque's shadow ends at 250). The name is fitted to one line between x 78 and 402 by its INK (fitName in invite.js). */
 .iface{position:absolute;inset:0;overflow:hidden;background:#F7F1E4}
 .iface img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.itop{position:absolute;left:-38px;right:-38px;top:-228px;height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 400 17.5px/1.35 'Old Standard TT',Georgia,serif;letter-spacing:.01em;color:#1E3C2F;text-wrap:balance;overflow-wrap:anywhere}
-.iyrs{position:absolute;left:0;right:0;top:-60.25px;height:13.5px;text-align:center;font:500 13.5px/13.5px 'Spectral SC',Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:.16em;text-indent:.16em;white-space:pre;color:#D9B56A}
-.itxt{position:absolute;left:78px;right:78px;top:270px;height:320px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
+.itop{position:absolute;left:-38px;right:-38px;top:-214px;height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 400 17.5px/1.35 'Old Standard TT',Georgia,serif;letter-spacing:.01em;color:#1E3C2F;text-wrap:balance;overflow-wrap:anywhere}
+.iyrs{position:absolute;left:0;right:0;top:-46.25px;height:13.5px;text-align:center;font:500 13.5px/13.5px 'Spectral SC',Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:.16em;text-indent:.16em;white-space:pre;color:#D9B56A}
+.itxt{position:absolute;left:78px;right:78px;top:256px;height:334px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
 .iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1E3C2F;font-family:'Spectral SC',Georgia,serif;font-weight:500}
-.iin .scr{font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-size:2.9em;line-height:1.1;color:#1E3C2F;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
-.iin .title{margin-top:.1em;font-family:'Mrs Saint Delafield',Georgia,serif;font-weight:400;font-size:8.1em;line-height:1.12;color:#1E3C2F;white-space:nowrap;max-width:100%}
+.iin .scr{font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-size:2.8em;line-height:1.1;color:#1E3C2F;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.iin .title{margin-top:.1em;font-family:'Mrs Saint Delafield',Georgia,serif;font-weight:400;font-size:8.1em;line-height:1;word-spacing:.14em;color:#1E3C2F;white-space:nowrap;max-width:100%}
 .iin .orn{margin:2.05em 0 .8em;display:flex;align-items:center;gap:.7em;color:#B98A3A}
 .iin .orn i{display:block;width:4.2em;height:1px;background:currentColor;opacity:.9}
 .iin .orn b{display:block;width:.6em;height:.6em;transform:rotate(45deg);background:#B98A3A}
-.iin .date{font-size:1.6em;letter-spacing:.12em;text-indent:.12em;line-height:1.3}
-.iin .time,.iin .place{margin-top:.35em;font-size:1.3em;letter-spacing:.1em;text-indent:.1em;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .time{margin-top:.5em}
-.iin .sched,.iin .dress{margin-top:.35em;font-size:1.18em;letter-spacing:.08em;text-indent:.08em;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .sched{margin-top:1em;white-space:pre-line}
-.iin .note{margin-top:.6em;font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-style:italic;font-size:1.8em;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .rsvp{margin-top:1em;font-size:1.18em;letter-spacing:.08em;text-indent:.08em;line-height:1.4;text-wrap:balance;white-space:pre-line}
-.iin .contact{margin-top:.2em;font-size:1.18em;letter-spacing:.06em;line-height:1.4;overflow-wrap:anywhere}
+.iin .date{font-size:1.55em;letter-spacing:.15em;text-indent:.15em;text-transform:uppercase;line-height:1.3}
+.iin .time,.iin .place{margin-top:.35em;font-size:1.2em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .time{margin-top:.4em}
+.iin .sched,.iin .dress{margin-top:.35em;font-size:1.08em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .sched{margin-top:.65em;white-space:pre-line}
+.iin .note{margin-top:.5em;font-family:'Old Standard TT',Georgia,serif;font-weight:400;font-style:italic;font-size:1.8em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .rsvp{margin-top:.65em;font-size:1.08em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
+.iin .contact{margin-top:.2em;font-size:1.08em;letter-spacing:.08em;line-height:1.4;overflow-wrap:anywhere}
 .itxt{will-change:opacity}
 
 /* ---------- guest buttons: large and plain - guests of an 80th are often 80+ (text 18 px, buttons 48 px and more).

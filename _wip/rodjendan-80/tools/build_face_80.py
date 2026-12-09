@@ -171,8 +171,37 @@ def ornament(base, orn_y):
     base = lay_ink(base, r.astype(np.float32) * 0.85, GOLD_FLAT, 41)
     d = np.clip(0.42 * E * K - (np.abs(xx - W / 2) + np.abs(yy - cy)) + 0.5, 0, 1)
     return base * (1 - d[..., None]) + GOLD_FLAT[None, None] * d[..., None]
-m, y, orn_y = words(True); m = details(m, y)
-face = ornament(lay_ink(years(full.copy()), m), orn_y)
+# 9 Dec (phase 2): with LAYOUT=<json from tools/face_layout_80.js> the sample words are set EXACTLY where the page sets them
+# (every character at the x the browser gave it, on the line's baseline, same font file and size), so the sample face of the
+# listing and the package = the guest page / print / video. Without LAYOUT the older E-based approximation below is used.
+FONTFILE = {('Old Standard TT', 'normal', '400'): OS, ('Old Standard TT', 'italic', '400'): OS_I, ('Old Standard TT', 'normal', '700'): OS_B,
+            ('Mrs Saint Delafield', 'normal', '400'): SCRIPT, ('Spectral SC', 'normal', '500'): CAPS}
+def layout_masks(path):
+    import json
+    L = json.load(open(path)); KK = 2
+    ink = Image.new('L', (W * KK, H * KK), 0); gold = Image.new('L', (W * KK, H * KK), 0)
+    for ln in L['lines']:
+        f = font(FONTFILE[(ln['family'], ln['style'], str(ln['weight']))], round(ln['size'] * K * KK))
+        d = ImageDraw.Draw(gold if ln['cls'] == 'iyrs' else ink)
+        for ch, x in ln['chars']: d.text((x * K * KK, ln['base'] * K * KK), ch, fill=255, font=f, anchor='ls')
+    dm = lambda im: cv2.resize(np.asarray(im).astype(np.float32) / 255, (W, H), interpolation=cv2.INTER_AREA)
+    return dm(ink), dm(gold), L['orn']
+def ornament_at(base, orn):
+    for o in orn:
+        cx, cy, w, h = o['cx'] * K, o['cy'] * K, o['w'] * K, o['h'] * K
+        if o['tag'] == 'B':   # the diamond (a square turned 45 deg)
+            d = np.clip(w / 2 * 1.4142 - (np.abs(xx - cx) + np.abs(yy - cy)) + 0.5, 0, 1)
+            base = base * (1 - d[..., None]) + GOLD_FLAT[None, None] * d[..., None]
+        else:
+            r = (np.abs(yy - cy) < max(1.3, h / 2)) * (np.abs(xx - cx) < w / 2)
+            base = lay_ink(base, r.astype(np.float32) * o['opacity'], GOLD_FLAT, 41)
+    return base
+if os.environ.get('LAYOUT'):
+    m, gm, orn = layout_masks(os.environ['LAYOUT'])
+    face = ornament_at(lay_ink(lay_ink(full.copy(), gm, YEARS_COL, 31, 0), m), orn)
+else:
+    m, y, orn_y = words(True); m = details(m, y)
+    face = ornament(lay_ink(years(full.copy()), m), orn_y)
 out = np.clip(face, 0, 255).astype(np.uint8)
 Image.fromarray(out).save(os.path.join(OUT, 'face-sample%s.jpg' % SUF), quality=93, subsampling=0)
 Image.fromarray(out).resize((190, 266), Image.LANCZOS).save(os.path.join(OUT, 'face-thumb%s.jpg' % SUF), quality=90)

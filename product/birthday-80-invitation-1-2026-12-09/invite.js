@@ -172,28 +172,38 @@
     if (!t || t.indexOf(' \u00b7 ') < 0) return t;
     return t.split(' \u00b7 ').map(function (p) { return p.length <= 24 ? p.replace(/ /g, '\u00a0') : p; }).join(' \u00b7 ');
   }
-  // the name (Mrs Saint Delafield, large, ONE line): made smaller only if its INK - flourishes included - would leave the band
-  // x 78..402. Measured once at the start size; the em size then shrinks with everything else (the video maker keeps it).
-  var NAME_EM = 8.1, measureCtx = null;
-  function fitName(f) {
-    var t = f.inner.querySelector('.title'); if (!t) return;
-    t.style.fontSize = '';
-    var px0 = parseFloat(window.getComputedStyle(t).fontSize) || 81;
+  /* ---------- fitting the details (80th, 9 Dec, phase 2): guests are 60-90 years old, so the LARGEST type that fits wins ----------
+     Sizes are tried from FIT.max down: at each size every dotted line (schedule, RSVP) that does not fit on one line breaks
+     at EVERY dot (breakAtDot, all-or-nothing), the name gets its largest em that keeps its INK in x 78..402 (flourishes
+     included), and the first size at which everything fits the zone (.itxt: y 270..590, x 78..402) is kept. Before going
+     under FIT.keep px the name gives way first (down to FIT.nameMin em). The chosen size is set on .iin in px - not on .itxt
+     - so the video maker's measuring frame (which refits .itxt from 10 px down) reads exactly these lines: guest page = face =
+     print = video. */
+  var FIT = { max: 11, keep: 9.25, min: 6.5, step: 0.25, name: 8.1, nameMin: 7.2 };
+  var measureCtx = null;
+  function nameNeed(t) {   // half-width of the name's ink per px of font size, from the centre (advance-centred)
     measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
-    measureCtx.font = '400 ' + px0 + "px 'Mrs Saint Delafield', Georgia, serif";
+    measureCtx.font = "400 100px 'Mrs Saint Delafield', Georgia, serif";
+    if ('wordSpacing' in measureCtx) measureCtx.wordSpacing = '14px';   // = .title word-spacing .14em (the script's own space is narrow)
     var m = measureCtx.measureText(t.textContent), a = m.width;
     var L = isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0, R = isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : a;
-    var room = f.txt.clientWidth / 2 - 2, need = Math.max(a / 2 + L, R - a / 2, 1);   // half of the band, from the centre 240
-    if (need > room) t.style.fontSize = (NAME_EM * room / need).toFixed(3) + 'em';
+    return Math.max(a / 2 + L, R - a / 2, 1) / 100;
   }
-  function fitFace(f, again) { // shrink everything together until the details fit the empty paper
-    var size = 10, guard = 0;
-    if (!again) restoreDots(f);   // a new fit (fonts now loaded, another size) starts from the words as written
-    f.txt.style.fontSize = size + 'px';
-    fitName(f);
-    f.txt.style.fontSize = size + 'px';
-    while (f.inner.scrollHeight > f.txt.clientHeight + 1 && size > 6.5 && guard++ < 60) { size -= 0.25; f.txt.style.fontSize = size + 'px'; }
-    if (breakAtDot(f)) fitFace(f, true);
+  function tryFit(f, size, cap, need) {
+    restoreDots(f);
+    f.inner.style.fontSize = size + 'px';
+    var t = f.inner.querySelector('.title');
+    if (t) { var room = f.txt.clientWidth / 2 - 2; t.style.fontSize = Math.min(cap, room / (need * size)).toFixed(3) + 'em'; }
+    breakAtDot(f);
+    return f.inner.offsetHeight <= f.txt.clientHeight + 0.5 && f.inner.scrollWidth <= f.txt.clientWidth + 0.5;
+  }
+  function fitFace(f) {
+    var t = f.inner.querySelector('.title'), need = t ? nameNeed(t) : 1, s, c;
+    f.txt.style.fontSize = '10px';
+    for (s = FIT.max; s >= FIT.keep - 1e-6; s -= FIT.step) if (tryFit(f, s, FIT.name, need)) return s;
+    for (c = FIT.name - 0.1; c >= FIT.nameMin - 1e-6; c -= 0.1) if (tryFit(f, FIT.keep, c, need)) return FIT.keep;
+    for (s = FIT.keep - FIT.step; s > FIT.min + 1e-6; s -= FIT.step) if (tryFit(f, s, FIT.nameMin, need)) return s;
+    tryFit(f, FIT.min, FIT.nameMin, need); return FIT.min;
   }
   function restoreDots(f) {
     ['.rsvp', '.sched'].forEach(function (sel) { var e = f.inner.querySelector(sel); if (e && e.getAttribute('data-text') !== null) e.textContent = e.getAttribute('data-text'); });
@@ -338,7 +348,7 @@
     var rf = root('rf');
     var envF = el('div', 'eg tl envF', null, el('div', 'slide', null, rf));
     img(A + 'env-pocket.webp', 'full', null, envF);
-    var label = el('div', 'elabel', null, envF); label.textContent = 'You\u2019re invited';
+    var label = el('div', 'elabel', null, envF); label.textContent = 'You are invited';   // 80th: the script's apostrophe left a gap ("You’ re")
     img(A + 'env-flapshadow.png', 'full flapsh', null, envF);
     var flapF = el('div', 'flapF', null, el('div', 'flapFbox', null, envF));
     img(A + 'env-flap.webp', 'full', null, flapF);
