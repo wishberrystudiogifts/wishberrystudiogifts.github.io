@@ -2,12 +2,12 @@
 
 Počelo: sre 9. dec 2026 u 12:07 (Fable 5.2; Nikola: „Počni 80th birthday“). Dokument projekta: „DORADA 80th The Family Album - stanje rada“.
 
-## Stanje (9. dec u 12:23)
-- **Računar je prestao da odgovara ~12:15 (veza sa Claude aplikacijom pala)** usred druge slike u ComfyUI (kao 7. dec). Stigla je samo `scenaA-u_00001_` (u `src/`).
-  U redu je ostalo 5 slika (A 8002, B 8101/8102, C 8201/8202) — posle paljenja red je PRAZAN, poslati ponovo (promptovi dole).
+## Stanje (9. dec u 12:56)
+- **Računar se ugasio ~12:15** (Nikola potvrdio u 12:53: „računar se ponovo ugasio“) — posle DRUGE slike, na početku treće (promena prompta A → B). Stigle: `scenaA-u_00001_` i `_00002_` (obe u `src/`). ComfyUI NIJE ponovo pokretan (dva gašenja pod ComfyUI: 7. i 9. dec) — čeka Nikolinu reč.
+- **Scene se zato prave preko Hugging Face-a** (`mcp-tools/Z-Image-Turbo`, alat `gr1_z_image_turbo_generate`, 1152x2048, isti promptovi BEZ „the top of an antique writing desk“ i „from a window“): 9. dec potrošene 2 slike (dnevna kvota ~5) — `src/hf-scenaB-u_8101.png` (**B „svečano“, seed 8101 — NAJBOLJA do sada**: torta sa svećicama na mesinganom stalku, dva poklona, cveće, zatvoren kožni album, četiri fotografije; mana: vodoravan šav kože na y≈1085 i ivica stola pri vrhu — šav skinuti ili pokriti kovertom) i `src/hf-scenaA2-u_8301-odbacena.jpg` (album otvoren — koža ispala kao sofa, poklon na albumu; odbačena).
 - Koverta 80th: `tools/build_envelope_80.py` → `out/env/` (GOTOVA prva verzija, 9 s).
 - Lice: samo PROTOTIP `tools/proto_face_80.py` → `out/proto/face-mrs.jpg` (konačno lice praviti iz `build_face_70.py`, iste zone teksta kao serija).
-- Proba na sceni: `out/proto/storyboard-A1.jpg` (poslato Nikoli).
+- Probe na sceni: `out/proto/storyboard-A1.jpg` (12:22) i `out/proto/storyboard-B.jpg` (12:55) — poslate Nikoli.
 - Stranica, kod, videi, listing: NIJE početo (posle Nikoline reči o konceptu; mehanički deo na Opusu — kopija 70th: `product/birthday-70-invitation-1-2026-12-06/`).
 
 ## Koncept (predlog, čeka Nikolu)
@@ -41,6 +41,7 @@ python3 tools/proto_face_80.py out/proto/face-mrs.jpg tools/fonts-ttf   # env: N
 Pomoćni agent (Sonnet) nije uspeo: eRank traži prijavu, a Google prozor za prijavu je u ugrađenom pregledaču blokiran (iskačući prozor). Nijedna pretraga nije potrošena. Poznato (4. dec): 80th birthday invitation 837 / 5.022 / KD 39; 80th birthday 1.210 / 19.861; „80th birthday invite“ < 20. Ostaje: tagovi i Top Listings — kad računar bude upaljen.
 
 ## SLEDEĆE
-1. Računar upaljen → poslati 5 preostalih scena (+ tura bez „desk“/„window“), izabrati uspravnu, pa široku 1728×1296; pečatnik (mesing + ebanovina) na beloj pozadini.
-2. Nikolina reč o konceptu (koverta braon „album“, lice sa pločicom, listanje godina, decenije).
-3. Lice iz `build_face_70.py` (zone serije), slojevi u `assets/`, stranica = kopija 70th (Opus agent), kadrovi dolaska PRE rendera (pouke 70th: providnost slojeva, senka, rep slova imena).
+1. Nikolina reč: koncept (braon koverta „album“ ili krem rezerva; scena B „svečano“) i da li se ComfyUI sme ponovo paliti.
+2. Preostale slike preko Hugging Face-a (kvota ~5 dnevno; 9. dec ostalo ~3): široka scena B 1728x1296, pečatnik (mesing + ebanovina, bela pozadina), po potrebi druga uspravna B.
+3. Konačno lice iz `build_face_70.py` (zone serije), slojevi u `assets/`, stranica = kopija 70th (Opus agent), kadrovi dolaska PRE rendera (pouke 70th: providnost slojeva, senka, rep slova imena).
+4. eRank (tagovi, Top Listings) — prijava u ugrađenom pregledaču.
