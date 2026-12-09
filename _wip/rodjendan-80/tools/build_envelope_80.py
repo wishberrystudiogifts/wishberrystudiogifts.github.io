@@ -56,7 +56,7 @@ BFLAP = smax(((H - yy) - (H - BT) * xx / (W / 2)) / nb, ((H - yy) - (H - BT) * (
 
 # ---------- the scene's light on the envelope: midday sun from the upper left, a breath of cool sky in the lower part
 v = np.clip(yy / H, 0, 1); u = np.clip(xx / W, 0, 1)
-LF = (1.035 - 0.085 * v ** 1.2) * (1.0 + LX * 0.16 * (u - 0.5))
+LF = (1.075 - 0.17 * v ** 1.15) * (1.0 + LX * 0.36 * (u - 0.5))        # low afternoon sun: clearly brighter toward the upper left
 TINT = (1 - v)[..., None] * np.array([1.04, 1.0, 0.93], np.float32) + v[..., None] * np.array([0.99, 0.985, 0.955], np.float32)
 LIGHT = LF[..., None] * TINT
 light = np.array([LX, -1.0]); light /= np.hypot(*light)
