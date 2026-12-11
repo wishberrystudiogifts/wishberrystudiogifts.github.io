@@ -75,6 +75,12 @@
       "rsvp": true,
       "listingIds": [4636257859]
     },
+    "birthday-40-1": {
+      "_note": "40th birthday invitation 'The Greatest Hits' - fifth of the birthday series (11 Dec 2026). Guest list on; the reply field is labelled as a song request for the party playlist on the pages (same field 'wish'). Fill listingIds right after the listing is published.",
+      "name": "40th Birthday invitation - The Greatest Hits",
+      "rsvp": true,
+      "listingIds": []
+    },
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
@@ -138,6 +144,7 @@
       "1000000302": { "status": "paid", "products": ["christmas-party-1"] },
       "1000000971": { "status": "paid", "products": ["birthday-70-1"] },
       "1000000981": { "status": "paid", "products": ["birthday-80-1"] },
+      "1000000941": { "status": "paid", "products": ["birthday-40-1"] },
       "1000000402": { "status": "unpaid" },
       "1000000404": { "status": "not_found" },
       "1000000500": { "status": "error" },

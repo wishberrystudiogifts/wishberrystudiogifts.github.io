@@ -90,6 +90,13 @@ window.WB_CONFIG = {
       name: '80th Birthday invitation',
       kind: 'invitation'
     },
+    'birthday-40-1': {
+      mode: 'hash',   // SWITCH of the 40th birthday invitation "The Greatest Hits" — this ONE line: 'hash' or 'direct'
+      folder: 'product/birthday-40-invitation-1-2026-12-11',
+      entry: 'personalize-x4rv.html',
+      name: '40th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',
