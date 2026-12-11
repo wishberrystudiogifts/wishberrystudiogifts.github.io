@@ -83,7 +83,7 @@ def laid(seed, tone=1.0, vertical=False):
     g_ = 0.7 * noise(sh, 0.55 * S / 3, seed + 9) + 0.3 * noise(sh, 1.2 * S / 3, seed + 19)
     gx_ = cv2.Sobel(g_, cv2.CV_32F, 1, 0, ksize=3); gy_ = cv2.Sobel(g_, cv2.CV_32F, 0, 1, ksize=3)
     out = out * (1 + np.clip(-(gx_ * light[0] + gy_ * light[1]) * 0.018, -0.05, 0.05))[..., None]
-    out = out * (1 + 0.022 * noise(sh, 22 * S, seed + 2))[..., None]
+    out = out * (1 + 0.035 * noise(sh, 22 * S, seed + 2) + 0.02 * noise(sh, 70 * S, seed + 7))[..., None]   # fresh eye: the paper read flat
     fb = fibres(seed + 31, 1300)
     out = out * (1 - 0.30 * fb[..., None]) + np.array([246, 196, 150], np.float32)[None, None] * 0.30 * fb[..., None]
     return out
@@ -269,9 +269,9 @@ def comp(names, out):
     for n in names: cl = over(cl, n)
     Image.fromarray(np.dstack([np.clip(cl[..., :3], 0, 255), np.clip(cl[..., 3], 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out))
 SP = ('env-sprig.webp',)
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP, 'closed-nowax.png')
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-wax0.webp',), 'closed-wax0.png')
-comp(('env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-seal.webp',), 'closed.png')
+comp(('env-back.webp', 'env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP, 'closed-nowax.png')
+comp(('env-back.webp', 'env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-wax0.webp',), 'closed-wax0.png')
+comp(('env-back.webp', 'env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp') + SP + ('env-seal.webp',), 'closed.png')
 # open: back, (card would be here), pocket; the open flap above
 op = np.zeros(((H + int(TIP) + 6 + 16) * S, (W + 24) * S, 4), np.float32)
 fin = np.asarray(Image.open(os.path.join(OUT, 'env-flapin.webp')).convert('RGBA')).astype(np.float32); op[:fin.shape[0], :fin.shape[1]] = fin / np.array([1, 1, 1, 255], np.float32)

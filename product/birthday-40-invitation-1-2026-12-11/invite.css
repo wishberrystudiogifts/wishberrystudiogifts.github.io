@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;background:#0b1a1d;overflow:hidden;font-family:'S
 .backdrop{display:none}
 #stage{position:absolute;left:50%;top:50%;overflow:hidden;z-index:1;cursor:pointer;background:#0b1a1d}
 #stage.done{cursor:default}
-#stage::before{content:"";position:absolute;inset:-2px;z-index:8;pointer-events:none;box-shadow:inset 0 0 40px 18px #0b1a1d}
+#stage::before{content:"";position:absolute;inset:-2px;z-index:6;pointer-events:none;box-shadow:inset 0 0 40px 18px #0b1a1d}   /* 40th (fresh eye 11 Dec): under the risen card (z 7), so its edges are not darkened */
 .cam{position:absolute;inset:0;transform-origin:var(--camo)}
 .scene{position:absolute;left:0;top:0;transform-origin:0 0}
 .scene img{position:absolute;left:0;top:0;display:block;max-width:none}

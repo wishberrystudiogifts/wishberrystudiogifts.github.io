@@ -12,7 +12,7 @@ const D80 = { k: 'Please join us to celebrate', s: 'Eighty Years of', t: process
 const D70 = { k: 'Please join us for a long lunch celebrating', s: 'Seventy Years of', t: process.env.NAME || 'Thomas', y: '1957', d: '2027-04-18', tm: '13:00', p: 'Villa Rosa, 18 Garden Lane, Napa',
   sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', n: 'Your presence is the only gift', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };
 const D40 = { k: 'Please join us to celebrate', s: 'The Greatest Hits of', t: process.env.NAME || 'Michael', y: '1987', d: '2027-05-22', tm: '20:00', p: 'The Skyline Lounge, Chicago',
-  sc: '8:00 Cocktails · 9:00 Dinner · 10:00 Dancing', n: 'Bring your dancing shoes', h: 'Sarah', r: 'Sarah', rd: '2027-05-08', c: '+1 555 014 2233' };
+  sc: '8:00 Cocktails · 9:00 Dinner · 10:00 Dancing', n: 'Bring your dancing shoes', h: 'Sarah & friends', r: 'Sarah', rd: '2027-05-08', c: '+1 555 014 2233' };
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });

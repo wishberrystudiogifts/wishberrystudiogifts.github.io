@@ -181,6 +181,20 @@ PRODUCTS['birthday-80-1-hash'] = dict(title='Start here — 80th Birthday Invita
          ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
    files_h='Your 5 files', files=INV_FILES, note=NOTE)
 
+# 40th birthday invitation "The Greatest Hits" (11 Dec 2026, Opus) - fifth of the birthday series, same flow; guests add a song to the
+# party playlist (words:'song') and the guest list gathers "Songs for the playlist". Petrol-teal band.
+PRODUCTS['birthday-40-1-hash'] = dict(title='Start here — 40th Birthday Invitation', dark='#143E44', band='40th Birthday Invitation',
+   img='face.jpg', alt='The 40th birthday invitation: a cream card with a black vinyl record and a tangerine label with a big 40', h1='Your invitation is ready',
+   lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
+   btn='MAKE YOUR INVITATION', url='product/birthday-40-invitation-1-2026-12-11/personalize-%(code)s.html',
+   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply, with every song they add under <b>Songs for the playlist</b>. Save it.',
+          'Your page stays open for <b>30 days</b> after you first open it (up to 100 invitation links). Sent links and your files never expire. Replies stay on your guest list until 60 days after the party &mdash; tap <b>Copy the list</b> to keep them.'],
+   urlintro='Button not working? Type this address:', h2='Three ways to use it',
+   ways=[('send', 'Send it online', 'Guests open the envelope, reply in one tap and add a song to your party playlist.'),
+         ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, with your details.'),
+         ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
+   files_h='Your 5 files', files=INV_FILES, note=NOTE)
+
 CSS = '''
 @font-face{font-family:'Lora';src:url('file:///usr/share/fonts/truetype/google-fonts/Lora-Variable.ttf');font-weight:400 700;font-style:normal}
 @font-face{font-family:'Barlow Semi Condensed';src:url('fonts/barlow-semi-condensed-latin-400-normal.woff2') format('woff2');font-weight:400}
