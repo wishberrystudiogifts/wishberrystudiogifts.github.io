@@ -247,7 +247,7 @@
   };
   var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp', 'disc.webp', 'vsheen.webp'];
   var LATE = ['env-flapin.webp', 'disc-blur.webp', 'num-40.webp'];
-  var STAMP_H = 772;   // stamp.webp is 240 x STAMP_H px
+  var STAMP_H = 747;   // stamp.webp is 240 x STAMP_H px
   var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
 
   /* ---------- guest view ---------- */
