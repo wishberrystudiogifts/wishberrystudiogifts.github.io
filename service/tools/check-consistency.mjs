@@ -129,6 +129,14 @@ for (const [key, p] of Object.entries(site.products || {})) {
   if (!fs.existsSync(dir)) continue;
   const files = fs.readdirSync(dir).filter((f) => /\.(js|html)$/.test(f));
   const all = files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  // 40th (11 Dec 2026): the same pairing for SONG requests (words 'song', rsvp.js 2026-12-11a)
+  const songGuest = /wishLabel:\s*'[^']*song/i.test(all);
+  const songBuyer = /WBRsvp\.event\(\{[^}]*words:\s*'song'/.test(all);
+  if (songGuest !== songBuyer) err(`product "${key}": the guest page ${songGuest ? 'asks for a song' : 'does not ask for a song'} but the buyer page ${songBuyer ? 'asks for the song host link' : 'does not ask for the song host link (words: \'song\')'} — the host list would name the replies wrongly`);
+  if (songGuest || songBuyer) for (const f of files) {
+    const m = /\/shared\/rsvp\.js\?v=(\d{8})/.exec(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (m && m[1] < '20261211') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the song words need ?v=20261211a or later`);
+  }
   const memGuest = /wishLabel:\s*'[^']*memory/i.test(all);
   const memBuyer = /WBRsvp\.event\(\{[^}]*words:\s*'memory'/.test(all);
   if (memGuest !== memBuyer) err(`product "${key}": the guest page ${memGuest ? 'asks for a memory' : 'asks for a wish'} but the buyer page ${memBuyer ? 'asks for the memory host link' : 'does not ask for the memory host link (words: \'memory\')'} — the host list would name the replies wrongly`);
