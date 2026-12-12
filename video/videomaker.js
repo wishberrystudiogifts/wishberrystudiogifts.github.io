@@ -251,6 +251,18 @@
             settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
   };
 
+  /* 40th birthday invitation "The Greatest Hits" (11 Dec 2026): fifth of the series - same envelope, card path and timing as
+     the 80th (the finale is a spinning record instead of turning pages; nothing in the card's geometry changes), so the row is
+     the 80th's measured card. The base video birthday-40-1-a-base.mp4 does NOT exist yet (made once, after the fresh eye):
+     until then "Make it a video" of this product is not offered for sale. Measure the card again on the base video. */
+  TEMPLATES['birthday-40-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'birthday-40-1-a-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300.003, bottom: 913.005, s0: 1.2375024, s1: 1.2375024, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

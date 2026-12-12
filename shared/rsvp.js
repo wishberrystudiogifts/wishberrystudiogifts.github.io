@@ -10,6 +10,8 @@
       Option words: 'memory' (6 Dec 2026, 70th "The Long Lunch") = the guests' optional words are a favorite MEMORY, not a
       wish: the host link then carries &w=memory and the host page gathers them under "Memories from your guests".
       Same field, same API, nothing changes in the service.
+      Option words: 'song' (11 Dec 2026, 40th "The Greatest Hits") = the guests' optional words are a SONG REQUEST for the party
+      playlist: the host link carries &w=song and the host page gathers them under "Songs for the playlist" (shown like memories).
       Option words: 'decade' (9 Dec 2026, 80th "The Family Album") = the guest also taps how long they have known the guest of
       honor (Family, 1950s … 2020s); the choice travels at the very start of the same field as "[1970s] " (+ the guest's own
       words, so those are at most 191 characters). The host link then carries &w=decade and the host page groups the coming
@@ -31,7 +33,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-09a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-11a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -80,6 +82,7 @@
 
   // what the guests' optional words are, per product (the host page names them so); only these values are ever used
   var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' },
+    song: { heading: 'Songs for the playlist', noun: 'songs', copy: 'Songs' },   // 11 Dec 2026, 40th "The Greatest Hits": song requests
     decade: { heading: 'Friends from every decade', noun: 'messages', groups: true } };
   // words 'decade': the guest's choice is stored as a prefix of the reply's words - only these exact tokens, at the very start
   var DECADES = ['Family', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
