@@ -1,0 +1,2 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage();await p.goto('http://127.0.0.1:8771/product/birthday-40-invitation-1-2026-12-11/index.html');await p.waitForFunction(()=>window.InviteCodec);console.log(await p.evaluate(()=>InviteCodec.encode({k:'x',s:'x',t:'x',d:'2027-05-22',tm:'20:00',p:'x'})));await b.close();})();
