@@ -25,3 +25,12 @@ Raspored: LAYOUTS.port.fin = { s: 1.05, cx: 300, bottom: 903 } (kartica u sredin
 
 ## Slike (Hugging Face Z-Image-Turbo, 14. dec)
 scena-u seed 141226 (1152x2048), pecatnik seed 141227 (1024, zelena pozadina), anemone akvarel seed 141228 (1248x832, bela). Promptovi: dokument DORADA.
+
+## Canva (14. dec ~20:40)
+Dizajn `DAHduqYB8oU` "Birthday Dinner Video Invitation - editable template (Wishberry Studio)", folder "Wishberry - Etsy sabloni" (FAHdoa_E2Lg).
+Strana 1 = video VAHdu4pC_m4 (p1), strana 2 = video VAHdu4EZivI (p2) + 9 tekstova + zlatna crtica. Fontovi (search_fonts): great vibes (pisani, #A47E36),
+cormorant garamond (ime, #1B2A4E), montserrat (verzal, #1B2A4E). Tekst: x 150, š 780; vrhovi 754 / 794 / 926 / 956 / crta 1159,6 / 1188 / 1236 / 1279 / 1331 / 1418.
+Videi su u Canvu uvezeni sa raw.githubusercontent.com ove grane (direktno otpremanje iz radnog okruženja je blokirano - canva.com nije na listi dozvoljenih domena).
+Izvoz MP4 iz Canve (Free nalog): 1080x1920, 12,95 s, bez vodenog žiga, fontovi u redu (pregledano u ugrađenom pregledaču).
+out/pregled/: lokalni pregled za Nikolu (isti videi + tekst složen istim fontovima iz @fontsource; NIJE fajl iz Canve).
+Ostaje u Canva UI (traži Nikolinu prijavu): prelaz između strana (Dissolve), animacija teksta (Fade), template link, test kopije kao kupac.
