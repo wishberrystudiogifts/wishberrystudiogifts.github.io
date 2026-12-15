@@ -296,3 +296,19 @@ html,body,#stage{background:#1a120a}
 @keyframes bx{0%{transform:translateX(0px);opacity:0}4%{opacity:1}80%{opacity:1}100%{transform:translateX(var(--bx));opacity:0}}
 @keyframes by{0%{transform:translateY(0px);animation-timing-function:cubic-bezier(.15,.7,.4,1)}32%{transform:translateY(var(--by));animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{transform:translateY(calc(var(--by) + var(--bf)))}}
 #stage:not(.arrive):not(.still) .flakes{visibility:hidden}
+
+/* the sparklers that draw the frame (Nikola, 15 Dec) */
+.sparks{position:absolute;left:0;top:0;width:480px;height:672px;pointer-events:none;z-index:4}
+.spk{position:absolute;display:block;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:1px;background:linear-gradient(90deg,rgba(255,214,130,0),#FFE2A0 40%,#FFFFFF 100%);opacity:0;transform:rotate(var(--sr))}
+.open .spk{animation-name:spk;animation-timing-function:cubic-bezier(.12,.65,.3,1);animation-fill-mode:both}
+@keyframes spk{0%{opacity:0;transform:translate(0px,0px) rotate(var(--sr)) scaleX(.35)}10%{opacity:1}55%{opacity:1}100%{opacity:0;transform:translate(var(--sx),var(--sy)) rotate(var(--sr)) scaleX(1.6)}}
+.spk.pop{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:radial-gradient(closest-side,#FFFFFF 0%,#FFE7A6 45%,rgba(255,196,96,0) 100%)}
+.open .spk.pop{animation-name:spop;animation-timing-function:linear}
+@keyframes spop{0%{opacity:0;transform:translate(0px,0px) scale(.4)}12%{opacity:1;transform:translate(calc(var(--sx)*.3),calc(var(--sy)*.3)) scale(1.9)}30%{opacity:.25}48%{opacity:1;transform:translate(calc(var(--sx)*.7),calc(var(--sy)*.7)) scale(1.3)}66%{opacity:.3}80%{opacity:.9}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.5)}}
+.sphead{position:absolute;left:0;top:0;width:0;height:0;offset-rotate:0deg;offset-distance:0%;opacity:0}
+.sphead b{position:absolute;left:-26px;top:-26px;width:52px;height:52px;display:block;border-radius:50%;background:radial-gradient(closest-side,#FFFFFF 0%,#FFF1C6 18%,rgba(255,206,110,.7) 40%,rgba(255,180,70,.22) 68%,rgba(255,170,60,0) 100%);animation:spflick .11s linear infinite alternate}
+.sphead u{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:block;background:url(assets/glint.webp) center/100% 100% no-repeat;animation:spspin .23s linear infinite}
+@keyframes spflick{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.12);opacity:1}}
+@keyframes spspin{0%{transform:rotate(0deg) scale(.8)}50%{transform:rotate(22deg) scale(1.15)}100%{transform:rotate(45deg) scale(.8)}}
+.open .sphead{animation:sphead 1.4s cubic-bezier(.45,0,.3,1) 2.75s both}
+@keyframes sphead{0%{offset-distance:0%;opacity:0}3%{opacity:1}97%{opacity:1}100%{offset-distance:100%;opacity:0}}

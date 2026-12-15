@@ -337,6 +337,7 @@
     var rig = el('div', 'cardrig', null, cbox);
     var card = el('div', 'card', null, rig);
     var face = buildFace(card, data, false, true);
+    buildSparkler(card, face);
     el('div', 'gloss', null, face.root);
     var rf = root('rf');
     var envF = el('div', 'eg tl envF', null, el('div', 'slide', null, rf));
@@ -405,6 +406,34 @@
       var d = (0.5 + rnd() * 0.3).toFixed(2) + 's', du = (2.6 + rnd() * 1.6).toFixed(2) + 's';
       o.f.style.setProperty('--bd', d); o.f.style.setProperty('--bt', du);
     }
+  }
+
+  /* ---------- BLACK TIE (Nikola, 15 Dec 12:02): the gold frame is drawn by two SPARKLERS - a bright crackling head runs along each
+     half of the outer line exactly where the line is being drawn (same path, same timing: 1.4 s from 2.75 s, cubic-bezier(.45,0,.3,1)),
+     throwing sparks and leaving crackles behind; where the two meet at the bottom, a last burst. Deterministic, transform/opacity. */
+  function buildSparkler(card, face) {
+    var seed = 15122026; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function ease(x) {   // cubic-bezier(.45,0,.3,1): y for x
+      var x1 = 0.45, y1 = 0, x2 = 0.3, y2 = 1, lo = 0, hi = 1, t = x, i;
+      for (i = 0; i < 40; i++) { t = (lo + hi) / 2; var bx = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (bx < x) lo = t; else hi = t; }
+      return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+    }
+    var T0 = 2.75, D = 1.4, box = el('div', 'sparks', null, card);
+    function spark(x, y, at, far) {
+      var pop = rnd() < 0.34, a = rnd() * Math.PI * 2, d = (pop ? 4 + rnd() * 12 : 12 + rnd() * 30) * (far || 1);
+      var e = el('i', pop ? 'spk pop' : 'spk', 'left:' + x.toFixed(2) + 'px;top:' + y.toFixed(2) + 'px', box);
+      e.style.setProperty('--sx', (Math.cos(a) * d).toFixed(1) + 'px'); e.style.setProperty('--sy', (Math.sin(a) * d + (pop ? 2 : 7)).toFixed(1) + 'px');
+      e.style.setProperty('--sr', (a * 180 / Math.PI).toFixed(1) + 'deg');
+      e.style.animationDelay = (at + (pop ? rnd() * 0.34 : 0)).toFixed(3) + 's';
+      e.style.animationDuration = (pop ? 0.26 + rnd() * 0.3 : 0.3 + rnd() * 0.34).toFixed(3) + 's';
+    }
+    var paths = face.root.querySelectorAll('.frame path.fr'), i, k, N = 160;
+    for (k = 0; k < paths.length; k++) {
+      var p = paths[k], len = p.getTotalLength();
+      var hd = el('div', 'sphead', null, box); hd.style.offsetPath = "path('" + p.getAttribute('d') + "')"; el('b', null, null, hd); el('u', null, null, hd);
+      for (i = 0; i < N; i++) { var u = (i + rnd()) / N, pt = p.getPointAtLength(ease(u) * len); spark(pt.x, pt.y, T0 + u * D); }
+    }
+    for (i = 0; i < 44; i++) spark(240, 652, T0 + D - 0.03 + rnd() * 0.08, 1.7);
   }
 
   /* ---------- states ---------- */
