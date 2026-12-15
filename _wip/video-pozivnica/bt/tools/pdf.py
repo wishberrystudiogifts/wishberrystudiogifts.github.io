@@ -1,4 +1,4 @@
-F='/home/claude/vi/fonts/node_modules/@fontsource'; LINK='https://canva.link/bu5ccvf2j675clm'
+F='/home/claude/vi/fonts/node_modules/@fontsource'; LINK='https://canva.link/81fv9evn0yqiquf'
 css=f"""@font-face{{font-family:'Great Vibes';src:url(file://{F}/great-vibes/files/great-vibes-latin-400-normal.woff2)}}
 @font-face{{font-family:'Cinzel';font-weight:400;src:url(file://{F}/cinzel/files/cinzel-latin-400-normal.woff2)}}
 @font-face{{font-family:'Montserrat';font-weight:400;src:url(file://{F}/montserrat/files/montserrat-latin-400-normal.woff2)}}
