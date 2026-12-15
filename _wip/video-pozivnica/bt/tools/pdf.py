@@ -21,14 +21,14 @@ html=f"""<!doctype html><meta charset=utf-8><style>{css}</style>
 <div class=url>If the button does not work, copy this address into your browser:<br><a href="{LINK}">{LINK}</a></div>
 <h2>Three steps</h2>
 <div class=row><div style="flex:1"><ol>
-<li><b>Open.</b> Click the button above and choose <b>Edit template</b> (on some screens: <b>Use template</b>). Sign in to Canva or create a free account. Your own copy of the template opens — on a phone, tablet or computer.</li>
+<li><b>Open.</b> Click the button above, then <b>View template</b> and <b>Open in editor</b> (on some screens the button says <b>Use template</b>). Sign in to Canva or create a free account. Your own copy of the template opens — on a phone, tablet or computer.</li>
 <li><b>Edit.</b> Go to <b>page 2</b> ("Invitation - edit your details here"). Tap or double-click any line of text and type your own: the occasion, the name, date, time, place, the short note and the RSVP line. Page 1 (the envelope opening) has nothing to edit.</li>
 <li><b>Download.</b> Tap <b>Share → Download</b>, choose <b>MP4 Video</b>, keep "All pages" selected and download. Send the video by text message, WhatsApp, Messenger or email.</li>
 </ol></div><img src="file:///home/claude/vi/li/out/etsy-listing-07.jpg" style="width:2.5in"></div>
 <p class=small style="text-align:center;margin-top:.5in">Tips and good-to-know notes are on the next page.</p></div>
 <div class="pg last"><h1 style="font-size:22pt">Tips</h1><ul style="margin-top:.2in">
 <li>Any birthday: change "Birthday Dinner" to "40th Birthday Dinner", "50th Birthday" or your own words.</li>
-<li>Keep each line about as long as the sample so everything stays inside the gold frame. If a line is too long, make its text a little smaller.</li>
+<li>Keep each line about as long as the sample so everything stays inside the gold frame. If a line is too long (a very long name, for example), select it and choose a smaller font size.</li>
 <li>Do not need a line? Delete it.</li>
 <li>Press <b>Play</b> in Canva to preview the whole video before you download.</li>
 <li>Music: the video is silent. To add your own track, upload an audio file in Canva (Uploads) and add it to the design before you download.</li>
