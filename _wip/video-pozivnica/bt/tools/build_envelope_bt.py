@@ -161,6 +161,24 @@ pal = aa(BODY) * aa(-THROAT)
 pk *= edge_light(np.maximum(BODY, -THROAT), 1.3, 0.55)[..., None]
 pk *= LIGHT
 pk = gild(pk, gold_lines(BODY, 301), 302) * 1.0
+# BLACK TIE v3 (15 Dec): gold-foil ornaments stamped on the pocket - quarter FANS in the two lower corners (the lining's motif),
+# a small eight-point STAR with hairlines at the bottom (the card's crest in small)
+def _fan(cx, cy, sx):
+    X = (xx - cx) * sx; Y = cy - yy; r = np.hypot(X, Y); q = ((X > -0.3) & (Y > -0.3)).astype(np.float32)
+    m = np.zeros(xx.shape, np.float32)
+    for R_, w_ in ((15, 0.34), (26, 0.44), (37, 0.55)): m = np.maximum(m, aa(np.abs(r - R_) - w_))
+    for k_ in range(1, 6):
+        a0 = k_ * (np.pi / 2) / 6; per = np.abs(X * np.sin(a0) - Y * np.cos(a0))
+        m = np.maximum(m, aa(per - 0.28) * (r > 15) * (r < 37) * 0.9)
+    return m * q
+def _s4(X, Y, R, p=0.5): return (np.abs(X) ** p + np.abs(Y) ** p) ** (1 / p) - R
+ORN = np.maximum(_fan(9.6, H - 9.6, 1), _fan(W - 9.6, H - 9.6, -1))
+_ox, _oy = xx - W / 2, yy - (H - 31.0)
+_c, _s = np.cos(np.pi / 4), np.sin(np.pi / 4)
+ORN = np.maximum(ORN, aa(_s4(_ox, _oy, 9.5) * 0.8)); ORN = np.maximum(ORN, aa(_s4(_ox * _c + _oy * _s, -_ox * _s + _oy * _c, 4.6, 0.55) * 0.8))
+ORN = np.maximum(ORN, aa(np.abs(_oy) - 0.32) * (np.abs(_ox) > 16) * (np.abs(_ox) < 58))
+for _k in (-1, 1): ORN = np.maximum(ORN, aa(np.abs(_ox - _k * 61) + np.abs(_oy) - 2.2))
+pk = gild(pk, np.clip(ORN, 0, 1), 305)
 vsh = np.clip(blur(aa(-THROAT), 2.6) * 1.1 - 0.06, 0, 0.5) * aa(THROAT) * aa(BODY)      # the pocket's edge shades what lies inside
 save(np.where(pal[..., None] > 0.001, pk, 0), np.maximum(pal, vsh), 'env-pocket.webp')
 

@@ -387,9 +387,9 @@
       return { f: f, i: i, b: b };
     }
     var k, o, far = el('div', 'flakes far', null, cam), near = el('div', 'flakes near', null, cam);
-    for (k = 0; k < 30; k++) {            // drifting down, whole film
+    for (k = 0; k < 38; k++) {            // drifting down, whole film
       var big = k % 6 === 0, box = k % 3 === 0 ? near : far;
-      o = flake(box, 'fall', big ? 14 + rnd() * 8 : 5.5 + rnd() * 6, big ? 1.6 : 0);
+      o = flake(box, 'fall', big ? 16 + rnd() * 9 : 7.5 + rnd() * 7.5, big ? 1.6 : 0);
       var dur = 6.5 + rnd() * 5.5, x0 = rnd() * L.W;
       o.f.style.left = x0.toFixed(1) + 'px'; o.f.style.setProperty('--sx', ((rnd() - 0.5) * 150).toFixed(1) + 'px');
       o.f.style.animationDuration = dur.toFixed(2) + 's'; o.i.style.animationDuration = dur.toFixed(2) + 's';
@@ -397,8 +397,8 @@
       o.i.style.setProperty('--fh', (L.H + 80) + 'px');
     }
     var mx = L.env.cx, my = L.env.cy - 90;   // the envelope's mouth
-    for (k = 0; k < 84; k++) {            // the burst
-      o = flake(k % 3 === 0 ? near : far, 'burst', 5 + rnd() * 9, 0);
+    for (k = 0; k < 130; k++) {            // the burst
+      o = flake(k % 3 === 0 ? near : far, 'burst', 7 + rnd() * 12, 0);
       var ang = -Math.PI / 2 + (rnd() - 0.5) * 2.5, pw = 150 + rnd() * 330;
       o.f.style.left = (mx + (rnd() - 0.5) * 220).toFixed(1) + 'px'; o.f.style.top = (my + (rnd() - 0.5) * 30).toFixed(1) + 'px';
       o.f.style.setProperty('--bx', (Math.cos(ang) * pw * 1.05).toFixed(1) + 'px');
