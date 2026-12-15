@@ -209,7 +209,8 @@ fi *= LIGHT[0:1] * (0.74 + 0.26 * np.clip(yy / 40, 0, 1) ** 0.8)[..., None] * (1
 rows = int((TIP + 6) * S); PX, PY = 12 * S, 16 * S
 frgb = np.zeros((rows + PY, W * S + 2 * PX, 3), np.float32); fal2 = np.zeros((rows + PY, W * S + 2 * PX), np.float32)
 frgb[PY:, PX:PX + W * S] = fi[:rows][::-1]; fal2[PY:, PX:PX + W * S] = fal[:rows][::-1]
-fsh = np.clip(blur(shift(fal2, -3.0 * LX, 2.4), 3.2) * 0.6 + blur(fal2, 1.0) * 0.45, 0, 0.85) * (1 - fal2)
+_sh = shift(fal2, -3.0 * LX, 2.4); _sh[:round(2.4 * S) + 1] = 0                      # np.roll wraps: the hinge rows came round to the TOP and drew a hairline shadow across the table above the open flap (15 Dec, Nikola)
+fsh = np.clip(blur(_sh, 3.2) * 0.6 + blur(fal2, 1.0) * 0.45, 0, 0.85) * (1 - fal2)
 save(frgb * fal2[..., None], np.maximum(fal2, fsh), 'env-flapin.webp')
 
 # ---------- under the seal: a fresh orange-peel twist from the cocktails (cut photograph), lit by the lamp; or nothing
