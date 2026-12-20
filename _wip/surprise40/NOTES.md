@@ -48,5 +48,11 @@ python3 $T/storyboard_s40.py _wip/surprise40/src/B2-navy-u-201221.webp $O/env $O
 - Proba pokreta (NIJE listing video): `out/Surprise40-Top-Secret-proba-pokreta.mp4`, 540x960, 12,4 s, iz prave stranice (`FILL=0.9 node render_s40.js URL out 540 960 12.4`).
 - OTVORENO: (1) „Make it a video“: video maker ne crta nagnut tekst (.scr −2,5°) ni podvlaku (.note) i ne zna za trake — rešiti pre osnovnog videa; (2) R8 (korak posle RSVP-a + krupan blok kada/gde) i R9 („Agent #N“, „I swear“); (3) dugo ime sa „’s 40th“; (4) dugmad u Cutive Mono su široka; (5) Registri na kanvasu; (6) široka scena pregledati; (7) sveže oko.
 
+## 20. dec — R9 „Secret keepers“ + R8 „Tvoj red“ (pomoćnik na Opus-u)
+- Servis: `POST /api/rsvp/{event}` sada vraća `{ok, changed, no}`; `no` = redni broj gosta među onima koji dolaze po koloni `created` (vreme PRVOG odgovora; izmena je ne dira), 0 za „ne“. Bez izmene šeme. Testovi u rsvp.test.mjs.
+- shared/rsvp.js (v 2026-12-20a), opt-in: `words: 'secret'` (+ `who`, `date`) = „You’re in, Agent #N.“, „Not a word to X.“, „I swear“ → žeton `⟦sworn⟧` na početku polja wish; „SWORN TO SECRECY“; od dana žurke „The secret’s out!“; domaćin `&w=secret`: značka „sworn“ + „N of M guests have sworn…“. `madeBy: {url}` = beleška „made by Wishberry Studio“. Ostali proizvodi: isti HTML (rsvp-secret.test.mjs poredi 40th sa starim rsvp.js).
+- Proizvod: krupan blok kada/gde (.wwhen, prvi deo .crows); kodek `mb` ('0' = isključeno), kućica na stranici kupca, `listingUrl` u CARD_CONFIG (POPUNITI posle objave), upozorenje „Careful: don’t send this link to X“.
+- PAŽNJA: blok kada/gde smanjuje gotovu karticu (c1): 390x664 1,173→0,941 · 390x780 1,373→1,138 · 360x640 1,147→0,845 · 1280x860 0,879→0,761 — odluka u glavnom razgovoru.
+
 ## SLEDEĆE
 R8 + R9 na stranici gosta i u spisku domaćina → provere (dugo ime, land, telefon 390) → sveže oko → videi jednom (listing, 05, osnovni) → 10 slika → paket 01–05 → tekst listinga (eRank kandidati za preostale tagove) → folder na računaru → Nikolino „da“ za main.

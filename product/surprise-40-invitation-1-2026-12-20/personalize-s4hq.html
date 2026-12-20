@@ -87,6 +87,10 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
 .lead2{text-align:center;margin:-12px 0 22px;color:#5B5248;font-size:17px}
 .linkerr{margin:12px 0 0;font-size:17px;font-weight:700;color:#9B1C1C}
 .keep{margin:10px 0 0;font-size:16px;color:#5B5248}
+.careful{margin:0 0 14px;padding:12px 14px;border:2px solid #b0261e;border-radius:12px;background:#FBEDEA;color:#7d1a14;font-size:18px;font-weight:700;line-height:1.35}
+.careful::before{content:"\26A0\FE0E\00A0";}
+.mbopt{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;font-weight:400;font-size:17px;line-height:1.4;color:#2A2620;cursor:pointer;min-height:48px}
+.mbopt input{flex:none;width:26px;height:26px;min-height:0;margin:1px 0 0;padding:0;accent-color:#1e2a52}
 </style>
 <!-- NEW STANDARD (product link, Nov 2026): three shared files + one line that names the product.
      mode 'direct' in /shared/config.js -> this page is the maker, as before.
@@ -95,7 +99,7 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
 <script src="/shared/config.js?v=20261220a"></script>
 <script src="/shared/keys.js?v=20261126"></script>
 <script src="/shared/product-link.js?v=20261124"></script>
-<script src="/shared/rsvp.js?v=20261211a"></script>
+<script src="/shared/rsvp.js?v=20261220a"></script>
 <script>ProductLink.entry({ product: 'surprise-40-1' });</script>
 </head>
 <body>
@@ -177,11 +181,13 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
         <label for="c">Your phone or email <span class="opt">(optional)</span></label>
         <input id="c" maxlength="40" placeholder="For example: +1 555 014 2233" autocomplete="off" inputmode="email">
         <p class="help">Printed on the invitation for guests who prefer to call or write. For WhatsApp, write the number with the country code (+1 &hellip;).</p>
+        <label class="mbopt" for="mb"><input id="mb" type="checkbox" checked><span>Show a small &ldquo;made by Wishberry Studio&rdquo; note to guests after they reply</span></label>
       </div></div>
       <button id="send" class="btn primary" type="button">Send my invitation &nbsp;&#10148;</button>
       <div id="sendbox" class="sendbox" hidden>
         <p class="ok">&#10003; Your invitation is ready! How do you want to send it?</p>
         <p class="help" style="margin:-4px 0 12px">Send the same link to all your guests &mdash; they tap the envelope to open it.</p>
+        <p id="careful" class="careful" role="note">Careful: don&rsquo;t send this link to the guest of honor &mdash; it&rsquo;s the surprise.</p>
         <div class="sendbtns">
           <button id="share" class="btn app wa" type="button" hidden>Send with my phone&hellip;</button>
           <a id="wa" class="btn app wa" target="_blank" rel="noopener">WhatsApp</a>
@@ -243,7 +249,7 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
   <iframe id="full" title="Your invitation opening"></iframe>
   <button id="close" class="btn closebtn" type="button">&larr; Back to editing</button>
 </div>
-<script src="invite.js?v=20261220a"></script>
+<script src="invite.js?v=20261220b"></script>
 <script src="/video/videomaker.js?v=20261220a"></script>
 <script>
 ProductLink.ready(function (session) {
@@ -256,9 +262,12 @@ ProductLink.ready(function (session) {
   var saved = null; try { saved = JSON.parse(store(KEY) || 'null'); } catch (e) {}
   F.forEach(function (f) { $(f).value = saved && saved[f] || ''; });
   var design = C.defaultDesign;   // one design for this number
-  function data() { var o = { v: design }; F.forEach(function (f) { o[f] = $(f).value; }); return C.clean(o); }
+  $('mb').checked = !(saved && saved.mb === '0');   // the "made by" note: on unless the buyer turned it off
+  function data() { var o = { v: design }; F.forEach(function (f) { o[f] = $(f).value; }); if (!$('mb').checked) o.mb = '0'; return C.clean(o); }
   var guests = null; // the buyer's guest list (shared/rsvp.js): { event, key, hostUrl } once made
-  function packed() { var d = data(), o = { v: d.v || C.defaultDesign }; F.forEach(function (f) { if (d[f]) o[f] = d[f]; }); if (guests) o.ev = guests.event; return C.encode(o); }
+  function packed() { var d = data(), o = { v: d.v || C.defaultDesign }; F.forEach(function (f) { if (d[f]) o[f] = d[f]; }); if (d.mb === '0') o.mb = '0'; if (guests) o.ev = guests.event; return C.encode(o); }
+  // "Careful: don't send this link to {name}" - the first word of the name typed above
+  function careful() { var nm = ($('t').value.trim().split(/[\s\u2019']/)[0] || '').trim(); $('careful').textContent = 'Careful: don\u2019t send this link to ' + (nm || 'the guest of honor') + ' \u2014 it\u2019s the surprise.'; }
   var tmr;
   function refresh() {
     clearTimeout(tmr);
@@ -272,6 +281,7 @@ ProductLink.ready(function (session) {
     if ($('p').value.trim()) $('needp').hidden = true;
   }
   F.forEach(function (f) { $(f).addEventListener('input', refresh); $(f).addEventListener('change', refresh); });
+  $('mb').addEventListener('change', refresh);
   Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (b) {
     // "Don't tell {name}!": the chip takes the name typed above (its first word, without "'s 40th")
     b.addEventListener('click', function () { var t = $(b.getAttribute('data-for')), v = b.textContent;
@@ -296,7 +306,7 @@ ProductLink.ready(function (session) {
     sending = true; btn.disabled = true; btn.textContent = 'Making your link\u2026'; $('linkerr').hidden = true;
     // mode 'direct': the link is ready at once. mode 'hash': the service signs it (only while the product link is valid).
     // the guest list first (its id goes into the signed data); without it the invitation still works, replies go as messages
-    (window.WBRsvp ? WBRsvp.event({ date: $('d').value }) : Promise.resolve(null)).then(function (ev) {
+    (window.WBRsvp ? WBRsvp.event({ date: $('d').value, words: 'secret' }) : Promise.resolve(null)).then(function (ev) {
       guests = ev || guests;
       return ProductLink.invitationLink(packed());
     }).then(showLink, function (err) {
@@ -307,6 +317,7 @@ ProductLink.ready(function (session) {
     var text = SHARE_TEXT + ' ' + link;
     var subject = 'Top secret: a surprise party for ' + C.full(data()).t;
     $('link').value = link;
+    careful();
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
     $('sms').href = 'sms:?&body=' + encodeURIComponent(text);
     $('mail').href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);

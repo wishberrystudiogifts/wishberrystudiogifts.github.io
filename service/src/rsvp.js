@@ -1,7 +1,8 @@
 // GUEST LIST (RSVP) — added 2 Dec 2026 for the birthday invitation series (Osnova A). Guide: service/README.md §15.
 //
 //   POST /api/event          { hash, date? }                      -> { event, key }   the buyer's event (one per product link)
-//   POST /api/rsvp/{event}   { g, name, yes, n, wish? }           -> a guest's reply (the same guest id may change it)
+//   POST /api/rsvp/{event}   { g, name, yes, n, wish? }           -> a guest's reply (the same guest id may change it);
+//                                                                    answers { ok, changed, no } - no = the guest's place among those coming (0 for "no")
 //   POST /api/guests         { event, key, remove? }              -> the host's list: every reply and the totals
 //
 // Who may do what:
@@ -163,7 +164,7 @@ export async function saveReply(env, eventId, input) {
   const upd = await env.DB.prepare(
     `UPDATE ${t.rsvps} SET name = ?3, yes = ?4, n = ?5, wish = ?6, updated = ?7 WHERE event_id = ?1 AND guest_id = ?2 RETURNING rowid`)
     .bind(eventId, g, name, input.yes ? 1 : 0, n, wish || null, now).first();
-  if (upd) return { http: 200, body: { ok: true, changed: true } };
+  if (upd) return { http: 200, body: { ok: true, changed: true, no: await yesOrdinal(env, t, eventId, g, input.yes) } };
   const ins = await env.DB.prepare(
     `INSERT INTO ${t.rsvps} (event_id, guest_id, name, yes, n, wish, created, updated)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7
@@ -172,7 +173,21 @@ export async function saveReply(env, eventId, input) {
      RETURNING rowid`)
     .bind(eventId, g, name, input.yes ? 1 : 0, n, wish || null, now, S.maxReplies).first();
   if (!ins) return { http: 409, body: { ok: false, error: 'list_full' } };
-  return { http: 200, body: { ok: true, changed: false } };
+  return { http: 200, body: { ok: true, changed: false, no: await yesOrdinal(env, t, eventId, g, input.yes) } };
+}
+
+/**
+ * 20 Dec 2026 (Surprise 40th "Agent #N"): this guest's place among the guests who are coming, counted by the time of each
+ * guest's FIRST reply (the column "created", which a changed reply never touches; ties by rowid). 1 = the first to say
+ * yes. A changed reply keeps its number; a "no" gets 0. Only a number goes back - nothing about the other guests.
+ */
+async function yesOrdinal(env, t, eventId, g, yes) {
+  if (!yes) return 0;
+  const r = await env.DB.prepare(
+    `SELECT COUNT(*) AS cnt FROM ${t.rsvps} AS o, (SELECT created, rowid AS rid FROM ${t.rsvps} WHERE event_id = ?1 AND guest_id = ?2) AS me
+      WHERE o.event_id = ?1 AND o.yes = 1 AND (o.created < me.created OR (o.created = me.created AND o.rowid <= me.rid))`)
+    .bind(eventId, g).first();
+  return r && Number.isInteger(r.cnt) ? r.cnt : 0;
 }
 
 // ---------------------------------------------------------------- POST /api/guests

@@ -239,7 +239,7 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `GET /api/status` | da li radi, da li je radnja povezana, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
 | `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola) |
 | `POST /api/event` `{hash, date?}` | spisak odgovora kupca: 200 `{event, key, partyAt, deleteAt}` · 404 · 409 `rsvp_off` · 410 `expired` · 400 `bad_date` · 429 (odeljak 15) |
-| `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed}` · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
+| `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed, no}` (`no` = redni broj gosta među onima koji dolaze, po vremenu PRVOG odgovora; 0 za „ne“; od 20. dec) · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
 | `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
 
 API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UTC) servis čisti sopstvene tabele; to

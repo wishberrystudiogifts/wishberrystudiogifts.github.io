@@ -25,6 +25,7 @@ const OVERRIDES = {
       3000000003: { status: 'paid', products: ['t-norsvp'] },
       3000000004: { status: 'paid', products: ['t-rsvp-short'] },
       3000000005: { status: 'paid', products: ['t-rsvp'] },
+      3000000006: { status: 'paid', products: ['t-rsvp'] },
     },
   },
 };
@@ -125,6 +126,26 @@ try {
     return (await list(e2.body.event, e2.body.key)).body.replies.length === 1;
   })()));
   check('a bad remove id -> 400', (await list(ev, key, { remove: 'x' })).status === 400);
+
+  section('the guest’s place among those coming ("no" in the answer, 20 Dec 2026, Surprise 40th "Agent #N")');
+  {
+    const e6 = (await event(await opened('3000000006', 't-rsvp'), day(20))).body;
+    const a = await reply(e6.event, { g: gid(41), name: 'First', yes: true });
+    const b = await reply(e6.event, { g: gid(42), name: 'Not coming', yes: false });
+    const c = await reply(e6.event, { g: gid(43), name: 'Second', yes: true, n: 2 });
+    const d = await reply(e6.event, { g: gid(44), name: 'Third', yes: true, wish: 'x' });
+    check('three guests who come get 1, 2, 3 in the order of their replies', a.body.no === 1 && c.body.no === 2 && d.body.no === 3, [a.body, c.body, d.body]);
+    check('a "no" gets 0', b.status === 200 && b.body.no === 0, b.body);
+    const a2 = await reply(e6.event, { g: gid(41), name: 'First F.', yes: true, n: 3, wish: 'changed' });
+    const c2 = await reply(e6.event, { g: gid(43), name: 'Second', yes: true, n: 1 });
+    check('a changed reply keeps its number', a2.body.changed === true && a2.body.no === 1 && c2.body.no === 2, [a2.body, c2.body]);
+    const d2 = await reply(e6.event, { g: gid(44), name: 'Third', yes: false });
+    check('changing to "no" gives 0', d2.body.no === 0, d2.body);
+    const d3 = await reply(e6.event, { g: gid(44), name: 'Third', yes: true });
+    check('...and back to "yes" gives the same number again', d3.body.no === 3, d3.body);
+    check('the answer says nothing about other guests: only ok, changed and no', JSON.stringify(Object.keys(d3.body).sort()) === '["changed","no","ok"]', d3.body);
+    check('another list counts on its own (its 2nd guest who comes is 2)', (await reply(e2.body.event, { g: gid(45), name: 'Elsewhere', yes: true })).body.no === 2);
+  }
 
   section('brakes per visitor');
   const svcB = await startService({ port: 8802, persist: svc.dir, vars: { VERIFIER: 'mock', STAGE: 'test', CONFIG_OVERRIDES: { ...OVERRIDES, rsvp: { maxRepliesPerEvent: 300, maxRepliesPerVisitorHour: 3, maxListReadsPerVisitorHour: 2 } } } });

@@ -22,7 +22,7 @@
   var CFG = window.CARD_CONFIG || {};
   var A = CFG.assetBase || 'assets/';
   var AGE = String(CFG.age || '40'), WORD = 'Forty';
-  var LIMITS = { k: 46, s: 26, t: 22, y: 4, h: 40, d: 10, tm: 5, tw: 5, p: 100, sc: 70, dc: 36, n: 64, r: 30, c: 40, rd: 10, ev: 22 };
+  var LIMITS = { k: 46, s: 26, t: 22, y: 4, h: 40, d: 10, tm: 5, tw: 5, p: 100, sc: 70, dc: 36, n: 64, r: 30, c: 40, rd: 10, ev: 22, mb: 1 };   // mb (20 Dec 2026): '0' = the buyer turned the "made by" note off; anything else / absent = on
   var DEF = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: 'Sarah' };   // t = the NAME alone: the face writes "<name>'s 40th", the calendar and the replies use the name
   var DESIGNS = { a: { name: 'Top Secret', paper: false } };
   var DEF_DESIGN = 'a';
@@ -485,7 +485,11 @@
   }
 
   var choiceEl = null;
-  function closeChoice() { if (choiceEl) { choiceEl.innerHTML = ''; choiceEl.hidden = true; } }
+  function closeChoice() {
+    if (choiceEl) { choiceEl.innerHTML = ''; choiceEl.hidden = true; }
+    if (ctl && ctl.classList.contains('chopen')) { ctl.classList.remove('chopen'); if (state.opened) scaleStage(); }   // the when/where block is back: keep the card above it
+  }
+  function choiceOpen() { choiceEl.hidden = false; if (ctl) ctl.classList.add('chopen'); }
   function showChoice(title, items) {
     if (!choiceEl) return;
     choiceEl.innerHTML = '';
@@ -499,16 +503,22 @@
       if (it.download) a.setAttribute('download', it.download);
     });
     var x = el('button', 'cbtn ghost', null, row); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
-    choiceEl.hidden = false;
+    choiceOpen();
   }
   /* Guest list (shared/rsvp.js, 2 Dec 2026): with a list id in the invitation the reply is saved on the host's list;
      if that cannot be done, the old message (text / e-mail) is offered instead, so a reply is never lost. */
+  function firstName(d) { return (d.t.split(/\s+/)[0] || d.t); }
+  function madeByOn(d) { return d.mb !== '0'; }
+  function listingUrl() { return CFG.listingUrl || CFG.shopUrl || ''; }
   function rsvp(yes) {
     var d = state.data;
     if (d.ev && window.WBRsvp) {
-      choiceEl.innerHTML = ''; choiceEl.hidden = false;
+      choiceEl.innerHTML = ''; choiceOpen();
       var holder = el('div', 'rsvpform', null, choiceEl);
-      WBRsvp.form(holder, { event: d.ev, preset: yes, host: d.r || '', who: d.t,
+      // 20 Dec 2026: words 'secret' ("Agent #N", "Not a word to {first name}.", "I swear"; from the party day "The secret’s out!")
+      // and the buyer's optional "made by" note (mb)
+      WBRsvp.form(holder, { event: d.ev, preset: yes, host: d.r || '', who: firstName(d), words: 'secret', date: d.d || '',
+        madeBy: madeByOn(d) && listingUrl() ? { url: listingUrl() } : undefined,
         fallback: function (a) { messageReply(a.yes); } });
       var x = el('button', 'cbtn ghost', null, choiceEl); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
       return;
@@ -541,6 +551,7 @@
     ctl.innerHTML = '';
     choiceEl = el('div', 'choice', null, ctl); choiceEl.hidden = true;
     var rows = el('div', 'crows', null, ctl);
+    whenWhere(d, rows);
     var kind = contactKind(d.c);
     if (kind || (d.ev && window.WBRsvp)) {
       var r1 = el('div', 'crow', null, rows);
@@ -556,7 +567,20 @@
     var ic = el('span', null, null, rp); ic.textContent = '\u21BB'; ic.setAttribute('aria-hidden', 'true');
     var lb = el('span', 'lbl', null, rp); lb.textContent = ' Watch again';
     rp.addEventListener('click', function () { if (!state.ready) return; state.autoplay = true; if (state.reduce) { still(); open(); } else arrive(); });
-    if (CFG.shopUrl) { var s = el('a', 'cbtn shop', null, r3); s.textContent = 'Send an invitation like this'; s.href = CFG.shopUrl; s.target = '_blank'; s.rel = 'noopener'; }
+    if (listingUrl() && madeByOn(d)) { var s = el('a', 'cbtn shop', null, r3); s.textContent = 'Send an invitation like this'; s.href = listingUrl(); s.target = '_blank'; s.rel = 'noopener'; }
+  }
+  /* The big WHEN / WHERE block (20 Dec 2026, R8): real text above the reply buttons, shown with the controls after the finale -
+     the guests' arrival time is what a surprise depends on. It is the first part of .crows, so placeControls keeps the
+     settled card above it exactly as it does for the buttons. "Sat · Feb 13 · Arrive by 6:30 PM" / "Sarah walks in at 7:00 PM" /
+     the place. */
+  function whenWhere(d, parent) {
+    var l1 = '';
+    if (d.d) { var p = dp(d.d); l1 = DAYS[p.wd].slice(0, 3) + ' \u00b7 ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.d + (d.tm ? ' \u00b7 Arrive by ' + fmtTime(d.tm) : ''); }
+    var l2 = d.tw ? firstName(d) + ' walks in at ' + fmtTime(d.tw) : '';
+    if (!l1 && !l2 && !d.p) return null;
+    var box = el('div', 'wwhen', null, parent);
+    [[l1, 'w1'], [l2, 'w2'], [d.p, 'w3']].forEach(function (x) { if (x[0]) { var e = el('p', x[1], null, box); e.textContent = x[0]; } });
+    return box;
   }
 
   /* ---------- face-only view (editor live preview) ---------- */
