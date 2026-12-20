@@ -146,6 +146,19 @@ for (const [key, p] of Object.entries(site.products || {})) {
       if (m && m[1] < '20261206') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the memory words need ?v=20261206a or later`);
     }
   }
+  // Guest list words 'secret' (20 Dec 2026, Surprise 40th "Top Secret"): the oath ("I swear") on the guest page only together
+  // with the host link &w=secret on the buyer page (and the other way round) - otherwise the host page would show the oath
+  // token raw, or count nobody. Both pages must load shared/rsvp.js of 2026-12-20 or later.
+  const secGuest = /WBRsvp\.form\([^;]*words:\s*'secret'/.test(all);
+  const secBuyer = /WBRsvp\.event\(\{[^}]*words:\s*'secret'/.test(all);
+  if (secGuest !== secBuyer) err(`product "${key}": the guest page ${secGuest ? 'offers the oath' : 'does not offer the oath'} but the buyer page ${secBuyer ? 'asks for the secret host link' : 'does not ask for the secret host link (words: \'secret\')'} — the host list would show the oath wrongly`);
+  if (secGuest || secBuyer) {
+    for (const f of files.filter((x) => x.endsWith('.html'))) {
+      const t = fs.readFileSync(path.join(dir, f), 'utf8'), m = /\/shared\/rsvp\.js\?v=(\d{8})/.exec(t);
+      if (!m) err(`product "${key}": ${f} does not load /shared/rsvp.js?v=… — the secret words need ?v=20261220a or later`);
+      else if (m[1] < '20261220') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the secret words need ?v=20261220a or later`);
+    }
+  }
   // Guest list words 'decade' (9 Dec 2026, 80th "The Family Album"): the guest form asks "How long have you known …?" only
   // when the buyer page asks for the host link with words 'decade' (and the other way round) - otherwise the host page would
   // show the "[1970s]" prefixes raw, or group nothing. Both pages must load shared/rsvp.js of 2026-12-09 or later.

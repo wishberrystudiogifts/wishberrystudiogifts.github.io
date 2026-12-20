@@ -17,6 +17,11 @@
       words, so those are at most 191 characters). The host link then carries &w=decade and the host page groups the coming
       guests under "Friends from every decade" (Family first, then "Since the 1950s" …, "More guests" without a choice).
       A host page opened without &w=decade shows such a message as it is (prefix visible).
+      Option words: 'secret' (20 Dec 2026, Surprise 40th "Top Secret") = the words stay a plain birthday wish, but a guest who
+      comes may tap "I swear" on the thank-you screen; the oath travels at the very start of the same field as the exact token
+      SWORN_TOKEN ("⟦sworn⟧", two characters nobody types by accident) + " " + the guest's own words (so those are at most 192
+      characters). The host link carries &w=secret and the host page shows a "sworn" badge next to each coming guest who swore
+      and "N of the M who said yes have sworn to keep the secret"; the token is never shown.
 
    2) Recipient (guest) page — the reply form:
         WBRsvp.form(container, { event: data.ev, fallback: function (answer) { …open the old SMS/e-mail message… } })
@@ -24,6 +29,12 @@
       the answer the guest already tapped), wish (false = no wish field), wishLabel, wishPlaceholder, title, maxParty (default 10),
       words ('decade' = the "How long have you known {who}?" chips, shown with "how many of you"), who (the guest of honor's name),
       onDone(answer, how) — how is 'list' (saved on the guest list) or 'message' (fallback was used). Without an event id the form is not shown.
+      20 Dec 2026 (Surprise 40th), both opt-in - without them nothing changes:
+        words 'secret' + who (the FIRST word of the guest of honor's name) + date ('YYYY-MM-DD', the party): the thank-you screen
+          says "You’re in, Agent #N." (N = the guest's place among those coming, from the service), "Not a word to {who}." and
+          offers "I swear" (stored with the reply, see above); from the party day on: "The secret’s out!" and no oath.
+          A guest who already replied on this phone sees the thank-you screen at once (with "Change my reply").
+        madeBy: { url } - a quiet "made by Wishberry Studio" note with a link at the bottom of the thank-you screen.
 
    3) Host page — /shared/guests.html#e=<event>&k=<key>  (WBRsvp.hostPage(), nothing else to do).
 
@@ -33,7 +44,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-11a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-20a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -92,6 +103,19 @@
   function joinDecade(tag, text) { return tag ? '[' + tag + ']' + (text ? ' ' + text : '') : text; }
   function decadeTitle(tag) { return tag === 'Family' ? 'Family' : 'Since the ' + tag; }
   R.splitDecade = splitDecade; R.joinDecade = joinDecade; R.decades = DECADES.slice();
+  // words 'secret' (20 Dec 2026): the oath is stored as this exact prefix of the reply's words; shown nowhere
+  WORDS.secret = { noun: 'wishes', secret: true };
+  var SWORN_TOKEN = '\u27E6sworn\u27E7', SECRET_ROOM = WISH_MAX - (SWORN_TOKEN + ' ').length;
+  function splitSworn(w) {
+    w = w || '';
+    if (w === SWORN_TOKEN) return { sworn: true, text: '' };
+    if (w.indexOf(SWORN_TOKEN + ' ') === 0) return { sworn: true, text: w.slice(SWORN_TOKEN.length + 1) };
+    return { sworn: false, text: w };
+  }
+  function joinSworn(sworn, text) { return sworn ? SWORN_TOKEN + (text ? ' ' + text : '') : text; }
+  R.splitSworn = splitSworn; R.joinSworn = joinSworn; R.swornToken = SWORN_TOKEN;
+  function localDay() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\/[^\s]+$/i.test(u) ? u : ''; }
   function wordsOf(w) { return Object.prototype.hasOwnProperty.call(WORDS, w) ? w : ''; }
   R.hostUrl = function (event, key, words) {
     return location.origin + '/shared/guests.html#e=' + event + '&k=' + key + (wordsOf(words) ? '&w=' + wordsOf(words) : '');
@@ -129,6 +153,10 @@
     var state = { yes: typeof mine.yes === 'boolean' ? mine.yes : null, n: mine.n >= 1 ? Math.min(mine.n, max) : 1 };
     var byDecade = o.words === 'decade', prev = byDecade ? splitDecade(mine.wish) : { tag: '', text: mine.wish || '' };
     state.tag = prev.tag;
+    var bySecret = o.words === 'secret';
+    if (bySecret) { var ps = splitSworn(mine.wish); prev = { tag: '', text: ps.text }; state.sworn = ps.sworn; }
+    var secretOut = bySecret && typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date) && localDay() >= o.date;
+    var secretWho = String(o.who || '').trim().split(/\s+/)[0] || 'them';
     if (typeof o.preset === 'boolean') state.yes = o.preset; // the guest already tapped "I'll be there" / "Can't make it"
 
     while (container.firstChild) container.removeChild(container.firstChild);
@@ -170,7 +198,7 @@
     if (o.wish !== false) {
       var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box);
       wish = el('textarea', 'wbr-input wbr-wish', null, box);
-      wish.maxLength = byDecade ? DECADE_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
+      wish.maxLength = byDecade ? DECADE_ROOM : bySecret ? SECRET_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
       if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
       wl.setAttribute('for', wish.id);
       wish.value = prev.text;
@@ -201,19 +229,52 @@
     function answer() {
       var w = wish ? wish.value.trim() : '';
       if (byDecade) w = joinDecade(state.yes ? state.tag : '', w);   // the decade only for a guest who comes
+      if (bySecret) w = joinSworn(!!state.sworn, splitSworn(w).text);   // the oath stays with a changed reply; typed tokens are dropped
       return { name: name.value.trim(), yes: state.yes, n: state.yes ? state.n : 0, wish: w };
     }
     function showDone(a, how) {
       box.hidden = true; done.hidden = false;
       while (done.firstChild) done.removeChild(done.firstChild);
-      el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
+      if (bySecret) secretTop(a, how);
+      else el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
       var line = how === 'message'
         ? 'We opened a message to ' + (o.host || 'the host') + ' with your reply — just press send.'
-        : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.';
+        : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' + (a.yes && a.n > 1 ? ' (you answered for ' + a.n + ' people)' : '') + '.'   // secret: the reply goes ONLY to the host - said so; fresh eye: "(2 people)" alone read oddly
+          : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.');
       el('p', 'wbr-text', line, done);
       var again = el('button', 'wbr-link', 'Change my reply', done); again.type = 'button';
       again.addEventListener('click', function () { done.hidden = true; box.hidden = false; send.disabled = false; send.textContent = 'Send my reply'; });
+      var mbUrl = o.madeBy && safeUrl(o.madeBy.url);
+      if (mbUrl) {   // 20 Dec 2026 (opt-in): a quiet note for guests who host something of their own; nothing is stored or counted
+        var mb = el('div', 'wbr-madeby', null, done);
+        el('p', 'wbr-mbtext', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.', mb);
+        var ma = el('a', 'wbr-mblink', 'See it on Etsy →', mb); ma.href = mbUrl; ma.target = '_blank'; ma.rel = 'noopener';
+      }
       if (typeof o.onDone === 'function') { try { o.onDone(a, how); } catch (e) {} }
+    }
+    // words 'secret' (20 Dec 2026): "You’re in, Agent #N." + "Not a word to {who}." + "I swear" (or the SWORN TO SECRECY badge)
+    function secretTop(a, how) {
+      var agent = a.yes && how === 'list' && mine.no >= 1 ? 'Agent #' + mine.no : a.name;
+      el('p', 'wbr-title', a.yes ? 'You’re in, ' + agent + '.' : 'Thank you, ' + a.name + '.', done);
+      el('p', 'wbr-text wbr-secretline', secretOut ? 'The secret’s out!' : (a.yes ? 'Not a word to ' : 'Still — not a word to ') + secretWho + '.', done);
+      if (!a.yes || (!state.sworn && (secretOut || how !== 'list'))) return;   // nothing to show: no empty space either
+      var slot = el('div', 'wbr-oath', null, done);
+      function badge(thump) { while (slot.firstChild) slot.removeChild(slot.firstChild); el('span', 'wbr-sworn' + (thump ? ' wbr-thump' : ''), 'SWORN TO SECRECY', slot); }
+      if (state.sworn) { badge(false); return; }
+      if (secretOut || how !== 'list') return;
+      var sw = el('button', 'wbr-swear', 'I swear', slot); sw.type = 'button';
+      var serr = el('p', 'wbr-err', null, slot); serr.hidden = true; serr.setAttribute('role', 'alert');
+      sw.addEventListener('click', function () {
+        sw.disabled = true; serr.hidden = true;
+        var w = joinSworn(true, splitSworn(mine.wish).text);
+        api('/api/rsvp/' + o.event, { g: mine.g, name: mine.name, yes: true, n: mine.n, wish: w }).then(function (r) {
+          if (r.status === 200 && r.body && r.body.ok) {
+            state.sworn = true; mine.wish = w; if (r.body.no >= 1) mine.no = r.body.no;
+            store(mineKey, JSON.stringify(mine)); badge(true); return;
+          }
+          sw.disabled = false; serr.textContent = 'We couldn’t save that just now. Please try again.'; serr.hidden = false;
+        }, function () { sw.disabled = false; serr.textContent = 'We couldn’t reach our service. Please try again.'; serr.hidden = false; });
+      });
     }
     function useMessage(a) {
       if (typeof o.fallback === 'function') { try { o.fallback(a); } catch (e) {} showDone(a, 'message'); return true; }
@@ -229,6 +290,7 @@
       api('/api/rsvp/' + o.event, { g: mine.g, name: a.name, yes: a.yes, n: a.n, wish: a.wish }).then(function (r) {
         if (r.status === 200 && r.body && r.body.ok) {
           mine = { g: mine.g, name: a.name, yes: a.yes, n: a.yes ? a.n : 1, wish: a.wish };
+          if (bySecret && r.body.no >= 1) mine.no = r.body.no;   // words 'secret': the guest's agent number
           store(mineKey, JSON.stringify(mine));
           showDone(a, 'list');
           return;
@@ -241,6 +303,10 @@
         if (!useMessage(a)) fail('We couldn’t reach our service. Please check your internet connection and try again.');
       });
     });
+    // words 'secret': a guest who already replied on this phone sees the thank-you screen (and the badge) at once
+    if (bySecret && typeof mine.yes === 'boolean' && mine.name && (typeof o.preset !== 'boolean' || o.preset === mine.yes)) {
+      showDone({ name: mine.name, yes: mine.yes, n: mine.yes ? mine.n : 0, wish: mine.wish || '' }, 'list');
+    }
     return { element: box };
   };
 
@@ -248,6 +314,15 @@
   R.hostPage = function () {
     var q = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
     var event = q.get('e') || '', key = q.get('k') || '', W = WORDS[wordsOf(q.get('w'))] || null;
+    // words 'secret' (20 Dec 2026): the words are plain wishes (shown like the default, without the oath token) + "sworn" badges.
+    // M = the words gathered in a section (memory / song); for every other product M is exactly W, as before.
+    var SEC = !!(W && W.secret), M = SEC ? null : W;
+    function wishOf(r) { return SEC ? splitSworn(r.wish).text : r.wish; }
+    function swore(r) { return SEC && r.yes && splitSworn(r.wish).sworn; }
+    function swornLine(d) {
+      var m = d.replies.filter(function (r) { return r.yes; }).length, n = d.replies.filter(swore).length;
+      return n + ' of the ' + m + ' who said yes have sworn to keep the secret';   // m = replies that are coming (not the head count above)
+    }
     var root = document.getElementById('wbr-host') || document.body;
     var timer = null, armed = null, last = null;
 
@@ -265,12 +340,13 @@
         lines.push('Coming: ' + plural(d.totals.people, 'person', 'people') + ' (' + plural(d.totals.yes, 'reply', 'replies') + ') · Can’t come: ' + d.totals.no);
         return lines.join('\n');
       }
+      if (SEC) { lines.push(swornLine(d)); lines.push(''); }
       d.replies.forEach(function (r) {
-        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (r.wish && !W ? ' — “' + r.wish + '”' : ''));
+        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (swore(r) ? ' · sworn' : '') + (wishOf(r) && !M ? ' — “' + wishOf(r) + '”' : ''));
       });
-      var mem = W ? d.replies.filter(function (r) { return r.wish; }) : [];
+      var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
       if (mem.length) {
-        lines.push(''); lines.push(W.copy + ':');
+        lines.push(''); lines.push(M.copy + ':');
         mem.forEach(function (r) { lines.push('“' + r.wish + '” — ' + r.name); });
       }
       lines.push('');
@@ -297,23 +373,25 @@
       } else if (!d.replies.length) {
         el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
-        var mem = W ? d.replies.filter(function (r) { return r.wish; }) : [];
+        var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
         if (mem.length) {   // the memories together, ready to read aloud at the table
           var ms = el('section', 'wbr-memories', null, root);
-          el('h2', 'wbr-mhead', W.heading, ms);
+          el('h2', 'wbr-mhead', M.heading, ms);
           mem.forEach(function (r) {
             var q1 = el('blockquote', 'wbr-memory', null, ms);
             el('p', 'wbr-mtext', '“' + r.wish + '”', q1);
             el('p', 'wbr-mname', '— ' + r.name, q1);
           });
         }
+        if (SEC) el('p', 'wbr-swornsum', swornLine(d), root);
         var ul = el('ul', 'wbr-list', null, root);
         d.replies.slice().reverse().forEach(function (r) {
           var li = el('li', 'wbr-row' + (r.yes ? ' wbr-row-yes' : ' wbr-row-no'), null, ul);
           var top = el('div', 'wbr-row-top', null, li);
-          el('span', 'wbr-name', r.name, top);
+          var nm = el('span', 'wbr-name', r.name, top);
+          if (swore(r)) { nm.appendChild(document.createTextNode(' ')); el('span', 'wbr-swornbadge', 'sworn', nm); }
           el('span', 'wbr-tag', r.yes ? (r.n > 1 ? 'coming · ' + r.n : 'coming') : 'can’t come', top);
-          if (r.wish && !W) el('p', 'wbr-wishline', '“' + r.wish + '”', li);
+          if (wishOf(r) && !M) el('p', 'wbr-wishline', '“' + wishOf(r) + '”', li);
           var meta = el('div', 'wbr-row-meta', null, li);
           el('span', null, fmtWhen(r.at), meta);
           var rm = el('button', 'wbr-remove', 'Remove', meta); rm.type = 'button';

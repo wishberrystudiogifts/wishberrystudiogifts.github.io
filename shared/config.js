@@ -97,6 +97,13 @@ window.WB_CONFIG = {
       name: '40th Birthday invitation',
       kind: 'invitation'
     },
+    'surprise-40-1': {
+      mode: 'hash',   // SWITCH of the surprise 40th birthday invitation "Top Secret" — this ONE line: 'hash' or 'direct'
+      folder: 'product/surprise-40-invitation-1-2026-12-20',
+      entry: 'personalize-s4hq.html',
+      name: 'Surprise 40th Birthday invitation',
+      kind: 'invitation'
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',
