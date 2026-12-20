@@ -106,7 +106,7 @@ try {
   await reply(gp, { name: 'Laura', words: 'Happy 40th, you legend!' });
   let t = await doneText(gp);
   check('title, secret line, oath button, host line, change link, made-by note',
-    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Emma will see your reply (1 person).', 'Change my reply', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.See it on Etsy →']), t);
+    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Only Emma sees your reply (1 person).', 'Change my reply', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.See it on Etsy →']), t);
   const mbl = await gp.$eval('.wbr-mblink', (a) => ({ href: a.href, target: a.target, rel: a.rel }));
   check('"See it on Etsy →" opens the shop (listingUrl is empty yet) in a new tab', mbl.href.startsWith('https://wishberrystudiogifts.etsy.com') && mbl.target === '_blank' && mbl.rel === 'noopener', mbl);
   const sw = (await sizes(gp, '.wbr-swear'))[0];

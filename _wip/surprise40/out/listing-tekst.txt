@@ -1,0 +1,91 @@
+LISTING — Surprise 40th Birthday Invitation „Top Secret" — NOV LISTING. NACRT 20. dec 2026 u 11:10 (Fable 5.2).
+STATUS: NACRT — rečenice o „Agent #", zakletvi i belešci „made by" proveriti prema KONAČNOJ stranici (R8/R9 u izradi); alt tekstovi i plan slika se pišu kad slike budu gotove. Pre objave: 5 prolaza iz veštine etsy-listing + lista PRAVILA §2 + panel kupaca.
+
+eRank (USA, mesečno / konkurencija / KD), 20. dec 2026:
+- surprise 40th birthday invitation 108 / 3.445 / KD 75 (januar 2026: 1.190) — 33 znaka, SAMO NASLOV
+- 40th birthday invitation 243 / 22.415 / KD 98 — samo naslov (24 znaka)
+- prolaze prag (≥ ~100) i staju u tag: 40th birthday invite 150 / 19.171 · 40th birthday 1.766 / 101.308 · video invitation 308 / 87.505 · animated invitation 109 / 65.916 · birthday invitation 11.806 · birthday invite 1.620 · digital invitation 2.132 · digital invite 248 · invitation card 2.028 · party invitation 258 · invite template 175 (3–7. dec)
+- NE prolaze (< 20 ili bez podatka): surprise 40th invite, 40th surprise party, shhh surprise party, surprise birthday, surprise party, surprise party invite(21 znak), surprise invitation, its a surprise, 40th birthday party, 40th party invite, 40th invitation, 40th bday, fortieth birthday, 40th birthday for her / for him, 40 and fabulous, adult birthday invite, birthday party invite, digital birthday invite, birthday evite, evite, online invitation, electronic invitation, mobile invitation, phone invitation, text message invite, invitation with rsvp, rsvp invitation (35), printable invitation, party invite, dinner invitation (27), cocktail party invite, funny birthday invite, top secret party, spy party invitation
+- prolaze ali NE ulaze: invitation template 2.138 (ponavlja kategoriju), editable invitation 107 (zavodi — nema Canve), 40th birthday decor 624 (nije to), invitation 6.570 i invite 448 (jedna reč, 1,7–2,5 mil. konkurenata)
+
+NASLOV (počinje tačnom frazom; 96 znakova, 14 reči):
+Surprise 40th Birthday Invitation, Men or Women, Top Secret Animated Invite, RSVP, Printable 5x7
+Rezerva (14 reči, „Video" umesto „Printable 5x7"): Surprise 40th Birthday Invitation for Men or Women, Top Secret Animated Video Invite, RSVP
+
+TAGOVI (13):
+ 1. 40th birthday invite (20) — 150
+ 2. 40th birthday (13) — 1.766
+ 3. birthday invitation (19) — 11.806
+ 4. birthday invite (15) — 1.620
+ 5. video invitation (16) — 308
+ 6. animated invitation (19) — 109
+ 7. digital invitation (18) — 2.132
+ 8. digital invite (14) — 248
+ 9. invitation card (15) — 2.028
+10. party invitation (16) — 258
+11. invite template (15) — 175
+12. surprise 40th invite (20) — BEZ PODATKA — IZUZETAK od pravila ≥ 100, čeka Nikolinu reč
+13. surprise party (14) — < 20 — IZUZETAK od pravila ≥ 100, čeka Nikolinu reč
+Po pravilu bez izuzetka, 12 i 13 bi bili: invitation (10) — 6.570 · invite (6) — 448 (jedna reč, ogromna konkurencija — praktično ne donose ništa).
+Napomena: 9 od 13 tagova deli sa 40th (4638700925) — više fraza koje prolaze prag jednostavno nema; razliku nosi naslov (tačna fraza) i tagovi 5, 6, 12, 13. Predlog E14 (video invitation / animated invitation i na 40th) bi to poništio — odlučiti na sastanku tima.
+
+CENA: 9.90 USD (serija; menja samo Nikola). KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
+ATRIBUTI: Occasion = Birthday · Orientation = Vertical · boje = Blue (navy) / Red · Instant Download
+VIDEO LISTINGA: listing-video.mp4 · SLIKE: etsy-listing-1 … 10.jpg (prva BEZ promotivnog teksta; 40 čitljiv na 190 px)
+OGLAS: po odluci ~29. dec (kampanja se do tada ne menja) · POSLE OBJAVE: listing ID → service/config.json → "surprise-40-1".listingIds; Share & Save link ovog listinga → index.html CARD_CONFIG.listingUrl
+
+OPIS:
+A surprise 40th birthday invitation that keeps the secret for you: an animated "Top Secret" case file your guests open on their phone, with replies that go only to you. Add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
+
+It does not arrive like an ordinary invitation. Your guests see a navy desk at night — a stack of case files, a rubber stamp and its red ink pad, a magnifying glass, dark sunglasses — and a party that is badly hidden behind them: gold balloons, a wrapped present, two glasses of champagne, confetti spilling out of a folder. A manila envelope drops onto the desk, a drop of red wax falls on the flap and a black and chrome stamp presses a seal into it, right in front of them. A red TOP SECRET stamp thumps onto the envelope. They tap it: the flap lifts with its seal, showing a security-pattern lining with confetti hiding in it, the case file slides out, turns upright and gets its own TOP SECRET stamp. Then the details appear with the times and the address blacked out like a classified document — and the black bars are wiped away one by one.
+
+The invitation: a cream file card in a red CLASSIFIED frame, the emblem of the "Bureau of Surprise Parties — Keep it quiet" around a big red 40, the name in bold navy lettering ("Sarah's 40th"), the details in typewriter type and two lines in red pen: "Shhh… it's a surprise!" and "Don't tell Sarah!". You type the name once; the rest writes itself. Two times keep the surprise safe: "Guests arrive by 6:30 PM" and "Sarah walks in at 7:00 PM". Every line is yours — the first line ("You are cleared to attend"), the red line above the name ("Shhh… it's a surprise!" or "Look who's 40"), date, times and place. Optional lines appear only if you fill them in: the plan for the night ("Cocktails · Dinner · Dancing"), dress code, a short note, reply-by date and hosts.
+
+Guests reply right on the invitation with "I'll be there" or "Can't make it" — and every reply goes only to you, on your private guest list. Nobody has to call or text and risk the birthday star seeing it. Each guest who is coming becomes an agent with a number ("You're in, Agent #12") and can tap "I swear" to keep the secret; your list shows the head count, every reply and who has sworn. There are no names to type in: the list fills itself. Replies are stored privately and deleted 60 days after the party. No app, no account.
+
+Prefer a video? On the same page, tap "Make it a video": your phone or computer makes a 12-second personalized video with your details — ready to send in the group chat (just not the one the birthday star is in).
+
+► WHAT YOU GET (5 files)
+• 01 Start Here PDF — the link to your personal invitation page (send a link, make a video or print) + simple instructions, easy to read on a phone
+• 02 Print-shop PDF — a write-in invitation, 5x7" (12.7 × 17.8 cm), with bleed and cut marks for any print shop, plus a clean 5x7 page
+• 03 Print-at-home PDF — the write-in invitation on US Letter & A4 pages with cut marks
+• 04 High-resolution JPG & PNG of the write-in invitation (1500 × 2100 px, 300 DPI), in one ZIP file
+• 05 Animated preview (MP4, 12 seconds, vertical for phones, no music) — what your guests see when they open your link, shown with sample details
+
+► PERFECT FOR
+• Surprise 40th birthday parties — for a husband or wife, a partner, a best friend, a sister or brother
+• Him or her — navy, cream and red, no flowers and no glitter
+• Dinners, bar nights and house parties planned behind someone's back
+• Friends near and far — one link for everyone, every reply in one place that only you can see
+• Last-minute plans — ready to send in about two minutes
+
+► HOW IT WORKS
+1. Download your files from Etsy — they are yours to keep (open etsy.com in a web browser, not the Etsy app → You → Purchases → Download files)
+2. Open the link in "01 Start Here" and type your Etsy order number
+3. Add your details. Send your invitation as a link or a video, or print it with your details (5x7, Letter or A4) — and open your guest list any time
+
+► YOUR PERSONAL PAGE — GOOD TO KNOW
+• The personal page is a free extra that comes with your files. It opens with your Etsy order number.
+• Your personal invitation page stays open for 30 days after you first open it — make up to 100 invitation links (the page can be opened up to 300 times). One link is enough for your whole guest list.
+• After that the page closes, but nothing you have is lost: your 5 files are yours forever, and every invitation link you sent keeps working.
+• Need more time? Message us with your order number and we will reopen your page.
+
+► GOOD TO KNOW
+• The invitation artwork and the animated scene were designed by us with the help of AI image tools, then edited and finished in our studio.
+• One design, exactly as shown in the photos; the number 40 is part of the design. Looking for another age? Check our shop.
+• The invitation does not include a photo of the guest of honor — the card and the scene are the same for every buyer; only the words are yours.
+• Photos show the invitation and its animated envelope in styled scenes — you receive the 5 digital files listed above
+• The envelope, the wax seal, the stamps and the black bars are part of the animation your guests see on screen — there is no physical envelope
+• Keep the link away from the guest of honor: anyone who opens it sees the whole plan
+• Guest list: replies are stored privately (up to 300 replies) and deleted 60 days after the party. Only you, with your private guest list link, can see them
+• One price for your whole guest list — no fees per guest
+• The personalized video is made on your own phone or computer in a few seconds — no app and no account (Safari on iPhone with iOS 16.4 or newer, Chrome on Android and computers); it is vertical (1080 × 1920), made for phones
+• No music — your invitation page and the videos are silent
+• After they reply, your guests see a small "made by Wishberry Studio" note with a link to our shop — you can switch it off on your page
+• Downloads work in a web browser, not in the Etsy app
+• This is a digital product — no physical item will be shipped
+
+Questions? Message us — we reply within 24 hours.
+
+ALT TEKSTOVI: pišu se uz gotove slike.
+PLAN SLIKA (10; redosled serije): 1 naslovna BEZ teksta (teget sto, dosije sa „Sarah's 40th", manila koverta sa crvenim voskom i žigom, telefon sa otvorenom pozivnicom i dugmadima; 40 čitljiv na 190 px) · 2 isto za muško ime (Michael) · 3 tri ekrana telefona: zapečaćena koverta, crne trake, podaci + dugmad · 4 „Only you see the replies": Agent #, „I swear", spisak domaćina sa zakletvama · 5 krupno: vosak sa usnama i prstom + žig TOP SECRET + pečatnik · 6 tri ekrana: broj porudžbine, obrazac sa dva vremena, jedan link · 7 lice izbliza · 8 „Make it a video" tri kadra · 9 pet fajlova + pitanja i odgovori · 10 štampa sa podacima i za upisivanje, tri koraka preuzimanja

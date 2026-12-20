@@ -576,7 +576,7 @@
   function whenWhere(d, parent) {
     var l1 = '';
     if (d.d) { var p = dp(d.d); l1 = DAYS[p.wd].slice(0, 3) + ' \u00b7 ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.d + (d.tm ? ' \u00b7 Arrive by ' + fmtTime(d.tm) : ''); }
-    var l2 = d.tw ? firstName(d) + ' walks in at ' + fmtTime(d.tw) : '';
+    var l2 = '';   // 20 Dec: two lines only (when the guests must be there + where) - the walk-in time is on the card; a third line cost the card 4% more of its size
     if (!l1 && !l2 && !d.p) return null;
     var box = el('div', 'wwhen', null, parent);
     [[l1, 'w1'], [l2, 'w2'], [d.p, 'w3']].forEach(function (x) { if (x[0]) { var e = el('p', x[1], null, box); e.textContent = x[0]; } });

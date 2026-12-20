@@ -239,7 +239,7 @@
       else el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
       var line = how === 'message'
         ? 'We opened a message to ' + (o.host || 'the host') + ' with your reply — just press send.'
-        : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.';
+        : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' : (o.host || 'The host') + ' will see your reply') + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.';   // secret: the reply goes ONLY to the host - said so
       el('p', 'wbr-text', line, done);
       var again = el('button', 'wbr-link', 'Change my reply', done); again.type = 'button';
       again.addEventListener('click', function () { done.hidden = true; box.hidden = false; send.disabled = false; send.textContent = 'Send my reply'; });
