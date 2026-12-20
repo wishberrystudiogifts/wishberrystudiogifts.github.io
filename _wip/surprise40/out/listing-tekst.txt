@@ -1,5 +1,5 @@
-LISTING — Surprise 40th Birthday Invitation „Top Secret" — NOV LISTING. NACRT 20. dec 2026 u 11:10 (Fable 5.2).
-STATUS: NACRT — rečenice o „Agent #", zakletvi i belešci „made by" proveriti prema KONAČNOJ stranici (R8/R9 u izradi); alt tekstovi i plan slika se pišu kad slike budu gotove. Pre objave: 5 prolaza iz veštine etsy-listing + lista PRAVILA §2 + panel kupaca.
+LISTING — Surprise 40th Birthday Invitation „Top Secret" — NOV LISTING. NACRT 20. dec 2026 u 11:10, usklađen sa konačnom stranicom i slikama u 13:15 (Fable 5.2).
+STATUS: NACRT — rečenice o „Agent #", zakletvi, pečatu i belešci o radnji usklađene sa konačnom stranicom (13:15); alt tekstovi su u alt-tekstovi.txt. Pre objave OSTAJE: 5 prolaza iz veštine etsy-listing + lista PRAVILA §2 + panel kupaca.
 
 eRank (USA, mesečno / konkurencija / KD), 20. dec 2026:
 - surprise 40th birthday invitation 108 / 3.445 / KD 75 (januar 2026: 1.190) — 33 znaka, SAMO NASLOV
@@ -37,7 +37,7 @@ OGLAS: po odluci ~29. dec (kampanja se do tada ne menja) · POSLE OBJAVE: listin
 OPIS:
 A surprise 40th birthday invitation that keeps the secret for you: an animated "Top Secret" case file your guests open on their phone, with replies that go only to you. Add your details and send one link, make it a 12-second video invitation, or print it. No Canva, no app, no account: a short form that takes about two minutes. Nothing will be shipped.
 
-It does not arrive like an ordinary invitation. Your guests see a navy desk at night — a stack of case files, a rubber stamp and its red ink pad, a magnifying glass, dark sunglasses — and a party that is badly hidden behind them: gold balloons, a wrapped present, two glasses of champagne, confetti spilling out of a folder. A manila envelope drops onto the desk, a drop of red wax falls on the flap and a black and chrome stamp presses a seal into it, right in front of them. A red TOP SECRET stamp thumps onto the envelope. They tap it: the flap lifts with its seal, showing a security-pattern lining with confetti hiding in it, the case file slides out, turns upright and gets its own TOP SECRET stamp. Then the details appear with the times and the address blacked out like a classified document — and the black bars are wiped away one by one.
+It does not arrive like an ordinary invitation. Your guests see a navy desk at night — a stack of case files, a rubber stamp and its red ink pad, a magnifying glass, dark sunglasses — and a party that is badly hidden behind them: gold balloons, a wrapped present, two glasses of champagne, confetti spilling out of a folder. A manila envelope drops onto the desk, a drop of red wax falls on the flap and a black and chrome stamp presses a seal into it — SHHH, 40, TOP SECRET — right in front of them. A red TOP SECRET stamp thumps onto the envelope. They tap it: the flap lifts with its seal, showing a security-pattern lining with confetti hiding in it, the case file slides out, turns upright and gets its own TOP SECRET stamp. Then the details appear with the times and the address blacked out like a classified document — and the black bars are wiped away one by one.
 
 The invitation: a cream file card in a red CLASSIFIED frame, the emblem of the "Bureau of Surprise Parties — Keep it quiet" around a big red 40, the name in bold navy lettering ("Sarah's 40th"), the details in typewriter type and two lines in red pen: "Shhh… it's a surprise!" and "Don't tell Sarah!". You type the name once; the rest writes itself. Two times keep the surprise safe: "Guests arrive by 6:30 PM" and "Sarah walks in at 7:00 PM". Every line is yours — the first line ("You are cleared to attend"), the red line above the name ("Shhh… it's a surprise!" or "Look who's 40"), date, times and place. Optional lines appear only if you fill them in: the plan for the night ("Cocktails · Dinner · Dancing"), dress code, a short note, reply-by date and hosts.
 
@@ -81,11 +81,11 @@ Prefer a video? On the same page, tap "Make it a video": your phone or computer 
 • One price for your whole guest list — no fees per guest
 • The personalized video is made on your own phone or computer in a few seconds — no app and no account (Safari on iPhone with iOS 16.4 or newer, Chrome on Android and computers); it is vertical (1080 × 1920), made for phones
 • No music — your invitation page and the videos are silent
-• After they reply, your guests see a small "made by Wishberry Studio" note with a link to our shop — you can switch it off on your page
+• Under the buttons, and after they reply, your guests see a small link to our shop ("Send an invitation like this") — one tick on your page switches it off
 • Downloads work in a web browser, not in the Etsy app
 • This is a digital product — no physical item will be shipped
 
 Questions? Message us — we reply within 24 hours.
 
-ALT TEKSTOVI: pišu se uz gotove slike.
-PLAN SLIKA (10; redosled serije): 1 naslovna BEZ teksta (teget sto, dosije sa „Sarah's 40th", manila koverta sa crvenim voskom i žigom, telefon sa otvorenom pozivnicom i dugmadima; 40 čitljiv na 190 px) · 2 isto za muško ime (Michael) · 3 tri ekrana telefona: zapečaćena koverta, crne trake, podaci + dugmad · 4 „Only you see the replies": Agent #, „I swear", spisak domaćina sa zakletvama · 5 krupno: vosak sa usnama i prstom + žig TOP SECRET + pečatnik · 6 tri ekrana: broj porudžbine, obrazac sa dva vremena, jedan link · 7 lice izbliza · 8 „Make it a video" tri kadra · 9 pet fajlova + pitanja i odgovori · 10 štampa sa podacima i za upisivanje, tri koraka preuzimanja
+ALT TEKSTOVI: u fajlu alt-tekstovi.txt (10 redova, svaki do 250 znakova).
+PLAN SLIKA (10; redosled serije): 1 naslovna BEZ teksta (teget sto, dosije sa „Sarah's 40th", manila koverta sa crvenim voskom i žigom, telefon sa otvorenom pozivnicom i dugmadima; 40 čitljiv na 190 px) · 2 isto za muško ime (Michael) · 3 tri ekrana telefona: zapečaćena koverta, crne trake, podaci + dugmad · 4 „Only you see the replies": Agent #, „I swear", spisak domaćina sa zakletvama · 5 krupno: vosak SHHH / 40 / TOP SECRET + žig TOP SECRET + pečatnik položen pored · 6 tri ekrana: broj porudžbine, obrazac sa dva vremena, jedan link · 7 lice izbliza · 8 „Make it a video" tri kadra · 9 pet fajlova + pitanja i odgovori · 10 štampa sa podacima i za upisivanje, tri koraka preuzimanja

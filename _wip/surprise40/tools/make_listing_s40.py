@@ -99,7 +99,9 @@ LIGHT = ('<div class="abs" style="inset:0;background:radial-gradient(ellipse 70%
 def cover(face_src, phone_src):
     return page('<div class="bg" style="background-image:url(%s);background-size:1010px auto;background-position:-64px -30px;background-repeat:no-repeat"></div>' % SCN +
                 env_obj(372, 418, 318, 7) + card_obj(face_src, 44, 40, 396, -3.2) + phone_obj(phone_src, 622, 64, 236, 3.2) + LIGHT + GRAIN)
-S['etsy-listing-1'] = cover(FA + 'face-sample.jpg', LS + 'guest-done.png')
+# 20 Dec, final review: the phone on the cover shows the guest's screen with the buyer-optional "made by" note switched off
+#      (guest_clean_s40.js) - a shop link on the guest's phone read as an advert on the first picture
+S['etsy-listing-1'] = cover(FA + 'face-sample.jpg', LS + 'guest-done-clean.png')
 # ---- 2 the same invitation for him
 # 20 Dec (regeneration): built with the cover's objects (card_obj / env_obj: same perspective, contact + cast shadows, LIGHT, GRAIN);
 #      the desk scene unblurred as on the cover, a navy veil on the right under the text panel
@@ -132,8 +134,10 @@ EW, EX, EY = 780, 60, 150; EH = round(EW * 1560 / 2150)
 SX, SY = EX + EW * 215 / 430, EY + EH * 168 / 312          # the seal's centre on the picture
 S['etsy-listing-5'] = page(desk('50% 85%', .12, 'cover', 3) +
       env('closed.png', EX, EY, EW, -2, E5) +
-      '<div class="abs" style="left:%dpx;top:%dpx;width:96px;height:24px;border-radius:50%%;background:rgba(2,4,14,.6);filter:blur(7px)"></div>' % (SX + 168, SY - 30) +
-      '<img src="%s" style="position:absolute;left:%dpx;top:%dpx;width:64px;transform:rotate(8deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))">' % (STP, SX + 182, SY - 318) +
+      # 20 Dec, final review: the stamp LIES on the envelope (it stood upright on a flat envelope and seemed to float): the die points at the
+      # seal it has just pressed, a tight contact shadow and a soft cast shadow fall away from the lamp (upper right)
+      '<div class="abs" style="left:%dpx;top:%dpx;width:68px;filter:drop-shadow(-4px 5px 3px rgba(20,8,0,.55)) drop-shadow(-13px 15px 13px rgba(20,8,0,.34))">'
+      '<img src="%s" style="display:block;width:68px;transform:rotate(64deg)"></div>' % (SX + 256, SY - 208, STP) +
       '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(6,10,24,.95) 62%,rgba(6,10,24,0))"></div>' +
       head('Sealed while your guests watch', 'red wax &middot; SHHH &middot; a top secret stamp') +
       band('The envelope, the seal and the stamps are <b>animated &mdash; on their phone</b>'), 'dark')
@@ -155,9 +159,11 @@ S['etsy-listing-7'] = page(desk('75% 10%', .62, '1350px auto', 2.5) +
 # ---- 8 make it a video (20 Dec regeneration: frames of the REAL video 05-video.mp4 at 2.9 / 7.9 / 11.5 s, extracted into LSCENES as vid-*.png)
 VR = 16 / 9
 S['etsy-listing-8'] = page(head('Make it a video', '12 seconds &middot; your details &middot; made on your own phone') +
-      phone(SC + 'vid-2.9.png', 56, 128, 188, -3, VR) + phone(SC + 'vid-7.9.png', 258, 144, 188, 2, VR) + phone(SC + 'vid-11.5.png', 460, 128, 188, -2, VR) +
-      '<div class="abs" style="left:672px;top:150px;width:210px;font-size:18px;line-height:1.38"><div style="font-family:Rb;font-size:46px;line-height:.95;color:%s;margin-bottom:14px">for the group chat</div>'
-      'Tap &ldquo;Make it a video&rdquo; on your page. A few seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:16px;color:%s">Vertical 1080 &times; 1920, no music. Safari on iPhone (iOS 16.4+) or Chrome.</div></div>' % (PEN, MUT) +
+      # 20 Dec, final review: three big phones fanned across the whole height between the heading and the band (they sat in the top two
+      # thirds with empty cream below); frames of the real 05 video, which now ends on the card alone, like the buyer's own video
+      phone(SC + 'vid-2.9.png', 30, 152, 226, -4, VR) + phone(SC + 'vid-7.9.png', 228, 170, 226, 0, VR) + phone(SC + 'vid-11.5.png', 426, 152, 226, 4, VR) +
+      '<div class="abs" style="left:690px;top:160px;width:192px;font-size:17.5px;line-height:1.36"><div style="font-family:Rb;font-size:46px;line-height:.9;color:%s;margin-bottom:14px">for the group chat</div>'
+      'Tap &ldquo;Make it a video&rdquo; on your page. Seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:15.5px;color:%s">Vertical 1080 &times; 1920, no music. Made in Safari on iPhone (iOS 16.4+) or in Chrome.</div></div>' % (PEN, MUT) +
       band('Link, video or print &mdash; <b>all three are included</b>'))
 # ---- 9 what you get + the short questions
 FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; to fill in by hand'),
