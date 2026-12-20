@@ -154,7 +154,7 @@ S['etsy-listing-7'] = page(desk('75% 10%', .62, '1350px auto', 2.5) +
       '<div class="abs" style="left:556px;top:92px;width:318px;font-size:19px;line-height:1.42;color:#f3ecdb">'
       '<div style="font-family:Ah;font-size:30px;line-height:1.12;color:#f3ecdb;margin-bottom:14px;white-space:nowrap">Navy, red &amp; a big <span style="color:%s">40</span></div>'
       'A cream case file in a red CLASSIFIED frame, the Bureau of Surprise Parties emblem around a big red 40 &mdash; and the name in bold navy lettering.'
-      '<div style="margin-top:14px">Two times protect the surprise: when guests must be there, and when the guest of honor walks in. The plan for the night, dress code and a note are optional.</div></div>' % MAN +
+      '<div style="margin-top:14px">Two times keep the surprise safe: when guests must be there, and when the guest of honor walks in. The plan for the night, dress code and a note are optional.</div></div>' % MAN +
       band('Typed like a case file &mdash; <b>easy to read</b>'), 'dark')
 # ---- 8 make it a video (20 Dec regeneration: frames of the REAL video 05-video.mp4 at 2.9 / 7.9 / 11.5 s, extracted into LSCENES as vid-*.png)
 VR = 16 / 9
@@ -166,9 +166,9 @@ S['etsy-listing-8'] = page(head('Make it a video', '12 seconds &middot; your det
       'Tap &ldquo;Make it a video&rdquo; on your page. Seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:15.5px;color:%s">Vertical 1080 &times; 1920, no music. Made in Safari on iPhone (iOS 16.4+) or in Chrome.</div></div>' % (PEN, MUT) +
       band('Link, video or print &mdash; <b>all three are included</b>'))
 # ---- 9 what you get + the short questions
-FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; to fill in by hand'),
+FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; blank, to write by hand'),
          ('03', 'Print-at-home PDF', 'US Letter and A4, with cut marks'), ('04', 'JPG &amp; PNG images', '1500 &times; 2100 px, 300 dpi, in one ZIP'),
-         ('05', 'Animated preview video', 'MP4, 12 s, vertical, no music &mdash; what guests see')]
+         ('05', 'Animated preview video', 'MP4, 12 s, vertical &mdash; what guests see (sample details)')]
 rows = ''.join('<div style="display:flex;align-items:center;gap:14px;margin-bottom:13px"><div style="flex:none;width:50px;height:50px;border-radius:12px;background:%s;color:%s;font:700 22px/52px St;text-align:center">%s</div><div><div style="font-family:Ah;font-size:19.5px;color:#1e2a52">%s</div><div style="font-size:17.5px;line-height:1.22;color:#4a4e5e">%s</div></div></div>' % (((NAVY, CRM) if i % 2 == 0 else (RED, CRM)) + (n, t, d)) for i, (n, t, d) in enumerate(FILES))
 QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'),
       ('Who sees the replies?', 'Only you, on your private guest list. Replies are deleted 60 days after the party.'),

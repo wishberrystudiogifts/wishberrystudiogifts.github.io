@@ -108,3 +108,19 @@ Pregledano svih 10 slika (cele i naslovna na 190 px + kvadratni isečak), kadrov
 - Pregledne table `out/Surprise40-Top-Secret-naslovna.jpg` i `…-10-slika-pregled.jpg` obnovljene (5×2, 720×540 po slici).
 - Nije dirano: stranica proizvoda, servis, video maker (testovi od 4fe3eff važe: run-all „All steps passed.“, check-consistency „Settings are consistent.“).
 - Primećeno, nije menjano: checkbox na stranici kupca kaže „…note to guests after they reply“, a isključuje i link ispod dugmadi (ide u korist kupca); 01 kaže „up to 100 invitation links“, ekran stranice „up to 300 openings“ (dva različita ograničenja, kao u seriji).
+
+## 20. dec ~15:20 — sveže oko 2/2: slika 4 vremena, slike 7 i 9 tekst (pomoćnik na Opus-u)
+- **Slika 4, desni telefon:** odgovori više nisu svi „Dec 20, 12:47 PM“. `listing_shots_s40.js` posle šest odgovora upisuje vremena u LOKALNI D1 fajl (python sqlite3 na `H.findSqlite(svc.dir)`, kao `service/test/rsvp.test.mjs`): `created = updated` = Laura Jan 6 7:12 PM, Peter & Kim Jan 7 9:41 AM, Clara Jan 9 8:03 PM, Tom Jan 12 12:26 PM, Nina Lopez Jan 15 6:58 PM, Dave & Lisa Jan 22 10:14 PM (vreme Austina, CST = UTC−6; redosled isti kao slanje → spisak i „Agent #N“ po `created` ostaju: Laura #1, Peter & Kim #2). Telefon domaćina radi u `timezoneId America/Chicago` (samo on; kupac i gosti kao pre). „updated …“ na spisku = `now` iz servisa: samo u pregledaču domaćina polje `now` odgovora `/api/guests` postavljeno na poslednji odgovor (Jan 22, 10:14 PM). Kod servisa i sajta nije diran. Srednji telefon nema vreme.
+- **Slika 4, levi telefon (`guest-form.png`):** kutija skrolovana dalje (dugme se pomera NAGORE, ostaje celo) dok „Your name“ ne stoji 14 css px ispod vrha — nema više odsečenog reda naslova (log: before 42 → after 45, max 107, btnInside true).
+- Snimci napravljeni u `/tmp/lshots-new`, u `out/lshots` preneti SAMO `guest-form.png`, `host-top.png`, `host-list.png` (ostali isti do piksela, osim `buyer-send.png` — nasumični hash u linku; stari zadržan da slika 6 ostane ista).
+- **Slike 7 i 9:** tekstovi već izmenjeni u `make_listing_s40.py` („Two times keep the surprise safe…“; 02 „blank, to write by hand“; 05 „…what guests see (sample details)“). Slike 1–10 napravljene u `/tmp/listing-new`, razlika piksela prema starim: 1, 2, 3, 5, 6, 8, 10 = 0 (identične); promenjene samo 4, 7, 9 → kopirane u `out/listing/`. Na 9 redovi 02 i 05 sada idu u dva reda (staje, ništa odsečeno).
+- Pregledna tabla `out/Surprise40-Top-Secret-10-slika-pregled.jpg` obnovljena (5×2, 720×540 po slici, razmak 14 px, pozadina (19,22,41), q90 — isti raspored kao ranije).
+```
+S=_wip/surprise40; T=$S/tools; O=$S/out; F=$S/fonts-ttf; export NODE_PATH=/opt/npm-tools/node_modules
+bash $T/serve_s40_l.sh >/dev/null 2>&1                    # 8773; servis 8841 + pages 8842 pokreće sam skript
+node $T/listing_shots_s40.js /tmp/lshots-new && cp /tmp/lshots-new/{guest-form,host-top,host-list}.png $O/lshots/
+mkdir -p /tmp/env5 && ENV_S=5 python3 $T/build_envelope_s40.py /tmp/env5 $F   # ~1,5 min
+python3 $T/make_listing_s40.py /tmp/listing-new $F $O/lshots $O/lscenes $O/face $O/env /tmp/env5 $S/src/B2-navy-s-201222.webp $O/layers/stamp.png
+cp /tmp/listing-new/etsy-listing-{4,7,9}.jpg $O/listing/
+(lsof -i :8773 -t | xargs -r kill)
+```
