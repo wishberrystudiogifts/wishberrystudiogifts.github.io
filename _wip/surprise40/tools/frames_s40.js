@@ -15,8 +15,8 @@ const D70 = { k: 'Please join us for a long lunch celebrating', s: 'Seventy Year
   sc: '1:00 Welcome drinks · 2:00 Lunch is served · 4:00 Cake & toasts', n: 'Your presence is the only gift', h: 'Anna, Peter & the grandchildren', r: 'Anna', rd: '2027-04-01', c: '+1 555 014 2233' };
 const D40 = { k: 'Please join us to celebrate', s: 'The Greatest Hits of', t: process.env.NAME || 'Michael', y: '1987', d: '2027-05-22', tm: '20:00', p: 'The Skyline Lounge, Chicago',
   sc: '8:00 Cocktails · 9:00 Dinner · 10:00 Dancing', n: 'Bring your dancing shoes', h: 'Sarah & friends', r: 'Sarah', rd: '2027-05-08', c: '+1 555 014 2233' };
-const DS40 = { k: 'You are cleared to attend', s: 'Shhh… it’s a surprise!', t: process.env.NAME || 'Sarah’s 40th', d: '2027-02-13', tm: '19:00', p: 'The Blue Room, 12 King St, Austin',
-  sc: '6:30 Guests arrive · 7:00 Sarah walks in', n: 'Don’t tell Sarah!', h: 'Emma', r: 'Emma', rd: '2027-02-05', c: '+1 555 014 2233' };
+const DS40 = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: process.env.NAME || 'Sarah', d: '2027-02-13', tm: '18:30', tw: '19:00', p: 'The Blue Room, 12 King St, Austin',
+  sc: process.env.SC || '', n: 'Don\u2019t tell ' + (process.env.NAME || 'Sarah').split(' ')[0] + '!', h: 'Emma', r: 'Emma', rd: '2027-02-05', c: '+1 555 014 2233' };
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });

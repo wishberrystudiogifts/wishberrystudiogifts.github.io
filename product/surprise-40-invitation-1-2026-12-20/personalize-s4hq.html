@@ -113,8 +113,8 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
       <div class="step"><div class="num">1</div><div class="body">
         <div class="stitle">Who are we celebrating?</div>
         <label for="t">Name</label>
-        <input id="t" maxlength="22" placeholder="For example: Sarah&rsquo;s 40th" autocomplete="off">
-        <p class="help">The name is written large under the &ldquo;Top Secret&rdquo; stamp &mdash; a name, or a name and &ldquo;&rsquo;s 40th&rdquo;, fits best.</p>
+        <input id="t" maxlength="22" placeholder="For example: Sarah" autocomplete="off">
+        <p class="help">Just the name &mdash; the file reads &ldquo;Sarah&rsquo;s 40th&rdquo;, and the invitation tells every guest not to tell.</p>
         <label for="h">Hosted by <span class="opt">(optional)</span></label>
         <input id="h" maxlength="40" placeholder="For example: Sarah" autocomplete="off">
         <details><summary>Change the words above the name</summary>
@@ -137,17 +137,19 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
         <div class="stitle">When and where</div>
         <div class="two">
           <div><label for="d">Date</label><input id="d" type="date"></div>
-          <div><label for="tm">Time <span class="opt">(optional)</span></label><input id="tm" type="time"></div>
+          <div><label for="tm">Guests arrive by</label><input id="tm" type="time"></div>
         </div>
+        <label for="tw">The guest of honor walks in at <span class="opt">(optional)</span></label>
+        <input id="tw" type="time">
+        <p class="help">Two times keep the surprise safe: guests see when to be there, and when the big moment is.</p>
         <p id="needd" class="help err" hidden>Please choose the date of the celebration.</p>
         <label for="p">Place</label>
         <input id="p" maxlength="100" placeholder="For example: The Blue Room, 12 King St, Austin" autocomplete="off">
         <p class="help">Guests get a &ldquo;Directions&rdquo; button that opens this address in their maps.</p>
         <p id="needp" class="help err" hidden>Please write where the celebration is.</p>
         <label for="sc">The celebration <span class="opt">(optional)</span></label>
-        <input id="sc" maxlength="70" placeholder="For example: 6:30 Guests arrive &middot; 7:00 Sarah walks in" autocomplete="off">
+        <input id="sc" maxlength="70" placeholder="For example: Cocktails &middot; Dinner &middot; Dancing" autocomplete="off">
         <div class="chips">
-          <button class="chip" type="button" data-for="sc">6:30 Guests arrive &middot; 7:00 Sarah walks in</button>
           <button class="chip" type="button" data-for="sc">Cocktails &middot; Dinner &middot; Dancing</button>
           <button class="chip" type="button" data-for="sc">Drinks &middot; Music &middot; Cake</button>
         </div>
@@ -247,7 +249,7 @@ summary{cursor:pointer;color:#1e2a52;font-size:16px;font-weight:600}
 ProductLink.ready(function (session) {
   var C = window.InviteCodec, KEY = 'inviteDraft-surprise-40-1';
   var $ = function (id) { return document.getElementById(id); };
-  var F = ['k', 's', 't', 'h', 'd', 'tm', 'p', 'sc', 'dc', 'n', 'r', 'c', 'rd'];   // no 'y': nothing on this face shows a year
+  var F = ['k', 's', 't', 'h', 'd', 'tm', 'tw', 'p', 'sc', 'dc', 'n', 'r', 'c', 'rd'];   // no 'y': nothing on this face shows a year
   var pv = $('pv');
   var SHARE_TEXT = 'Top secret: you’re invited to a surprise 40th birthday celebration! Tap to open your invitation:';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }

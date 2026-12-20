@@ -39,5 +39,14 @@ python3 $T/build_envelope_s40.py $O/env $F && python3 $T/build_face_s40.py $O/fa
 python3 $T/storyboard_s40.py _wip/surprise40/src/B2-navy-u-201221.webp $O/env $O/face $O/layers/stamp.png $F $O/sb
 ```
 
+## 20. dec 10:40–10:57 — STRANICA (pomoćnik na Opus-u: mehanički prenos; glavni razgovor: pokret)
+- Proizvod: `product/surprise-40-invitation-1-2026-12-20/` · ključ `surprise-40-1` (hash) · kupac `personalize-s4hq.html` · probna porudžbina 1000000942 · registrovano u shared/config.js, service/config.json (listingIds []), video/videomaker.js (osnovni video `surprise-40-1-a-base.mp4` JOŠ NE POSTOJI), 404.html `?v=20261220a`. Commit 0e22f08 (prenos) + sledeći (pokret).
+- Alati: `build_assets_s40.py` (STAMP_H = 1154), `serve_s40.sh`, `frames_s40.js` (uzorak DS40), `preview_s40.js`, `render_s40.js`.
+- Podaci: `t` = SAMO IME (lice piše „<ime>’s 40th“; kalendar i odgovori koriste ime); NOVO polje `tw` (HH:MM) = kad slavljenik ulazi; `tm` = kad gosti stižu (to je i vreme u kalendaru). Lice: „Guests arrive by 6:30 PM“ / „Sarah walks in at 7:00 PM“.
+- Pokret: žig TOP SECRET na koverti LUPI u 2,62 s (`mthump`, posle odlaska pečatnika); žig na dosijeu lupi 3,05 s posle dodira (`fthump`); reči u 4,5 s sa CRNIM TRAKAMA preko vremena i mesta (invite.js `redact`, jedna traka po redu teksta), trake se brišu sleva nadesno od 5,0 s, razmak 0,17 s (`rwipe`). `.instant` (smanjeno kretanje): bez traka.
+- Provera: kadrovi port/land bez grešaka; uklapanje teksta Sarah 10,75 px (334/336), „Christopher“ i „Jo“ prolaze (pomoćnik, pre uvođenja „’s 40th“ — PONOVITI sa dugim imenom); check-consistency i run-all prošli (pomoćnik).
+- Proba pokreta (NIJE listing video): `out/Surprise40-Top-Secret-proba-pokreta.mp4`, 540x960, 12,4 s, iz prave stranice (`FILL=0.9 node render_s40.js URL out 540 960 12.4`).
+- OTVORENO: (1) „Make it a video“: video maker ne crta nagnut tekst (.scr −2,5°) ni podvlaku (.note) i ne zna za trake — rešiti pre osnovnog videa; (2) R8 (korak posle RSVP-a + krupan blok kada/gde) i R9 („Agent #N“, „I swear“); (3) dugo ime sa „’s 40th“; (4) dugmad u Cutive Mono su široka; (5) Registri na kanvasu; (6) široka scena pregledati; (7) sveže oko.
+
 ## SLEDEĆE
-Nikolin pregled storyboarda → stranica: kopija `product/birthday-40-invitation-1-2026-12-11/` u nov folder; invite.js/css: slojevi koverte + `env-mark` (lupi u 2,45 s umesto `.elabel`), STAMP_H po novom pečatniku, kap voska crvena (build_assets), finale = crne trake klize sa vremena i mesta + `fstamp` lupi; dva vremena u obrascu; R8 (korak posle RSVP-a + krupan blok kada/gde), R9 („Agent #N“, „I swear“); stranica kupca; testovi; videi jednom na kraju.
+R8 + R9 na stranici gosta i u spisku domaćina → provere (dugo ime, land, telefon 390) → sveže oko → videi jednom (listing, 05, osnovni) → 10 slika → paket 01–05 → tekst listinga (eRank kandidati za preostale tagove) → folder na računaru → Nikolino „da“ za main.

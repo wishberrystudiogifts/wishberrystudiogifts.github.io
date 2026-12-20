@@ -64,8 +64,16 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
    For now it is simply there whenever the face is (page, face view, print). FINALE-TODO: on the guest page it will thump on
    in the finale (2.75-4.45 s after the tap), with the redaction bars sliding off the details. */
 .fstamp{position:absolute;left:248px;top:166px;width:192px;height:96px;display:block;mix-blend-mode:multiply;pointer-events:none}
-/* FINALE-TODO (2.75-4.45 s after the tap; the 40th's record spin + sweep were here): stamp thump + redaction bars. Everything
-   must be over by 4.45 s - the words come at 4.5 s (.open .itxt below). */
+/* THE FINALE (guest page): 3.05 s after the tap - the card stands upright - the stamp THUMPS onto the file; the words come at
+   4.5 s (series) with the times and the place blacked out; from 5.0 s the bars are wiped off one by one (invite.js redact). */
+#stage .fstamp{opacity:0}
+.open .fstamp{animation:fthump .3s cubic-bezier(.2,.9,.3,1) 3.05s both}
+@keyframes fthump{0%{opacity:0;transform:scale(1.7) rotate(-4deg)}45%{opacity:1;transform:scale(.955) rotate(0deg)}100%{opacity:1;transform:scale(1)}}
+.iin{position:relative}
+.rbar{position:absolute;background:#16120f;border-radius:1px;transform:rotate(var(--rr,0deg));transform-origin:100% 50%;pointer-events:none;box-shadow:0 0 0 .3px rgba(22,18,15,.6)}
+.open .rbar{animation:rwipe .44s cubic-bezier(.65,0,.3,1) var(--rd,5s) both}
+@keyframes rwipe{0%{transform:rotate(var(--rr,0deg)) scaleX(1)}100%{transform:rotate(var(--rr,0deg)) scaleX(0)}}
+.instant .rbar{display:none}
 
 /* ---------- 1. ARRIVAL: dropped onto the napkin, then sealed in front of the guest ---------- */
 .arrive .slide{animation:drop 1.05s linear .2s both}
@@ -111,7 +119,9 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 .arrive .seal{animation:fadein .06s linear 2.2s both}
 .arrive .glint{animation:sglint .7s ease-out 2.6s both}
 @keyframes sglint{0%{transform:scale(.3);opacity:0}30%{transform:scale(1);opacity:.9}100%{transform:scale(.8);opacity:0}}
-.arrive .emark{animation:fadein .7s ease-out 2.45s both}   /* MARK-TODO: thump (the rubber stamp lands on the pocket) - same moment as the 40th's "You're invited" ink */
+.emark{transform-origin:215px 233px}
+.arrive .emark{animation:mthump .24s cubic-bezier(.2,.9,.3,1) 2.62s both}   /* the rubber stamp THUMPS onto the pocket, just after the stamp tool has left */
+@keyframes mthump{0%{opacity:0;transform:scale(1.55) rotate(-2deg)}50%{opacity:1;transform:scale(.965) rotate(0deg)}100%{opacity:1;transform:scale(1)}}
 .still .flapF .seal,.still .econ{opacity:1}.still .eshadow.econ{opacity:.92}.still .emark{opacity:1}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes fadeout{from{opacity:1}to{opacity:0}}

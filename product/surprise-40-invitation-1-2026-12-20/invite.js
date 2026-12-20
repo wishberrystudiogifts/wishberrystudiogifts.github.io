@@ -22,8 +22,8 @@
   var CFG = window.CARD_CONFIG || {};
   var A = CFG.assetBase || 'assets/';
   var AGE = String(CFG.age || '40'), WORD = 'Forty';
-  var LIMITS = { k: 46, s: 26, t: 22, y: 4, h: 40, d: 10, tm: 5, p: 100, sc: 70, dc: 36, n: 64, r: 30, c: 40, rd: 10, ev: 22 };
-  var DEF = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: 'Sarah\u2019s 40th' };
+  var LIMITS = { k: 46, s: 26, t: 22, y: 4, h: 40, d: 10, tm: 5, tw: 5, p: 100, sc: 70, dc: 36, n: 64, r: 30, c: 40, rd: 10, ev: 22 };
+  var DEF = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: 'Sarah' };   // t = the NAME alone: the face writes "<name>'s 40th", the calendar and the replies use the name
   var DESIGNS = { a: { name: 'Top Secret', paper: false } };
   var DEF_DESIGN = 'a';
   function designOf(v) { return Object.prototype.hasOwnProperty.call(DESIGNS, v) ? v : DEF_DESIGN; }
@@ -51,6 +51,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.d)) o.d = '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.rd)) o.rd = '';
     if (!/^\d{2}:\d{2}$/.test(o.tm)) o.tm = '';
+    if (!/^\d{2}:\d{2}$/.test(o.tw)) o.tw = '';   // surprise: when the guest of honour walks in (tm = when the guests must be there)
     if (!/^\d{4}$/.test(o.y)) o.y = '';
     if (!/^[A-Za-z0-9_-]{22}$/.test(o.ev)) o.ev = ''; // guest list id (shared/rsvp.js)
     o.h = o.h.replace(/^hosted\s+by\s+/i, '');
@@ -128,11 +129,14 @@
     var top = el('div', 'itop', null, inner); top.textContent = data.k;
     function line(cls, text) { if (!text) return null; var e = el('div', cls, null, inner); e.textContent = text; if (cls === 'rsvp' || cls === 'sched') e.setAttribute('data-text', text); return e; }
     line('scr', data.s);
-    line('title', data.t);
+    line('title', data.t + '\u2019s ' + AGE + 'th');
     var orn = el('div', 'orn', null, inner);   // a typed rule: 13 short dashes (shapes, so the video maker draws them too)
     for (var ob = 0; ob < 13; ob++) el('i', null, null, orn);
     line('date', fmtDate(data.d));
-    line('time', fmtTime(data.tm));
+    // two times (surprise): the guests' time is the event's time (calendar); the second line is when the guest of honour walks in
+    var first = (data.t.split(/\s+/)[0] || data.t);
+    if (data.tw) { if (data.tm) line('time', 'Guests arrive by ' + fmtTime(data.tm)); line('time', first + ' walks in at ' + fmtTime(data.tw)); }
+    else line('time', fmtTime(data.tm));
     line('place', data.p);
     line('sched', keepTogether(data.sc));
     line('dress', data.dc);
@@ -140,7 +144,27 @@
     var r = rsvpText(data);
     line('rsvp', r && data.h ? r + '  \u00b7  Hosted by ' + data.h : (r || (data.h ? 'Hosted by ' + data.h : '')));
     line('contact', data.c);
-    return { root: face, txt: txt, inner: inner };
+    return { root: face, txt: txt, inner: inner, live: !!live };
+  }
+  /* ---------- the finale, part 2: REDACTION BARS (guest page only) ----------
+     The times and the place are blacked out like lines of a classified file; 0.5 s after the words appear the bars are wiped
+     off one by one (invite.css .rbar / rwipe). One bar per LINE of text, as wide as that line's ink. The bars are laid out
+     from layout sizes (offsetTop / offsetWidth), not from screen rectangles: the card is still turned while it is fitted. */
+  function redact(f) {
+    Array.prototype.forEach.call(f.inner.querySelectorAll('.rbar'), function (b) { b.parentNode.removeChild(b); });
+    var n = 0;
+    Array.prototype.forEach.call(f.inner.querySelectorAll('.time,.place'), function (e) {
+      var cs = window.getComputedStyle(e), lh = parseFloat(cs.lineHeight) || e.offsetHeight, rows = Math.max(1, Math.round(e.offsetHeight / lh));
+      var parts = e.textContent.split('\n'), m = document.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0'; e.appendChild(m);
+      var ws = parts.map(function (p) { m.textContent = p; return m.offsetWidth; }); e.removeChild(m);
+      for (var i = 0; i < rows; i++) {
+        var w = rows === parts.length ? ws[i] : Math.min(e.offsetWidth, Math.max.apply(null, ws) / rows * 1.08), bh = lh * 0.84;
+        w = Math.min(w + lh * 0.7, f.inner.offsetWidth);
+        var b = el('div', 'rbar', 'left:' + (e.offsetLeft + (e.offsetWidth - w) / 2).toFixed(1) + 'px;top:' + (e.offsetTop + i * lh + (lh - bh) / 2).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + bh.toFixed(1) + 'px', f.inner);
+        b.style.setProperty('--rd', (5.0 + n * 0.17).toFixed(2) + 's'); b.style.setProperty('--rr', ((n % 3) - 1) * 0.35 + 'deg'); n++;
+      }
+    });
   }
   // a schedule like "3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake" must not break inside a part (series, 6 Dec): the words of
   // each short part are held together (no-break spaces), so a line can only break at a dot
@@ -207,7 +231,7 @@
   }
   function whenReady(f, cb) {
     var im = f.root.querySelector('img.art');
-    var go = function () { fitFace(f); if (cb) cb(); };
+    var go = function () { fitFace(f); if (f.live) redact(f); if (cb) cb(); };
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     var pic = im && !im.complete ? new Promise(function (res) { im.onload = im.onerror = res; }) : Promise.resolve();
     fitFace(f);
