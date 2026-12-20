@@ -4,7 +4,7 @@
 // before the wipe), the details (end). Plus one wide frame of the details (1200 x 900 css x2.25). Needs serve_s40_l.sh (port 8773).
 // usage: NODE_PATH=/opt/npm-tools/node_modules node listing_scenes_s40.js OUTDIR
 const { chromium } = require('playwright');
-const OUT = process.argv[2]; const PR = 'http://127.0.0.1:8773/product/surprise-40-invitation-1-2026-12-20/';
+const OUT = process.argv[2]; const PR = 'http://127.0.0.1:' + (process.env.PORT || 8773) + '/product/surprise-40-invitation-1-2026-12-20/';
 const DATA = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: 'Sarah', d: '2027-02-13', tm: '18:30', tw: '19:00',
   p: 'The Blue Room, 12 King St, Austin', n: 'Don\u2019t tell Sarah!', h: 'Emma', r: 'Emma', rd: '2027-02-05' };
 const EV = 'Smpl40sBcDeFgHiJkLmNo1';   // a sample guest-list id for the direct-mode page: the reply buttons show as on a real link (nothing is sent)

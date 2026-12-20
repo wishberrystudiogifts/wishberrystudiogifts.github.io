@@ -2,11 +2,13 @@
 # START-HERE (file 01) of the Surprise 40th "Top Secret" (20 Dec 2026, Opus; from the series' make_start_here.py, PHONE format
 # P-261121-1: ONE page of 5.5 x 8.5 in, every text >= 14 pt, the button >= 20 pt). Only this product's entry; text adapted from
 # the 40th (no playlist; the guest list shows who has sworn; one extra tip: keep the link away from the guest of honor).
-# Lettering of the product: band, headings Alfa Slab One; "Instant download" Cutive Mono; running text Roboto narrowed with its width
-# axis (system font; the series' Barlow is not on this machine, the typewriter face does not fit one page at 14 pt); navy #1e2a52, red button #b0261e.
+# Lettering of the product: band, headings Alfa Slab One; "Instant download" Cutive Mono; running text in the series' working fonts
+# Barlow Semi Condensed, then Barlow Condensed if needed (20 Dec regeneration: TTFs from google/fonts in fonts-ttf/, OFL there; before:
+# Roboto narrowed, with lines cut to fit - restored now as on the 40th's file 01); navy #1e2a52, red button #b0261e.
 #   python3 make_start_here_s40.py surprise-40-1-hash BUILD/start-here.html s4hq
 #   python3 render_start_here_s40.py BUILD/start-here.html 01_START-HERE.pdf <expected link>
-# Next to the HTML: face.jpg (the card with sample words, 750 x 1050) and fonts/ (AlfaSlabOne-Regular.ttf, CutiveMono-Regular.ttf).
+# Next to the HTML: face.jpg (the card with sample words, 750 x 1050) and fonts/ (AlfaSlabOne-Regular.ttf, CutiveMono-Regular.ttf,
+#   BarlowSemiCondensed-{Regular,SemiBold,Bold}.ttf, BarlowCondensed-{Regular,SemiBold,Bold}.ttf).
 import sys, html
 
 SITE = 'https://wishberrystudiogifts.github.io/'
@@ -35,28 +37,32 @@ PRODUCTS = {}
 # "secret" words (Agent #N, I swear, sworn badges on the host's list).
 PRODUCTS['surprise-40-1-hash'] = dict(title='Start here — Surprise 40th Birthday Invitation', dark='#1e2a52', band='Surprise 40th Invitation',
    img='face.jpg', alt='The surprise 40th birthday invitation: a cream case file in a red CLASSIFIED frame with a big red 40, a TOP SECRET stamp and the name in bold navy lettering', h1='Your invitation is ready',
-   lead='Thank you! Add the details and send one link to all your guests &mdash; they reply on the invitation.',
-   help='<b>Can&rsquo;t find your files?</b> Open <b>etsy.com</b> in a web browser, not in the Etsy app: <b>You &rarr; Purchases &rarr; Download files</b>.',
+   lead='Thank you! Add the details, then send one link to all your guests &mdash; they reply right on the invitation.',
    btn='MAKE YOUR INVITATION', url='product/surprise-40-invitation-1-2026-12-20/personalize-%(code)s.html',
-   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; it fills itself as guests reply. Save it.',
-          'Your page stays open for <b>30 days</b> after you first open it (up to 100 invitation links). Sent links and your files never expire; replies are kept until 60 days after the party.'],
+   after=['On that page, type your <b>Etsy order number</b> (in Etsy&rsquo;s email, after &ldquo;Order&nbsp;#&rdquo;), add the details and tap <b>Send my invitation</b>. You also get your <b>guest list</b> link &mdash; no names to type: it fills itself as guests reply. Save it.',
+          'Your page stays open for <b>30 days</b> after you first open it (up to 100 invitation links). Sent links and your files never expire. Replies stay on your guest list until 60 days after the party &mdash; tap <b>Copy the list</b> to keep them.'],
    urlintro='Button not working? Type this address:', h2='Three ways to use it',
-   ways=[('send', 'Send it online', 'Guests open the TOP SECRET envelope and reply in one tap.'),
-         ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, your details.'),
-         ('print', 'Print it', 'Tap <b>5&times;7</b>, <b>Letter</b> or <b>A4</b>, or write by hand on 02&ndash;04.')],
-   files_h='Your 5 files', files2=True, files=['Start here &mdash; this page', 'Print shop &mdash; 5&times;7', 'Your printer &mdash; Letter, A4', 'Pictures: JPG, PNG (ZIP)', 'Preview video: what guests see'], note='Printing at home? Choose <b>&ldquo;Actual size&rdquo;</b>; cut on the corner marks.',
+   ways=[('send', 'Send it online', 'Guests open the TOP SECRET envelope and tap to reply.'),
+         ('video', 'Make it a video', 'Tap <b>Make it a video</b>: 12 seconds, with your details.'),
+         ('print', 'Print it', 'Tap <b>5&nbsp;&times;&nbsp;7</b>, <b>Letter</b> or <b>A4</b> &mdash; or write by hand on files 02&ndash;04.')],
+   files_h='Your 5 files', files=INV_FILES, note=NOTE,
    tips=['<b>Keep the link away from the guest of honor</b> &mdash; anyone who opens it sees the whole plan.'])
 
 CSS = '''
 @font-face{font-family:'Alfa Slab One';src:url('fonts/AlfaSlabOne-Regular.ttf');font-weight:400}
 @font-face{font-family:'Cutive Mono';src:url('fonts/CutiveMono-Regular.ttf');font-weight:400}
-@font-face{font-family:'Roboto Cond';src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf');font-weight:100 900;font-stretch:75% 100%}
+@font-face{font-family:'Barlow Semi Condensed';src:url('fonts/BarlowSemiCondensed-Regular.ttf');font-weight:400}
+@font-face{font-family:'Barlow Semi Condensed';src:url('fonts/BarlowSemiCondensed-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Barlow Semi Condensed';src:url('fonts/BarlowSemiCondensed-Bold.ttf');font-weight:700}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/BarlowCondensed-Regular.ttf');font-weight:400}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/BarlowCondensed-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/BarlowCondensed-Bold.ttf');font-weight:700}
 @page{size:5.5in 8.5in;margin:0}
 /* the render tool tightens these four until everything fits on the ONE page (never below 14 pt = 18.67 px) */
-:root{--fs:19.4px;--lh:1.22;--g:1;--thumb:88px;--body:'Roboto Cond'}
+:root{--fs:19.4px;--lh:1.22;--g:1;--thumb:88px;--body:'Barlow Semi Condensed'}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:var(--body),sans-serif;font-stretch:var(--st,84%);color:#1a1d2b;font-size:var(--fs);line-height:var(--lh)}
+body{font-family:var(--body),sans-serif;color:#1a1d2b;font-size:var(--fs);line-height:var(--lh)}
 .page{width:5.5in;height:8.5in;background:#f6f0e4;position:relative;overflow:hidden}
 .band{background:var(--dark);border-bottom:3px solid #b0261e;color:#f3ecdb;min-height:40px;padding:6px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .band b{font-family:'Alfa Slab One';font-weight:400;line-height:1.15;letter-spacing:.01em}

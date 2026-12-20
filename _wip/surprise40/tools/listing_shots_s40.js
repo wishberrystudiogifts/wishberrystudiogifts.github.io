@@ -8,7 +8,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { spawn } = require('child_process');
 const REPO = path.resolve(__dirname, '../../..');
 const OUT = path.resolve(process.argv[2]);
-const DIRECT = 'http://127.0.0.1:8773/product/surprise-40-invitation-1-2026-12-20/';
+const DIRECT = 'http://127.0.0.1:' + (process.env.PORT || 8773) + '/product/surprise-40-invitation-1-2026-12-20/';
 const ENTRY = '/product/surprise-40-invitation-1-2026-12-20/personalize-s4hq.html';
 const DATA = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: 'Sarah', d: '2027-02-13', tm: '18:30', tw: '19:00',
   p: 'The Blue Room, 12 King St, Austin', n: 'Don\u2019t tell Sarah!', h: 'Emma', r: 'Emma', rd: '2027-02-05' };
@@ -58,6 +58,8 @@ const VP = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobi
     await bp.click('#wb-gate button[type=submit]');
     await bp.waitForSelector('#send', { state: 'visible', timeout: 15000 });
     await bp.evaluate((D) => { for (const [k, v] of Object.entries(D)) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, DATA);
+    // 20 Dec (regeneration): the buyer's "made by" note OFF (codec mb '0') - the reply popups of picture 4 have no shop paragraph
+    await bp.evaluate(() => { const e = document.getElementById('mb'); e.checked = false; e.dispatchEvent(new Event('change', { bubbles: true })); });
     await bp.waitForTimeout(1200);
     await bp.evaluate(() => { const s = document.getElementById('d').closest('.step'); window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 8); });
     await bp.waitForTimeout(400); await bp.screenshot({ path: OUT + '/buyer-form.png' });
@@ -79,16 +81,20 @@ const VP = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobi
       await gp.fill('.wbr-form input.wbr-input', name);
       for (let i = 1; i < (opts.n || 1); i++) await gp.click('.wbr-step[aria-label="One more"]');
       if (opts.wish) await gp.fill('.wbr-wish', opts.wish);
+      const shot = async (f) => { await gp.evaluate(() => { const f = document.querySelector('.rsvpform'); if (f) f.scrollTop = 0; }); await gp.waitForTimeout(500); await gp.screenshot({ path: OUT + '/' + f }); };
+      if (opts.shotForm) {   // the reply box being filled in (picture 4, screen 1): scrolled inside the box just so far that the send button shows whole
+        await gp.evaluate(() => { document.activeElement && document.activeElement.blur(); document.querySelector('.wbr-send').scrollIntoView({ block: 'end' }); });
+        await gp.waitForTimeout(500); await gp.screenshot({ path: OUT + '/' + opts.shotForm });
+      }
       await gp.click('.wbr-send');
       await gp.waitForSelector('.wbr-done', { state: 'visible', timeout: 10000 });
-      const shot = async (f) => { await gp.evaluate(() => { const f = document.querySelector('.rsvpform'); if (f) f.scrollTop = 0; }); await gp.waitForTimeout(500); await gp.screenshot({ path: OUT + '/' + f }); };
       if (opts.shotAgent) await shot(opts.shotAgent);
       if (opts.swear) { await gp.click('.wbr-swear'); await gp.waitForSelector('.wbr-sworn', { timeout: 10000 }); await gp.waitForTimeout(900); if (opts.shotSworn) await shot(opts.shotSworn); }
       await ctx.close();
     };
     await guest('Laura', true, { wish: 'Happy 40th, you legend!', swear: true });
-    await guest('Peter & Kim', true, { n: 2, wish: 'We wouldn\u2019t miss it!', swear: true, shotAgent: 'guest-agent.png', shotSworn: 'guest-sworn.png' });
-    await guest('Clara', false, { wish: 'So sorry to miss it \u2014 my lips are sealed!' });
+    await guest('Peter & Kim', true, { n: 2, wish: 'We wouldn\u2019t miss it!', swear: true, shotForm: 'guest-form.png', shotAgent: 'guest-agent.png', shotSworn: 'guest-sworn.png' });
+    await guest('Clara', false, { wish: 'So sorry to miss it \u2014 not a word from me!' });
     await guest('Tom', true, { swear: true });
     await guest('Nina Lopez', true, { wish: 'Counting the days!' });
     await guest('Dave & Lisa', true, { n: 2, wish: 'Shhh\u2026 see you there!', swear: true });

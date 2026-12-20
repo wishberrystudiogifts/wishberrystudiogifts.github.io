@@ -101,10 +101,12 @@ def cover(face_src, phone_src):
                 env_obj(372, 418, 318, 7) + card_obj(face_src, 44, 40, 396, -3.2) + phone_obj(phone_src, 622, 64, 236, 3.2) + LIGHT + GRAIN)
 S['etsy-listing-1'] = cover(FA + 'face-sample.jpg', LS + 'guest-done.png')
 # ---- 2 the same invitation for him
-S['etsy-listing-2'] = page(desk('30% 0%', .6, '1300px auto', 2) +
-      env('open.png', 22, 160, 300, -9) +
-      face(FA + 'face-sample-michael.jpg', 138, 32, 410, -2) +
-      '<div class="abs" style="left:590px;top:104px;width:292px;font-size:19px;line-height:1.42;color:#f3ecdb">'
+# 20 Dec (regeneration): built with the cover's objects (card_obj / env_obj: same perspective, contact + cast shadows, LIGHT, GRAIN);
+#      the desk scene unblurred as on the cover, a navy veil on the right under the text panel
+S['etsy-listing-2'] = page('<div class="bg" style="background-image:url(%s);background-size:1010px auto;background-position:-40px -30px;background-repeat:no-repeat"></div>' % SCN +
+      env_obj(36, 366, 300, -9) + card_obj(FA + 'face-sample-michael.jpg', 156, 30, 372, -2.6) + LIGHT +
+      '<div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(6,10,24,0) 52%,rgba(6,10,24,.80) 63%,rgba(6,10,24,.86) 100%)"></div>' + GRAIN +
+      '<div class="abs" style="left:590px;top:96px;width:292px;font-size:19px;line-height:1.42;color:#f3ecdb">'
       '<div style="font-family:Ah;font-size:33px;line-height:1.1;color:#f3ecdb;margin-bottom:8px">For him<br>or for her</div>'
       '<div style="font-family:Cm;font-size:18px;letter-spacing:.13em;-webkit-text-stroke:.6px %s;color:%s;margin:4px 0 16px;white-space:nowrap">THE SAME TOP SECRET</div>'
       'Type the name once &mdash; Michael, Sarah, Mike, Jess &mdash; and the file reads &ldquo;Michael&rsquo;s 40th&rdquo;. Every line is yours.'
@@ -118,14 +120,14 @@ S['etsy-listing-3'] = page(head('What your guests see', 'one link &middot; opens
              ('Classified', 'The case file opens with the times and the place under black bars &mdash; then they wipe away.'),
              ('The details', 'When and where in one block &mdash; and big buttons to reply.')]) +
       band('A surprise party invitation that <b>keeps the secret</b>'))
-# ---- 4 only you see the replies (the real flow: Agent #2, I swear, the sworn stamp, the host's list)
+# ---- 4 only you see the replies (the real flow, the buyer's "made by" note OFF: the reply box being filled in, Agent #2 sworn, the host's list)
 S['etsy-listing-4'] = page(head('Only you see the replies', 'private guest list &middot; no app &middot; no account') +
-      three([LS + 'guest-agent.png', LS + 'guest-sworn.png', LS + 'host-top.png'],
-            [('Guests reply', '&ldquo;You&rsquo;re in, Agent #2.&rdquo; &mdash; and a button: I swear'),
-             ('Sworn to secrecy', 'One tap, and the oath is stamped.'),
+      three([LS + 'guest-form.png', LS + 'guest-sworn.png', LS + 'host-top.png'],
+            [('Guests reply', 'Right on the invitation: name, how many, a wish.'),
+             ('Agent #2, sworn', 'Every yes gets an agent number &mdash; and an oath to keep the secret.'),
              ('Your private list', 'Every reply, the head count &mdash; and who has sworn.')]) +
       band('Guests reply on the invitation. Every answer goes to your private list &mdash; <b>not to the group chat.</b>', 17))
-# ---- 5 the seal, close: red wax with lips and a finger across them, the TOP SECRET mark, the black and chrome stamp beside it
+# ---- 5 the seal, close: red wax stamped SHHH / 40 / TOP SECRET, the TOP SECRET mark, the black and chrome stamp beside it
 EW, EX, EY = 780, 60, 150; EH = round(EW * 1560 / 2150)
 SX, SY = EX + EW * 215 / 430, EY + EH * 168 / 312          # the seal's centre on the picture
 S['etsy-listing-5'] = page(desk('50% 85%', .12, 'cover', 3) +
@@ -133,7 +135,7 @@ S['etsy-listing-5'] = page(desk('50% 85%', .12, 'cover', 3) +
       '<div class="abs" style="left:%dpx;top:%dpx;width:96px;height:24px;border-radius:50%%;background:rgba(2,4,14,.6);filter:blur(7px)"></div>' % (SX + 168, SY - 30) +
       '<img src="%s" style="position:absolute;left:%dpx;top:%dpx;width:64px;transform:rotate(8deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))">' % (STP, SX + 182, SY - 318) +
       '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(6,10,24,.95) 62%,rgba(6,10,24,0))"></div>' +
-      head('Sealed while your guests watch', 'red wax &middot; a finger to the lips &middot; a top secret stamp') +
+      head('Sealed while your guests watch', 'red wax &middot; SHHH &middot; a top secret stamp') +
       band('The envelope, the seal and the stamps are <b>animated &mdash; on their phone</b>'), 'dark')
 # ---- 6 how you make it
 S['etsy-listing-6'] = page(head('Ready in about two minutes', 'on your phone or computer &middot; no Canva &middot; no app') +
@@ -148,12 +150,12 @@ S['etsy-listing-7'] = page(desk('75% 10%', .62, '1350px auto', 2.5) +
       '<div class="abs" style="left:556px;top:92px;width:318px;font-size:19px;line-height:1.42;color:#f3ecdb">'
       '<div style="font-family:Ah;font-size:30px;line-height:1.12;color:#f3ecdb;margin-bottom:14px;white-space:nowrap">Navy, red &amp; a big <span style="color:%s">40</span></div>'
       'A cream case file in a red CLASSIFIED frame, the Bureau of Surprise Parties emblem around a big red 40 &mdash; and the name in bold navy lettering.'
-      '<div style="margin-top:14px">Two times keep it safe: when guests arrive, and when the guest of honor walks in. The plan for the night, dress code and a note are optional.</div></div>' % MAN +
+      '<div style="margin-top:14px">Two times protect the surprise: when guests must be there, and when the guest of honor walks in. The plan for the night, dress code and a note are optional.</div></div>' % MAN +
       band('Typed like a case file &mdash; <b>easy to read</b>'), 'dark')
-# ---- 8 make it a video (frames of the page in the video's 9:16 format)
+# ---- 8 make it a video (20 Dec regeneration: frames of the REAL video 05-video.mp4 at 2.9 / 7.9 / 11.5 s, extracted into LSCENES as vid-*.png)
 VR = 16 / 9
 S['etsy-listing-8'] = page(head('Make it a video', '12 seconds &middot; your details &middot; made on your own phone') +
-      phone(SC + 'v-sealed.png', 56, 128, 188, -3, VR) + phone(SC + 'v-bars.png', 258, 144, 188, 2, VR) + phone(SC + 'v-done.png', 460, 128, 188, -2, VR) +
+      phone(SC + 'vid-2.9.png', 56, 128, 188, -3, VR) + phone(SC + 'vid-7.9.png', 258, 144, 188, 2, VR) + phone(SC + 'vid-11.5.png', 460, 128, 188, -2, VR) +
       '<div class="abs" style="left:672px;top:150px;width:210px;font-size:18px;line-height:1.38"><div style="font-family:Rb;font-size:46px;line-height:.95;color:%s;margin-bottom:14px">for the group chat</div>'
       'Tap &ldquo;Make it a video&rdquo; on your page. A few seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:16px;color:%s">Vertical 1080 &times; 1920, no music. Safari on iPhone (iOS 16.4+) or Chrome.</div></div>' % (PEN, MUT) +
       band('Link, video or print &mdash; <b>all three are included</b>'))
@@ -164,7 +166,7 @@ FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps
 rows = ''.join('<div style="display:flex;align-items:center;gap:14px;margin-bottom:13px"><div style="flex:none;width:50px;height:50px;border-radius:12px;background:%s;color:%s;font:700 22px/52px St;text-align:center">%s</div><div><div style="font-family:Ah;font-size:19.5px;color:#1e2a52">%s</div><div style="font-size:17.5px;line-height:1.22;color:#4a4e5e">%s</div></div></div>' % (((NAVY, CRM) if i % 2 == 0 else (RED, CRM)) + (n, t, d)) for i, (n, t, d) in enumerate(FILES))
 QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'),
       ('Who sees the replies?', 'Only you, on your private guest list. Replies are deleted 60 days after the party.'),
-      ('How long can I edit my invitation?', 'Your personal page stays open for 30 days from the first opening (up to 100 invitation links).'),
+      ('Will my link stop working?', 'No. Links you have sent never expire. Your own editing page stays open 30 days from the first opening &mdash; message us if you need longer.'),
       ('Can I add a photo?', 'No &mdash; the card and the scene are the same for everyone; only the words are yours.')]
 qa = ''.join('<div style="background:#fffaf1;border:2px solid #d9c49a;border-radius:14px;padding:10px 15px;margin-bottom:10px"><div style="font-family:Ah;font-size:17.5px;color:#1e2a52;margin-bottom:3px">%s</div><div style="font-size:17px;line-height:1.26">%s</div></div>' % q for q in QA)
 S['etsy-listing-9'] = page(head('What you get', '5 files &middot; instant download &middot; the short answers') +

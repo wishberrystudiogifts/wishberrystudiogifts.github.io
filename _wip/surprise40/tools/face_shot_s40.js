@@ -3,7 +3,7 @@
 // usage: NODE_PATH=/opt/npm-tools/node_modules node face_shot_s40.js OUT.jpg [NAME HOST]   (default Sarah / Emma; picture 2: Michael Anna)
 const { chromium } = require('playwright');
 const [OUT, NAME, HOST] = process.argv.slice(2);
-const PR = 'http://127.0.0.1:8773/product/surprise-40-invitation-1-2026-12-20/';
+const PR = 'http://127.0.0.1:' + (process.env.PORT || 8773) + '/product/surprise-40-invitation-1-2026-12-20/';
 const nm = NAME || 'Sarah', hs = HOST || 'Emma';
 const DATA = { k: 'You are cleared to attend', s: 'Shhh\u2026 it\u2019s a surprise!', t: nm, d: '2027-02-13', tm: '18:30', tw: '19:00',
   p: 'The Blue Room, 12 King St, Austin', n: 'Don\u2019t tell ' + nm + '!', h: hs, r: hs, rd: '2027-02-05' };

@@ -8,7 +8,7 @@ const FOLDER = process.argv[2], OUT = process.argv[3];
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('requestfailed', r => errs.push('FAILED ' + r.url()));
-  await p.goto('http://127.0.0.1:8771/product/' + FOLDER + '/index.html');
+  await p.goto('http://127.0.0.1:' + (process.env.PORT || 8771) + '/product/' + FOLDER + '/index.html');
   await p.waitForFunction(() => document.getElementById('stage').classList.contains('arrive'), null, { timeout: 15000 });
   await p.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} }));
   await p.addStyleTag({ content: '.hint{display:none!important}' });
