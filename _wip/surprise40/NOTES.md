@@ -2,7 +2,7 @@
 
 Dokument projekta „DORADA Surprise 40th Shhh - stanje rada“ je glavni; ovde su alati i slike.
 
-## 20. dec ~10:20 (Fable 5.2) — tri pravca za Nikolin izbor
+## 20. dec 10:03–10:12 (Fable 5.2) — tri pravca za Nikolin izbor
 Table: `out/Surprise40-pravac-{A-Lights-Off,B-Top-Secret,C-Hush}.jpg` (alat `tools/make_boards.py`, headless Chrome 1080 px).
 Scene su PRAVE (HF Z-Image-Turbo, 1152x2048, 8 koraka); koverta, pečat i kartica na tablama su SKICA (SVG/CSS).
 
