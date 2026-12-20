@@ -166,9 +166,9 @@ S['etsy-listing-8'] = page(head('Make it a video', '12 seconds &middot; your det
       'Tap &ldquo;Make it a video&rdquo; on your page. Seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:15.5px;color:%s">Vertical 1080 &times; 1920, no music. Made in Safari on iPhone (iOS 16.4+) or in Chrome.</div></div>' % (PEN, MUT) +
       band('Link, video or print &mdash; <b>all three are included</b>'))
 # ---- 9 what you get + the short questions
-FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; blank, to write by hand'),
+FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7, bleed &amp; cut marks &mdash; blank, write by hand'),
          ('03', 'Print-at-home PDF', 'US Letter and A4, with cut marks'), ('04', 'JPG &amp; PNG images', '1500 &times; 2100 px, 300 dpi, in one ZIP'),
-         ('05', 'Animated preview video', 'MP4, 12 s, vertical &mdash; what guests see (sample details)')]
+         ('05', 'Animated preview video', 'MP4, 12 s &mdash; what guests see, with sample details')]
 rows = ''.join('<div style="display:flex;align-items:center;gap:14px;margin-bottom:13px"><div style="flex:none;width:50px;height:50px;border-radius:12px;background:%s;color:%s;font:700 22px/52px St;text-align:center">%s</div><div><div style="font-family:Ah;font-size:19.5px;color:#1e2a52">%s</div><div style="font-size:17.5px;line-height:1.22;color:#4a4e5e">%s</div></div></div>' % (((NAVY, CRM) if i % 2 == 0 else (RED, CRM)) + (n, t, d)) for i, (n, t, d) in enumerate(FILES))
 QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'),
       ('Who sees the replies?', 'Only you, on your private guest list. Replies are deleted 60 days after the party.'),

@@ -257,7 +257,7 @@ ProductLink.ready(function (session) {
   var $ = function (id) { return document.getElementById(id); };
   var F = ['k', 's', 't', 'h', 'd', 'tm', 'tw', 'p', 'sc', 'dc', 'n', 'r', 'c', 'rd'];   // no 'y': nothing on this face shows a year
   var pv = $('pv');
-  var SHARE_TEXT = 'Top secret: you’re invited to a surprise 40th birthday celebration! Tap to open your invitation:';
+  var SHARE_TEXT = 'Top secret: you’re invited to a surprise 40th birthday celebration! Please don’t forward this link. Tap to open your invitation:';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var saved = null; try { saved = JSON.parse(store(KEY) || 'null'); } catch (e) {}
   F.forEach(function (f) { $(f).value = saved && saved[f] || ''; });
