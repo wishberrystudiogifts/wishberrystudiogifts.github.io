@@ -67,11 +67,39 @@ S = {}
 # ---- 1 cover, NO text: the case file (Sarah) large with the red 40, the closed manila envelope with the red wax and the TOP SECRET
 #      mark lying on the navy blotter, the phone with the open invitation and the reply buttons; the desk scene (balloons, gifts,
 #      files, the rubber stamp, magnifying glass, sunglasses) as the surround, a little soft
-S['etsy-listing-1'] = page('<div class="bg" style="background-image:url(%s);background-size:960px auto;background-position:-30px -14px;background-repeat:no-repeat;filter:blur(1.1px);inset:-10px"></div>' % SCN +
-      '<div class="abs" style="inset:0;background:radial-gradient(ellipse at 48% 50%,rgba(6,10,24,0) 45%,rgba(6,10,24,.42))"></div>' +
-      lying_env(376, 452, 278, 5) +
-      face(FA + 'face-sample.jpg', 30, 30, 404, -3) +
-      phone(LS + 'guest-done.png', 650, 66, 234, 4))
+# 20 Dec, after the fresh eye (cover read as pasted layers): everything lies ON the in-focus part of the blotter with the desk's own
+#      slight perspective; each object has a tight contact shadow and a longer cast shadow away from the lamp (upper right); the card has
+#      a lifted lower-left corner and a paper edge; one warm light + grain over all of it; nothing touches the frame; bigger phone
+def lit(inner, x, y, w, h, rot, rx=13, lift=False, r=4):
+    T = 'transform:perspective(1500px) rotateX(%sdeg) rotate(%sdeg);transform-origin:50%% 60%%' % (rx, rot)
+    sh = ('<div class="abs" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;%s">' % (x, y, w, h, T) +
+          '<div class="abs" style="inset:0;border-radius:%dpx;background:rgba(1,3,12,.62);filter:blur(22px);transform:translate(-22px,26px)"></div>' % r +
+          '<div class="abs" style="inset:1px;border-radius:%dpx;background:rgba(1,3,12,.78);filter:blur(4px);transform:translate(-4px,5px)"></div>' % r +
+          ('<div class="abs" style="left:-3%;bottom:-3%;width:46%;height:30%;border-radius:40%;background:rgba(1,3,12,.7);filter:blur(16px)"></div>' if lift else '') + '</div>')
+    return sh + '<div class="abs" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;%s">%s</div>' % (x, y, w, h, T, inner)
+def card_obj(src, x, y, w, rot):
+    h = round(w * 7 / 5)
+    inner = ('<img src="%s" style="position:absolute;inset:0;width:100%%;height:100%%;border-radius:2px">' % src +
+             '<div class="abs" style="inset:0;border-radius:2px;box-shadow:inset 1px -1px 0 rgba(255,255,255,.55),inset -1px 1px 0 rgba(60,40,20,.28);background:linear-gradient(42deg,rgba(255,250,236,.20) 0%,rgba(255,250,236,0) 16%,rgba(255,250,236,0) 70%,rgba(255,226,170,.10) 100%)"></div>')
+    return lit(inner, x, y, w, h, rot, 11, True, 2)
+def env_obj(x, y, w, rot):
+    h = round(w * 936 / 1290)
+    inner = ('<img src="%sclosed.png" style="position:absolute;inset:0;width:100%%;height:100%%">' % EN +
+             '<div class="abs" style="inset:0;-webkit-mask:url(%sclosed.png) 0 0/100%% 100%%;mask:url(%sclosed.png) 0 0/100%% 100%%;background:linear-gradient(215deg,rgba(255,232,190,.14) 0%%,rgba(255,232,190,0) 40%%,rgba(0,0,14,.30) 100%%)"></div>' % (EN, EN))
+    return lit(inner, x, y, w, h, rot, 22, False, 4)
+def phone_obj(src, x, y, w, rot):
+    h = round(w * 386 / 178)
+    inner = ('<div class="phone" style="left:0;top:0;width:%dpx;height:%dpx"><img src="%s"></div>' % (w, h, src) +
+             '<div class="abs" style="inset:0;border-radius:28px;background:linear-gradient(118deg,rgba(255,255,255,.10) 0%%,rgba(255,255,255,0) 24%%,rgba(255,255,255,0) 100%%);pointer-events:none"></div>')
+    return lit(inner, x, y, w, h, rot, 9, False, 28)
+GRAIN = ('<svg class="abs" style="inset:0;mix-blend-mode:overlay;opacity:.16" width="900" height="675"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7"/>'
+         '<feColorMatrix type="saturate" values="0"/></filter><rect width="900" height="675" filter="url(#g)"/></svg>')
+LIGHT = ('<div class="abs" style="inset:0;background:radial-gradient(ellipse 70% 60% at 82% 6%,rgba(255,206,140,.22),rgba(255,206,140,0) 70%);mix-blend-mode:screen"></div>'
+         '<div class="abs" style="inset:0;background:radial-gradient(ellipse 85% 75% at 58% 42%,rgba(4,7,20,0) 55%,rgba(4,7,20,.55) 100%)"></div>')
+def cover(face_src, phone_src):
+    return page('<div class="bg" style="background-image:url(%s);background-size:1010px auto;background-position:-64px -30px;background-repeat:no-repeat"></div>' % SCN +
+                env_obj(372, 418, 318, 7) + card_obj(face_src, 44, 40, 396, -3.2) + phone_obj(phone_src, 622, 64, 236, 3.2) + LIGHT + GRAIN)
+S['etsy-listing-1'] = cover(FA + 'face-sample.jpg', LS + 'guest-done.png')
 # ---- 2 the same invitation for him
 S['etsy-listing-2'] = page(desk('30% 0%', .6, '1300px auto', 2) +
       env('open.png', 22, 160, 300, -9) +

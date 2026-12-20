@@ -3,7 +3,7 @@
 // The surprise 40th keeps the plain birthday wish, and adds (opt-in, words 'secret'): "You’re in, Agent #N." (the service's
 // "no"), "Not a word to {first name}." and "I swear" -> the oath is stored as the exact prefix token "⟦sworn⟧" of the same
 // field; "SWORN TO SECRECY" badge; "Still — not a word to …" after a no; "The secret’s out!" from the party day on. The host
-// link carries &w=secret: "sworn" badges + "N of M guests have sworn to keep the secret", the token never shown. Option
+// link carries &w=secret: "sworn" badges + "N of the M who said yes have sworn to keep the secret", the token never shown. Option
 // madeBy: the "made by Wishberry Studio" note (buyer can turn it off: codec key mb = '0').
 // Other products must be EXACTLY as before: the 40th ('song') done screen and host page are compared, as text, with the
 // previous shared/rsvp.js (git HEAD~ version given in OLD_RSVP, default: the committed file before 20 Dec).
@@ -106,7 +106,7 @@ try {
   await reply(gp, { name: 'Laura', words: 'Happy 40th, you legend!' });
   let t = await doneText(gp);
   check('title, secret line, oath button, host line, change link, made-by note',
-    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Only Emma sees your reply (1 person).', 'Change my reply', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.See it on Etsy →']), t);
+    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Only Emma sees your reply.', 'Change my reply', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.See it on Etsy →']), t);
   const mbl = await gp.$eval('.wbr-mblink', (a) => ({ href: a.href, target: a.target, rel: a.rel }));
   check('"See it on Etsy →" opens the shop (listingUrl is empty yet) in a new tab', mbl.href.startsWith('https://wishberrystudiogifts.etsy.com') && mbl.target === '_blank' && mbl.rel === 'noopener', mbl);
   const sw = (await sizes(gp, '.wbr-swear'))[0];
@@ -139,7 +139,7 @@ try {
   check('"Change my reply": the words come back without the token', (await gp.inputValue('.wbr-wish')) === 'Happy 40th, you legend!');
   await gp.click('.wbr-step[aria-label="One more"]');
   await gp.click('.wbr-send');
-  await gp.waitForFunction(() => /\(2 people\)/.test(document.querySelector('.wbr-done').textContent), null, { timeout: 10000 });
+  await gp.waitForFunction(() => /answered for 2 people/.test(document.querySelector('.wbr-done').textContent), null, { timeout: 10000 });
   t = await doneText(gp);
   check('after the change: still Agent #1, still sworn', t[0] === 'You’re in, Agent #1.' && t[2] === 'SWORN TO SECRECY', t);
   api = await call(svc.url, 'POST', '/api/guests', { event: ev, key });
@@ -172,7 +172,7 @@ try {
   const herr = []; hp.on('pageerror', (e) => herr.push(e.message));
   await hp.goto(b.hostUrl.replace(/^https?:\/\/[^/]+/, pages.url));
   await hp.waitForSelector('.wbr-totals', { timeout: 10000 });
-  check('"1 of 3 guests have sworn to keep the secret" above the list', (await hp.textContent('.wbr-swornsum')) === '1 of 3 guests have sworn to keep the secret');
+  check('"1 of the 3 who said yes have sworn to keep the secret" above the list', (await hp.textContent('.wbr-swornsum')) === '1 of the 3 who said yes have sworn to keep the secret');
   const pos = await hp.evaluate(() => !!(document.querySelector('.wbr-swornsum').compareDocumentPosition(document.querySelector('.wbr-list')) & 4));
   check('...it stands before the list', pos);
   const rows = await hp.$$eval('.wbr-row', (rs) => rs.map((r) => ({ name: r.querySelector('.wbr-name').firstChild.textContent, badge: !!r.querySelector('.wbr-swornbadge'), wish: (r.querySelector('.wbr-wishline') || {}).textContent || '' })));
@@ -183,7 +183,7 @@ try {
   await hp.click('.wb-btns .wb-ghost');
   await hp.waitForFunction(() => window.__copied, null, { timeout: 5000 });
   const copied = await hp.evaluate(() => window.__copied);
-  check('"Copy the list": the N of M line, "· sworn", no token', /^1 of 3 guests have sworn to keep the secret\n\n/.test(copied) && /Laura — coming \(2\) · sworn — “Happy 40th, you legend!”/.test(copied) && !copied.includes('⟦'), copied);
+  check('"Copy the list": the N of M line, "· sworn", no token', /^1 of the 3 who said yes have sworn to keep the secret\n\n/.test(copied) && /Laura — coming \(2\) · sworn — “Happy 40th, you legend!”/.test(copied) && !copied.includes('⟦'), copied);
   await hp.screenshot({ path: path.join(SHOTS, 'secret-5-host.png'), fullPage: true });
   check('no script errors on the host page', herr.length === 0, herr);
 

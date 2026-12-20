@@ -3,7 +3,7 @@
 # Made from build_assets_40.py (envelope, scenes, stamp, drop, glint as there). Changes against the 40th:
 #   - one more envelope layer: env-mark.webp (the red rubber stamp TOP SECRET on the front pocket, 1290 x 936 RGBA);
 #   - NO record layers (disc / disc-blur / vsheen / num-40): the face is paper + emblem in the picture, and the TOP SECRET
-#     stamp on the card is its own layer fstamp.webp (576 x 288 RGBA = card box x 248..440, y 166..262 at x3);
+#     stamp on the card is its own layer fstamp.webp (450 x 225 RGBA = card box x 296..446, y 180..255 at x3);
 #   - the drop of wax is red (186, 30, 28) like the seal;
 #   - STAMP_H is computed from the stamp tool's own picture (head = its widest part = 240 px, as in the series) and printed:
 #     invite.js STAMP_H must say the same number.
@@ -71,7 +71,7 @@ fb = Image.open(os.path.join(FACE, 'face-bg.jpg')).convert('RGB')
 assert abs(fb.width / fb.height - 5 / 7) < 0.002, fb.size
 fb.resize((960, 1344), Image.LANCZOS).save(os.path.join(OUT, 'front-a.jpg'), quality=88, optimize=True, progressive=True)
 fb.resize((1500, 2100), Image.LANCZOS).save(os.path.join(OUT, 'print-a.jpg'), quality=92, subsampling=0)
-im = Image.open(os.path.join(FACE, 'fstamp.webp')); assert im.size == (576, 288) and im.mode == 'RGBA', (im.size, im.mode)
+im = Image.open(os.path.join(FACE, 'fstamp.webp')); assert im.size == (450, 225) and im.mode == 'RGBA', (im.size, im.mode)
 shutil.copy(os.path.join(FACE, 'fstamp.webp'), os.path.join(OUT, 'fstamp.webp'))
 Image.open(os.path.join(FACE, 'face-full.jpg')).convert('RGB').resize((300, 420), Image.LANCZOS).save(os.path.join(OUT, 'thumb-a.jpg'), quality=86)
 for n in ('disc.webp', 'disc-blur.webp', 'vsheen.webp', 'num-40.webp'):

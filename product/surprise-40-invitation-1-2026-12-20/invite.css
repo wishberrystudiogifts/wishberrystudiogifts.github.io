@@ -60,10 +60,10 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 .open .hint,.wait .hint{opacity:0;animation:none}
 #stage.wait{cursor:progress}
 
-/* ---------- Surprise 40th: the TOP SECRET stamp on the face (fstamp.webp, card box 248..440 x 166..262, multiply) ----------
+/* ---------- Surprise 40th: the TOP SECRET stamp on the face (fstamp.webp, card box 296..446 x 180..255, multiply) ----------
    For now it is simply there whenever the face is (page, face view, print). FINALE-TODO: on the guest page it will thump on
    in the finale (2.75-4.45 s after the tap), with the redaction bars sliding off the details. */
-.fstamp{position:absolute;left:248px;top:166px;width:192px;height:96px;display:block;mix-blend-mode:multiply;pointer-events:none}
+.fstamp{position:absolute;left:296px;top:180px;width:150px;height:75px;display:block;mix-blend-mode:multiply;pointer-events:none}
 /* THE FINALE (guest page): 3.05 s after the tap - the card stands upright - the stamp THUMPS onto the file; the words come at
    4.5 s (series) with the times and the place blacked out; from 5.0 s the bars are wiped off one by one (invite.js redact). */
 #stage .fstamp{opacity:0}

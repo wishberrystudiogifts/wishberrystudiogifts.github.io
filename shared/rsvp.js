@@ -21,7 +21,7 @@
       comes may tap "I swear" on the thank-you screen; the oath travels at the very start of the same field as the exact token
       SWORN_TOKEN ("⟦sworn⟧", two characters nobody types by accident) + " " + the guest's own words (so those are at most 192
       characters). The host link carries &w=secret and the host page shows a "sworn" badge next to each coming guest who swore
-      and "N of M guests have sworn to keep the secret"; the token is never shown.
+      and "N of the M who said yes have sworn to keep the secret"; the token is never shown.
 
    2) Recipient (guest) page — the reply form:
         WBRsvp.form(container, { event: data.ev, fallback: function (answer) { …open the old SMS/e-mail message… } })
@@ -239,7 +239,8 @@
       else el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
       var line = how === 'message'
         ? 'We opened a message to ' + (o.host || 'the host') + ' with your reply — just press send.'
-        : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' : (o.host || 'The host') + ' will see your reply') + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.';   // secret: the reply goes ONLY to the host - said so
+        : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' + (a.yes && a.n > 1 ? ' (you answered for ' + a.n + ' people)' : '') + '.'   // secret: the reply goes ONLY to the host - said so; fresh eye: "(2 people)" alone read oddly
+          : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.');
       el('p', 'wbr-text', line, done);
       var again = el('button', 'wbr-link', 'Change my reply', done); again.type = 'button';
       again.addEventListener('click', function () { done.hidden = true; box.hidden = false; send.disabled = false; send.textContent = 'Send my reply'; });
@@ -320,7 +321,7 @@
     function swore(r) { return SEC && r.yes && splitSworn(r.wish).sworn; }
     function swornLine(d) {
       var m = d.replies.filter(function (r) { return r.yes; }).length, n = d.replies.filter(swore).length;
-      return n + ' of ' + m + ' guests have sworn to keep the secret';
+      return n + ' of the ' + m + ' who said yes have sworn to keep the secret';   // m = replies that are coming (not the head count above)
     }
     var root = document.getElementById('wbr-host') || document.body;
     var timer = null, armed = null, last = null;

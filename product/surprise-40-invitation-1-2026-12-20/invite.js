@@ -113,7 +113,7 @@
      Card units (480 x 672). The TOP SECRET stamp on the file is its own picture (fstamp.webp, box FSTAMP, mix-blend multiply).
      The 40th's finale ran 2.75-4.45 s after the tap (invite.css, FINALE-TODO); the new one (stamp thump + redaction bars)
      goes there and must be over by 4.45 s - the words come at 4.5 s. */
-  var FSTAMP = { x: 248, y: 166, w: 192, h: 96 };   // fstamp.webp 576 x 288 px = x3
+  var FSTAMP = { x: 296, y: 180, w: 150, h: 75 };   // fstamp.webp 450 x 225 px = x3 (20 Dec: smaller and to the right - it no longer covers KEEP IT QUIET)
 
   /* ---------- the invitation face: case file in the picture; the TOP SECRET stamp (its own layer) and the words over it ---------- */
   function buildFace(parent, data, print, live) {
@@ -292,7 +292,7 @@
       ctl.style.width = w + 'px'; ctl.style.left = left + 'px'; ctl.style.right = 'auto';
       var rows = ctl.querySelector('.crows'), rr = rows ? rows.getBoundingClientRect() : null;
       var top = rr ? rr.top : vh;
-      var maxBottom = (top - 12 - offY) / s, minTop = (10 - offY) / s;
+      var maxBottom = (top - 12 - offY) / s, minTop = (Math.max(10, offY + 6) - offY) / s;   // 20 Dec: never above the stage's own top edge (the stage clips: the frame word CLASSIFIED was cut off on tall phones)
       if (rr && rr.height > 0 && fin.bottom > maxBottom) fin.bottom = maxBottom;
       if (fin.bottom - 672 * fin.s < minTop) fin.s = Math.max(0.55, (fin.bottom - minTop) / 672);
     }

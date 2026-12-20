@@ -6,7 +6,7 @@
 # the middle (Alfa Slab One, OFL - the AI never draws digits; ring words Stardos Stencil, OFL); two typed lines in the corners (Cutive Mono, OFL).
 # The red rubber stamp TOP SECRET that overlaps the emblem's lower right is its OWN picture (fstamp.webp): the page thumps
 # it on in the finale. The words of the buyer are set by the page in the zone y 270..590, x 78..402 (the series' zone).
-# Card units 480 x 672 (x 3.125 = print px).  fstamp.webp: box x 248..440, y 166..262 (192 x 96 units) at 3 px per unit.
+# Card units 480 x 672 (x 3.125 = print px).  fstamp.webp: box x 296..446, y 180..255 (150 x 75 units) at 3 px per unit.
 # usage: build_face_s40.py OUT FONTDIR   env: AGE (40)
 import os, sys, math
 import numpy as np, cv2
@@ -89,7 +89,7 @@ for sgn in (-1, 1): star(d, EC[0] + sgn * (ER - 13.8) * math.cos(math.radians(14
 num = layer(); fN = font('AlfaSlabOne-Regular.ttf', 58.0); b = fN.getbbox(AGE)        # NOT the stencil: the bridge of its 4 read as a hyphen (4-0)
 ImageDraw.Draw(num).text((U(EC[0]) - (b[0] + b[2]) / 2, U(EC[1] + 0.5) - (b[1] + b[3]) / 2), AGE, font=fN, fill=255)
 # typed lines in the corners
-typ = layer(); d = ImageDraw.Draw(typ); fT = font(MONO, 8.6)
+typ = layer(); d = ImageDraw.Draw(typ); fT = font(MONO, 9.4)
 text_l(d, 'CASE FILE N\u00ba ' + AGE, fT, FR + 12, FR + 20, 0.04)
 text_l(d, 'COPY 1 OF 1', fT, 480 - FR - 12, FR + 20, 0.04, right=True)
 
@@ -101,20 +101,21 @@ def printed(base, mask, ink, amt=0.93, seed=0, worn=0.0):
 face = printed(paper, red, RED, 0.90, 1)
 face = printed(face, navy, NAVY, 0.92, 2)
 face = printed(face, num, RED, 0.92, 3)
-face = printed(face, typ, TYPE, 0.84, 4, worn=0.16)
+face = printed(face, typ, TYPE, 0.95, 4, worn=0.08)
 Image.fromarray(np.clip(face, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'face-bg.jpg'), quality=94, subsampling=0)
 
 # ---------- the rubber stamp TOP SECRET: its own picture, box x 248..440, y 166..262 (192 x 96 units), 3 px per unit
-BX, BY, BW, BH, PS = 248.0, 166.0, 192.0, 96.0, 3
+BX, BY, BW, BH, PS = 296.0, 180.0, 150.0, 75.0, 3      # 20 Dec (fresh eye): smaller and to the right - it no longer covers KEEP IT QUIET (was 248,166,192,96)
 SQ = 4; sw, sh = int(BW * PS * SQ), int(BH * PS * SQ); uu = PS * SQ
-fS = ImageFont.truetype(os.path.join(FONTS, STEN), round(27.0 * uu))
+SK = BW / 192.0
+fS = ImageFont.truetype(os.path.join(FONTS, STEN), round(27.0 * SK * uu))
 st = Image.new('L', (sw, sh), 0); d = ImageDraw.Draw(st)
 txt = 'TOP SECRET'; wds = [fS.getlength(c) + 0.05 * fS.size for c in txt]; tw = sum(wds) - 0.05 * fS.size
-x = sw / 2 - tw / 2; b = fS.getbbox('H'); y = sh / 2 - (b[1] + b[3]) / 2 + 0.6 * uu
+x = sw / 2 - tw / 2; b = fS.getbbox('H'); y = sh / 2 - (b[1] + b[3]) / 2 + 0.6 * SK * uu
 for c, w_ in zip(txt, wds): d.text((x, y), c, font=fS, fill=255); x += w_
-bw_, bh_ = tw / 2 + 9.5 * uu, 18.5 * uu
-d.rounded_rectangle([sw / 2 - bw_, sh / 2 - bh_, sw / 2 + bw_, sh / 2 + bh_], radius=2.4 * uu, outline=255, width=round(2.3 * uu))
-d.rounded_rectangle([sw / 2 - bw_ + 4.4 * uu, sh / 2 - bh_ + 4.4 * uu, sw / 2 + bw_ - 4.4 * uu, sh / 2 + bh_ - 4.4 * uu], radius=1.2 * uu, outline=255, width=max(1, round(0.6 * uu)))
+bw_, bh_ = tw / 2 + 9.5 * SK * uu, 18.5 * SK * uu
+d.rounded_rectangle([sw / 2 - bw_, sh / 2 - bh_, sw / 2 + bw_, sh / 2 + bh_], radius=2.4 * SK * uu, outline=255, width=round(2.3 * SK * uu))
+d.rounded_rectangle([sw / 2 - bw_ + 4.4 * SK * uu, sh / 2 - bh_ + 4.4 * SK * uu, sw / 2 + bw_ - 4.4 * SK * uu, sh / 2 + bh_ - 4.4 * SK * uu], radius=1.2 * SK * uu, outline=255, width=max(1, round(0.6 * SK * uu)))
 st = st.rotate(9.0, resample=Image.BICUBIC)
 m = cv2.resize(np.asarray(st).astype(np.float32) / 255, (int(BW * PS), int(BH * PS)), interpolation=cv2.INTER_AREA)
 shp = m.shape

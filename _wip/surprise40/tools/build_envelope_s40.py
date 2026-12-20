@@ -3,7 +3,7 @@
 # (made from build_envelope_40.py; same landscape A7 shape as the series: 430 x 312 units, deep pointed flap on the long edge).
 # Own: buff MANILA file paper with short brown fibres; a printed RED rule + hairline along the flap's two edges (classified cover);
 # liner: a navy SECURITY TINT (the fine noise pattern inside confidential envelopes) with GOLD and red CONFETTI hiding in it;
-# glossy RED wax with raised LIPS and a FINGER across them (shhh), lips rubbed with old gold, inside one fine ring;
+# glossy RED wax with a raised 40 (Alfa Slab One) in one fine ring, SHHH curved over it and TOP SECRET under it, rubbed with old gold;
 # a typed line "CASE FILE No 40" on the pocket; shop signature in brown-red ink.
 # Separate layer env-mark.webp: the red rubber stamp TOP SECRET (the page thumps it on under the seal).
 # No kraft, no string, no buttons (Christmas party door), nothing under the seal. Light: warm desk lamp from the upper RIGHT, night.
@@ -56,7 +56,7 @@ BFLAP = smax(((H - yy) - (H - BT) * xx / (W / 2)) / nb, ((H - yy) - (H - BT) * (
 
 # ---------- the scene's light on the envelope: midday sun from the upper left, a breath of cool sky in the lower part
 v = np.clip(yy / H, 0, 1); u = np.clip(xx / W, 0, 1)
-LF = (1.075 - 0.17 * v ** 1.15) * (1.0 + LX * 0.36 * (u - 0.5))        # low afternoon sun: clearly brighter toward the upper left
+LF = (1.09 - 0.25 * v ** 1.1) * (1.0 + LX * 0.50 * (u - 0.5))        # low afternoon sun: clearly brighter toward the upper left
 TINT = (1 - v)[..., None] * np.array([1.05, 1.0, 0.92], np.float32) + v[..., None] * np.array([0.965, 0.985, 0.985], np.float32)
 LIGHT = LF[..., None] * TINT
 light = np.array([LX, -1.0]); light /= np.hypot(*light)
@@ -257,47 +257,28 @@ def text_mask(txt, font, size_u, cx, cy):
     im = Image.new('L', (W * S * K, H * S * K), 0)
     ImageDraw.Draw(im).text((cx * S * K - (box[0] + box[2]) / 2, cy * S * K - (box[1] + box[3]) / 2), txt, fill=255, font=f, features=['lnum'])
     return cv2.resize(np.asarray(im).astype(np.float32) / 255, (W * S, H * S), interpolation=cv2.INTER_AREA)
-# the raised design: LIPS with a FINGER laid across them (shhh), one fine ring. Paths in a 200-box, centre (100, 104).
-def _bez(path, n=18):
-    import re
-    tk = re.findall(r'[MCQLZ]|-?\d+\.?\d*', path); pts = []; i = 0; cur = None
-    def num(k): return [float(t) for t in tk[i + 1:i + 1 + k]]
-    while i < len(tk):
-        c = tk[i]
-        if c == 'M': cur = num(2); pts.append(cur); i += 3
-        elif c == 'L': cur = num(2); pts.append(cur); i += 3
-        elif c == 'C':
-            p = num(6); p0 = cur
-            for t in np.linspace(0, 1, n)[1:]: pts.append([(1-t)**3*p0[0]+3*(1-t)**2*t*p[0]+3*(1-t)*t*t*p[2]+t**3*p[4], (1-t)**3*p0[1]+3*(1-t)**2*t*p[1]+3*(1-t)*t*t*p[3]+t**3*p[5]])
-            cur = p[4:6]; i += 7
-        elif c == 'Q':
-            p = num(4); p0 = cur
-            for t in np.linspace(0, 1, n)[1:]: pts.append([(1-t)**2*p0[0]+2*(1-t)*t*p[0]+t*t*p[2], (1-t)**2*p0[1]+2*(1-t)*t*p[1]+t*t*p[3]])
-            cur = p[2:4]; i += 5
-        else: i += 1
-    return pts
-LIPS_UP = "M30,106 C46,92 58,66 76,66 C88,66 94,78 100,82 C106,78 112,66 124,66 C142,66 154,92 170,106 C146,102 122,106 100,108 C78,106 54,102 30,106 Z"
-LIPS_LO = "M30,106 C54,108 78,113 100,113 C122,113 146,108 170,106 C152,136 126,150 100,150 C74,150 48,136 30,106 Z"
-MS = float(os.environ.get('MOTIF', 0.262))             # box units -> envelope units
-def poly_mask(paths):
-    K = 4; im = Image.new('L', (W * S * K, H * S * K), 0); d_ = ImageDraw.Draw(im)
-    for p in paths: d_.polygon([((SC[0] + (x - 100) * MS) * S * K, (SC[1] + 1.2 + (y - 106) * MS) * S * K) for x, y in _bez(p)], fill=255)
+# the raised design (fresh eye, 20 Dec: the lips-and-finger emblem read as ambiguous - replaced): the series' NUMBER, big,
+# inside one fine ring, with SHHH curved over it and TOP SECRET under it (they read in the close-up; on a phone the 40 does)
+NUM = text_mask(AGE, 'AlfaSlabOne-Regular.ttf', 16.5, SC[0], SC[1] + 0.2)
+NUM = np.clip(blur(NUM, 0.22) * 1.7 - 0.25, 0, 1)
+def curved_mask(txt, font, size_u, radius, centre_ang, bottom, track=0.16):
+    K = 4; f = ImageFont.truetype(os.path.join(FONTS, font), round(size_u * S * K)); im = Image.new('L', (W * S * K, H * S * K), 0)
+    wds = [f.getlength(c) + track * f.size for c in txt]; total = sum(wds) - track * f.size; R = radius * S * K
+    a_ = centre_ang + (total / R / 2 if bottom else -total / R / 2); hb = f.getbbox('H')
+    for c, w_ in zip(txt, wds):
+        da = (w_ / 2) / R; ac = a_ - da if bottom else a_ + da
+        g = Image.new('L', (int(f.size * 2.4), int(f.size * 2.4)), 0); bb = f.getbbox(c)
+        ImageDraw.Draw(g).text((g.size[0] / 2 - (bb[0] + bb[2]) / 2, g.size[1] / 2 - (hb[1] + hb[3]) / 2), c, font=f, fill=255)
+        g = g.rotate(-(np.degrees(ac) - 90 if bottom else np.degrees(ac) + 90), resample=Image.BICUBIC)
+        im.paste(255, (int(SC[0] * S * K + np.cos(ac) * R - g.size[0] / 2), int(SC[1] * S * K + np.sin(ac) * R - g.size[1] / 2)), g)
+        a_ = a_ - 2 * da if bottom else a_ + 2 * da
     return cv2.resize(np.asarray(im).astype(np.float32) / 255, (W * S, H * S), interpolation=cv2.INTER_AREA)
-FW = 3.1                                                 # the finger: comes up from the ring below, its tip just above the upper lip
-FTOP, FBOT = SC[1] - 14.2, SC[1] + RF + 2.0
-FWy = FW * (1 + 0.16 * np.clip((yy - SC[1]) / RF, 0, 1))                                          # a touch wider toward the hand
-FING = np.hypot(xx - SC[0], np.maximum(FTOP + FW - yy, 0)) - FWy                                  # signed distance, < 0 inside (round tip, open below)
-FING = np.maximum(FING, yy - FBOT)
-LIPS = poly_mask([LIPS_UP, LIPS_LO]) * (1 - aa(FING - 1.5))                                       # the lips stop a hair before the finger
-mouth = aa(np.abs(yy - (SC[1] + 1.2 + 0.55 - 1.5 * ((xx - SC[0]) / 18.0) ** 2)) - 0.36) * (np.abs(xx - SC[0]) < 17.0)               # the line between the lips
-LIPS = np.clip(LIPS - 0.8 * mouth, 0, 1)
-RING = aa(np.abs(dc - (RF - 1.7)) - 0.30) * 0.85
-D = np.maximum(np.clip(blur(LIPS, 0.25) * 1.5 - 0.2, 0, 1), RING) * (dc < RF + 0.6)
+ARC = np.maximum(curved_mask('SHHH', 'StardosStencil-Bold.ttf', 5.6, RF - 5.6, -np.pi / 2, False, 0.30), curved_mask('TOP SECRET', 'StardosStencil-Bold.ttf', 4.6, RF - 5.4, np.pi / 2, True, 0.18))
+ARC = np.clip(blur(ARC, 0.16) * 1.6 - 0.2, 0, 1)
+RING = aa(np.abs(dc - (RF - 1.5)) - 0.30) * 0.85
+D = np.maximum(np.maximum(NUM, ARC * 0.9), RING) * (dc < RF + 0.6)
 hs += 0.95 * blur(D, 0.30) * (0.9 + 0.1 * noise(xx.shape, 1.5 * S, 53))
-fq = np.clip(-FING / FW, 0, 1) * (dc < RF + 0.4)
-nail = np.exp(-(((xx - SC[0]) / 1.9) ** 2 + ((yy - (FTOP + 4.3)) / 2.7) ** 2) ** 2)
-crease = np.exp(-((yy - (SC[1] + 9.5)) / 0.55) ** 2) * (np.abs(xx - SC[0]) < FW)
-hs += 1.75 * np.sqrt(fq) * (1 - 0.20 * nail - 0.10 * crease)                                                     # the finger stands higher than the lips, round across
+FING = np.full(xx.shape, 99.0, np.float32)                                                       # (no finger any more; kept so the gilding line below stays as it was)
 hs = blur(hs, 0.22)
 cs, dif, sp = shade(hs, WAX)
 cs *= (0.93 + 0.07 * np.clip(dc / SR, 0, 1) + 0.03 * noise(xx.shape, 6 * S, 54))[..., None]                # the pressed field is a touch deeper
