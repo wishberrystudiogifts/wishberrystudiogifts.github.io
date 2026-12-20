@@ -124,3 +124,10 @@ python3 $T/make_listing_s40.py /tmp/listing-new $F $O/lshots $O/lscenes $O/face 
 cp /tmp/listing-new/etsy-listing-{4,7,9}.jpg $O/listing/
 (lsof -i :8773 -t | xargs -r kill)
 ```
+
+## 20. dec ~15:30–17:10 — završni deo (glavni razgovor, Opus 5.5)
+- Slika 9: redovi 02 i 05 skraćeni da stanu u jedan red. SHARE_TEXT kupca: „Please don’t forward this link.“. Opis: 30 dana od prvog otvaranja, spisak gostiju do 60 dana posle žurke, gde je broj porudžbine, konfete „scattered across the desk“.
+- Testovi: `git branch main origin/main` (test (g) traži lokalnu granu main), pa `node service/test/run-all.mjs` → „All steps passed.“
+- `main` 73e85f0 = svi fajlovi grane OSIM `_wip` (`git checkout surprise40-wip -- $(git diff --name-only main surprise40-wip -- . ':(exclude)_wip')`).
+- Uživo: probna porudžbina 1000000942 na produkciji NE otključava pravi proizvod (samo lab) — to je namerno; provera = SHA fajlova + `/api/status`.
+- Posle objave (pon 21. dec): listing ID → service/config.json; Share & Save → CARD_CONFIG.listingUrl u index.html proizvoda + nova `?v=`; push na main uz Nikolino „da“.
