@@ -24,9 +24,9 @@ TAGOVI (13):
  9. invitation card (15) — 2.028
 10. party invitation (16) — 258
 11. invite template (15) — 175
-12. surprise 40th invite (20) — BEZ PODATKA — IZUZETAK od pravila ≥ 100, čeka Nikolinu reč
-13. surprise party (14) — < 20 — IZUZETAK od pravila ≥ 100, čeka Nikolinu reč
-Po pravilu bez izuzetka, 12 i 13 bi bili: invitation (10) — 6.570 · invite (6) — 448 (jedna reč, ogromna konkurencija — praktično ne donose ništa).
+12. surprise 40th invite (20) — bez podatka — IZUZETAK od pravila ≥ 100, ODOBRIO Nikola 20. dec u 11:49 („Da“)
+13. surprise party (14) — < 20 — IZUZETAK od pravila ≥ 100, ODOBRIO Nikola 20. dec u 11:49 („Da“)
+(Bez izuzetka bi bili: invitation 6.570 · invite 448 — jedna reč, ogromna konkurencija. Izuzetak važi samo za ovaj listing.)
 Napomena: 9 od 13 tagova deli sa 40th (4638700925) — više fraza koje prolaze prag jednostavno nema; razliku nosi naslov (tačna fraza) i tagovi 5, 6, 12, 13. Predlog E14 (video invitation / animated invitation i na 40th) bi to poništio — odlučiti na sastanku tima.
 
 CENA: 9.90 USD (serija; menja samo Nikola). KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
