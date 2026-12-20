@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+# Listing pictures of the Surprise 40th birthday invitation "Top Secret" (20 Dec 2026, Opus; from make_listing_40.py):
+# HTML slides 900x675 css, rendered x3 = 2700x2025, saved as etsy-listing-1..10.jpg (quality 90, progressive, as the 40th).
+# Lettering of this product: headings Alfa Slab One (Ah), small caps lines Cutive Mono (Cm), one red pen accent per picture at
+# most Reenie Beanie (Rb), labels / numbers Stardos Stencil (St); running text Source Sans 3 (Ss, system font; the product has no
+# text face of its own and the typewriter face is too thin for long text on a phone). Palette: navy #0b1226 / #1e2a52, cream
+# #f1e9da / #f3ecdb, red #b0261e (labels) / #b8241e (pen), manila #E2BE7E (highlights on navy). Picture 1 has NO text (rule of
+# 1 Dec 2026). Same party everywhere (Sarah, Saturday February 13, The Blue Room, host Emma); picture 2 Michael (host Anna).
+# usage: make_listing_s40.py OUTDIR FONTDIR LSHOTS LSCENES FACEDIR ENVDIR ENV5DIR SCENE_S STAMP [names...]
+#   FONTDIR = _wip/surprise40/fonts-ttf; LSHOTS = listing_shots_s40.js output; LSCENES = listing_scenes_s40.js output;
+#   FACEDIR = out/face (face-sample.jpg, face-sample-michael.jpg, face-writein.jpg); ENVDIR = out/env (closed.png, open.png);
+#   ENV5DIR = the envelope rendered with ENV_S=5 (closed.png, for picture 5); SCENE_S = src/B2-navy-s-201222.webp; STAMP = out/layers/stamp.png
+import sys, os, asyncio
+OUT, FD, LS, SC, FA, EN, E5, SCN, STP = sys.argv[1:10]; ONLY = sys.argv[10:]
+u = lambda p: 'file://' + os.path.abspath(p) + '/'
+f1 = lambda p: 'file://' + os.path.abspath(p)
+FONT, LS, SC, FA, EN, E5 = u(FD), u(LS), u(SC), u(FA), u(EN), u(E5); SCN, STP = f1(SCN), f1(STP)
+NAVY = '#1e2a52'; NIGHT = '#0b1226'; CRM = '#f3ecdb'; PAPER = '#f1e9da'; RED = '#b0261e'; PEN = '#b8241e'; MAN = '#E2BE7E'; INK = '#1a1d2b'; MUT = '#4a4e5e'
+SS = 'file:///usr/share/fonts/truetype/google-fonts/ofl/sourcesans3/SourceSans3[wght].ttf'
+CSS = '''
+@font-face{font-family:'Ah';src:url({f}AlfaSlabOne-Regular.ttf)}
+@font-face{font-family:'Cm';src:url({f}CutiveMono-Regular.ttf)}
+@font-face{font-family:'Rb';src:url({f}ReenieBeanie.ttf)}
+@font-face{font-family:'St';src:url({f}StardosStencil-Bold.ttf);font-weight:700}
+@font-face{font-family:'Ss';src:url('{ss}');font-weight:200 900}
+*{box-sizing:border-box}html,body{margin:0}
+.s{width:900px;height:675px;position:relative;overflow:hidden;background:#f1e9da;font-family:'Ss',Arial,sans-serif;font-weight:500;color:#1a1d2b}
+.abs{position:absolute}
+.h{position:absolute;left:30px;right:30px;top:24px;text-align:center}
+.h h1{margin:0;font-family:'Ah';font-weight:400;font-size:40px;line-height:1.08;color:#1e2a52;letter-spacing:.005em}
+.h p{margin:8px 0 0;font-family:'Cm';font-size:18px;letter-spacing:.13em;text-transform:uppercase;color:#b0261e;-webkit-text-stroke:.6px #b0261e}
+.dark .h h1{color:#f3ecdb}.dark .h p{color:#E2BE7E;-webkit-text-stroke:.6px #E2BE7E}
+.band{position:absolute;left:0;right:0;bottom:0;height:50px;background:#1e2a52;border-top:3px solid #b0261e;color:#f3ecdb;display:flex;align-items:center;justify-content:center;font-family:'Ss';font-weight:600;font-size:19px;letter-spacing:.01em}
+.band b{color:#E2BE7E;font-weight:600;margin-left:.3em}
+.phone{position:absolute;border-radius:27px;background:#101218;padding:7px;box-shadow:0 18px 34px rgba(0,0,0,.4)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:21px;display:block}
+.cap{position:absolute;width:262px;text-align:center;font-size:17.5px;line-height:1.28}
+.cap b{display:block;font-family:'Ah';font-weight:400;font-size:21px;color:#1e2a52;margin-bottom:4px}
+.num{display:inline-block;width:29px;height:29px;line-height:31px;border-radius:50%;background:#b0261e;color:#f3ecdb;font-family:'St';font-weight:700;font-size:18px;text-align:center;margin-right:8px;vertical-align:2px}
+.card{position:absolute;display:block;box-shadow:0 18px 34px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.3)}
+.env{position:absolute;display:block;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+'''.replace('{f}', FONT).replace('{ss}', SS)
+def page(body, cls=''): return '<!doctype html><meta charset="utf-8"><style>' + CSS + '</style><div class="s %s">' % cls + body + '</div>'
+def head(h, p): return '<div class="h"><h1>%s</h1><p>%s</p></div>' % (h, p)
+def band(t, fs=19): return '<div class="band" style="font-size:%spx">%s</div>' % (fs, t)
+def phone(src, x, y, w=178, rot=0, ratio=386 / 178): return '<div class="phone" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;transform:rotate(%sdeg)"><img src="%s"></div>' % (x, y, w, round(w * ratio), rot, src)
+def three(shots, caps, y=120):
+    o = ''
+    for i, (s, c) in enumerate(zip(shots, caps)):
+        cx = 170 + i * 280
+        o += phone(s, cx - 89, y) + '<div class="cap" style="left:%dpx;top:%dpx"><b><span class="num">%d</span>%s</b>%s</div>' % (cx - 131, y + 396, i + 1, c[0], c[1])
+    return o
+def desk(pos='center', veil=0.0, size='cover', blur=0):
+    return '<div class="bg" style="background-image:url(%s);background-position:%s;background-size:%s;%s"></div>' % (SCN, pos, size, 'filter:blur(%spx);inset:-14px' % blur if blur else '') + \
+           ('<div class="abs" style="inset:0;background:rgba(6,10,24,%s)"></div>' % veil if veil else '')
+def face(src, x, y, w, rot, extra=''): return '<img class="card" src="%s" style="left:%dpx;top:%dpx;width:%dpx;transform:rotate(%sdeg);%s">' % (src, x, y, w, rot, extra)
+def env(name, x, y, w, rot, base=None): return '<img class="env" src="%s%s" style="left:%dpx;top:%dpx;width:%dpx;transform:rotate(%sdeg)">' % (base or EN, name, x, y, w, rot)
+def lying_env(x, y, w, rot):   # the closed envelope lying on the blotter: contact shadow + lamp light from the upper right
+    h = round(w * 936 / 1290)
+    return ('<div class="abs" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;transform:rotate(%sdeg)">' % (x, y, w, h, rot) +
+            '<div class="abs" style="left:4%%;right:-2%%;top:10%%;bottom:-6%%;border-radius:6px;background:rgba(2,4,14,.72);filter:blur(10px);transform:translate(-6px,10px)"></div>' +
+            '<div class="abs" style="left:1%%;right:1%%;top:2%%;bottom:0;border-radius:3px;background:rgba(2,4,14,.5);filter:blur(2.5px);transform:translate(-1px,2px)"></div>' +
+            '<img src="%sclosed.png" style="position:absolute;inset:0;width:100%%;height:100%%">' % EN +
+            '<div class="abs" style="inset:0;-webkit-mask:url(%sclosed.png) 0 0/100%% 100%%;mask:url(%sclosed.png) 0 0/100%% 100%%;background:linear-gradient(225deg,rgba(255,236,200,.16) 0%%,rgba(255,236,200,0) 45%%,rgba(0,0,10,.22) 100%%)"></div></div>' % (EN, EN))
+S = {}
+# ---- 1 cover, NO text: the case file (Sarah) large with the red 40, the closed manila envelope with the red wax and the TOP SECRET
+#      mark lying on the navy blotter, the phone with the open invitation and the reply buttons; the desk scene (balloons, gifts,
+#      files, the rubber stamp, magnifying glass, sunglasses) as the surround, a little soft
+S['etsy-listing-1'] = page('<div class="bg" style="background-image:url(%s);background-size:960px auto;background-position:-30px -14px;background-repeat:no-repeat;filter:blur(1.1px);inset:-10px"></div>' % SCN +
+      '<div class="abs" style="inset:0;background:radial-gradient(ellipse at 48% 50%,rgba(6,10,24,0) 45%,rgba(6,10,24,.42))"></div>' +
+      lying_env(376, 452, 278, 5) +
+      face(FA + 'face-sample.jpg', 30, 30, 404, -3) +
+      phone(LS + 'guest-done.png', 650, 66, 234, 4))
+# ---- 2 the same invitation for him
+S['etsy-listing-2'] = page(desk('30% 0%', .6, '1300px auto', 2) +
+      env('open.png', 22, 160, 300, -9) +
+      face(FA + 'face-sample-michael.jpg', 138, 32, 410, -2) +
+      '<div class="abs" style="left:590px;top:104px;width:292px;font-size:19px;line-height:1.42;color:#f3ecdb">'
+      '<div style="font-family:Ah;font-size:33px;line-height:1.1;color:#f3ecdb;margin-bottom:8px">For him<br>or for her</div>'
+      '<div style="font-family:Cm;font-size:18px;letter-spacing:.13em;-webkit-text-stroke:.6px %s;color:%s;margin:4px 0 16px;white-space:nowrap">THE SAME TOP SECRET</div>'
+      'Type the name once &mdash; Michael, Sarah, Mike, Jess &mdash; and the file reads &ldquo;Michael&rsquo;s 40th&rdquo;. Every line is yours.'
+      '<div style="margin-top:12px;font-size:17px;color:%s">Only the words change &mdash; the card has no photo.</div>'
+      '<div style="margin-top:12px;font-size:17px;color:#cfd3e0">Navy, cream and red &mdash; no flowers, no glitter.</div></div>' % (MAN, MAN, MAN) +
+      band('One design for <b>a surprise 40th for him or for her</b>'), 'dark')
+# ---- 3 what the guests see
+S['etsy-listing-3'] = page(head('What your guests see', 'one link &middot; opens on any phone &middot; nothing to install') +
+      three([LS + 'guest-sealed.png', LS + 'guest-bars.png', LS + 'guest-done.png'],
+            [('Top secret', 'A manila envelope lands on the desk, sealed in red wax and stamped TOP SECRET.'),
+             ('Classified', 'The case file opens with the times and the place under black bars &mdash; then they wipe away.'),
+             ('The details', 'When and where in one block &mdash; and big buttons to reply.')]) +
+      band('A surprise party invitation that <b>keeps the secret</b>'))
+# ---- 4 only you see the replies (the real flow: Agent #2, I swear, the sworn stamp, the host's list)
+S['etsy-listing-4'] = page(head('Only you see the replies', 'private guest list &middot; no app &middot; no account') +
+      three([LS + 'guest-agent.png', LS + 'guest-sworn.png', LS + 'host-top.png'],
+            [('Guests reply', '&ldquo;You&rsquo;re in, Agent #2.&rdquo; &mdash; and a button: I swear'),
+             ('Sworn to secrecy', 'One tap, and the oath is stamped.'),
+             ('Your private list', 'Every reply, the head count &mdash; and who has sworn.')]) +
+      band('Guests reply on the invitation. Every answer goes to your private list &mdash; <b>not to the group chat.</b>', 17))
+# ---- 5 the seal, close: red wax with lips and a finger across them, the TOP SECRET mark, the black and chrome stamp beside it
+EW, EX, EY = 780, 60, 150; EH = round(EW * 1560 / 2150)
+SX, SY = EX + EW * 215 / 430, EY + EH * 168 / 312          # the seal's centre on the picture
+S['etsy-listing-5'] = page(desk('50% 85%', .12, 'cover', 3) +
+      env('closed.png', EX, EY, EW, -2, E5) +
+      '<div class="abs" style="left:%dpx;top:%dpx;width:96px;height:24px;border-radius:50%%;background:rgba(2,4,14,.6);filter:blur(7px)"></div>' % (SX + 168, SY - 30) +
+      '<img src="%s" style="position:absolute;left:%dpx;top:%dpx;width:64px;transform:rotate(8deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))">' % (STP, SX + 182, SY - 318) +
+      '<div class="abs" style="left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(6,10,24,.95) 62%,rgba(6,10,24,0))"></div>' +
+      head('Sealed while your guests watch', 'red wax &middot; a finger to the lips &middot; a top secret stamp') +
+      band('The envelope, the seal and the stamps are <b>animated &mdash; on their phone</b>'), 'dark')
+# ---- 6 how you make it
+S['etsy-listing-6'] = page(head('Ready in about two minutes', 'on your phone or computer &middot; no Canva &middot; no app') +
+      three([LS + 'buyer-gate.png', LS + 'buyer-form.png', LS + 'buyer-send.png'],
+            [('Open your page', 'The link is in file 01; type your Etsy order number.'),
+             ('Add the details', 'Date, two times, the place &mdash; lines are ready to tap.'),
+             ('Send one link', 'The same link to every guest &mdash; just not to Sarah.')]) +
+      band('Change something? Edit it and <b>send the new link</b>'))
+# ---- 7 the invitation itself
+S['etsy-listing-7'] = page(desk('75% 10%', .62, '1350px auto', 2.5) +
+      face(FA + 'face-sample.jpg', 92, 26, 396, -2) +
+      '<div class="abs" style="left:556px;top:92px;width:318px;font-size:19px;line-height:1.42;color:#f3ecdb">'
+      '<div style="font-family:Ah;font-size:30px;line-height:1.12;color:#f3ecdb;margin-bottom:14px;white-space:nowrap">Navy, red &amp; a big <span style="color:%s">40</span></div>'
+      'A cream case file in a red CLASSIFIED frame, the Bureau of Surprise Parties emblem around a big red 40 &mdash; and the name in bold navy lettering.'
+      '<div style="margin-top:14px">Two times keep it safe: when guests arrive, and when the guest of honor walks in. The plan for the night, dress code and a note are optional.</div></div>' % MAN +
+      band('Typed like a case file &mdash; <b>easy to read</b>'), 'dark')
+# ---- 8 make it a video (frames of the page in the video's 9:16 format)
+VR = 16 / 9
+S['etsy-listing-8'] = page(head('Make it a video', '12 seconds &middot; your details &middot; made on your own phone') +
+      phone(SC + 'v-sealed.png', 56, 128, 188, -3, VR) + phone(SC + 'v-bars.png', 258, 144, 188, 2, VR) + phone(SC + 'v-done.png', 460, 128, 188, -2, VR) +
+      '<div class="abs" style="left:672px;top:150px;width:210px;font-size:18px;line-height:1.38"><div style="font-family:Rb;font-size:46px;line-height:.95;color:%s;margin-bottom:14px">for the group chat</div>'
+      'Tap &ldquo;Make it a video&rdquo; on your page. A few seconds later you have an MP4 with your details &mdash; for any chat Sarah is not in.<div style="margin-top:14px;font-size:16px;color:%s">Vertical 1080 &times; 1920, no music. Safari on iPhone (iOS 16.4+) or Chrome.</div></div>' % (PEN, MUT) +
+      band('Link, video or print &mdash; <b>all three are included</b>'))
+# ---- 9 what you get + the short questions
+FILES = [('01', 'Start Here PDF', 'the link to your personal page + simple steps'), ('02', 'Print-shop PDF', '5&times;7 in with bleed and cut marks &mdash; to fill in by hand'),
+         ('03', 'Print-at-home PDF', 'US Letter and A4, with cut marks'), ('04', 'JPG &amp; PNG images', '1500 &times; 2100 px, 300 dpi, in one ZIP'),
+         ('05', 'Animated preview video', 'MP4, 12 s, vertical, no music &mdash; what guests see')]
+rows = ''.join('<div style="display:flex;align-items:center;gap:14px;margin-bottom:13px"><div style="flex:none;width:50px;height:50px;border-radius:12px;background:%s;color:%s;font:700 22px/52px St;text-align:center">%s</div><div><div style="font-family:Ah;font-size:19.5px;color:#1e2a52">%s</div><div style="font-size:17.5px;line-height:1.22;color:#4a4e5e">%s</div></div></div>' % (((NAVY, CRM) if i % 2 == 0 else (RED, CRM)) + (n, t, d)) for i, (n, t, d) in enumerate(FILES))
+QA = [('Do guests need an app?', 'No &mdash; the link opens in any browser.'),
+      ('Who sees the replies?', 'Only you, on your private guest list. Replies are deleted 60 days after the party.'),
+      ('How long can I edit my invitation?', 'Your personal page stays open for 30 days from the first opening (up to 100 invitation links).'),
+      ('Can I add a photo?', 'No &mdash; the card and the scene are the same for everyone; only the words are yours.')]
+qa = ''.join('<div style="background:#fffaf1;border:2px solid #d9c49a;border-radius:14px;padding:10px 15px;margin-bottom:10px"><div style="font-family:Ah;font-size:17.5px;color:#1e2a52;margin-bottom:3px">%s</div><div style="font-size:17px;line-height:1.26">%s</div></div>' % q for q in QA)
+S['etsy-listing-9'] = page(head('What you get', '5 files &middot; instant download &middot; the short answers') +
+      '<div class="abs" style="left:40px;top:136px;width:440px">' + rows + '</div>' +
+      '<div class="abs" style="left:496px;top:128px;width:370px">' + qa + '</div>' +
+      band('A digital product &mdash; <b>nothing is shipped</b>'))
+# ---- 10 print + download
+ST = [('Buy', 'Your files are ready the moment you pay.'), ('Download', 'Open etsy.com in a web browser (not the Etsy app) &rarr; You &rarr; Purchases &rarr; Download files.'), ('Open file 01', 'Tap the big button, type your Etsy order number &mdash; your page opens.')]
+S['etsy-listing-10'] = page(head('Print it, too &mdash; and instant download', 'with your details, or write them in by hand') +
+      face(FA + 'face-sample.jpg', 42, 138, 232, -4) + face(FA + 'face-writein.jpg', 212, 156, 232, 4) +
+      '<div class="cap" style="left:30px;top:498px;width:432px"><b>Two ways to print</b>your details from your page &middot; or the write-in files 02&#8209;04</div>' +
+      '<div class="abs" style="left:480px;top:150px;width:390px">' + ''.join('<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:26px"><div style="flex:none;width:50px;height:50px;border-radius:50%%;background:%s;color:%s;font:700 23px/53px St;text-align:center">%d</div><div><div style="font-family:Ah;font-size:23px;color:#1e2a52;margin-bottom:3px">%s</div><div style="font-size:18.5px;line-height:1.34">%s</div></div></div>' % ((NAVY, RED, NAVY)[i], CRM, i + 1, a, b) for i, (a, b) in enumerate(ST)) + '</div>' +
+      band('Best on matte cardstock, <b>250&ndash;300 gsm</b>'))
+
+async def main():
+    from playwright.async_api import async_playwright
+    from PIL import Image
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--allow-file-access-from-files'])
+        ctx = await b.new_context(viewport={'width': 900, 'height': 675}, device_scale_factor=3)
+        for name, html in S.items():
+            if ONLY and name not in ONLY: continue
+            fn = '/tmp/_lis40_%s.html' % name; open(fn, 'w').write(html)
+            pg = await ctx.new_page(); await pg.goto('file://' + fn); await pg.evaluate('document.fonts.ready'); await pg.wait_for_timeout(400)
+            for f in ("400 20px Ah", "400 16px Cm", "400 20px Rb", "700 16px St", "500 16px Ss", "600 16px Ss"):
+                await pg.evaluate("f => document.fonts.load(f)", f)
+                assert await pg.evaluate("f => document.fonts.check(f)", f), f
+            await pg.wait_for_timeout(150)
+            missing = await pg.evaluate("[...document.images].filter(i => !i.complete || !i.naturalWidth).map(i => i.src)")
+            assert not missing, ('MISSING in', name, missing)
+            png = '/tmp/_lis40_%s.png' % name
+            await pg.screenshot(path=png); await pg.close()
+            Image.open(png).convert('RGB').save('%s/%s.jpg' % (OUT, name), quality=90, optimize=True, progressive=True); print(name)
+        await b.close()
+asyncio.run(main())

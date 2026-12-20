@@ -56,3 +56,26 @@ python3 $T/storyboard_s40.py _wip/surprise40/src/B2-navy-u-201221.webp $O/env $O
 
 ## SLEDEĆE
 R8 + R9 na stranici gosta i u spisku domaćina → provere (dugo ime, land, telefon 390) → sveže oko → videi jednom (listing, 05, osnovni) → 10 slika → paket 01–05 → tekst listinga (eRank kandidati za preostale tagove) → folder na računaru → Nikolino „da“ za main.
+
+## 20. dec — 10 slika listinga + paket 01–04 (pomoćnik na Opus-u)
+- Slike `out/listing/etsy-listing-1…10.jpg` (2700x2025, JPEG q90 progresivno, kao 40th) — alat `tools/make_listing_s40.py` (HTML 900x675 x3). Slova: naslovi Alfa Slab One, crte velikim slovima Cutive Mono, jedan crveni rukopis najviše (Reenie Beanie #b8241e — samo slika 8), brojevi Stardos Stencil; tekući tekst Source Sans 3 (sistemski; Cutive je pretanak za duži tekst na telefonu). Boje teget/krem/crvena + manila #E2BE7E za isticanje na tegetu. 1 BEZ teksta (40 čitljiv na 190 px — provereno, i kvadratni isečak); 2 Michael (domaćin Anna); ostalo Sarah (Emma).
+- Ekrani: `tools/listing_shots_s40.js` → `out/lshots/` — (a) stranica gosta, direct mod (serve_s40_l.sh, PORT 8773, /tmp/site-l): koverta 3,0 s, trake 4,92 s (pre brisanja), detalji; (b) PRAVI tok kao `service/test/rsvp-secret.test.mjs`: wrangler dev --local 8841 (VERIFIER mock) + pages-server 8842, porudžbina 1000000942, gosti Laura, Peter & Kim (Agent #2 → I swear → SWORN TO SECRECY), Clara (ne), Tom, Nina Lopez, Dave & Lisa → spisak domaćina „4 of 5 guests have sworn…". U polju linka na buyer-send lokalna adresa je zamenjena sa https://wishberrystudiogifts.github.io (ista putanja). Kadrovi u formatu videa: `tools/listing_scenes_s40.js` → `out/lscenes/` (540x960 x2, FILL 0,9 kao render_s40.js) — to su kadrovi STRANICE, ne gotovog videa: kad pomoćnik za video završi, uporediti sliku 8 sa pravim videom (trake!).
+- Lice sa primerom reči: `tools/face_shot_s40.js` → `out/face/face-sample.jpg`, `face-sample-michael.jpg` (view=face, 1500x2100).
+- Lice za upisivanje: `tools/make_writein_s40.py` → `out/face/face-writein.jpg/png` (OPERATION + linija + „’s 40th"; DATE, GUESTS ARRIVE BY, WALKS IN AT, LOCATION, RSVP TO; „Shhh… it’s a surprise!"). Cela kartica crtana na 98,5 % (SAFE) da bi sve bilo ≥ 0,3 in od reza: reči okvira CLASSIFIED / EYES ONLY u samoj umetnosti dolaze do 0,29 in (posle: 0,337 in). Napomena: i „Print it with your details" na stranici koristi tu umetnost u 100 % — tamo je 0,29 in.
+- Paket `out/paket/`: 01 `tools/make_start_here_s40.py` + `tools/render_start_here_s40.py` (5,5x8,5 in, link = https://wishberrystudiogifts.github.io/product/surprise-40-invitation-1-2026-12-20/personalize-s4hq.html, adresa se lomi samo posle „/"; telo Roboto suženo osom širine — Barlow serije nije na ovoj mašini; dodat savet „Keep the link away from the guest of honor"); 02/03/04 `tools/make_package_s40.py` (sitna slova na 03 u Cutive Mono, ugrađena; 02 bez ijednog fonta). **05 NIJE napravljen — dolazi od pomoćnika za video** (`make_package_s40.py … <05.mp4> …` ga samo kopira kao 05_Animated-Preview.mp4).
+- Alt tekstovi: `out/alt-tekstovi.txt` (svaki ≤ 250 znakova).
+Ponavljanje (iz korena repoa):
+```
+S=_wip/surprise40; T=$S/tools; O=$S/out; F=$S/fonts-ttf; export NODE_PATH=/opt/npm-tools/node_modules
+bash $T/serve_s40_l.sh >/dev/null 2>&1                    # port 8773, /tmp/site-l
+mkdir -p /tmp/env5 && ENV_S=5 python3 $T/build_envelope_s40.py /tmp/env5 $F   # koverta za sliku 5 (~3 min; out/env se NE dira)
+node $T/face_shot_s40.js $O/face/face-sample.jpg && node $T/face_shot_s40.js $O/face/face-sample-michael.jpg Michael Anna
+python3 $T/make_writein_s40.py $O/face $F
+node $T/listing_shots_s40.js $O/lshots && node $T/listing_scenes_s40.js $O/lscenes
+python3 $T/make_listing_s40.py $O/listing $F $O/lshots $O/lscenes $O/face $O/env /tmp/env5 $S/src/B2-navy-s-201222.webp $O/layers/stamp.png
+B=/tmp/sh-s40; mkdir -p $B/fonts && cp $F/AlfaSlabOne-Regular.ttf $F/CutiveMono-Regular.ttf $B/fonts/
+python3 -c "from PIL import Image; Image.open('$O/face/face-sample.jpg').resize((750,1050),Image.LANCZOS).save('$B/face.jpg',quality=90)"
+python3 $T/make_start_here_s40.py surprise-40-1-hash $B/start-here.html s4hq
+python3 $T/render_start_here_s40.py $B/start-here.html $O/paket/01_START-HERE.pdf https://wishberrystudiogifts.github.io/product/surprise-40-invitation-1-2026-12-20/personalize-s4hq.html
+NAME=Surprise-40th-Birthday-Invitation PEN="black or navy" FONT=$F/CutiveMono-Regular.ttf python3 $T/make_package_s40.py $O/face/face-writein.jpg - $O/paket/01_START-HERE.pdf $O/paket   # "-" = bez 05; kad video postoji: putanja do njega
+```
