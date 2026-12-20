@@ -265,15 +265,22 @@
 
   /* Surprise 40th birthday invitation "Top Secret" (20 Dec 2026): sixth of the series, built from the 40th - same envelope, card
      path and timing (the finale is a TOP SECRET stamp + redaction bars instead of the spinning record; nothing in the card's
-     geometry changes), so the row is the 40th's (= the 80th's measured card). The base video surprise-40-1-a-base.mp4 does
-     NOT exist yet (made once, after the finale and the fresh eye): until then "Make it a video" of this product is not offered
-     for sale. Measure the card again on the base video. */
+     geometry changes).
+     20 Dec: base video rendered (_wip/surprise40/tools/render_s40.js, FILL=1.8, bframes=0, the words and the buttons hidden,
+     the file's TOP SECRET stamp thump at 6.117 s inside it); MEASURE on every frame: card 1036.802 x 1451.522 px at
+     (21.604, 142.086) from 7.5333 s on, words from 7.5667 s (tap at 3.0667 s + 4.5 s) - the same card as the 80th and the 40th,
+     so the numbers below are the 80th's measured card in this row's own terms (k = 2.16 px per face unit = 1.2375024 x
+     1.74545). `face` (opt-in, this row only): the red script line turned like the page (.scr -2.5deg), the red underline of
+     the note (.note border-bottom) and the redaction bars over the times and the place (.time, .place) - laid out by the
+     measuring frame like the page's redact(), wiped off from 3.0667 + 5.0 s = 8.0667 s, 0.17 s apart, 0.44 s each. */
   TEMPLATES['surprise-40-1'] = {
     kind: 'invite', fps: 30, defaultDesign: 'a',
     bases: { a: 'surprise-40-1-a-base.mp4' },
     geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
             card: { cx: 300.003, bottom: 913.005, s0: 1.2375024, s1: 1.2375024, ty1: 0 },
-            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } },
+    face: { rotate: true, border: true,
+            redact: { sel: '.time,.place', at: 8.0667, step: 0.17, dur: 0.44, rot: 0.35, color: '#16120f', edge: 0.3, edgeColor: 'rgba(22,18,15,0.6)' } }
   };
 
   /* ---------- CSS-identical easing ---------- */
@@ -692,8 +699,45 @@
     });
     return out;
   }
+  /* Opt-in extras of the guest page's face (template field `face`; Surprise 40th "Top Secret", 20 Dec 2026). Without `face` the
+     reading below is exactly what it was before.
+       rotate: a line turned by its own CSS transform (.scr, rotate(-2.5deg)) is read UN-turned (its transform is set to none
+               for the reading only - a transform never changes layout, so the letters keep their places) and drawn turned
+               about its own transform-origin with the same matrix.
+       border: a line's bottom border (.note: a red ballpoint underline with elliptical bottom corners) is drawn as a shape -
+               the border box minus the padding box, the corners as CSS rounds them.
+       redact: black redaction bars over the lines that match `sel`, laid out from the SAME layout and with the same rules
+               as the guest page's redact() (one bar per line of text, as wide as that line's ink + 0.7 line heights,
+               0.84 line heights tall, turned by ((n % 3) - 1) * 0.35 deg about the right end) and wiped off from the left
+               like the page's .rbar / rwipe (`at` = video time of the first wipe, `step` between bars, `dur` each). */
+  function cssRadius(v, w, h) {   // "40% 3.24px" -> [rx, ry] in px of a box w x h
+    var a = String(v || '0').trim().split(/\s+/); if (a.length < 2) a[1] = a[0];
+    function len(x, ref) { return /%$/.test(x) ? parseFloat(x) / 100 * ref : parseFloat(x) || 0; }
+    return [len(a[0], w), len(a[1], h)];
+  }
+  function readRedact(d, inner, R, fx, fy, k) {   // the page's redact(), on the measuring frame's layout -> bars in face units
+    var win = d.defaultView, ir = inner.getBoundingClientRect(), bars = [], n = 0;
+    Array.prototype.forEach.call(inner.querySelectorAll(R.sel), function (e) {
+      var cs = win.getComputedStyle(e), lh = parseFloat(cs.lineHeight) || e.offsetHeight, rows = Math.max(1, Math.round(e.offsetHeight / lh));
+      var parts = e.textContent.split('\n'), m = d.createElement('span');
+      m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0'; e.appendChild(m);
+      var ws = parts.map(function (p) { m.textContent = p; return m.offsetWidth; }); e.removeChild(m);
+      for (var i = 0; i < rows; i++) {
+        var w = rows === parts.length ? ws[i] : Math.min(e.offsetWidth, Math.max.apply(null, ws) / rows * 1.08), bh = lh * 0.84;
+        w = Math.min(w + lh * 0.7, inner.offsetWidth);
+        var left = e.offsetLeft + (e.offsetWidth - w) / 2, top = e.offsetTop + i * lh + (lh - bh) / 2;
+        bars.push({ x: fx(ir.left) + left * k, y: fy(ir.top) + top * k, w: w * k, h: bh * k,
+          rot: ((n % 3) - 1) * R.rot, start: R.at + n * R.step });
+        n++;
+      }
+    });
+    return bars;
+  }
+  var FACE_OPT = null, FACE_T = 0;   // opt-in extras: handed from makeInvite to the measuring frame (wbFace), and the frame time to drawInvite
+  function barsKey(L, t) { return L.ops.map(function (op) { return op.type === 'bar' ? barScale(op, op.R, t).toFixed(4) : ''; }).join(''); }
   function readInvite(d) {
     var win = d.defaultView, face = d.querySelector('.iface'), txt = face.querySelector('.itxt'), inner = txt.querySelector('.iin');
+    var opt = (win.frameElement && win.frameElement.wbFace) || null;   // null for every template without `face`: nothing below changes
     // the guest page's own fit (fitFace): shrink everything together until the details fit the empty paper
     var size = 10, guard = 0;
     txt.style.fontSize = size + 'px';
@@ -717,6 +761,19 @@
       }
       var node = el.firstChild;
       if (!node || node.nodeType !== 3 || !node.data) return;
+      var turn = null, keepT = null;
+      if (opt && opt.rotate && cs.transform && cs.transform !== 'none') {   // read it un-turned, draw it turned (opt-in)
+        var mt = parseMatrix(cs.transform), org = (cs.transformOrigin || '').split(/\s+/).map(parseFloat);
+        keepT = el.style.transform; el.style.transform = 'none';
+        var eb = el.getBoundingClientRect();
+        if (mt) turn = { m: [mt[0], mt[1], mt[2], mt[3], mt[4] * k, mt[5] * k], o: [fx(eb.left + (org[0] || 0)), fy(eb.top + (org[1] || 0))] };
+      }
+      if (opt && opt.border && cs.borderBottomStyle !== 'none' && parseFloat(cs.borderBottomWidth) > 0) {   // the underline (opt-in)
+        var bb = el.getBoundingClientRect(), bw = parseFloat(cs.borderBottomWidth);
+        ops.push({ type: 'border', x: fx(bb.left), y: fy(bb.top), w: bb.width * k, h: bb.height * k, bw: bw * k, color: cs.borderBottomColor,
+          bl: cssRadius(cs.borderBottomLeftRadius, bb.width, bb.height).map(function (v) { return v * k; }),
+          br: cssRadius(cs.borderBottomRightRadius, bb.width, bb.height).map(function (v) { return v * k; }), turn: turn });
+      }
       var fsz = parseFloat(cs.fontSize) || 10;
       var op = { type: 'text', font: fontOf(cs), color: cs.color, shadow: parseShadow(cs.textShadow) || parseShadow(cs.filter),
         ls: parseFloat(cs.letterSpacing) || 0, lines: [] };
@@ -747,13 +804,16 @@
         });
         delete L.chars;
       });
+      if (turn) { op.turn = turn; el.style.transform = keepT; }
       ops.push(op);
     });
+    if (opt && opt.redact) readRedact(d, inner, opt.redact, fx, fy, k).forEach(function (b) { b.type = 'bar'; b.R = opt.redact; ops.push(b); });
     return { ops: ops, size: size, faces: readFaces(d) };
   }
   function measureInvite(url) { // the guest page lays out the details (hidden frame, 480x672 = the card's own size)
     return new Promise(function (resolve, reject) {
       var ifr = document.createElement('iframe'), finished = false;
+      ifr.wbFace = FACE_OPT; FACE_OPT = null;   // the template's opt-in extras travel with this frame (read by readInvite)
       ifr.setAttribute('aria-hidden', 'true'); ifr.setAttribute('tabindex', '-1'); ifr.title = 'Invitation layout';
       ifr.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;height:672px;border:0;opacity:0;pointer-events:none';
       var timer = setTimeout(function () { finish(new Error('layout timeout')); }, 30000);
@@ -917,9 +977,42 @@
     ctx.globalAlpha = a * G.alpha; ctx.drawImage(P.ink, -spanW / 2 - P.pad, top - P.pad, P.ink.width / P.R, P.ink.height / P.R);
     ctx.restore();
   }
+  function halfEllipse(c, cx, cy, rx, ry, a0, a1) { if (rx > 0 && ry > 0) c.ellipse(cx, cy, rx, ry, 0, a0, a1); else c.lineTo(cx + Math.cos(a1) * rx, cy + Math.sin(a1) * ry); }
+  function bottomRounded(c, x, y, w, h, bl, br) {   // a box with elliptical bottom corners (the top corners are square)
+    c.moveTo(x, y); c.lineTo(x + w, y);
+    c.lineTo(x + w, y + h - br[1]);
+    halfEllipse(c, x + w - br[0], y + h - br[1], br[0], br[1], 0, Math.PI / 2);
+    c.lineTo(x + bl[0], y + h);
+    halfEllipse(c, x + bl[0], y + h - bl[1], bl[0], bl[1], Math.PI / 2, Math.PI);
+    c.closePath();
+  }
+  var RWIPE = bezier(0.65, 0, 0.3, 1);
+  function barScale(b, R, t) { return 1 - (t < b.start ? 0 : RWIPE(Math.min(1, (t - b.start) / R.dur))); }
+  function turnBy(c, T) { if (!T) return; c.translate(T.o[0], T.o[1]); c.transform(T.m[0], T.m[1], T.m[2], T.m[3], T.m[4], T.m[5]); c.translate(-T.o[0], -T.o[1]); }
   function drawInvite(c, L, k) { // c is already in face units; k = face unit -> frame pixel (shadows are in frame pixels)
     L.ops.forEach(function (op) {
       c.save();
+      if (op.type === 'bar') {   // a redaction bar (opt-in `face.redact`): turned about its right end, wiped off from the left
+        var R = op.R, sx = barScale(op, R, FACE_T);
+        if (sx > 0) {
+          c.translate(op.x + op.w, op.y + op.h / 2); c.rotate(op.rot * Math.PI / 180); c.scale(sx, 1);
+          var e = R.edge || 0;
+          if (e) { c.fillStyle = R.edgeColor; c.beginPath(); c.rect(-op.w - e, -op.h / 2 - e, op.w + 2 * e, op.h + 2 * e); c.fill(); }
+          c.fillStyle = R.color; c.fillRect(-op.w, -op.h / 2, op.w, op.h);
+        }
+        c.restore();
+        return;
+      }
+      if (op.type === 'border') {   // a bottom border (opt-in `face.border`): border box minus padding box
+        turnBy(c, op.turn);
+        c.fillStyle = op.color; c.beginPath();
+        bottomRounded(c, op.x, op.y, op.w, op.h, op.bl, op.br);
+        bottomRounded(c, op.x, op.y, op.w, op.h - op.bw, [op.bl[0], Math.max(0, op.bl[1] - op.bw)], [op.br[0], Math.max(0, op.br[1] - op.bw)]);
+        c.fill('evenodd');
+        c.restore();
+        return;
+      }
+      if (op.turn) turnBy(c, op.turn);
       if (op.type === 'shape') {
         c.globalAlpha = isFinite(op.alpha) ? op.alpha : 1;
         c.fillStyle = op.color;
@@ -1028,6 +1121,7 @@
     var G = tpl.geom, started = Date.now(), lay = null;
     if (!supported()) return Promise.reject(new Error('unsupported'));
     if (!opts.face) return Promise.reject(new Error('face'));
+    FACE_OPT = tpl.face || null;   // opt-in extras of this template (null for all others)
     return measureInvite(opts.face)
       .then(function (L) { lay = L; return ensureInviteFonts(L); })
       .then(function () { return tpl.label ? document.fonts.load(tpl.label.weight + ' 40px ' + tpl.label.family, tpl.label.text(opts.data || {})).catch(function () { return null; }) : null; })
@@ -1047,10 +1141,12 @@
           var a = detailsAlpha(G, t);
           if (a <= 0) return;
           var M = faceMatrix(G, t), key = M.map(function (v) { return v.toFixed(4); }).join(',');
+          key += barsKey(lay, t);   // redaction bars (opt-in) move: a new layer while they are wiped off; '' for all other templates
           if (!layer) { layer = document.createElement('canvas'); layer.width = W; layer.height = H; lctx = layer.getContext('2d'); }
           if (key !== lastKey) {   // the details move only while the card settles; afterwards the same layer is reused
             lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, W, H);
             lctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
+            FACE_T = t;
             drawInvite(lctx, lay, M[0]);
             lastKey = key;
           }
