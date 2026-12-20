@@ -18,5 +18,26 @@ Promptovi: obrazac iz 40th NOTES („The entire image, from the bottom edge to t
 Fontovi skice (svi SIL OFL, google/fonts): A DM Serif Display + Jost · B Courier Prime + Stardos Stencil · C Anton + Instrument Serif. PRE konačne izrade proveriti Registar fontova (PIPELINE §12).
 Pečat: usne + prst (putanje LIPS_UP / LIPS_LO u alatu), reljef SVG svetlom — za konačan pečat ide mapa visine kao u build_envelope_40.py.
 
+## 20. dec 10:23–10:36 (Fable 5.2) — ODLUKA: prvo B „Top Secret“; umetnost B
+Nikola 10:23: „Sada idemo sa B posle ostale“. Registri pročitani sa kanvasa (PIPELINE §12) PRE izrade — izmene u odnosu na skicu:
+- kanap + dva dugmeta na kraft koverti = ZAUZETO (Božićna žurka „Vrata“) → naša koverta nema ni kanap ni dugmad;
+- Courier Prime = ZAUZET (Friendsmas B) → Cutive Mono; DM Serif Display i Jost zauzeti (poklon-vaučer) — bitno za pravac A;
+- koža je već 80th (tamnozelena koža scene, kesten koža koverte) → površina je MAT TEGET UPIJAČ; kapkejk sa svećicom izbačen (torta sa svećicama = 80th);
+- pravac A kasnije: „vrata se odškrinu, zlatno svetlo“ i „lampice se pale“ su wow Božićne žurke — A mora dobiti drugi mehanizam.
+
+**Scena (HF Z-Image-Turbo, 8 koraka):** uspravna `src/B2-navy-u-201221.webp` (seed 201221, 1152x2048), široka `src/B2-navy-s-201222.webp` (seed 201222, 1728x1296). Svetlo: lampa GORE DESNO → koverta LX = +0.35. Prompt: obrazac 40th + „smooth matte midnight navy blue blotting paper“; rekviziti: fascikle, gumeni pečat + crveni jastučić, lupa, naočare, postolje lampe + „badly hidden“: zlatni baloni, truba, crveni poklon, dve čaše šampanjca, konfete iz fascikle.
+**Pečatnik:** `src/B-pecatnik-201231.webp` (seed 201231, 576x1344, zelena pozadina): crni bakelit + crveni prsten + HROM. Isecanje `tools/cut_green_s40.py` sa `HEAD="290.5,1058,1092,93,27,257,325,1008"` (hrom ogleda zelenu pa se dodaje po obliku i pretvara u neutralan odsjaj) → `out/layers/stamp.png` 186x894, glava DOLE.
+**Koverta:** `tools/build_envelope_s40.py OUT FONTDIR` (iz build_envelope_40.py): manila 226,190,126 sa smeđim i svetlim vlaknima; crvena linija + tanka linija uz dve ivice preklopa (šrafura je odbačena — čitala se kao avionska pošta / lizalica); postava „security tint“ (teget crvići na beloj) + zlatne, crvene i bele konfete; crveni vosak 186,30,28 sa USNAMA (pozlaćene) i PRSTOM preko njih, jedan prsten; otkucano „CASE FILE Nº 40“; potpis radnje smeđe-crvenim; NOV sloj `env-mark.webp` = gumeni žig TOP SECRET (centar 215,233, +4°) — stranica ga „lupi“ umesto ispisa „You’re invited“. Ispod pečata nema ništa. `out/env/`.
+**Lice:** `tools/build_face_s40.py OUT FONTDIR`: krem karton, crveni okvir 30 jedinica od ivice sa rečima CLASSIFIED / EYES ONLY, teget grb „BUREAU OF SURPRISE PARTIES · KEEP IT QUIET“ sa crvenim 40 (Alfa Slab One — šablonski 4 je imao crticu „4-0“), otkucano u uglovima; `fstamp.webp` = žig TOP SECRET kao poseban sloj (kutija x 248..440, y 166..262, 3 px po jedinici) za finale. Zona teksta ista kao serija (y 270..590, x 78..402).
+**Fontovi (svi SIL OFL, google/fonts /ofl/, licence u fonts-ttf/):** Cutive Mono (detalji, otkucano), Alfa Slab One (ime i broj 40), Reenie Beanie (crvena hemijska: „Shhh… it’s a surprise!“, „Don’t tell <ime>!“), Stardos Stencil (žigovi, grb, okvir). Nijedan nije u Registru (provereno 20. dec) — UPISATI u Registar.
+**Storyboard:** `tools/storyboard_s40.py` → `out/sb/`, tabla `out/Surprise40-B-storyboard.jpg`, lice sa primerom `out/Surprise40-B-lice-primer.jpg` (reči postavljene PIL-om samo za prikaz; na proizvodu ih postavlja stranica).
+Ponavljanje:
+```
+T=_wip/surprise40/tools; O=_wip/surprise40/out; F=_wip/surprise40/fonts-ttf
+HEAD="290.5,1058,1092,93,27,257,325,1008" python3 $T/cut_green_s40.py _wip/surprise40/src/B-pecatnik-201231.webp $O/layers/stamp.png
+python3 $T/build_envelope_s40.py $O/env $F && python3 $T/build_face_s40.py $O/face $F
+python3 $T/storyboard_s40.py _wip/surprise40/src/B2-navy-u-201221.webp $O/env $O/face $O/layers/stamp.png $F $O/sb
+```
+
 ## SLEDEĆE
-Nikola bira pravac → konačna scena (uspravna + široka 1728x1296), koverta i pečat u kodu (osnova tools sa grane rodjendan-40-wip), lice sa 2 teksta, pa proizvod (R8, R9, dva vremena).
+Nikolin pregled storyboarda → stranica: kopija `product/birthday-40-invitation-1-2026-12-11/` u nov folder; invite.js/css: slojevi koverte + `env-mark` (lupi u 2,45 s umesto `.elabel`), STAMP_H po novom pečatniku, kap voska crvena (build_assets), finale = crne trake klize sa vremena i mesta + `fstamp` lupi; dva vremena u obrascu; R8 (korak posle RSVP-a + krupan blok kada/gde), R9 („Agent #N“, „I swear“); stranica kupca; testovi; videi jednom na kraju.
