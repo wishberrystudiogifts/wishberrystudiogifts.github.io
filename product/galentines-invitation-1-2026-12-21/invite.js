@@ -4,13 +4,19 @@
    macarons; a cherry-red envelope with a heart-bottom flap, a liner of paper hearts and a heart wax seal; a warm-white card
    with a cherry colour block ("YOU'RE INVITED TO" / "Galentine's", in the picture) and the details under it.
    ONE story - a heart balloon brings the invitation:
-     1. ARRIVAL  — a red heart balloon floats down with the sealed envelope hanging on its ribbon (it swings under the balloon),
-                   the envelope settles back onto the cloth and the balloon stays above it on its ribbon, swaying. No wax is
-                   poured, nothing is stamped (that is the birthday series' signature).
-     2. OPENING  — tap: the flap lifts with its seal (the ribbon runs into the envelope), the balloon RISES and pulls the
-                   invitation out of the pocket, lifts it from the table and it swings upright under the balloon.
-     3. FINALE   — the ribbon lets go: the red balloon floats away and two or three more heart balloons rise past, behind the
-                   card (2.55-4.45 s after the tap; over before the words at 4.5 s).
+     1. ARRIVAL  — a red heart balloon floats down with the sealed envelope hanging on its ribbon. The ribbon is TIED UNDER
+                   THE HEART SEAL (the wax was poured over it: its two tails peek out under the heart, the ribbon leaves at
+                   the heart's notch), so the envelope hangs flat from its middle and swings under the balloon; it settles on
+                   the cloth and the balloon stays above it, swaying on the ribbon. No wax is poured, nothing is stamped (that
+                   is the birthday series' signature).
+     2. OPENING  — tap: the balloon rises and PULLS THE FLAP OPEN by the ribbon (the ribbon's end stays on the flap's point
+                   all the way round); the invitation slides out of the pocket, rises from the table and turns upright - in
+                   front of the balloon, which stays tied to the open flap.
+     3. FINALE   — three more heart balloons, set free, rise past behind the card (2.55-4.45 s after the tap; over before
+                   the words at 4.5 s).
+   21 Dec 2026, Nikola: in the first version the ribbon ran under the flap to the card and the balloon "pulled the card out" -
+   "a balloon tied to nothing, the envelope opens over it, the string is skipped by the flap - it looks unserious". Rule since
+   then: whatever holds or pulls something is visibly FASTENED to it in every frame.
      4. THE CARD — it steps forward and the details write in (4.5 s).
    The base video is recorded from this page, so page and video cannot differ. Details arrive inside the link (#m=...), are
    decoded in the browser and only ever inserted with textContent, so a crafted link cannot inject markup.
@@ -317,27 +323,41 @@
     img(A + 'env-flap.webp', 'full', null, flapF);
     img(A + 'env-seal.webp', 'full seal', null, flapF);   // the heart wax seal is ON the flap from the start (lifts with it)
 
-    /* ---- the red heart balloon: its own sheet of the same place (z between the card and the front pocket, so its ribbon runs
-       INTO the envelope under the flap), in the same .slide - it comes down with the envelope - but NOT tilted: it stands up
-       from the table. .bal is moved from anchor to anchor (root units = envelope units, un-tilted):
-         hang (the envelope still hangs, 14 deg) -> a0 = the envelope's top edge -> a1 = the card's upper edge when it is out
-         of the pocket -> a2 = the card's top edge when it stands upright -> away, above the stage.
-       The ribbon ends 14 units below the anchor (under the flap / behind the card), so a small error never shows a gap. */
+    /* ---- the red heart balloon: its own sheet of the same place, in the same .slide - it comes down with the envelope - but
+       NOT tilted: it stands up from the table. Its ribbon is tied under the heart seal: .bal's origin is the heart's NOTCH,
+       and it follows that point (root units = envelope units, un-tilted):
+         as = the notch on the closed flap  ->  the hinge when the flap stands upright (90 deg)  ->  ao = the point of the
+         open flap, lying flat above the envelope (the seal is under it now, the ribbon comes out from under the point).
+       The flap is drawn turning in its own perspective (1600 px, from the hinge) and FLATTENED into the envelope's plane, so
+       the point it carries is at v = d * cos(angle) * 1600 / (1600 - d * sin(angle)) from the hinge: the two keyframe rules
+       below are that curve, sampled along the flap's own two easings (a straight line between the ends ran ahead of the flap).
+       While the flap is closed the sheet is ABOVE the front pocket and the flap (z 6); once the flap is open it drops UNDER
+       the card's sheet (z 2), because the card slides out over the open flap and over the ribbon. */
     function rootY(v, deg) { var t = deg * Math.PI / 180, y = v - ENV.H / 2; return ENV.H / 2 + y * Math.cos(t) * ENV.P / (ENV.P - y * Math.sin(t)); }
-    var B = L.bal, bh = B.w * 536 / 480, HANG = 14, M = L.mid, RX = 16;
-    var a0 = rootY(0, L.env.tilt), ah = rootY(0, HANG), a1 = rootY(ENV.H / 2 - ENV.out - 240 * ENV.c0, L.env.tilt) + 4;
-    var a2x = (M.cx - L.env.cx) / e + ENV.W / 2, a2y = (M.cy - 336 * M.s - L.env.cy) / e + ENV.H / 2 + 12;
-    var pivot = ah - B.rl - bh * 0.5, DS = 1.15;                               // the rig swings and grows about the balloon
+    var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 16.5;
+    var TIPD = 174, aS = rootY(NOTCH, L.env.tilt), aO = rootY(-TIPD, L.env.tilt);
+    function bezier(x1, y1, x2, y2) { return function (x) { var lo = 0, hi = 1, t = x, i, u; for (i = 0; i < 40; i++) { t = (lo + hi) / 2; u = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (u < x) lo = t; else hi = t; } return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t; }; }
+    function flapCurve(name, ease, d, opening) {
+      var out = '@keyframes ' + name + '{', n = 16, i, t, a, v;
+      for (i = 0; i <= n; i++) {
+        t = i / n; a = (opening ? 1 - ease(t) : ease(t)) * Math.PI / 2;
+        v = (opening ? -1 : 1) * d * Math.cos(a) * 1600 / (1600 - d * Math.sin(a));
+        out += (t * 100).toFixed(2) + '%{transform:translate(215px,' + rootY(v, L.env.tilt).toFixed(2) + 'px)}';
+      }
+      return out + '}';
+    }
+    var kf = document.getElementById('balkf') || document.head.appendChild(document.createElement('style')); kf.id = 'balkf';
+    kf.textContent = flapCurve('balflapa', bezier(0.5, 0, 0.9, 0.5), NOTCH, false) + flapCurve('balflapb', bezier(0.1, 0.5, 0.4, 1), TIPD, true);
+    var pivot = aS - B.rl - bh * 0.5, DS = 1.15;                               // the rig swings and grows about the balloon
     var fy0 = ((port ? 46 : 30) - L.env.cy) / e + ENV.H / 2 - pivot - (ENV.H / 2 - pivot) * DS;   // start: the envelope's middle just under the stage's top edge - the seal and "You're invited" are in the very first frame (and in the video's)
     sv('--bw', px(B.w)); sv('--rl', px(B.rl)); sv('--boy', px(pivot)); sv('--fy0', px(fy0)); sv('--fds', DS);
-    sv('--bhy', px(ah)); sv('--b0y', px(a0)); sv('--b1y', px(a1)); sv('--b2x', px(a2x)); sv('--b2y', px(a2y));
-    sv('--bex', px(a2x + (port ? 70 : 110))); sv('--bey', px(ENV.H / 2 - (L.env.cy + 70) / e)); sv('--sth', px(L.H));
+    sv('--bsy', px(aS)); sv('--bty', px(aO)); sv('--sth', px(L.H));
     el('div', 'bshadow', null, shw);                                           // the balloon's soft shadow on the cloth
     var bal = el('div', 'bal', null, el('div', 'slide', null, root('rbl')));
     var sway = el('div', 'balsway', null, bal);
-    var RL = B.rl, sx0 = 30, sy0 = RL + 4;                                     // ribbon: from 14 units under the anchor up to the knot
-    svg('<path d="M' + sx0 + ' ' + (sy0 + 14) + ' L' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="rgba(110,30,50,.30)" stroke-width="3.6" stroke-linecap="round" transform="translate(1.2 1.4)"/>' +
-        '<path d="M' + sx0 + ' ' + (sy0 + 14) + ' L' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="#fff7f3" stroke-width="2.3" stroke-linecap="round"/>',
+    var RL = B.rl, sx0 = 30, sy0 = RL + 4;                                     // ribbon: from the heart's notch up to the balloon's knot
+    svg('<path d="M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="rgba(110,30,50,.30)" stroke-width="3.6" stroke-linecap="round" transform="translate(1.2 1.4)"/>' +
+        '<path d="M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="#fff7f3" stroke-width="2.3" stroke-linecap="round"/>',
       60, RL + 20, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');
     img(A + 'balloon-red.webp', 'balimg', 'left:' + (RX - B.w * 0.515) + 'px;top:' + (-RL - bh + 9) + 'px;width:' + B.w + 'px;height:' + bh.toFixed(1) + 'px', sway);
     // ---- the finale's balloons: they rise from under the stage, behind the card (z 6 < the risen card's 7)

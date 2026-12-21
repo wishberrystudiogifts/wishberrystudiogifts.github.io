@@ -251,7 +251,29 @@ G = np.clip(blur(D, 0.16) * 1.3 - 0.14, 0, 1) * np.clip(0.90 + 0.20 * noise(xx.s
 rub = np.array([198, 36, 60], np.float32)[None, None] * (0.80 + 0.40 * dif)[..., None] + (120 * sp ** 24)[..., None] * np.array([1.0, 0.95, 0.95], np.float32)
 cs = cs * (1 - 0.86 * G[..., None]) + rub * 0.86 * G[..., None]
 sa = aa(dc - RO)
-save(cs * sa[..., None], np.maximum(sa, cast(sa, 0.55)), 'env-seal.webp', q=92)
+# The balloon's ribbon is TIED UNDER THE SEAL (Nikola, 21 Dec: a ribbon that is fastened to nothing looks unserious): the wax was
+# poured over a white satin ribbon, so two short tails peek out under the heart (same layer, under the wax) - a ribbon-and-seal
+# closure. The live ribbon that runs up to the balloon starts at the heart's notch (the page draws it).
+def seg_d(X, Y, p, q):
+    px_, py_ = X - p[0], Y - p[1]; dx, dy = q[0] - p[0], q[1] - p[1]
+    t = np.clip((px_ * dx + py_ * dy) / (dx * dx + dy * dy), 0, 1); return np.hypot(px_ - t * dx, py_ - t * dy), t, (px_ * dy - py_ * dx) / np.hypot(dx, dy)
+RIB = np.array([255, 247, 243], np.float32)
+trgb = np.zeros(xx.shape + (3,), np.float32); tal = np.zeros(xx.shape, np.float32)
+for (ex, ey, wdt) in ((SC[0] - 21.0, SC[1] + 57.0, 3.5), (SC[0] + 17.0, SC[1] + 60.0, 3.3)):
+    d_, t_, side_ = seg_d(xx, yy, (SC[0], SC[1] + 6.0), (ex, ey))
+    L_ = np.hypot(ex - SC[0], ey - SC[1] - 6.0)
+    notch = (t_ * L_) > (L_ - 4.5 + np.abs(side_) * 1.25)                       # a swallow-tail end
+    a_ = aa(np.abs(side_) - wdt) * (t_ > 0) * (t_ < 1) * (1 - notch)
+    sheen = 0.90 + 0.12 * np.cos(side_ / wdt * 1.5) + 0.012 * noise(xx.shape, 0.5 * S, 71)     # satin: brighter along the middle
+    col = RIB[None, None] * sheen[..., None] * LF[..., None]
+    tsh = np.clip(blur(shift(a_, -1.2 * LX * 3, 1.5), 0.9) * 0.45, 0, 1) * (1 - a_)
+    trgb = trgb * (1 - a_[..., None]) + col * a_[..., None]; tal = np.maximum(np.maximum(tal, a_), tsh * (1 - np.clip(tal, 0, 1)))
+    trgb = np.where((a_ < 0.02)[..., None] & (tsh > 0.01)[..., None] & (tal[..., None] <= tsh[..., None] + 1e-3), np.array([70, 6, 16], np.float32), trgb)
+wsh = cast(sa, 0.55)
+out_rgb = trgb * (1 - sa[..., None]) + cs * sa[..., None]
+out_al = np.maximum(sa, np.maximum(tal * (1 - sa), wsh))
+out_rgb = np.where((wsh > tal)[..., None] & (sa < 0.02)[..., None], out_rgb * (1 - 0.5 * wsh[..., None]), out_rgb)   # the wax's shadow falls on the tails too
+save(out_rgb, out_al, 'env-seal.webp', q=92)
 
 # ---------- contact shadow on the cloth (padded): window light from the upper left -> a soft shadow down-right, rose-brown
 P = 36; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
