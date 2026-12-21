@@ -45,9 +45,11 @@
 
   "etsy": {
     "shopName": "WishberrystudioGifts",
-    "_scopes_note": "What the shop owner allows at /etsy/connect, separated by spaces. transactions_r = read our orders (the order check). listings_r + listings_w = read and write our own listings (drafts and publishing, decided 21 Dec 2026; no code uses them yet). When this list grows, /api/status shows reconnectNeeded + missingScopes and /etsy/connect opens again; the old connection keeps working meanwhile.",
+    "_scopes_note": "What the shop owner allows at /etsy/connect, separated by spaces. transactions_r = read our orders (the order check). listings_r + listings_w = read and write our own listings (drafts and publishing, decided 21 Dec 2026; used by src/listings.js for approved changes; publishing is not built yet). When this list grows, /api/status shows reconnectNeeded + missingScopes and /etsy/connect opens again; the old connection keeps working meanwhile.",
     "scopes": "transactions_r listings_r listings_w",
-    "shopId": null
+    "shopId": null,
+    "_otherListingIds_note": "Our listings that have no product link (Canva templates). Together with products -> listingIds this is the list of listings the service may read and change.",
+    "otherListingIds": [4640882229]
   },
 
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",

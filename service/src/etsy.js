@@ -1,5 +1,5 @@
 // Etsy Open API v3 — a Seller App for OUR shop only: OAuth 2.0 (authorization code + PKCE), tokens kept in D1,
-// and one read of one receipt per activation (listings_r / listings_w are asked for since 21 Dec 2026, nothing uses them yet). NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
+// and one read of one receipt per activation (since 21 Dec 2026 also our own listings: shopRequest, used by listings.js and drafts.js). NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
 // developer.etsy.com/documentation (authentication, requests) and the published OpenAPI types; tested against a local stand-in.
 //
 // Rules this file follows (project rule "Etsy — yellow", 23 Nov 2026): the fewest possible requests —
@@ -37,9 +37,9 @@ function apiKey(env) {
   return env.ETSY_KEYSTRING + ':' + env.ETSY_SHARED_SECRET;
 }
 
-async function timedFetch(url, init) {
+async function timedFetch(url, init, ms = TIMEOUT_MS) {
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ac.abort(), ms);
   try {
     return await fetch(url, { ...init, signal: ac.signal });
   } finally {
@@ -344,14 +344,15 @@ async function currentConnection(env, { force = false } = {}) {
 // ---------------------------------------------------------------- the one question we ask Etsy
 
 /** Our own overall brake on requests to Etsy (far below the app's limits of 10 per second and 10,000 per day). */
-async function withinEtsyBudget(env) {
+async function withinEtsyBudget(env, lane) {
   const cfg = settings(env);
   const a = cfg.activation || {};
   const perMin = Number(a.maxEtsyPerMinute) > 0 ? Number(a.maxEtsyPerMinute) : 20;
   const perDay = Number(a.maxEtsyPerDay) > 0 ? Number(a.maxEtsyPerDay) : 2000;
   const now = Date.now();
-  const m = await counterBump(env, 'g:etsy:min', Math.floor(now / 60000));
-  if (m > perMin) return false;
+  // building a draft (lane 'draft') has its own allowance per minute, so it can never make a buyer's order check wait
+  const m = await counterBump(env, lane === 'draft' ? 'g:etsy:draft' : 'g:etsy:min', Math.floor(now / 60000));
+  if (m > (lane === 'draft' ? 60 : perMin)) return false;
   const d = await counterBump(env, 'g:etsy:day', Math.floor(now / 86400000));
   return d <= perDay;
 }
@@ -428,4 +429,30 @@ export async function verifyReceipt(env, order) {
   await setHealth(env, { lastError: { at: Date.now(), what: 'http ' + res.status } });
   await logEvent(env, 'etsy_error', 'receipt http ' + res.status);
   return { result: 'error', reason: res.status >= 500 ? 'etsy_down' : 'http_' + res.status };
+}
+
+/**
+ * One request about our own shop's listings (listings.js, drafts.js). form = plain object, or FormData for an upload. path(shopId) -> the address after /v3/application.
+ * Answers { status, json, shopId } or { error }. Refreshes the token once when Etsy refuses it; never repeats a write by itself.
+ */
+export async function shopRequest(env, method, path, form, lane) {
+  if (!hasApiKey(env)) return { error: 'no_api_key' };
+  let c = await currentConnection(env);
+  if (c.error) return { error: c.error === 'network' ? 'etsy_down' : c.error };
+  for (let i = 0; ; i++) {
+    if (!(await withinEtsyBudget(env, lane))) return { error: 'busy' };
+    const headers = { 'x-api-key': apiKey(env), Accept: 'application/json', Authorization: 'Bearer ' + c.conn.access_token };
+    const init = { method, headers };
+    const upload = form instanceof FormData;
+    if (upload) init.body = form;
+    else if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; init.body = new URLSearchParams(form).toString(); }
+    let res;
+    try { res = await timedFetch(urls(env).api + path(c.conn.shop_id), init, upload ? 60000 : TIMEOUT_MS); } catch (e) { return { error: 'etsy_down' }; }
+    if (res.status === 401 && i === 0) {
+      c = await currentConnection(env, { force: true });
+      if (c.error) return { error: c.error === 'network' ? 'etsy_down' : c.error };
+      continue;
+    }
+    return { status: res.status, json: await readJson(res), shopId: c.conn.shop_id };
+  }
 }

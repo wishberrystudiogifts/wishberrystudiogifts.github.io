@@ -84,8 +84,11 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
 
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
-    let body = '';
-    for await (const c of req) body += c;
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const raw = Buffer.concat(chunks), body = raw.toString();
+    const upload = async () => Object.fromEntries((await new Response(raw, { headers: { 'Content-Type': req.headers['content-type'] || '' } }).formData()).entries());
+    if (u.pathname.startsWith('/files/')) { bump('repo'); const f = (state.repo || {})[u.pathname.slice(7)]; res.writeHead(f ? 200 : 404); res.end(f || ''); return; }
     const key = req.headers['x-api-key'];
     state.log.push(req.method + ' ' + u.pathname);
 
@@ -142,6 +145,63 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
       if (ownMatch) { bump('owner'); return Number(ownMatch[1]) === userId ? json(res, 200, { shop_id: shopId, shop_name: state.shopName }) : json(res, 404, { error: 'Resource not found' }); }
       if (auth !== 'Bearer ' + state.access || state.fail.unauthorized) { bump('unauthorized'); if (state.fail.unauthorized > 0) state.fail.unauthorized--; return json(res, 401, { error: 'invalid_token' }); }
       if (p === '/users/me') { bump('me'); return json(res, 200, state.meNoShop ? { user_id: userId } : { user_id: userId, shop_id: shopId }); }
+      // new listings: createDraftListing, uploads, attributes
+      if (state.drafts) {
+        const L = state.listings, find = (id) => L[id];
+        if (p === '/shops/' + shopId + '/listings' && req.method === 'GET') return json(res, 200, { results: Object.entries(L).filter(([, l]) => l.state === u.searchParams.get('state')).map(([id, l]) => ({ listing_id: Number(id), title: l.title })) });
+        if (p === '/shops/' + shopId + '/listings' && req.method === 'POST') {
+          bump('create');
+          const f = Object.fromEntries(new URLSearchParams(body));
+          state.lastCreate = f;
+          if (state.fail.create) return json(res, 400, { error: 'title is not valid' });
+          const id = 900000 + (++state.serial);
+          L[id] = { state: 'draft', title: f.title, description: f.description, tags: f.tags.split(','), price: { amount: Math.round(f.price * 100), divisor: 100 }, taxonomy_id: Number(f.taxonomy_id), images: [], videos: [], files: [], props: {} };
+          if (state.fail.createNoAnswer) { req.socket.destroy(); return; }
+          return json(res, 201, { listing_id: id });
+        }
+        if (/^\/seller-taxonomy\/nodes\/\d+\/properties$/.test(p)) return json(res, 200, { results: [{ property_id: 46, name: 'Holiday', display_name: 'Celebration', possible_values: [{ value_id: 1, name: "Valentine&#39;s Day" }, { value_id: 2, name: 'Christmas' }] }] });
+        const up = /^(?:\/shops\/\d+)?\/listings\/(\d+)\/(images|videos|files|properties)(?:\/(\d+))?$/.exec(p);
+        if (up) {
+          const l = find(up[1]);
+          if (!l) return json(res, 404, { error: 'Resource not found' });
+          if (up[2] === 'properties' && req.method === 'GET') return json(res, 200, { results: Object.entries(l.props || {}).map(([id, x]) => ({ property_id: Number(id), ...x })) });
+          if (up[2] === 'properties') { const f = Object.fromEntries(new URLSearchParams(body)); l.props[up[3]] = { value_ids: f.value_ids.split(',').map(Number), values: f.values.split(',') }; return json(res, 200, {}); }
+          if (req.method === 'GET') return json(res, 200, { results: l[up[2]].map((x) => ({ rank: Number(x.rank), alt_text: x.alt_text, filename: x.name })) });
+          bump('upload');
+          const f = await upload(), field = { images: 'image', videos: 'video', files: 'file' }[up[2]];
+          if (!f[field]) return json(res, 400, { error: field + ' is missing' });
+          if (state.fail.upload > 0) { state.fail.upload--; return json(res, 400, { error: 'file is too large' }); }
+          l[up[2]].push({ ...f, bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type });
+          if (state.fail.uploadNoAnswer > 0) { state.fail.uploadNoAnswer--; req.socket.destroy(); return; }
+          return json(res, 201, {});
+        }
+      }
+      // our listings: getListing and updateListing (form body, tags as one comma-separated text)
+      const lg = /^\/listings\/(\d+)$/.exec(p);
+      if (lg && req.method === 'GET') {
+        bump('listing_get');
+        const l = (state.listings || {})[lg[1]];
+        if (state.fail.listingDown) return json(res, 503, { error: 'down' });
+        const e = (s) => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        return l ? json(res, 200, { listing_id: Number(lg[1]), shop_id: l.shop_id || shopId, state: l.state, title: e(l.title), description: e(l.description), tags: l.tags.map(e), price: l.price, taxonomy_id: l.taxonomy_id, who_made: l.who_made, when_made: l.when_made, is_supply: l.is_supply, shop_section_id: l.shop_section_id, should_auto_renew: l.should_auto_renew }) : json(res, 404, { error: 'Resource not found' });
+      }
+      const lp = /^\/shops\/(\d+)\/listings\/(\d+)$/.exec(p);
+      if (lp && req.method === 'PATCH') {
+        bump('listing_patch');
+        const l = (state.listings || {})[lp[2]];
+        if (!l || Number(lp[1]) !== shopId) return json(res, 404, { error: 'Resource not found' });
+        if (!/^application\/x-www-form-urlencoded/.test(req.headers['content-type'] || '')) return json(res, 400, { error: 'Cannot load body of that type' });
+        const f = Object.fromEntries(new URLSearchParams(body));
+        state.lastPatch = f;
+        if (state.patchDelay) await new Promise((r) => setTimeout(r, state.patchDelay));
+        if (state.fail.patchRefused) return json(res, 400, { error: 'Invalid tags' });
+        if (f.tags !== undefined) { const t = f.tags.split(','); if (t.length > 13 || t.some((x) => [...x].length > 20)) return json(res, 400, { error: 'Invalid tags' }); l.tags = t; }
+        if (f.title !== undefined) l.title = f.title;
+        if (f.description !== undefined) l.description = f.description;
+        if (state.patchSpoils) l.title = 'Something else';
+        if (state.fail.patchNoAnswer) { req.socket.destroy(); return; }
+        return json(res, 200, { listing_id: Number(lp[2]) });
+      }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {
         bump('receipt'); bump('receipt:' + rm[2]);
