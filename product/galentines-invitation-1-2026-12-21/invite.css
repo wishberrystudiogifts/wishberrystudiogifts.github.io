@@ -1,36 +1,37 @@
-/* Surprise 40th birthday invitation "Top Secret" (20 Dec 2026) - guest page. Sixth of the birthday series (built from the 40th
-   "The Greatest Hits": geometry, envelope path, wax seal and card timing unchanged = series signature).
-   A classified dossier on a matte midnight-navy blotter: a manila envelope sealed with red wax, a red rubber stamp TOP SECRET on
-   its pocket; the card is a cream case file (red frame CLASSIFIED / EYES ONLY, navy emblem with a red 40 - in the picture).
-   Lettering: Cutive Mono (typed details), Alfa Slab One (the name), Reenie Beanie (red ballpoint: the script line and the note),
-   Stardos Stencil 700 (stamps, for the finale) - SIL OFL 1.1 (npm @fontsource, LICENSE files in fonts/).
-   Palette: stage #070b16, navy #1e2a52, cream #f3ecdb, red #b0261e (ink #b8241e), typewriter ink #2a2422, red wax 186,30,28.
+/* Galentine's Day party invitation "Love Is in the Air" (21 Dec 2026) - guest page. Built from the 20 Dec 2026 invitation page
+   (series geometry, envelope path and card timing unchanged for now; MOTION-TODO: the new arrival and finale, main session).
+   A cherry-red envelope with a heart-bottom flap and a heart wax seal on a pink-and-white checked cloth; the card is warm white
+   with a cherry colour block ("YOU'RE INVITED TO" / "Galentine's" in the picture) and the details under it.
+   Lettering: Shrikhand (the kind of party), Oooh Baby (the script line and the note), Figtree 600 / 700 (details, buttons) -
+   SIL OFL 1.1 (npm @fontsource, LICENSE files in fonts/).
+   Palette: stage #f1c6d1 (blush), cherry #c82232 (deep #a31a2b), wine #60162a / #7a1024, rose #d93a6e, warm white #fffaf7,
+   card #fdf7f2, blush chip #fde8ec.
    Motion: transform and opacity only (and one z-index step when the invitation leaves the envelope). No particles of any kind.
    States on #stage: arrive -> landed -> open -> done; still / instant = reduced motion.
-   Timeline (s). Arrival (series): drop 0.2-1.0 (bounce to 1.25) - camera to the seal 1.1-1.7 - wax drop 1.35-1.6, spreads
-   1.55-1.8 - stamp down 1.8-2.15, press 2.15-2.3, up 2.3-2.65 - seal 2.2 - glint 2.55 - TOP SECRET mark on the pocket 2.45-3.15
-   (.emark, plain fade for now; MARK-TODO: thump) - camera back 2.6-3.0 - landed 3.0. Opening (from the tap): flap 0.1-0.5,
-   liner 0.5-0.95 - card out 1.0-1.9 (lying on its side) - up and upright 1.9-2.7 - [FINALE-TODO 2.75-4.45: stamp thump +
-   redaction bars] - the card steps forward 3.7-4.5 - words 4.5 (after it has settled: the video maker needs a still card) -
-   buttons 5.3. */
-@font-face{font-family:'Cutive Mono';font-weight:400;src:url(fonts/cutive-mono-latin-400-normal.woff2) format('woff2');font-display:block}
-@font-face{font-family:'Cutive Mono';font-weight:400;src:url(fonts/cutive-mono-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Alfa Slab One';font-weight:400;src:url(fonts/alfa-slab-one-latin-400-normal.woff2) format('woff2');font-display:block}
-@font-face{font-family:'Alfa Slab One';font-weight:400;src:url(fonts/alfa-slab-one-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Reenie Beanie';font-weight:400;src:url(fonts/reenie-beanie-latin-400-normal.woff2) format('woff2');font-display:block}
-@font-face{font-family:'Stardos Stencil';font-weight:700;src:url(fonts/stardos-stencil-latin-700-normal.woff2) format('woff2');font-display:block}
+   Timeline (s). Arrival: drop 0.2-1.0 (bounce to 1.25) - camera to the seal 1.1-1.7 and back 2.6-3.0 - landed 3.0
+   (MOTION-TODO: the new arrival). Opening (from the tap): flap 0.1-0.5, liner 0.5-0.95 - card out 1.0-1.9 (lying on its
+   side) - up and upright 1.9-2.7 - [MOTION-TODO 2.75-4.45: the finale] - the card steps forward 3.7-4.5 - words 4.5 (after it
+   has settled: the video maker needs a still card) - buttons 5.3. */
+@font-face{font-family:'Shrikhand';font-weight:400;src:url(fonts/shrikhand-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Shrikhand';font-weight:400;src:url(fonts/shrikhand-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Oooh Baby';font-weight:400;src:url(fonts/oooh-baby-latin-400-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Oooh Baby';font-weight:400;src:url(fonts/oooh-baby-latin-ext-400-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Figtree';font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Figtree';font-weight:600;src:url(fonts/figtree-latin-ext-600-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Figtree';font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Figtree';font-weight:700;src:url(fonts/figtree-latin-ext-700-normal.woff2) format('woff2');font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'Cutive Mono','Courier New',monospace;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f1c6d1;overflow:hidden;font-family:'Figtree','Segoe UI',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 .backdrop{display:none}
-#stage{position:absolute;left:50%;top:50%;overflow:hidden;z-index:1;cursor:pointer;background:#070b16}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;z-index:1;cursor:pointer;background:#f1c6d1}
 #stage.done{cursor:default}
-#stage::before{content:"";position:absolute;inset:-2px;z-index:6;pointer-events:none;box-shadow:inset 0 0 40px 18px #070b16}   /* under the risen card (z 7), so its edges are not darkened (40th, 11 Dec) */
+#stage::before{content:"";position:absolute;inset:-2px;z-index:6;pointer-events:none;box-shadow:inset 0 0 40px 18px #f1c6d1}   /* under the risen card (z 7), so its edges are not darkened (series, 11 Dec) */
 .cam{position:absolute;inset:0;transform-origin:var(--camo)}
 .scene{position:absolute;left:0;top:0;transform-origin:0 0}
 .scene img{position:absolute;left:0;top:0;display:block;max-width:none}
 .cam>img{position:absolute;display:block;max-width:none;pointer-events:none}
-.veil{position:absolute;inset:0;background:#04060e;opacity:0;z-index:1;pointer-events:none}
-#stage:not(.arrive):not(.still) .envroot,#stage:not(.arrive):not(.still) .stamp,#stage:not(.arrive):not(.still) .drop{visibility:hidden}
+.veil{position:absolute;inset:0;background:#3a0f1c;opacity:0;z-index:1;pointer-events:none}
+#stage:not(.arrive):not(.still) .envroot{visibility:hidden}
 
 /* ---------- envelope (430 x 312 units, landscape), three sheets of the same place ---------- */
 .envroot{position:absolute;width:430px;height:312px;transform-origin:50% 50%;pointer-events:none}
@@ -44,38 +45,18 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 .flapin{position:absolute;left:0;top:0;width:454px;height:198px;transform-origin:50% 100%;transform:rotateX(-90deg);opacity:0}
 .flapFbox{position:absolute;left:0;top:0;width:430px;height:312px;perspective:1600px;perspective-origin:50% 0}
 .flapF{position:absolute;inset:0;transform-origin:50% 0}
-.flapF .wax0,.flapF .seal{opacity:0}
-.pshadow{position:absolute;width:92px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,6,.55),rgba(20,8,6,0));opacity:0}
-.glint{position:absolute;width:120px;height:120px;display:block;opacity:0}
-.emark{opacity:0}   /* the red rubber stamp TOP SECRET on the front pocket (env-mark.webp, full size) */
-.drop{z-index:6;opacity:0}
-.stamp{z-index:6;opacity:0;transform-origin:50% 100%}
+/* the heart wax seal (.seal, env-seal.webp, full size) is simply ON the flap from the start and lifts with it */
 .cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
 .card{position:absolute;left:-240px;top:-336px;width:480px;height:672px;transform-origin:50% 50%;transform:rotate(-90deg) scale(var(--c0))}
 .card::before{content:"";position:absolute;inset:0;z-index:3;box-shadow:0 26px 60px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none}
 .gloss{position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,248,232,.08) 0%,rgba(255,248,232,.02) 40%,rgba(255,253,244,0) 62%);pointer-events:none}
 #stage .itxt{opacity:0}
-.hint{position:absolute;z-index:9;text-align:center;font-family:'Cutive Mono','Courier New',monospace;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:#f3ecdb;text-shadow:0 0 2px #070b16,0 0 10px #070b16,0 0 18px rgba(7,11,22,.95);opacity:0;transition:opacity .4s;pointer-events:none}
+.hint{position:absolute;z-index:9;text-align:center;font-family:'Figtree','Segoe UI',Arial,sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7a1024;text-shadow:0 0 2px rgba(255,250,247,.95),0 0 8px rgba(255,250,247,.9),0 0 16px rgba(255,250,247,.75);opacity:0;transition:opacity .4s;pointer-events:none}
 .landed .hint{opacity:1;animation:hintpulse 2.2s ease-in-out infinite}
 .open .hint,.wait .hint{opacity:0;animation:none}
 #stage.wait{cursor:progress}
 
-/* ---------- Surprise 40th: the TOP SECRET stamp on the face (fstamp.webp, card box 296..446 x 180..255, multiply) ----------
-   For now it is simply there whenever the face is (page, face view, print). FINALE-TODO: on the guest page it will thump on
-   in the finale (2.75-4.45 s after the tap), with the redaction bars sliding off the details. */
-.fstamp{position:absolute;left:296px;top:180px;width:150px;height:75px;display:block;mix-blend-mode:multiply;pointer-events:none}
-/* THE FINALE (guest page): 3.05 s after the tap - the card stands upright - the stamp THUMPS onto the file; the words come at
-   4.5 s (series) with the times and the place blacked out; from 5.0 s the bars are wiped off one by one (invite.js redact). */
-#stage .fstamp{opacity:0}
-.open .fstamp{animation:fthump .3s cubic-bezier(.2,.9,.3,1) 3.05s both}
-@keyframes fthump{0%{opacity:0;transform:scale(1.7) rotate(-4deg)}45%{opacity:1;transform:scale(.955) rotate(0deg)}100%{opacity:1;transform:scale(1)}}
-.iin{position:relative}
-.rbar{position:absolute;background:#16120f;border-radius:1px;transform:rotate(var(--rr,0deg));transform-origin:100% 50%;pointer-events:none;box-shadow:0 0 0 .3px rgba(22,18,15,.6)}
-.open .rbar{animation:rwipe .44s cubic-bezier(.65,0,.3,1) var(--rd,5s) both}
-@keyframes rwipe{0%{transform:rotate(var(--rr,0deg)) scaleX(1)}100%{transform:rotate(var(--rr,0deg)) scaleX(0)}}
-.instant .rbar{display:none}
-
-/* ---------- 1. ARRIVAL: dropped onto the napkin, then sealed in front of the guest ---------- */
+/* ---------- 1. ARRIVAL: dropped onto the cloth, already sealed (MOTION-TODO, main session: the new arrival) ---------- */
 .arrive .slide{animation:drop 1.05s linear .2s both}
 /* series fix (7 Dec): the back (lining) and the card inside fade in only when the front is already opaque - each root
    has its own opacity, so a shared fade showed the inside card and the lining through the envelope */
@@ -99,35 +80,14 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 @keyframes econ{from{opacity:0}to{opacity:.92}}
 .arrive .cam{animation:camseal 2.8s linear .2s both}
 @keyframes camseal{0%,32%{transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.25,1)}54%{transform:scale(1.34)}86%{transform:scale(1.34);animation-timing-function:cubic-bezier(.45,0,.3,1)}100%{transform:scale(1)}}
-.arrive .drop{animation:wdrop .3s cubic-bezier(.55,0,1,.45) 1.35s both}
-@keyframes wdrop{0%{transform:translateY(-150px) scaleY(1.25);opacity:0}25%{opacity:1}99%{transform:translateY(0px) scaleY(1);opacity:1}100%{transform:translateY(0px);opacity:0}}
-.arrive .wax0{animation:wspread .3s cubic-bezier(.2,.7,.3,1) 1.62s both,fadeout .08s linear 2.22s forwards}
-@keyframes wspread{0%{transform:scale(.25);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
-.arrive .stamp{animation:stampdown 0.85s linear 1.8s both}
-/* 80th (9 Dec, revision): the stamp is NEVER see-through over the scene - it comes down from outside the stage and lifts back out
-   of it fully opaque (--sup = from above the top edge of the stage, set by invite.js); it fades only in the last 12 % of its
-   travel, when it is already outside the picture. Contact (41-59 %) and timing are the series'. */
-@keyframes stampdown{
-  0%{transform:translateY(var(--sup)) scale(1.18);opacity:1;animation-timing-function:cubic-bezier(.35,0,.8,.5)}
-  41%{transform:translateY(0px) scale(1);animation-timing-function:ease-out}
-  50%{transform:translateY(3px) scale(1,.985)}
-  59%{transform:translateY(0px) scale(1);animation-timing-function:cubic-bezier(.4,0,.6,1)}
-  88%{opacity:1}
-  100%{transform:translateY(var(--sup)) scale(1.16);opacity:0}}
-.arrive .pshadow{animation:pshadow .85s linear 1.8s both}
-@keyframes pshadow{0%{opacity:0;transform:translate(-30px,40px) scale(1.6)}41%,59%{opacity:1;transform:translate(0px,0px) scale(.9)}100%{opacity:0;transform:translate(-26px,36px) scale(1.5)}}
-.arrive .seal{animation:fadein .06s linear 2.2s both}
-.arrive .glint{animation:sglint .7s ease-out 2.6s both}
-@keyframes sglint{0%{transform:scale(.3);opacity:0}30%{transform:scale(1);opacity:.9}100%{transform:scale(.8);opacity:0}}
-.emark{transform-origin:215px 233px}
-.arrive .emark{animation:mthump .24s cubic-bezier(.2,.9,.3,1) 2.62s both}   /* the rubber stamp THUMPS onto the pocket, just after the stamp tool has left */
-@keyframes mthump{0%{opacity:0;transform:scale(1.55) rotate(-2deg)}50%{opacity:1;transform:scale(.965) rotate(0deg)}100%{opacity:1;transform:scale(1)}}
-.still .flapF .seal,.still .econ{opacity:1}.still .eshadow.econ{opacity:.92}.still .emark{opacity:1}
+/* MOTION-TODO (main session): the previous product's wax drop, molten wax, stamp tool, its shadow, glint and the rubber stamp
+   on the pocket (wdrop / wspread / stampdown / pshadow / sglint / mthump) stood here - removed. */
+.still .econ{opacity:1}.still .eshadow.econ{opacity:.92}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes fadeout{from{opacity:1}to{opacity:0}}
 @keyframes hintpulse{0%,100%{opacity:.6}50%{opacity:1}}
 
-/* ---------- 2-4. OPENING (tap): flap with its seal, the card out lying on its side, up and upright, the toast, forward ---------- */
+/* ---------- 2-4. OPENING (tap): flap with its seal, the card out lying on its side, up and upright, forward ---------- */
 .open .flapsh{animation:fadeout .25s ease-in .1s both}
 .open .flapF{animation:flapA .4s cubic-bezier(.5,0,.9,.5) .1s both}
 .open .flapin{animation:flapB .45s cubic-bezier(.1,.5,.4,1) .5s both}
@@ -157,66 +117,64 @@ html.inside-view,body.inside-view{background:transparent}
 body.inside-view #ivwrap{position:absolute;left:50%;top:50%;width:480px;height:672px}
 body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{display:none}
 
-/* ---------- invitation face (Surprise 40th): cream case file in the picture (front-a.jpg: red frame, navy emblem with the red
-   40, typed corners), the TOP SECRET stamp as its own layer (.fstamp), the words over it. Card 480 x 672 = 5 x 7 in: nothing
-   closer than 0.3 in (29 px) to the edge. Zones: emblem + stamp 40-262 (in the picture), details 284-620 (x 70-410).
-   Typed details in Cutive Mono caps (#2a2422), the script line and the note in red ballpoint (Reenie Beanie #b8241e), the
-   name in Alfa Slab One navy (#1e2a52), fitted to one line by its INK. */
-.iface{position:absolute;inset:0;overflow:hidden;background:#F1E9DA}
+/* ---------- invitation face: warm-white card, the cherry colour block with "YOU'RE INVITED TO" / "Galentine's" in the picture
+   (front-a.jpg; its scallops end at y ~ 247), the words under it. Card 480 x 672 = 5 x 7 in: nothing closer than 0.3 in (29 px)
+   to the edge. Details zone y 272-616, x 62-418. The kind of party in Shrikhand cherry (#c82232), fitted to one line by its INK;
+   the script line and the note in Oooh Baby rose (#d93a6e); the details in Figtree 600 / 700 wine (#60162a).
+   Contrast on the card #fdf7f2 (WCAG): #60162a 12.0:1, #c82232 5.3:1, #d93a6e 4.1:1 (large script only). */
+.iface{position:absolute;inset:0;overflow:hidden;background:#fdf7f2}
 .iface img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.itxt{position:absolute;left:70px;right:70px;top:284px;height:336px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
-.iin{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#2a2422;font-family:'Cutive Mono','Courier New',monospace;font-weight:400;font-variant-numeric:lining-nums}
-.iin .itop{font-size:1.12em;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .scr{margin-top:.2em;font-family:'Reenie Beanie','Comic Sans MS',cursive;font-weight:400;font-size:3.4em;line-height:1.05;color:#b8241e;transform:rotate(-2.5deg);text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
-.iin .title{margin-top:.1em;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:6.2em;line-height:1.12;color:#1e2a52;white-space:nowrap;max-width:100%}
-.iin .orn{margin:.75em 0 .95em;display:flex;align-items:center;gap:.42em}
-.iin .orn i{display:block;width:.62em;height:1.2px;background:#2a2422;opacity:.9}   /* a typed rule: 13 short dashes */
-.iin .date{font-size:1.45em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.3}
-.iin .time,.iin .place{margin-top:.35em;font-size:1.2em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .time{margin-top:.4em;font-size:1.35em;letter-spacing:.12em;text-indent:.12em}
-.iin .sched,.iin .dress{margin-top:.35em;font-size:1.1em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.itxt{position:absolute;left:62px;right:62px;top:272px;height:344px;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
+.iin{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#60162a;font-family:'Figtree','Segoe UI',Arial,sans-serif;font-weight:600;font-variant-numeric:lining-nums}
+.iin .title{font-family:'Shrikhand',Georgia,serif;font-weight:400;font-size:5.6em;line-height:1.1;color:#c82232;white-space:nowrap;max-width:100%}
+.iin .scr{margin-top:.15em;font-family:'Oooh Baby','Comic Sans MS',cursive;font-weight:400;font-size:2.9em;line-height:1.15;color:#d93a6e;text-wrap:balance;max-width:100%;overflow-wrap:anywhere}
+.iin .date{margin-top:1.1em;font-size:1.5em;font-weight:700;letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;line-height:1.3}
+.iin .time,.iin .place{margin-top:.35em;font-size:1.16em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .time{margin-top:.4em;font-size:1.38em;letter-spacing:.16em;text-indent:.16em}
+.iin .sched,.iin .dress{margin-top:.35em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
 .iin .sched{margin-top:.55em;white-space:pre-line}
-.iin .note{margin-top:.35em;padding:0 .35em .02em;font-family:'Reenie Beanie','Comic Sans MS',cursive;font-weight:400;font-size:2.7em;line-height:1.05;color:#b8241e;border-bottom:.05em solid rgba(184,36,30,.85);border-radius:0 0 40% 8%/0 0 .12em .06em;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
-.iin .rsvp{margin-top:.6em;font-size:1.05em;letter-spacing:.12em;text-indent:.12em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
-.iin .contact{margin-top:.2em;font-size:1.05em;letter-spacing:.06em;line-height:1.4;overflow-wrap:anywhere}
+.iin .note{margin-top:.3em;font-family:'Oooh Baby','Comic Sans MS',cursive;font-weight:400;font-size:2.3em;line-height:1.1;color:#d93a6e;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+.iin .rsvp{margin-top:.6em;font-size:1.06em;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;line-height:1.4;text-wrap:balance;white-space:pre-line}
+.iin .contact{margin-top:.2em;font-size:1.06em;letter-spacing:.06em;line-height:1.4;overflow-wrap:anywhere}
 .itxt{will-change:opacity}
 
 /* ---------- guest buttons: large and plain - the series keeps them large (text 17-18 px, buttons 48 px and more).
-   Dark navy stage: navy buttons with cream words and a red hairline; the first answer in red with cream words.
-   Contrast (WCAG): #f3ecdb on #1e2a52 12.2:1, #f3ecdb on #b0261e 5.9:1, #1e2a52 on #f3ecdb 12.2:1 ---------- */
+   Blush stage: warm-white buttons with cherry words and a cherry hairline; the first answer in cherry with warm-white words.
+   Contrast (WCAG): #a31a2b on #fffaf7 7.4:1, #fffaf7 on #c82232 5.4:1, #7a1024 on #fffaf7 10.5:1, #60162a on #fffaf7 12.3:1,
+   #7a1024 hint on the blush #f1c6d1 7.1:1 (plus its white glow); reply form: #3d0f1c on #FFFFFF 16.4:1, #7a4a56 on #FFFFFF
+   7.1:1, #FFFFFF on #c82232 5.6:1 ---------- */
 #controls{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:5;opacity:0;transition:opacity .9s;pointer-events:none;padding:0 10px}
 #controls.show{opacity:1;pointer-events:auto}
 .crows{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%}
 #controls.wide .crows{flex-direction:row;flex-wrap:wrap;justify-content:center}
 .crow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.cbtn{font:400 17px/1 'Cutive Mono','Courier New',monospace;letter-spacing:0;padding:14px 18px;min-height:50px;border-radius:999px;border:1px solid #b0261e;background:#1e2a52;color:#f3ecdb;text-decoration:none;cursor:pointer;white-space:nowrap;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.cbtn.yes{background:#b0261e;color:#f3ecdb;border-color:#f3ecdb}
-.cbtn.ghost{background:rgba(243,236,219,.94);color:#1e2a52}
-.choice{background:rgba(243,236,219,.97);border:1px solid rgba(176,38,30,.6);border-radius:18px;padding:12px;max-width:560px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.cbtn{font:600 17px/1 'Figtree','Segoe UI',Arial,sans-serif;letter-spacing:0;padding:14px 18px;min-height:50px;border-radius:999px;border:1px solid #c82232;background:#fffaf7;color:#a31a2b;text-decoration:none;cursor:pointer;white-space:nowrap;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(96,22,42,.22)}
+.cbtn.yes{background:#c82232;color:#fffaf7;border-color:#fffaf7}
+.cbtn.ghost{background:rgba(255,250,247,.94);color:#a31a2b}
+.choice{background:#fffaf7;border:1px solid rgba(200,34,50,.5);border-radius:18px;padding:12px;max-width:560px;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 12px 30px rgba(96,22,42,.28)}
 .choice[hidden]{display:none}
-.chtitle{font:400 18px/1.35 'Cutive Mono','Courier New',monospace;color:#1e2a52;text-align:center;padding:0 6px}
-.choice .cbtn{background:#1e2a52;color:#f3ecdb;border-color:#b0261e}
-.choice .cbtn.ghost{background:transparent;color:#1e2a52;border-color:rgba(30,42,82,.55);box-shadow:none}
-.choice .rsvpform{width:100%;background:#FFFFFF;border-radius:14px;padding:16px 14px 10px;max-height:70vh;overflow:auto;--wbr-ink:#1a1f33;--wbr-muted:#4a4f63;--wbr-paper:#FFFFFF;--wbr-line:#d9b8ae;--wbr-accent:#1e2a52;--wbr-accent-ink:#FFFFFF;--wbr-chip:#f6e6e0;--wbr-title-font:'Alfa Slab One',Georgia,serif}
+.chtitle{font:600 18px/1.35 'Figtree','Segoe UI',Arial,sans-serif;color:#60162a;text-align:center;padding:0 6px}
+.choice .cbtn{background:#c82232;color:#fffaf7;border-color:#c82232}
+.choice .cbtn.ghost{background:transparent;color:#a31a2b;border-color:rgba(200,34,50,.55);box-shadow:none}
+.choice .rsvpform{width:100%;background:#FFFFFF;border-radius:14px;padding:16px 14px 10px;max-height:70vh;overflow:auto;--wbr-ink:#3d0f1c;--wbr-muted:#7a4a56;--wbr-paper:#FFFFFF;--wbr-line:#f0c2cc;--wbr-accent:#c82232;--wbr-accent-ink:#FFFFFF;--wbr-chip:#fde8ec;--wbr-title-font:'Shrikhand',Georgia,serif}
 #controls:not(.wide) .crow{display:grid;grid-template-columns:1fr 1fr;width:356px;max-width:100%}
 #controls:not(.wide) .crow:last-child{display:flex;width:auto}
 #controls:not(.wide) .crow>.cbtn:only-child{grid-column:1/-1}
-.cbtn.again,.cbtn.shop{background:rgba(7,11,22,.72);border-color:transparent;box-shadow:none;font-size:16px;padding:8px 14px;min-height:44px;color:#f3ecdb;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(243,236,219,.5)}
+.cbtn.again,.cbtn.shop{background:rgba(255,250,247,.82);border-color:transparent;box-shadow:none;font-size:16px;padding:8px 14px;min-height:44px;color:#7a1024;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,16,36,.5)}
 .cbtn.again{text-decoration:none;gap:.4em}   /* a visible space between the icon and the words */
 @media (max-width:420px){.cbtn{font-size:17px;padding:13px 14px}}
-/* the big WHEN / WHERE block (20 Dec 2026, R8): real text, cream on the dark stage, the first part of .crows (above the reply
-   buttons), so the settled card is kept above it like it is kept above the buttons. Margins are the only thing that gives way
-   on a short screen (max-height queries below) - never the card. */
-.wwhen{width:356px;max-width:100%;margin:0 0 4px;padding:8px 10px;border-radius:12px;background:rgba(7,11,22,.9);border:1px solid rgba(176,38,30,.55);color:#f3ecdb;text-align:center;font:400 16px/1.3 'Cutive Mono','Courier New',monospace}
+/* the big WHEN / WHERE block: real text, the first part of .crows (above the reply buttons), so the settled card is kept above it
+   like it is kept above the buttons. Margins are the only thing that gives way on a short screen (max-height queries below) -
+   never the card. */
+.wwhen{width:356px;max-width:100%;margin:0 0 4px;padding:8px 10px;border-radius:12px;background:rgba(255,250,247,.95);border:1px solid rgba(200,34,50,.5);color:#60162a;text-align:center;font:600 16px/1.3 'Figtree','Segoe UI',Arial,sans-serif}
 .wwhen p{margin:0}
-.wwhen .w1{font-weight:400;color:#fff7e6}
+.wwhen .w1{font-weight:700;color:#a31a2b}
 #controls.chopen .wwhen{display:none}   /* while the reply / calendar box is open it stands where the block was */
 .wwhen .w2{margin-top:2px}
-.wwhen .w3{margin-top:3px;color:#e8dcc0;text-wrap:balance;overflow-wrap:anywhere}
+.wwhen .w3{margin-top:3px;color:#60162a;text-wrap:balance;overflow-wrap:anywhere}
 #controls.wide .wwhen{flex:0 0 100%;width:auto;max-width:560px}
 @media (max-height:700px){.wwhen{padding:5px 10px;margin:0}.wwhen .w2,.wwhen .w3{margin-top:0}}
 #controls:not(.wide) .choice .rsvpform{max-height:min(70vh,calc(100vh - 350px));min-height:0}   /* the box, Close and the buttons fit a short phone (390 x 664) */
-.choice .rsvpform{--wbr-stamp:#b0261e;--wbr-stamp-font:'Stardos Stencil','Cutive Mono',monospace}
 
 /* ---------- face-only preview ---------- */
 body.inside-view .iface{box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -225,7 +183,7 @@ body.inside-view .iface{box-shadow:0 10px 30px rgba(0,0,0,.25)}
 html.print-view,body.print-view{height:auto;overflow:visible;background:#fff}
 body.print-view .pbar{max-width:720px;margin:16px auto;padding:14px 18px;border:2px solid #D9C9A0;border-radius:14px;background:#FBF8F0;font:16px/1.45 'Segoe UI',Roboto,Arial,sans-serif;color:#2A2620}
 body.print-view .pbar p{margin:0 0 8px}
-body.print-view .pbar button{font:700 18px/1 'Segoe UI',Roboto,Arial,sans-serif;padding:14px 20px;border-radius:12px;border:0;background:#1e2a52;color:#fff;cursor:pointer}
+body.print-view .pbar button{font:700 18px/1 'Segoe UI',Roboto,Arial,sans-serif;padding:14px 20px;border-radius:12px;border:0;background:#c82232;color:#fff;cursor:pointer}
 .psheet{position:relative;margin:0 auto 24px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15)}
 .psheet.s-5x7{width:5in;height:7in}
 .psheet.s-letter{width:8.5in;height:11in}

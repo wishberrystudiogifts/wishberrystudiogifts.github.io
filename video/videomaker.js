@@ -283,6 +283,19 @@
             redact: { sel: '.time,.place', at: 8.0667, step: 0.17, dur: 0.44, rot: 0.35, color: '#16120f', edge: 0.3, edgeColor: 'rgba(22,18,15,0.6)' } }
   };
 
+  /* Galentine's Day party invitation "Love Is in the Air" (21 Dec 2026): built from the Surprise 40th page - same envelope, card
+     path and timing for now (the new arrival and finale come later; the card's geometry must not change), so the row is the
+     40th's (the 80th's measured card), without `face` options: the face has no turned line, no underline and no bars. The
+     base video galentines-1-a-base.mp4 does NOT exist yet - made once at the end; MEASURE again on its frames. Until it
+     exists "Make it a video" of this product is not offered for sale. */
+  TEMPLATES['galentines-1'] = {
+    kind: 'invite', fps: 30, defaultDesign: 'a',
+    bases: { a: 'galentines-1-a-base.mp4' },
+    geom: { frame: { W: 1080, H: 1920 }, stage: { W: 600, H: 1100 },
+            card: { cx: 300.003, bottom: 913.005, s0: 1.2375024, s1: 1.2375024, ty1: 0 },
+            settle: { at: 0, dur: 1 }, text: { at: 7.5667, dur: 0.8 } }
+  };
+
   /* ---------- CSS-identical easing ---------- */
   function bezier(x1, y1, x2, y2) {
     function A(p1, p2) { return 1 - 3 * p2 + 3 * p1; }

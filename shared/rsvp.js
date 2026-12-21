@@ -12,6 +12,9 @@
       Same field, same API, nothing changes in the service.
       Option words: 'song' (11 Dec 2026, 40th "The Greatest Hits") = the guests' optional words are a SONG REQUEST for the party
       playlist: the host link carries &w=song and the host page gathers them under "Songs for the playlist" (shown like memories).
+      Option words: 'bring' and 'drink' (21 Dec 2026, Galentine's "Love Is in the Air"; the host picks one on the buyer page) =
+      the guests' optional words are what they are BRINGING, or their go-to DRINK: the host link carries &w=bring / &w=drink
+      and the host page gathers them under "Who’s bringing what" / "Drink orders" (shown like memories and songs).
       Option words: 'decade' (9 Dec 2026, 80th "The Family Album") = the guest also taps how long they have known the guest of
       honor (Family, 1950s … 2020s); the choice travels at the very start of the same field as "[1970s] " (+ the guest's own
       words, so those are at most 191 characters). The host link then carries &w=decade and the host page groups the coming
@@ -44,7 +47,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-20a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-21a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -94,6 +97,8 @@
   // what the guests' optional words are, per product (the host page names them so); only these values are ever used
   var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' },
     song: { heading: 'Songs for the playlist', noun: 'songs', copy: 'Songs' },   // 11 Dec 2026, 40th "The Greatest Hits": song requests
+    bring: { heading: 'Who\u2019s bringing what', noun: 'answers', copy: 'Bringing' },   // 21 Dec 2026, Galentine's: what each guest brings
+    drink: { heading: 'Drink orders', noun: 'drink orders', copy: 'Drinks' },   // 21 Dec 2026, Galentine's: each guest's go-to drink
     decade: { heading: 'Friends from every decade', noun: 'messages', groups: true } };
   // words 'decade': the guest's choice is stored as a prefix of the reply's words - only these exact tokens, at the very start
   var DECADES = ['Family', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
@@ -315,7 +320,7 @@
     var q = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
     var event = q.get('e') || '', key = q.get('k') || '', W = WORDS[wordsOf(q.get('w'))] || null;
     // words 'secret' (20 Dec 2026): the words are plain wishes (shown like the default, without the oath token) + "sworn" badges.
-    // M = the words gathered in a section (memory / song); for every other product M is exactly W, as before.
+    // M = the words gathered in a section (memory / song / bring / drink); for every other product M is exactly W, as before.
     var SEC = !!(W && W.secret), M = SEC ? null : W;
     function wishOf(r) { return SEC ? splitSworn(r.wish).text : r.wish; }
     function swore(r) { return SEC && r.yes && splitSworn(r.wish).sworn; }
