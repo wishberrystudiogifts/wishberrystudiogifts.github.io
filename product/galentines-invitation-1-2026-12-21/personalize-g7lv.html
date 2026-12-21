@@ -175,9 +175,9 @@ select{appearance:auto;cursor:pointer}
         <input id="h" maxlength="40" placeholder="For example: Emma &amp; Chloe" autocomplete="off">
         <label for="q">Ask your guests one thing <span class="opt">(optional)</span></label>
         <select id="q">
-          <option value="">A note for you</option>
-          <option value="b">What are you bringing?</option>
+          <option value="b" selected>What are you bringing?</option>
           <option value="d">Your go-to drink?</option>
+          <option value="">Just a note for you</option>
         </select>
         <p class="help">Their answers land on your guest list.</p>
         <label class="mbopt" for="mb"><input id="mb" type="checkbox" checked><span>Show a small &ldquo;made by Wishberry Studio&rdquo; note to guests after they reply</span></label>
@@ -261,6 +261,7 @@ ProductLink.ready(function (session) {
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var saved = null; try { saved = JSON.parse(store(KEY) || 'null'); } catch (e) {}
   F.forEach(function (f) { $(f).value = saved && saved[f] || ''; });
+  if (!saved) $('q').value = 'b';   // Nikola, 21 Dec 2026: "What are you bringing?" comes first; a host who picks another one keeps it
   var design = C.defaultDesign;   // one design for this number
   $('mb').checked = !(saved && saved.mb === '0');   // the "made by" note: on unless the buyer turned it off
   function data() { var o = { v: design }; F.forEach(function (f) { o[f] = $(f).value; }); if (!$('mb').checked) o.mb = '0'; return C.clean(o); }

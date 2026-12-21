@@ -1,6 +1,6 @@
 // Browser test of the guest list "bring" / "drink" words (21 Dec 2026, Galentine's "Love Is in the Air"), phone 390 px, all local.
 //   node service/test/rsvp-bring.test.mjs            (screenshots: service/test/shots/bring-*.png)
-// On the Galentine's buyer page the host picks ONE question for the guests (codec key q): '' a note for the host (default),
+// On the Galentine's buyer page the host picks ONE question for the guests (codec key q): '' a note for the host,
 // 'b' "What are you bringing?", 'd' "Your go-to drink?". Same field and API as the wish - only the words differ: guest form
 // label + placeholder, the host link carries &w=bring / &w=drink and the host page gathers the answers under
 // "Who’s bringing what" / "Drink orders" (shown like memories and songs). Other products must be EXACTLY as before: the 40th
@@ -72,7 +72,7 @@ try {
   let order = 0;
   for (const C of CASES) {
     section('Galentine’s buyer (q = "' + C.q + '"): the host link asks for the "' + C.w + '" words');
-    const b = await buyer(browser, svc.url, pages.url, ENTRY, '1000000943', GAL, C.q);
+    const b = await buyer(browser, svc.url, pages.url, ENTRY, '1000000943', GAL, C.q === 'b' ? undefined : C.q);   // 'b' is what a new host gets without choosing (Nikola, 21 Dec)
     check('the invitation link is signed', new RegExp('#m=[A-Za-z0-9_-]+&s=[A-Za-z0-9_-]+$').test(b.link), b.link);
     check('the host link ends with &w=' + C.w, new RegExp('/shared/guests\\.html#e=' + ID + '&k=' + ID + '&w=' + C.w + '$').test(b.hostUrl || ''), b.hostUrl);
     const md = await b.bp.evaluate(() => { const l = document.getElementById('link').value; return InviteCodec.decode(/#m=([^&]+)/.exec(l)[1]); });
@@ -112,7 +112,7 @@ try {
     check('the service stores it in the same field as a wish', api.body.replies.some((r) => r.name === 'Chloe' && r.wish === C.words), api.body);
   }
 
-  section('Galentine’s default question (q = ""): a note for the host, plain host link');
+  section('Galentine’s without a question (q = ""): a note for the host, plain host link');
   const bd = await buyer(browser, svc.url, pages.url, ENTRY, '1000000943', GAL, '');
   check('the host link has no &w', new RegExp('/shared/guests\\.html#e=' + ID + '&k=' + ID + '$').test(bd.hostUrl || ''), bd.hostUrl);
   const gd = await guest(browser, svc.url, bd.link);
