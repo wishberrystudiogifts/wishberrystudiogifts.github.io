@@ -1,0 +1,130 @@
+// Changes of our Etsy listings (src/listings.js, src/listing-rules.js) against the local stand-in for the Etsy API.
+//   node service/test/listings.test.mjs
+import { startService, startFakeEtsy, connectShop, call, check, section, summary } from './helpers.mjs';
+import { editMistakes, planEdit, plain } from '../src/listing-rules.js';
+
+const TAGS = ['nye invitation', 'invitation template', "new year's party", 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13'];
+const DESC = 'Ring in the new year & more.\nSecond line, 5" x 7".\n\nThird line.';
+const fresh = (more) => ({ state: 'active', title: "New Year's Eve Invitation, Ring In 2027", description: DESC, tags: [...TAGS], price: 9.9, ...more });
+const tagEdit = (from, to) => ({ tags: [{ from, to }] });
+const OK = 'Nikola, 21 Dec 2026: da';
+
+section('rules (no network)');
+const e = (change, more) => ({ listing: 1234567, approved: OK, change, ...more });
+check('a good edit has no mistakes', editMistakes(e(tagEdit('a4', 'new years eve invite'))).length === 0);
+for (const k of ['price', 'state', 'image_ids', 'quantity', 'shop_section_id']) check('"' + k + '" can never be changed', editMistakes(e({ [k]: 'x', ...tagEdit('a4', 'b') })).some((m) => m.includes('cannot be changed')));
+check('a tag of 21 characters, a comma in a tag, an empty tag: refused', ['x'.repeat(21), 'one,two', ' '].every((t) => editMistakes(e(tagEdit('a4', t))).length > 0));
+check('approved must be a real note, not true or "da"', editMistakes(e(tagEdit('a4', 'b'), { approved: true })).length === 1 && editMistakes(e(tagEdit('a4', 'b'), { approved: 'da' })).length === 1);
+const now = { title: 'One & two', description: DESC, tags: TAGS };
+check('the place of the tag stays, the others are untouched', planEdit(e(tagEdit('Invitation  Template', 'x')), now).after.tags.join() === TAGS.join().replace('invitation template', 'x'));
+check('a tag that is not there, a new tag that is there already: stop', !!planEdit(e(tagEdit('zzz', 'x')), now).problem && !!planEdit(e(tagEdit('a4', 'a5')), now).problem);
+check('words found twice or never: stop', !!planEdit(e({ description: { from: 'line', to: 'row' } }), now).problem && !!planEdit(e({ title: { from: 'three', to: 'x' } }), now).problem);
+check('a second "&" in a title, a title over 140: stop', !!planEdit(e({ title: { from: 'two', to: 'two & x' } }), now).problem && !!planEdit(e({ title: { from: 'two', to: 'x'.repeat(140) } }), now).problem);
+check('words added: the second time it is "already"', planEdit(e({ title: { from: 'two', to: 'two and three' } }), { ...now, title: 'One & two and three' }).already === true);
+check('HTML entities become plain text, once', plain('Year&#39;s &quot;x&quot; &amp;amp; y') === 'Year\'s "x" &amp; y');
+
+const ids = { tag: 100001, title: 100002, desc: 100003, moved: 100004, wait: 100005, refused: 100006, silent: 100007, spoil: 100008, draft: 100009, twice: 100010, foreign: 100011, down: 100012, many: 100013 };
+const listingEdits = {
+  'e-tag': { listing: ids.tag, name: 'One tag', approved: OK, change: tagEdit('invitation template', 'new years eve invite') },
+  'e-title': { listing: ids.title, approved: OK, change: { title: { from: 'Ring In 2027', to: 'Editable "2027" Party' }, ...tagEdit('a4', "new year's eve") } },
+  'e-desc': { listing: ids.desc, approved: OK, change: { description: { from: 'Second line, 5" x 7".', to: 'Second line, 5" x 7" + A4 (100% yours).' } } },
+  'e-moved': { listing: ids.moved, approved: OK, change: tagEdit('not there', 'x') },
+  'e-wait': { listing: ids.wait, approved: null, change: tagEdit('a4', 'x') },
+  'e-refused': { listing: ids.refused, approved: OK, change: tagEdit('a4', 'x') },
+  'e-silent': { listing: ids.silent, approved: OK, change: tagEdit('a4', 'x') },
+  'e-spoil': { listing: ids.spoil, approved: OK, change: tagEdit('a4', 'x') },
+  'e-draft': { listing: ids.draft, approved: OK, change: tagEdit('a4', 'x') },
+  'e-twice': { listing: ids.twice, approved: OK, change: tagEdit('a4', 'x') },
+  'e-foreign': { listing: ids.foreign, approved: OK, change: tagEdit('a4', 'x') },
+  'e-unknown': { listing: 999999, approved: OK, change: tagEdit('a4', 'x') },
+  'e-price': { listing: ids.wait, approved: OK, change: { price: '1.00' } },
+  'e-down': { listing: ids.down, approved: OK, change: tagEdit('a4', 'x') },
+  'e-many': { listing: ids.many, approved: OK, change: tagEdit('a4', 'x') },
+};
+const over = { products: { 'card-a': { name: 'Card A', listingIds: Object.values(ids) } }, activation: { maxAttemptsPerHour: 500, maxEtsyPerMinute: 1000 }, listingEdits, listingEditLimits: { perHour: 1000, writesPerDay: 8 } };
+
+const fake = await startFakeEtsy({ port: 8810 });
+const F = fake.state;
+F.listings = Object.fromEntries(Object.values(ids).map((id) => [id, fresh()]));
+F.listings[ids.draft].state = 'draft'; F.listings[ids.foreign].shop_id = 5;
+const svc = await startService({ port: 8811, vars: { ...fake.vars, VERIFIER: 'etsy', STAGE: 'test-live', CONFIG_OVERRIDES: over } });
+const S = svc.url, n = (k) => F.counts[k] || 0;
+const see = (id) => call(S, 'GET', '/etsy/edits/' + id), go = (id) => call(S, 'POST', '/etsy/edits/' + id);
+try {
+  section('against the stand-in for Etsy');
+  check('shop not connected: nothing is written', (await go('e-tag')).status === 409 && n('listing_patch') === 0);
+  await connectShop(S);
+
+  const v = await see('e-tag');
+  check('the page shows old -> new and the button, and writes nothing', v.status === 200 && /<del>invitation template</.test(v.text) && /<ins>new years eve invite</.test(v.text) && /Upiši na Etsy/.test(v.text) && n('listing_patch') === 0, v.text.slice(-900));
+  const a = await go('e-tag');
+  const L = F.listings[ids.tag];
+  check('written and confirmed: one tag changed in its place, 13 tags', a.status === 200 && /Upisano na Etsy i provereno/.test(a.text) && L.tags.join() === TAGS.join().replace('invitation template', 'new years eve invite'), [a.status, L.tags]);
+  check('only the tags were sent, nothing else', Object.keys(F.lastPatch).join() === 'tags' && L.title === fresh().title && L.description === DESC && L.price === 9.9, F.lastPatch);
+  const w = n('listing_patch');
+  check('a second tap writes nothing', (await go('e-tag')).status === 200 && n('listing_patch') === w);
+  const r0 = n('listing_get');
+  check('a finished edit is shown without asking Etsy', /provereno/.test((await see('e-tag')).text) && n('listing_get') === r0);
+
+  await go('e-title');
+  check('title and tag together; apostrophes and quotes arrive as plain text', F.listings[ids.title].title === 'New Year\'s Eve Invitation, Editable "2027" Party' && F.listings[ids.title].tags[3] === "new year's eve" && F.listings[ids.title].tags[2] === "new year's party" && Object.keys(F.lastPatch).sort().join() === 'tags,title', F.listings[ids.title]);
+  await go('e-desc');
+  check('description: only the named words change, every other line stays', F.listings[ids.desc].description === DESC.replace('5" x 7".', '5" x 7" + A4 (100% yours).') && Object.keys(F.lastPatch).join() === 'description', F.listings[ids.desc].description);
+
+  const p0 = n('listing_patch');
+  const nw = await go('e-wait'), sw = await see('e-wait');
+  check('not approved: shown without a button, a direct request is refused', nw.status === 409 && /nije odobrena/.test(nw.text) && /Čeka odobrenje/.test(sw.text) && !/<button/.test(sw.text));
+  check('listing changed meanwhile: refused', /nije isti/.test((await go('e-moved')).text));
+  check('a draft: refused', /nije aktivan/.test((await go('e-draft')).text));
+  check("another shop's listing, a listing not in our settings: refused", /nije na spisku/.test((await go('e-foreign')).text) && /nije na spisku/.test((await go('e-unknown')).text));
+  check('a price in an edit: refused', /nije ispravno/.test((await go('e-price')).text));
+  check('an unknown edit: 404', (await go('no-such-edit')).status === 404);
+  check('...and none of these sent a write to Etsy', n('listing_patch') === p0);
+
+  F.patchDelay = 700;
+  const both = await Promise.all([go('e-twice'), go('e-twice')]);
+  F.patchDelay = 0;
+  check('two taps at the same moment: one write', n('listing_patch') === p0 + 1 && both.some((x) => x.status === 200) && F.listings[ids.twice].tags[3] === 'x', both.map((x) => x.status));
+
+  F.fail.patchRefused = true;
+  const no = await go('e-refused');
+  F.fail.patchRefused = false;
+  check('Etsy says no: the page says so, nothing changed', no.status === 409 && /Etsy je odbio/.test(no.text) && F.listings[ids.refused].tags.join() === TAGS.join());
+  check('...and it can be tried again', (await go('e-refused')).status === 200 && F.listings[ids.refused].tags[3] === 'x');
+
+  F.fail.patchNoAnswer = true;
+  const si = await go('e-silent');
+  F.fail.patchNoAnswer = false;
+  check('no answer after the write: the listing itself is read, and it is confirmed', si.status === 200 && /provereno/.test(si.text) && F.listings[ids.silent].tags[3] === 'x', si.text.slice(-300));
+
+  F.patchSpoils = true;
+  const sp = await go('e-spoil');
+  F.patchSpoils = false;
+  const p1 = n('listing_patch');
+  check('something else changed too: reported, and never repeated by itself', sp.status === 409 && /nije kao u planu/.test(sp.text) && (await go('e-spoil')).status === 409 && n('listing_patch') === p1);
+
+  F.fail.listingDown = true;
+  check('Etsy is down: nothing is written', (await go('e-down')).status === 409 && n('listing_patch') === p1);
+  F.fail.listingDown = false;
+  const day = await go('e-down');
+  const last = await go('e-many');
+  check('our own cap of writes per day holds', [day, last].some((x) => /Dnevna granica/.test(x.text)) && n('listing_patch') <= p1 + 1, [day.status, last.status, n('listing_patch') - p1]);
+
+  const rd = await call(S, 'GET', '/api/listing/' + ids.tag);
+  check('reading a listing: title, 13 tags, description as plain text', rd.status === 200 && rd.body.title === fresh().title && rd.body.tags.length === 13 && rd.body.description === DESC, rd.body);
+  const dr = await call(S, 'GET', '/api/listing/' + ids.draft);
+  check('a draft gives away only its state; a listing that is not ours gives nothing', dr.body.state === 'draft' && dr.body.title === undefined && (await call(S, 'GET', '/api/listing/12345678')).status === 404);
+  check('list of edits', /One tag/.test((await call(S, 'GET', '/etsy/edits')).text));
+  F.fail.unauthorized = 1;
+  check('an expired token is refreshed once and the reading goes on', (await call(S, 'GET', '/api/listing/' + ids.tag)).status === 200);
+  F.receipts['3000000001'] = { listings: [ids.tag] };
+  check('the order check works as before', (await call(S, 'POST', '/api/activate', { order: '3000000001', product: 'card-a' })).body.verified === true);
+} finally { await svc.stop(); await fake.stop(); }
+
+const mock = await startService({ port: 8812, vars: { VERIFIER: 'mock', CONFIG_OVERRIDES: over } });
+try {
+  section('preview (mock)');
+  const m = await call(mock.url, 'POST', '/etsy/edits/e-tag');
+  check('a preview never writes to Etsy', m.status === 409 && /probna verzija/.test(m.text));
+} finally { await mock.stop(); }
+process.exit(summary() ? 0 : 1);

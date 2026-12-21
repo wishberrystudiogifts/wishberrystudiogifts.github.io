@@ -238,6 +238,8 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `GET /api/pubkey` | javni ključ |
 | `GET /api/status` | da li radi, da li je radnja povezana, `etsy.scopes` = dozvole koje je radnja dala, `etsy.missingScopes` = koje fale, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
 | `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola, prijavljen nalogom vlasnika radnje); zatvoreno kad je sve povezano, otvoreno kad fali dozvola |
+| `GET /api/listing/<broj>` | naslov, tagovi i opis našeg objavljenog listinga (nacrt: samo stanje) |
+| `GET /etsy/edits`, `/etsy/edits/<ime>` | pripremljene izmene listinga, staro → novo; `POST` na istu adresu upisuje odobrenu izmenu (odeljak 16) |
 | `POST /api/event` `{hash, date?}` | spisak odgovora kupca: 200 `{event, key, partyAt, deleteAt}` · 404 · 409 `rsvp_off` · 410 `expired` · 400 `bad_date` · 429 (odeljak 15) |
 | `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed, no}` (`no` = redni broj gosta među onima koji dolaze, po vremenu PRVOG odgovora; 0 za „ne“; od 20. dec) · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
 | `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
@@ -315,7 +317,7 @@ uklonjen na Etsy-ju) i `connected: false`: otvoriti `/etsy/connect` i potvrditi.
 
 **Etsy — nova dozvola (od 21. dec 2026).** Dozvole koje servis traži stoje u `config.json` → `etsy.scopes`
 (`transactions_r` = čitanje porudžbina; `listings_r listings_w` = čitanje i upis naših listinga, za objavu preko API-ja —
-kôd za objavu još ne postoji). Kad se spisak proširi, `/api/status` pokaže `connected: true`, `reconnectNeeded: true` i
+izmene: odeljak 16; kôd za objavu novih listinga još ne postoji). Kad se spisak proširi, `/api/status` pokaže `connected: true`, `reconnectNeeded: true` i
 `missingScopes`: provera porudžbina radi kao pre, a vlasnik jednom otvori `/etsy/connect` i klikne „Allow“. Stara veza važi
 dok se nova ne sačuva; tuđa radnja i dozvola bez `transactions_r` se odbijaju, a stara veza ostaje. Dozvola se ne može
 proširiti bez novog „Allow“ (Etsy dokumentacija: Authentication). Naša aplikacija je Seller App: sme sve OAuth endpoint-e, ali
@@ -417,3 +419,24 @@ dva gosta → domaćin → servis ugašen → stara poruka). Oba su u `test/run-
 wrangler koristi isti SQLite; prva provera posle puštanja: napraviti LAB pozivnicu probnim brojem i odgovoriti kao gost.
 Mejl domaćinu za svaki odgovor nije u prvoj verziji (traži poseban servis za mejl).
 
+## 16. Izmene objavljenih listinga preko Etsy API-ja — od 21. dec 2026
+
+Kôd: `src/listings.js` (čitanje i upis), `src/listing-rules.js` (pravila), `listing-edits.json` (spisak izmena).
+
+**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga. **Šta ne može, namerno:** cena, stanje (objava, gašenje), slike,
+video, fajlovi, oglasi. Takva izmena se odbija.
+
+**Postupak.**
+1. Claude upiše izmenu u `listing-edits.json` sa `"approved": null`. `from` je tekst koji sada stoji na listingu.
+2. Nikola vidi staro → novo i kaže „da“.
+3. Claude u `approved` upiše ko je i kada odobrio (`"Nikola, 21 Dec 2026 11:05: da"`) i pošalje na `main`.
+4. Na `/etsy/edits/<ime>` klik na „Upiši na Etsy“. Servis pročita listing, uporedi ga sa `from`, sačuva stari tekst, upiše SAMO
+   polja koja se menjaju, ponovo pročita listing i uporedi. „Upisano na Etsy i provereno“ znači da listing zaista tako glasi.
+
+**Zaštita.** Stranica je javna, ali može samo da pokrene izmenu koja je već odobrena na `main`, i to jednom. Ako je neko u
+međuvremenu promenio listing, ništa se ne upisuje. Najviše 6 upisa dnevno i 40 zahteva na sat (`limits`). Ništa ne ide po
+rasporedu. Preview nikad ne zove Etsy. Stari tekst ostaje u D1 (`kv`, ključ `edit:<ime>`, polje `before`); vraćanje = nova izmena
+obrnutim redom. „Nije kao u planu“ zaključava izmenu dok neko ne pogleda listing.
+
+**Nije ispitano uživo:** `updateListing` na pravom Etsy-ju. Tagovi se šalju kao jedan tekst razdvojen zarezima, kako ih opisuje
+Etsy dokumentacija. Ako Etsy traži drugačiji oblik, odbija zahtev i listing ostaje kakav je bio.

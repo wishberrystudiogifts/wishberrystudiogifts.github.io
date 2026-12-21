@@ -1,0 +1,145 @@
+// Changes to OUR OWN published listings through the official Etsy API (getListing, updateListing; scopes listings_r, listings_w).
+//
+// Who decides: an edit is an entry in service/listing-edits.json, and it is written to Etsy only when "approved" there says who
+// approved it and when (on main, on Nikola's word). There is no password: the page /etsy/edits/<id> is public, but all it can do
+// is start an edit that is already approved, once. Nothing here runs on a schedule and nobody can send in a text of their own.
+import { kvGet, kvAdd, kvSwap, counterBump, logEvent } from './db.js';
+import { settings, isMockMode } from './settings.js';
+import { shopRequest, etsyStatus } from './etsy.js';
+import { editMistakes, fieldsOf, planEdit, differences } from './listing-rules.js';
+
+const STUCK_MS = 2 * 60 * 1000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const limits = (env) => ({ perHour: 40, writesPerDay: 6, ...(settings(env).listingEditLimits || {}) });
+
+export function editIds(env) {
+  return Object.keys(settings(env).listingEdits || {}).filter((k) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(k));
+}
+function editOf(env, id) {
+  return editIds(env).includes(id) ? settings(env).listingEdits[id] : null;
+}
+function ourListings(env) {
+  const cfg = settings(env);
+  const ids = Object.values(cfg.products || {}).flatMap((p) => (p && p.listingIds) || []);
+  return new Set([...ids, ...((cfg.etsy && cfg.etsy.otherListingIds) || [])].map(Number));
+}
+async function editState(env, id) {
+  const raw = await kvGet(env, 'edit:' + id);
+  if (!raw) return { raw: null, state: null };
+  try { return { raw, ...JSON.parse(raw) }; } catch (e) { return { raw, state: 'failed' }; }
+}
+
+/** One listing of our shop as it is on Etsy now. { listing } or { error }. */
+async function readListing(env, id) {
+  if (isMockMode(env)) return { error: 'mock' };
+  if (!ourListings(env).has(Number(id))) return { error: 'not_ours' };
+  const r = await shopRequest(env, 'GET', () => '/listings/' + id);
+  if (r.error) return r;
+  if (r.status === 404) return { error: 'no_listing' };
+  if (r.status !== 200 || !r.json || String(r.json.listing_id) !== String(id)) return { error: 'http_' + r.status };
+  if (r.json.shop_id && String(r.json.shop_id) !== String(r.shopId)) return { error: 'not_ours' };
+  return { listing: { ...fieldsOf(r.json), state: String(r.json.state || '') } };
+}
+
+/** The pages are public, so asking Etsy from them has a small hourly allowance of its own; the order check is not touched by it. */
+async function allowed(env) {
+  return (await counterBump(env, 'g:listings', Math.floor(Date.now() / 3600000))) <= limits(env).perHour;
+}
+
+/** GET /api/listing/{id}: title, description and tags of a PUBLISHED listing of ours. Anything else answers only its state. */
+export async function showListing(env, id) {
+  if (!ourListings(env).has(Number(id))) return { http: 404, body: { ok: false, error: 'not_ours' } };
+  if (!(await allowed(env))) return { http: 429, body: { ok: false, error: 'slow_down' } };
+  const r = await readListing(env, id);
+  if (r.error) return { http: 503, body: { ok: false, error: r.error } };
+  const { state, title, description, tags } = r.listing;
+  return { http: 200, body: state === 'active' ? { ok: true, listing: Number(id), state, title, tags, description } : { ok: true, listing: Number(id), state } };
+}
+
+/** For the list page: no request to Etsy. */
+export async function listEdits(env) {
+  const out = [];
+  for (const id of editIds(env)) {
+    const e = editOf(env, id), s = await editState(env, id);
+    out.push({ id, name: e.name || String(e.listing), approved: !!e.approved, state: s.state });
+  }
+  return out;
+}
+
+/** What the edit would do to the listing as it is now. Writes nothing. */
+export async function previewEdit(env, id) {
+  const edit = editOf(env, id);
+  if (!edit) return { error: 'no_edit' };
+  const s = await editState(env, id);
+  const base = { id, edit, state: s.state, at: s.at, before: s.before, written: s.after, note: s.note };
+  if (s.state === 'done') return base;
+  const bad = editMistakes(edit);
+  if (bad.length) return { ...base, error: 'bad_edit', detail: bad.join('; ') };
+  if (!(await allowed(env))) return { ...base, error: 'slow_down' };
+  const r = await readListing(env, edit.listing);
+  if (r.error) return { ...base, error: r.error };
+  if (r.listing.state !== 'active') return { ...base, error: 'not_active', detail: r.listing.state };
+  return { ...base, now: r.listing, plan: planEdit(edit, r.listing) };
+}
+
+/** Writes an approved edit to Etsy, once: read -> compare -> note the old text -> write only the changed fields -> read again and compare. */
+export async function applyEdit(env, id) {
+  const edit = editOf(env, id);
+  if (!edit) return { error: 'no_edit' };
+  if (!edit.approved) return { id, edit, error: 'not_approved' };
+  const bad = editMistakes(edit);
+  if (bad.length) return { id, edit, error: 'bad_edit', detail: bad.join('; ') };
+  if (isMockMode(env)) return { id, edit, error: 'mock' };
+  if (!(await etsyStatus(env)).scopes.includes('listings_w')) return { id, edit, error: 'no_permission' };
+
+  // One at a time: two taps at the same moment must not write twice.
+  const prev = await editState(env, id);
+  if (prev.state === 'done') return { id, edit, state: 'done', at: prev.at, before: prev.before, written: prev.after, note: prev.note, repeated: true };
+  if (prev.state === 'running' && Date.now() - prev.at < STUCK_MS) return { id, edit, error: 'running' };
+  if (prev.hold) return { id, edit, error: 'not_as_planned', detail: prev.note }; // somebody has to look at the listing first
+  if (!(await allowed(env))) return { id, edit, error: 'slow_down' };
+  let mine = JSON.stringify({ state: 'running', at: Date.now(), before: prev.before });
+  const got = prev.raw === null ? await kvAdd(env, 'edit:' + id, mine) : await kvSwap(env, 'edit:' + id, prev.raw, mine);
+  if (!got) return { id, edit, error: 'running' };
+  const save = async (o) => { const v = JSON.stringify({ at: Date.now(), ...o }); if (await kvSwap(env, 'edit:' + id, mine, v)) mine = v; };
+  const stop = async (error, detail, before) => {
+    await save({ state: 'failed', note: error + (detail ? ': ' + detail : ''), before, hold: error === 'not_as_planned' || undefined });
+    await logEvent(env, 'listing_edit_failed', id + ' ' + error + ' ' + (detail || ''));
+    return { id, edit, state: 'failed', error, detail };
+  };
+
+  const r = await readListing(env, edit.listing);
+  if (r.error) return stop(r.error, null, prev.before);
+  if (r.listing.state !== 'active') return stop('not_active', r.listing.state, prev.before);
+  const now = { title: r.listing.title, description: r.listing.description, tags: r.listing.tags };
+  const plan = planEdit(edit, now);
+  if (plan.problem) return stop('changed_meanwhile', plan.problem, prev.before);
+  if (plan.already) {
+    await save({ state: 'done', before: prev.before, after: now, note: 'already' });
+    return { id, edit, state: 'done', before: prev.before, written: now, note: 'already' };
+  }
+  if ((await counterBump(env, 'g:listwrite', Math.floor(Date.now() / 86400000))) > limits(env).writesPerDay) return stop('day_limit', null, prev.before);
+  await save({ state: 'running', before: now }); // the old text is kept before anything is written
+
+  const form = {};
+  for (const k of plan.changed) form[k] = k === 'tags' ? plan.after.tags.join(',') : plan.after[k];
+  const w = await shopRequest(env, 'PATCH', (shop) => '/shops/' + shop + '/listings/' + edit.listing, form);
+  // Etsy said a clear "no": nothing was written.
+  if (!w.error && w.status >= 400 && w.status < 500) return stop('etsy_refused', 'http ' + w.status + ' ' + String((w.json && (w.json.error_description || w.json.error)) || '').slice(0, 160), now);
+  if (w.error && w.error !== 'etsy_down') return stop(w.error, null, now);
+
+  // Written, or no clear answer: only the listing itself can tell.
+  let check = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(1500);
+    check = await readListing(env, edit.listing);
+    if (check.listing && !differences(plan.after, check.listing).length) break;
+  }
+  if (check.error) return stop('not_confirmed', check.error, now);
+  const off = differences(plan.after, check.listing);
+  if (off.length || check.listing.state !== 'active') return stop('not_as_planned', off.join(', ') + ' (state ' + check.listing.state + ')', now);
+  const written = { title: check.listing.title, description: check.listing.description, tags: check.listing.tags };
+  await save({ state: 'done', before: now, after: written });
+  await logEvent(env, 'listing_edit_done', id + ' ' + plan.changed.join(' '));
+  return { id, edit, state: 'done', before: now, written };
+}

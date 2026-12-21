@@ -1,5 +1,8 @@
 // Settings: service/config.json, optionally adjusted by the CONFIG_OVERRIDES variable (tests only).
-import base from '../config.json';
+import config from '../config.json';
+import edits from '../listing-edits.json';
+
+const base = { ...config, listingEdits: edits.edits || {}, listingEditLimits: edits.limits || {} };
 
 function merge(a, b) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return b === undefined ? a : b;

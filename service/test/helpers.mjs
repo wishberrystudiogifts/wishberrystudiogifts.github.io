@@ -142,6 +142,32 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
       if (ownMatch) { bump('owner'); return Number(ownMatch[1]) === userId ? json(res, 200, { shop_id: shopId, shop_name: state.shopName }) : json(res, 404, { error: 'Resource not found' }); }
       if (auth !== 'Bearer ' + state.access || state.fail.unauthorized) { bump('unauthorized'); if (state.fail.unauthorized > 0) state.fail.unauthorized--; return json(res, 401, { error: 'invalid_token' }); }
       if (p === '/users/me') { bump('me'); return json(res, 200, state.meNoShop ? { user_id: userId } : { user_id: userId, shop_id: shopId }); }
+      // our listings: getListing and updateListing (form body, tags as one comma-separated text)
+      const lg = /^\/listings\/(\d+)$/.exec(p);
+      if (lg && req.method === 'GET') {
+        bump('listing_get');
+        const l = (state.listings || {})[lg[1]];
+        if (state.fail.listingDown) return json(res, 503, { error: 'down' });
+        const e = (s) => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        return l ? json(res, 200, { listing_id: Number(lg[1]), shop_id: l.shop_id || shopId, state: l.state, title: e(l.title), description: e(l.description), tags: l.tags.map(e), price: l.price }) : json(res, 404, { error: 'Resource not found' });
+      }
+      const lp = /^\/shops\/(\d+)\/listings\/(\d+)$/.exec(p);
+      if (lp && req.method === 'PATCH') {
+        bump('listing_patch');
+        const l = (state.listings || {})[lp[2]];
+        if (!l || Number(lp[1]) !== shopId) return json(res, 404, { error: 'Resource not found' });
+        if (!/^application\/x-www-form-urlencoded/.test(req.headers['content-type'] || '')) return json(res, 400, { error: 'Cannot load body of that type' });
+        const f = Object.fromEntries(new URLSearchParams(body));
+        state.lastPatch = f;
+        if (state.patchDelay) await new Promise((r) => setTimeout(r, state.patchDelay));
+        if (state.fail.patchRefused) return json(res, 400, { error: 'Invalid tags' });
+        if (f.tags !== undefined) { const t = f.tags.split(','); if (t.length > 13 || t.some((x) => [...x].length > 20)) return json(res, 400, { error: 'Invalid tags' }); l.tags = t; }
+        if (f.title !== undefined) l.title = f.title;
+        if (f.description !== undefined) l.description = f.description;
+        if (state.patchSpoils) l.title = 'Something else';
+        if (state.fail.patchNoAnswer) { req.socket.destroy(); return; }
+        return json(res, 200, { listing_id: Number(lp[2]) });
+      }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {
         bump('receipt'); bump('receipt:' + rm[2]);

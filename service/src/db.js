@@ -104,6 +104,20 @@ export async function kvInit(env, k, make) {
   return kvGet(env, k);
 }
 
+/** Adds a value only if there is none yet. true = this request added it. */
+export async function kvAdd(env, k, v) {
+  const t = tables(env);
+  const row = await env.DB.prepare(`INSERT OR IGNORE INTO ${t.kv} (k, v, updated) VALUES (?1, ?2, ?3) RETURNING k`).bind(k, v, Date.now()).first();
+  return !!row;
+}
+
+/** Replaces a value only if it is still the one we read. true = this request replaced it. */
+export async function kvSwap(env, k, old, v) {
+  const t = tables(env);
+  const row = await env.DB.prepare(`UPDATE ${t.kv} SET v = ?3, updated = ?4 WHERE k = ?1 AND v = ?2 RETURNING k`).bind(k, old, v, Date.now()).first();
+  return !!row;
+}
+
 /** Reads a value and removes it in one statement (one use only, even when two requests arrive together). */
 export async function kvTake(env, k) {
   const t = tables(env);
@@ -185,7 +199,8 @@ export async function housekeeping(env) {
   const hour = Math.floor(now / 3600000);
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key NOT LIKE 'g:%' AND win < ?1`).bind(hour - 1),
-    env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key LIKE 'g:%' AND ip_key NOT LIKE 'g:etsy:%' AND win < ?1`).bind(hour - 48),
+    env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key LIKE 'g:%' AND ip_key NOT LIKE 'g:etsy:%' AND ip_key <> 'g:listwrite' AND win < ?1`).bind(hour - 48),
+    env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:listwrite' AND win < ?1`).bind(Math.floor(now / 86400000) - 30),
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:etsy:min' AND win < ?1`).bind(Math.floor(now / 60000) - 1440),
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:etsy:day' AND win < ?1`).bind(Math.floor(now / 86400000) - 30),
     env.DB.prepare(`UPDATE ${t.orders} SET sealed_order = NULL, status = 'unchecked' WHERE status = 'pending' AND created < ?1`).bind(now - 7 * 86400000),

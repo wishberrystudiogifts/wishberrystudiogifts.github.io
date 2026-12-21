@@ -98,7 +98,7 @@ try {
   site = fs.mkdtempSync(path.join(os.tmpdir(), 'site-card-'));
   for (const f of ['404.html', 'shared', 'product', 'christmas', 'video']) fs.cpSync(path.join(REPO, f), path.join(site, f), { recursive: true });
   fs.mkdirSync(path.join(site, 'service', 'tools'), { recursive: true });
-  for (const f of ['config.json', 'wrangler.jsonc', 'tools/check-consistency.mjs']) fs.cpSync(path.join(SERVICE_DIR, f), path.join(site, 'service', f));
+  for (const f of ['config.json', 'wrangler.jsonc', 'tools/check-consistency.mjs', 'listing-edits.json', 'src/listing-rules.js']) fs.cpSync(path.join(SERVICE_DIR, f), path.join(site, 'service', f));
   let overrides;
   try { overrides = convertCard(site); } catch (e) {
     if (e instanceof Skip) { console.log('  SKIPPED — the published card page has changed, this step no longer finds its place: ' + e.message); process.exit(0); }

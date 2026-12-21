@@ -1,0 +1,13 @@
+{
+  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Only title, description and tags - never the price, the state, pictures or ads. A finished entry can stay here: it is never written twice.",
+  "limits": { "perHour": 40, "writesPerDay": 6 },
+  "edits": {
+    "2026-12-21-nye-tag": {
+      "listing": 4627736333,
+      "name": "NYE pozivnica: jedan tag",
+      "why": "Stari tag ponavlja kategoriju. Novi je tačna fraza koju kupci kucaju pred doček.",
+      "approved": null,
+      "change": { "tags": [{ "from": "invitation template", "to": "new years eve invite" }] }
+    }
+  }
+}

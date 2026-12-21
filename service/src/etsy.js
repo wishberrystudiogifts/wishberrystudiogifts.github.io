@@ -1,5 +1,5 @@
 // Etsy Open API v3 — a Seller App for OUR shop only: OAuth 2.0 (authorization code + PKCE), tokens kept in D1,
-// and one read of one receipt per activation (listings_r / listings_w are asked for since 21 Dec 2026, nothing uses them yet). NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
+// and one read of one receipt per activation (since 21 Dec 2026 also our own listings: shopRequest, used by listings.js). NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
 // developer.etsy.com/documentation (authentication, requests) and the published OpenAPI types; tested against a local stand-in.
 //
 // Rules this file follows (project rule "Etsy — yellow", 23 Nov 2026): the fewest possible requests —
@@ -428,4 +428,28 @@ export async function verifyReceipt(env, order) {
   await setHealth(env, { lastError: { at: Date.now(), what: 'http ' + res.status } });
   await logEvent(env, 'etsy_error', 'receipt http ' + res.status);
   return { result: 'error', reason: res.status >= 500 ? 'etsy_down' : 'http_' + res.status };
+}
+
+/**
+ * One request about our own shop's listings (listings.js). path(shopId) -> the address after /v3/application.
+ * Answers { status, json, shopId } or { error }. Refreshes the token once when Etsy refuses it; never repeats a write by itself.
+ */
+export async function shopRequest(env, method, path, form) {
+  if (!hasApiKey(env)) return { error: 'no_api_key' };
+  let c = await currentConnection(env);
+  if (c.error) return { error: c.error === 'network' ? 'etsy_down' : c.error };
+  for (let i = 0; ; i++) {
+    if (!(await withinEtsyBudget(env))) return { error: 'busy' };
+    const headers = { 'x-api-key': apiKey(env), Accept: 'application/json', Authorization: 'Bearer ' + c.conn.access_token };
+    const init = { method, headers };
+    if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; init.body = new URLSearchParams(form).toString(); }
+    let res;
+    try { res = await timedFetch(urls(env).api + path(c.conn.shop_id), init); } catch (e) { return { error: 'etsy_down' }; }
+    if (res.status === 401 && i === 0) {
+      c = await currentConnection(env, { force: true });
+      if (c.error) return { error: c.error === 'network' ? 'etsy_down' : c.error };
+      continue;
+    }
+    return { status: res.status, json: await readJson(res), shopId: c.conn.shop_id };
+  }
 }

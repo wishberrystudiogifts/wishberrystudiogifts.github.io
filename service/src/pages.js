@@ -26,6 +26,10 @@ p{margin:0 0 14px}
 code{background:#F1ECE0;padding:2px 6px;border-radius:6px;font-size:16px;word-break:break-all}
 .note{font-size:16px;color:#6B6157;border-top:2px solid #EADFCB;margin-top:26px;padding-top:14px}
 a{color:#1F3326}
+h2{font-size:18px;margin:22px 0 6px}
+del{color:#9B1C1C}
+ins{color:#2E6B3A;text-decoration:none;font-weight:600}
+button{font:600 18px/1 inherit;font-family:inherit;padding:14px 22px;border:0;border-radius:8px;background:#1F3326;color:#fff;cursor:pointer}
 </style>
 </head>
 <body><main>
@@ -79,4 +83,65 @@ export function connectDone(shop, missing) {
 <h1>Povezano &#10003;</h1>
 <p class="ok">Servis je povezan sa radnjom <b>${esc(shop)}</b>.</p>${less}
 <p>Servis broj porudžbine proverava kod Etsy-ja (jedan zahtev po kupcu). Ništa se ne objavljuje i ne menja u radnji samo od sebe. Ovu stranicu možeš da zatvoriš.</p>`);
+}
+
+// ---------------------------------------------------------------- changes of our listings (src/listings.js)
+
+const EDIT_MSG = {
+  no_edit: 'Ova izmena ne postoji.',
+  not_approved: 'Izmena još nije odobrena. Ništa nije upisano na Etsy.',
+  bad_edit: 'Izmena nije ispravno pripremljena. Ništa nije upisano.',
+  mock: 'Ovo je probna verzija servisa. Ona nikad ne zove Etsy.',
+  no_permission: 'Etsy dozvola za upis listinga fali. Otvori <code>/etsy/connect</code>.',
+  running: 'Izmena se upravo upisuje. Osveži stranicu za minut.',
+  slow_down: 'Previše zahteva u ovom satu. Pokušaj kasnije.',
+  day_limit: 'Dnevna granica izmena je dostignuta. Ništa nije upisano.',
+  changed_meanwhile: 'Listing na Etsy-ju nije isti kao kad je izmena pripremljena. Ništa nije upisano.',
+  not_active: 'Listing nije aktivan na Etsy-ju. Ništa nije upisano.',
+  not_ours: 'Taj listing nije na spisku naše radnje.',
+  no_listing: 'Etsy ne nalazi taj listing.',
+  etsy_refused: 'Etsy je odbio izmenu. Ništa nije promenjeno.',
+  not_confirmed: 'Etsy nije potvrdio upis. Proveriti listing pre novog pokušaja.',
+  not_as_planned: 'Posle upisa listing nije kao u planu. Proveriti listing odmah.',
+};
+const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije uspelo' };
+
+function editDiff(a, b) {
+  const row = (h, x, y) => `<h2>${h}</h2><p><b>Staro:</b> <del>${esc(x)}</del></p><p><b>Novo:</b> <ins>${esc(y)}</ins></p>`;
+  let out = '';
+  if (a.title !== b.title) out += row('Naslov', a.title, b.title);
+  const gone = a.tags.filter((t) => !b.tags.includes(t)), add = b.tags.filter((t) => !a.tags.includes(t));
+  if (gone.length || add.length) out += row('Tagovi', gone.join(', '), add.join(', ')) + `<p>Svi tagovi posle izmene (${b.tags.length}): ${esc(b.tags.join(', '))}</p>`;
+  if (a.description !== b.description) {
+    const x = a.description.split('\n'), y = b.description.split('\n');
+    out += row('Opis (samo redovi koji se menjaju)', x.filter((l) => !y.includes(l)).join(' / '), y.filter((l) => !x.includes(l)).join(' / '));
+  }
+  return out;
+}
+
+export function editsPage(list) {
+  return html(200, 'Izmene listinga', '<h1>Izmene listinga</h1>' + (list.length
+    ? '<ul>' + list.map((e) => `<li><a href="/etsy/edits/${esc(e.id)}">${esc(e.name)}</a> (${esc(STATE[e.state] || (e.approved ? 'odobreno, nije upisano' : 'čeka odobrenje'))})</li>`).join('') + '</ul>'
+    : '<p>Nema pripremljenih izmena.</p>'));
+}
+
+export function editPage(r, tried) {
+  if (r.error === 'no_edit') return html(404, 'Izmena listinga', `<h1>Izmena listinga</h1><p class="bad">${EDIT_MSG.no_edit}</p>`);
+  let body = `<h1>${esc(r.edit.name || 'Izmena listinga')}</h1><p>Listing ${esc(r.edit.listing)}</p>`;
+  if (r.edit.why) body += `<p>${esc(r.edit.why)}</p>`;
+  if (r.state === 'done') {
+    body += `<p class="ok">${r.note === 'already' ? 'Na listingu već stoji ovaj tekst.' : 'Upisano na Etsy i provereno.'}</p>`;
+    if (r.before && r.written) body += editDiff(r.before, r.written);
+  } else if (r.error) {
+    body += `<p class="bad">${EDIT_MSG[r.error] || 'Etsy trenutno ne odgovara kako treba (<code>' + esc(r.error) + '</code>).'}</p>` + (r.detail ? `<p><code>${esc(r.detail)}</code></p>` : '');
+  } else if (r.plan.problem) body += `<p class="bad">${EDIT_MSG.changed_meanwhile}</p><p><code>${esc(r.plan.problem)}</code></p>`;
+  else if (r.plan.already) body += '<p class="ok">Na listingu već stoji ovaj tekst.</p>';
+  else {
+    if (r.state === 'failed') body += `<p class="bad">Prethodni pokušaj nije uspeo: <code>${esc(r.note)}</code></p>`;
+    body += editDiff(r.now, r.plan.after);
+    body += r.edit.approved
+      ? `<p>Odobreno: ${esc(r.edit.approved)}</p><form method="post"><button type="submit">Upiši na Etsy</button></form>`
+      : '<p class="bad">Čeka odobrenje. Ništa nije upisano na Etsy.</p>';
+  }
+  return html(tried && r.error ? 409 : 200, 'Izmena listinga', body + '<p><a href="/etsy/edits">Sve izmene</a></p>');
 }
