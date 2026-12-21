@@ -80,7 +80,7 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
   };
   const bump = (k) => { state.counts[k] = (state.counts[k] || 0) + 1; };
   const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
-  const issue = () => { state.serial++; state.access = userId + '.access' + state.serial; state.refresh = userId + '.refresh' + state.serial; return { access_token: state.access, token_type: 'Bearer', expires_in: state.expiresIn, refresh_token: state.refresh }; };
+  const issue = () => { state.serial++; state.access = userId + '.access' + state.serial; state.refresh = userId + '.refresh' + state.serial; return { access_token: state.access, token_type: 'Bearer', expires_in: state.expiresIn, refresh_token: state.refresh, ...(state.noScopeField ? {} : { scope: state.granted || '' }) }; };
 
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -99,7 +99,7 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
       if (state.deny) { back.searchParams.set('error', 'access_denied'); back.searchParams.set('state', q.get('state')); }
       else {
         const code = 'code' + (++state.serial);
-        state.codes.set(code, { challenge: q.get('code_challenge'), redirect: q.get('redirect_uri') });
+        state.codes.set(code, { scope: state.grantOnly || q.get('scope') || '', challenge: q.get('code_challenge'), redirect: q.get('redirect_uri') });
         back.searchParams.set('code', code); back.searchParams.set('state', q.get('state'));
       }
       res.writeHead(302, { Location: back.toString() }); res.end(); return;
@@ -115,11 +115,13 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
         const c = state.codes.get(f.get('code')); state.codes.delete(f.get('code'));
         const expect = c ? createHash('sha256').update(f.get('code_verifier') || '').digest('base64url') : null;
         if (!c || expect !== c.challenge || (f.get('redirect_uri') && f.get('redirect_uri') !== c.redirect)) return json(res, 400, { error: 'invalid_grant' });
+        state.granted = c.scope;
         return json(res, 200, issue());
       }
       if (f.get('grant_type') === 'refresh_token') {
         bump('token_refresh');
         if (state.refreshInvalid || f.get('refresh_token') !== state.refresh) return json(res, 400, { error: 'invalid_grant' });
+        if (state.refreshDelay) await new Promise((r) => setTimeout(r, state.refreshDelay));
         return json(res, 200, issue());
       }
       return json(res, 400, { error: 'unsupported_grant_type' });

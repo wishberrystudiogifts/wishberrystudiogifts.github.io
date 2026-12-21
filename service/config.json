@@ -45,7 +45,8 @@
 
   "etsy": {
     "shopName": "WishberrystudioGifts",
-    "scopes": "transactions_r",
+    "_scopes_note": "What the shop owner allows at /etsy/connect, separated by spaces. transactions_r = read our orders (the order check). listings_r + listings_w = read and write our own listings (drafts and publishing, decided 21 Dec 2026; no code uses them yet). When this list grows, /api/status shows reconnectNeeded + missingScopes and /etsy/connect opens again; the old connection keeps working meanwhile.",
+    "scopes": "transactions_r listings_r listings_w",
     "shopId": null
   },
 

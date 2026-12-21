@@ -137,14 +137,15 @@ export default {
           }
           if (!mock && !st.apiKey) attention.push('the Etsy API key is not set — every order number is let in unchecked');
           else if (!mock && !st.connected) attention.push(st.reconnectNeeded ? 'the shop has to be connected to Etsy again (open /etsy/connect) — until then every order number is let in unchecked' : 'the shop is not connected to Etsy yet (open /etsy/connect) — until then every order number is let in unchecked');
-          else if (!mock && !st.proven) attention.push('no real order has been read from Etsy yet — until the first one, a "no" from Etsy is not trusted');
+          if (!mock && st.missingScopes.length) attention.push('the permission from Etsy does not include ' + st.missingScopes.join(', ') + ' — order numbers are still checked as before; the shop owner opens /etsy/connect and taps Allow once');
+          if (!mock && st.connected && !st.proven) attention.push('no real order has been read from Etsy yet — until the first one, a "no" from Etsy is not trusted');
           return json(cfg, request, 200, {
             ok: true,
             service: 'product-link',
             stage: env.STAGE || 'production',
             tables: tables(env).prefix || '',
             verifier: mock ? 'mock' : 'etsy',
-            etsy: { apiKey: st.apiKey, connected: st.connected, reconnectNeeded: st.reconnectNeeded, proven: st.proven },
+            etsy: { apiKey: st.apiKey, connected: st.connected, reconnectNeeded: st.reconnectNeeded, scopes: st.scopes, missingScopes: st.missingScopes, proven: st.proven },
             signKey: sk.kid,
             limits: { ttlHours: lim.ttlMs / 3600000, maxOpens: lim.maxOpens, maxSigns: lim.maxSigns },
             attention,
@@ -222,7 +223,7 @@ export default {
         await ensureSchema(env);
         const r = await finishConnect(request, env);
         if (r.error) return connectError(r.error, r.detail);
-        return connectDone(r.shop);
+        return connectDone(r.shop, r.missing);
       }
 
       if (path === '/' && method === 'GET') return homePage(env);

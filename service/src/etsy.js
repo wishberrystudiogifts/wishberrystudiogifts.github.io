@@ -1,5 +1,5 @@
 // Etsy Open API v3 — a Seller App for OUR shop only: OAuth 2.0 (authorization code + PKCE), tokens kept in D1,
-// and one read of one receipt per activation. NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
+// and one read of one receipt per activation (listings_r / listings_w are asked for since 21 Dec 2026, nothing uses them yet). NOT TESTED AGAINST THE LIVE API (24 Nov 2026) — written from
 // developer.etsy.com/documentation (authentication, requests) and the published OpenAPI types; tested against a local stand-in.
 //
 // Rules this file follows (project rule "Etsy — yellow", 23 Nov 2026): the fewest possible requests —
@@ -75,13 +75,47 @@ async function setHealth(env, patch) {
   if (!same) await kvPut(env, 'etsy_health', JSON.stringify(next));
 }
 
+// ---------------------------------------------------------------- permissions (OAuth scopes)
+
+/** "a b" -> ['a', 'b'] (sorted, no doubles). Anything that is not a scope name is dropped. */
+function scopeList(v) {
+  const parts = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[\s,+]+/);
+  return [...new Set(parts.filter((x) => typeof x === 'string' && /^[a-z]+_[a-z]$/.test(x)))].sort();
+}
+
+/** The permissions the service wants (config.json -> etsy.scopes). */
+function wantedScopes(env) {
+  const cfg = settings(env);
+  const w = scopeList(cfg.etsy && cfg.etsy.scopes);
+  return w.length ? w : ['transactions_r'];
+}
+
+/** The permissions the stored connection has. Connections made before 21 Dec 2026 did not note them: they were asked for transactions_r only. */
+function grantedScopes(conn) {
+  if (!conn || !conn.refresh_token) return [];
+  const g = scopeList(conn.scopes);
+  return g.length ? g : ['transactions_r'];
+}
+
+const missingFrom = (wanted, have) => wanted.filter((s) => !have.includes(s));
+
+/**
+ * connected       = the shop is connected and orders can be checked
+ * reconnectNeeded = the owner has to tap "Allow" again: either the connection is dead (then connected is false),
+ *                   or it works but lacks a permission we now want (then connected stays true, missingScopes says which)
+ */
 export async function etsyStatus(env) {
   const conn = await getConnection(env);
   const health = await getHealth(env);
+  const connected = !!(conn && conn.refresh_token) && !health.reconnect;
+  const scopes = grantedScopes(conn);
+  const missingScopes = connected ? missingFrom(wantedScopes(env), scopes) : [];
   return {
     apiKey: hasApiKey(env),
-    connected: !!(conn && conn.refresh_token) && !health.reconnect,
-    reconnectNeeded: !!health.reconnect,
+    connected,
+    reconnectNeeded: !!health.reconnect || missingScopes.length > 0,
+    scopes,
+    missingScopes,
     proven: !!health.proven,
     shop: conn ? conn.shop_name || null : null,
   };
@@ -93,11 +127,15 @@ function callbackUrl(request) {
   return new URL(request.url).origin + '/etsy/callback';
 }
 
-/** GET /etsy/connect — the shop owner opens this once and taps "Allow" on Etsy. */
+/**
+ * GET /etsy/connect — the shop owner opens this and taps "Allow" on Etsy. Closed while the connection has every permission
+ * we want; open again when one is missing (config.json -> etsy.scopes grew). The old connection keeps working until the new
+ * one is saved, and only OUR shop can finish it (finishConnect).
+ */
 export async function startConnect(request, env) {
   if (!hasApiKey(env)) return { error: 'no_api_key' };
   const st = await etsyStatus(env);
-  if (st.connected) return { error: 'already_connected', shop: st.shop };
+  if (st.connected && !st.missingScopes.length) return { error: 'already_connected', shop: st.shop };
 
   const t = tables(env);
   // forget states that were never used
@@ -106,14 +144,14 @@ export async function startConnect(request, env) {
   const state = randomToken(24);
   const verifier = randomToken(32); // 43 characters from [A-Za-z0-9_-]
   const challenge = b64url(await sha256(verifier));
-  await kvPut(env, 'oauth_state:' + state, JSON.stringify({ verifier, created: Date.now() }));
+  const scopes = wantedScopes(env);
+  await kvPut(env, 'oauth_state:' + state, JSON.stringify({ verifier, scopes, created: Date.now() }));
 
-  const cfg = settings(env);
   const u = new URL(urls(env).auth);
   u.searchParams.set('response_type', 'code');
   u.searchParams.set('client_id', env.ETSY_KEYSTRING);
   u.searchParams.set('redirect_uri', callbackUrl(request));
-  u.searchParams.set('scope', (cfg.etsy && cfg.etsy.scopes) || 'transactions_r');
+  u.searchParams.set('scope', scopes.join(' '));
   u.searchParams.set('state', state);
   u.searchParams.set('code_challenge', challenge);
   u.searchParams.set('code_challenge_method', 'S256');
@@ -218,6 +256,20 @@ export async function finishConnect(request, env) {
     }
   }
 
+  // What did the owner really allow? Etsy says it in "scope" (it can be less than we asked for). No "scope" in the
+  // answer means "exactly what was asked for" (OAuth 2.0, RFC 6749 section 5.1).
+  const said = scopeList(tok.json.scope);
+  const scopes = said.length ? said : scopeList(saved.scopes);
+  const st = await etsyStatus(env);
+  if (st.connected) {
+    // Never swap a working connection for one that can do less - the order check must not stop.
+    const lost = missingFrom(wantedScopes(env).filter((s) => st.scopes.includes(s)), scopes);
+    if (lost.length) {
+      await logEvent(env, 'etsy_connect_refused', 'the new permission lacks ' + lost.join(' ') + ' - the old connection stays');
+      return { error: 'scopes_lost', detail: lost.join(' ') };
+    }
+  }
+
   const now = Date.now();
   await saveConnection(env, {
     access_token: access,
@@ -226,12 +278,13 @@ export async function finishConnect(request, env) {
     user_id: userId,
     shop_id: shopId,
     shop_name: shopName,
+    scopes,
     connected_at: now,
     refreshed_at: now,
   });
   await setHealth(env, { reconnect: false, lastError: null });
-  await logEvent(env, 'etsy_connected', 'shop ' + (shopName || shopId));
-  return { ok: true, shop: shopName || shopId };
+  await logEvent(env, 'etsy_connected', 'shop ' + (shopName || shopId) + ', scopes ' + scopes.join(' '));
+  return { ok: true, shop: shopName || shopId, scopes, missing: missingFrom(wantedScopes(env), scopes) };
 }
 
 // ---------------------------------------------------------------- access token (refreshed only when it has run out)
@@ -244,6 +297,10 @@ async function refresh(env, conn) {
     return { error: 'network' };
   }
   if (tok.status === 200 && tok.json && tok.json.access_token) {
+    // The owner may have connected again while this refresh was on its way: the newer connection wins.
+    const cur = await getConnection(env);
+    if (cur && cur.connected_at !== conn.connected_at) return { conn: cur };
+    const said = scopeList(tok.json.scope);
     const now = Date.now();
     const next = {
       ...conn,
@@ -252,6 +309,7 @@ async function refresh(env, conn) {
       expires_at: now + Math.max(60, Number(tok.json.expires_in) || 3600) * 1000,
       refreshed_at: now,
     };
+    if (said.length) next.scopes = said;
     await saveConnection(env, next);
     await setHealth(env, { reconnect: false });
     return { conn: next };

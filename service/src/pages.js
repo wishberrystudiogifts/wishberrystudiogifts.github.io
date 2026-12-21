@@ -62,6 +62,7 @@ export function connectError(code, extra) {
     shop_unknown: ['Radnja nije prepoznata', 'Etsy nije vratio broj radnje za ovaj nalog.'],
     shop_network: ['Etsy trenutno ne odgovara', 'Provera radnje nije uspela (mreža). Pokušaj ponovo — otvori <code>/etsy/connect</code>.'],
     shop_lookup: ['Provera radnje nije uspela', 'Etsy nije vratio podatke o radnji (HTTP ' + esc(extra) + '). Ništa nije sačuvano. Javi Claude-u ovu poruku.'],
+    scopes_lost: ['Dozvola nije potpuna', 'U novoj dozvoli fali: <code>' + esc(extra) + '</code>. Stara veza je ostala i servis radi kao do sada. Otvori ponovo <code>/etsy/connect</code> i klikni „Allow“.'],
     wrong_shop: ['Ovo nije naša radnja', 'Nalog koji je kliknuo „Allow“ nije vlasnik radnje iz podešavanja servisa. Ništa nije sačuvano.'],
   };
   const m = msgs[code] || ['Greška', 'Nepoznata greška: <code>' + esc(code) + '</code>'];
@@ -69,9 +70,13 @@ export function connectError(code, extra) {
   return html(status, m[0], `<h1>${m[0]}</h1><p class="${code === 'already_connected' ? 'ok' : 'bad'}">${m[1]}</p>`);
 }
 
-export function connectDone(shop) {
+export function connectDone(shop, missing) {
+  const less = missing && missing.length
+    ? `
+<p class="bad">Etsy nije dao sve dozvole. Fali: <code>${esc(missing.join(' '))}</code>. Provera porudžbina radi. Otvori ponovo <code>/etsy/connect</code> i klikni „Allow“.</p>`
+    : '';
   return html(200, 'Povezano', `
 <h1>Povezano &#10003;</h1>
-<p class="ok">Servis je povezan sa radnjom <b>${esc(shop)}</b>.</p>
-<p>Od sada servis broj porudžbine proverava kod Etsy-ja (samo čitanje, jedan zahtev po kupcu). Ovu stranicu možeš da zatvoriš.</p>`);
+<p class="ok">Servis je povezan sa radnjom <b>${esc(shop)}</b>.</p>${less}
+<p>Servis broj porudžbine proverava kod Etsy-ja (jedan zahtev po kupcu). Ništa se ne objavljuje i ne menja u radnji samo od sebe. Ovu stranicu možeš da zatvoriš.</p>`);
 }

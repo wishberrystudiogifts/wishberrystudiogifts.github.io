@@ -236,8 +236,8 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `POST /api/open/<heš>` | 200 `{product, opens, maxOpens, firstOpen, lastOpen, expires}` · 404 · 410 `{reason: time / opens / withdrawn}` · 429 `slow_down` |
 | `POST /api/sign` `{hash, d}` | 200 `{s, kid}` · 409 `not_opened` / `signing_off` · 410 · 429 `sign_limit` / `slow_down` |
 | `GET /api/pubkey` | javni ključ |
-| `GET /api/status` | da li radi, da li je radnja povezana, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
-| `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola) |
+| `GET /api/status` | da li radi, da li je radnja povezana, `etsy.scopes` = dozvole koje je radnja dala, `etsy.missingScopes` = koje fale, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
+| `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola, prijavljen nalogom vlasnika radnje); zatvoreno kad je sve povezano, otvoreno kad fali dozvola |
 | `POST /api/event` `{hash, date?}` | spisak odgovora kupca: 200 `{event, key, partyAt, deleteAt}` · 404 · 409 `rsvp_off` · 410 `expired` · 400 `bad_date` · 429 (odeljak 15) |
 | `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed, no}` (`no` = redni broj gosta među onima koji dolaze, po vremenu PRVOG odgovora; 0 za „ne“; od 20. dec) · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
 | `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
@@ -311,7 +311,15 @@ naći po vremenu u prvoj listi. `revoked`: 0 = u redu, 1 = povukao servis (sam v
 2 = zatvorio vlasnik.
 
 **Etsy — ponovno povezivanje.** Ako `/api/status` kaže `reconnectNeeded: true` (pristup nije korišćen 90 dana ili je
-uklonjen na Etsy-ju): otvoriti `/etsy/connect` i potvrditi. Dok se to ne uradi, kupci se puštaju neprovereni.
+uklonjen na Etsy-ju) i `connected: false`: otvoriti `/etsy/connect` i potvrditi. Dok se to ne uradi, kupci se puštaju neprovereni.
+
+**Etsy — nova dozvola (od 21. dec 2026).** Dozvole koje servis traži stoje u `config.json` → `etsy.scopes`
+(`transactions_r` = čitanje porudžbina; `listings_r listings_w` = čitanje i upis naših listinga, za objavu preko API-ja —
+kôd za objavu još ne postoji). Kad se spisak proširi, `/api/status` pokaže `connected: true`, `reconnectNeeded: true` i
+`missingScopes`: provera porudžbina radi kao pre, a vlasnik jednom otvori `/etsy/connect` i klikne „Allow“. Stara veza važi
+dok se nova ne sačuva; tuđa radnja i dozvola bez `transactions_r` se odbijaju, a stara veza ostaje. Dozvola se ne može
+proširiti bez novog „Allow“ (Etsy dokumentacija: Authentication). Naša aplikacija je Seller App: sme sve OAuth endpoint-e, ali
+samo za svoju radnju.
 
 ## 11. Zloupotreba — šta može, šta ne može (PRAVILA §2)
 

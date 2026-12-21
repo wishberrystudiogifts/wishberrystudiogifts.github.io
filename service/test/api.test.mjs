@@ -318,6 +318,8 @@ const OVERRIDES_B = {
   activation: { maxAttemptsPerHour: 500, negativeCacheMinutes: 0.02, retryCheckSeconds: 1, recheckMinutes: 0, maxRechecks: 50, maxUncheckedPerHour: 100, uncheckedMaxSigns: 2, maxEtsyPerMinute: 1000, maxEtsyPerDay: 100000, maxOpensPerVisitorHour: 0, maxSignsPerVisitorHour: 0 },
 };
 
+const ALL_SCOPES = 'listings_r listings_w transactions_r';
+
 async function partB() {
   section('B. live-like mode — the Etsy path against a local stand-in (NOT the real Etsy API)');
   const fake = await startFakeEtsy({ port: 8793 });
@@ -367,10 +369,11 @@ async function partB() {
     check('connect: shop found through the owner (/users/<id>/shops) when /users/me has no shop id', ok.status === 200 && n('owner') >= 1, ok.text.slice(0, 200));
     F.meNoShop = false;
     const au = new URL(ok.authorizeUrl);
-    check('connect: authorize request has code + PKCE S256 + state + scope transactions_r', au.searchParams.get('response_type') === 'code' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope') === 'transactions_r' && au.searchParams.get('state').length >= 16 && au.searchParams.get('code_challenge').length === 43);
+    check('connect: authorize request has code + PKCE S256 + state + the three permissions we want', au.searchParams.get('response_type') === 'code' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope').split(' ').sort().join(' ') === ALL_SCOPES && au.searchParams.get('state').length >= 16 && au.searchParams.get('code_challenge').length === 43);
     check('connect: callback address is <service>/etsy/callback', au.searchParams.get('redirect_uri') === S + '/etsy/callback');
     check('connect: our shop -> connected', ok.status === 200 && /Povezano/.test(ok.text), ok.text.slice(0, 200));
     st = await status();
+    check('status shows the permissions the shop gave, none missing', st.etsy.scopes.join(' ') === ALL_SCOPES && st.etsy.missingScopes.length === 0 && st.etsy.reconnectNeeded === false, st.etsy);
     check('status shows the shop as connected, and that no real order has been read yet', st.etsy.connected === true && st.etsy.proven === false && st.attention.some((x) => /no real order has been read/.test(x)), st);
     const again = await fetch(S + '/etsy/connect', { redirect: 'manual' });
     check('connect: already connected -> nobody else can connect over it', again.status === 200 && /već povezana/.test(await again.text()));
@@ -522,7 +525,87 @@ async function partC() {
   } finally { await svc.stop(); await fake.stop(); }
 }
 
+/** The live situation of 21 Dec 2026: connected long ago for reading orders only, now the service also wants listings_r + listings_w. */
+async function partD() {
+  section('D. connected with the old permission (orders only) -> connect again with the new ones, the order check never stops');
+  const fake = await startFakeEtsy({ port: 8797 });
+  const F = fake.state;
+  const over = { products: { 'card-a': { name: 'Card A', listingIds: [555001] } }, activation: { maxAttemptsPerHour: 500, maxEtsyPerMinute: 1000 } };
+  const vars = { ...fake.vars, VERIFIER: 'etsy', STAGE: 'test-live' };
+  let serial = 5000000000;
+  const order = () => { const o = String(++serial); F.receipts[o] = { listings: [555001] }; return o; };
+  const old = await startService({ port: 8798, vars: { ...vars, CONFIG_OVERRIDES: { ...over, etsy: { scopes: 'transactions_r' } } } });
+  let dbFile;
+  try {
+    const c = await connectShop(old.url);
+    check('old permission: connected, asked for transactions_r only', c.status === 200 && new URL(c.authorizeUrl).searchParams.get('scope') === 'transactions_r');
+    check('old permission: an order is confirmed', (await call(old.url, 'POST', '/api/activate', { order: order(), product: 'card-a' })).body.verified === true);
+    dbFile = findSqlite(old.dir)[0];
+  } finally { await old.stop(); }
+  // connections saved before 21 Dec 2026 have no note about their permissions
+  sql(dbFile, "UPDATE kv SET v = json_remove(v, '$.scopes') WHERE k = 'etsy_token'");
+
+  const svc = await startService({ port: 8799, persist: old.dir, vars: { ...vars, CONFIG_OVERRIDES: over } });
+  const S = svc.url;
+  const status = async () => (await call(S, 'GET', '/api/status')).body;
+  const confirmed = async () => { const r = await call(S, 'POST', '/api/activate', { order: order(), product: 'card-a' }); return r.status === 200 && r.body.verified === true; };
+  const stored = () => JSON.parse(sql(dbFile, "SELECT v FROM kv WHERE k = 'etsy_token'")[0].v);
+  // the stand-in knows one valid token pair at a time; Etsy keeps the old one valid when a new one is issued and thrown away
+  const keepTokens = async (fn) => { const k = { access: F.access, refresh: F.refresh }; const r = await fn(); Object.assign(F, k); return r; };
+  try {
+    let st = await status();
+    check('after the update: still connected and proven, reconnectNeeded says a permission is missing, and which', st.etsy.connected === true && st.etsy.proven === true && st.etsy.reconnectNeeded === true && st.etsy.scopes.join(' ') === 'transactions_r' && st.etsy.missingScopes.join(' ') === 'listings_r listings_w' && st.attention.some((x) => /does not include listings_r, listings_w/.test(x)) && !st.attention.some((x) => /unchecked/.test(x)), st);
+    check('orders are confirmed as before, although the new permission is not there yet', await confirmed());
+
+    const half = await fetch(S + '/etsy/connect', { redirect: 'manual' });
+    check('connect opens again and asks for all three permissions', half.status === 302 && new URL(half.headers.get('location')).searchParams.get('scope').split(' ').sort().join(' ') === ALL_SCOPES, half.status);
+    check('owner opened the page but did not tap Allow: orders are confirmed as before', await confirmed());
+
+    F.deny = true;
+    const denied = await connectShop(S);
+    F.deny = false;
+    check('owner taps "Deny": the old connection stays and orders are confirmed', denied.status === 400 && await confirmed());
+
+    const before = stored().refresh_token;
+    F.shopName = 'SomebodyElsesShop';
+    const wrong = await keepTokens(() => connectShop(S));
+    F.shopName = 'WishberrystudioGifts';
+    check('another shop taps Allow: refused, the old connection is untouched', wrong.status === 400 && /nije naša radnja/.test(wrong.text) && stored().refresh_token === before && await confirmed(), wrong.text.slice(0, 200));
+
+    F.grantOnly = 'listings_r listings_w';
+    const lost = await keepTokens(() => connectShop(S));
+    check('new permission without transactions_r: refused, the order check goes on with the old connection', lost.status === 400 && /Dozvola nije potpuna/.test(lost.text) && stored().refresh_token === before && await confirmed(), lost.text.slice(-400));
+
+    F.grantOnly = 'transactions_r listings_r';
+    const part = await connectShop(S);
+    st = await status();
+    check('only a part of it was allowed: saved, the page and the status say what is missing', part.status === 200 && /Fali: <code>listings_w</.test(part.text) && st.etsy.missingScopes.join(' ') === 'listings_w' && st.etsy.reconnectNeeded === true && await confirmed(), st.etsy);
+
+    // a slow token refresh is on its way while the owner connects again: the newer connection must win
+    F.grantOnly = null; F.refreshDelay = 2500; F.fail.unauthorized = 1;
+    const slow = call(S, 'POST', '/api/activate', { order: order(), product: 'card-a' });
+    await sleep(800);
+    const full = await connectShop(S);
+    const newest = stored().refresh_token;
+    await slow;
+    F.refreshDelay = 0;
+    check('an old refresh that finishes late does not overwrite the new connection', full.status === 200 && stored().refresh_token === newest && stored().scopes.join(' ') === ALL_SCOPES, stored().scopes);
+
+    const again = await connectShop(S); // everything is allowed now -> closed again
+    check('all permissions there: /etsy/connect is closed again', again.step === 'connect' && again.status === 200 && /već povezana/.test(again.text));
+    st = await status();
+    check('status: all three permissions, nothing missing, nothing asks for attention about permissions', st.etsy.connected === true && st.etsy.reconnectNeeded === false && st.etsy.proven === true && st.etsy.scopes.join(' ') === ALL_SCOPES && !st.attention.some((x) => /permission/.test(x)), st);
+
+    F.refresh = newest; F.fail.unauthorized = 1;
+    check('a token refresh keeps the permissions, orders are confirmed', await confirmed() && stored().scopes.join(' ') === ALL_SCOPES && stored().refresh_token !== newest);
+    F.noScopeField = true; F.fail.unauthorized = 1;
+    check('...also when Etsy does not repeat them in the answer', await confirmed() && stored().scopes.join(' ') === ALL_SCOPES);
+    check('no token appears in the status or in the notes', !/access\d|refresh\d/.test(JSON.stringify(await status())) && !sql(dbFile, 'SELECT detail FROM log').some((k) => /access\d|refresh\d/.test(k.detail || '')));
+  } finally { await svc.stop(); await fake.stop(); }
+}
+
 await partA();
 await partB();
 await partC();
+await partD();
 process.exit(summary() ? 0 : 1);
