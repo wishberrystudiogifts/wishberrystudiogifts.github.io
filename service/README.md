@@ -440,3 +440,24 @@ obrnutim redom. „Nije kao u planu“ zaključava izmenu dok neko ne pogleda li
 
 **Nije ispitano uživo:** `updateListing` na pravom Etsy-ju. Tagovi se šalju kao jedan tekst razdvojen zarezima, kako ih opisuje
 Etsy dokumentacija. Ako Etsy traži drugačiji oblik, odbija zahtev i listing ostaje kakav je bio.
+
+## 17. Novi listinzi kao nacrti preko Etsy API-ja — od 21. dec 2026
+
+Kôd: `src/drafts.js`; spisak: `listing-drafts.json` (pravi ga `tools/prepare-draft.mjs`, ne ručno).
+
+**Šta servis uradi sam:** nacrt sa naslovom, opisom, cenom i 13 tagova; kategorija, sekcija i podešavanja kao na našem listingu
+`like`; atributi (`attributes` menja ili izbacuje pojedine); slike sa alt tekstovima; video; fajlovi za kupca; na kraju provera.
+
+**Šta ostaje Nikoli (oko minut):** na gotovom nacrtu izabrati „With an AI generator“ i kliknuti Publish. Etsy API nema polje za taj
+odgovor (`github.com/etsy/open-api/discussions/1630`, otvoreno od 22. jun 2026), a naši proizvodi ga moraju imati. Zato servis
+NIKAD ne objavljuje. To je ujedno Nikolino odobrenje. Etsy Ads se takođe ne vode preko ovog API-ja.
+
+**Postupak.** 1) Fajlovi proizvoda su na GitHub-u (bilo koja grana). 2) `node service/tools/prepare-draft.mjs <ime> spec.json <commit>`.
+3) `main`. 4) `/etsy/drafts/<ime>` → „Napravi nacrt na Etsy-ju“; stranica sama ide korak po korak, ne zatvarati je.
+
+**Zaštita.** Svaki fajl se šalje samo ako mu je otisak (sha256) isti kao pri pripremi. Pre svakog koraka se čita stanje na Etsy-ju, pa
+se korak bez odgovora ne radi dvaput. Ako listing više nije nacrt, ništa se ne upisuje. Opis bez reči o AI se odbija. Najviše 6
+nacrta dnevno. Pravljenje nacrta ima svoju minutnu granicu i ne usporava proveru porudžbina.
+
+**Nije ispitano uživo:** ništa od ovoga. Posebno: da li besplatan Cloudflare plan podnosi obradu fajlova od 3–4 MB, i da li Etsy
+preko API-ja prima .mp4 kao fajl za kupca.

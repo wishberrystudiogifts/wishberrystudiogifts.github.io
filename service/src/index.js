@@ -12,6 +12,7 @@
 //   GET  /api/listing/{id}                         -> title, tags and description of one of our published listings
 //   GET  /etsy/edits, /etsy/edits/{id}             -> prepared changes of our listings: old -> new (src/listings.js)
 //   POST /etsy/edits/{id}                          -> writes that change to Etsy, only if approved in listing-edits.json, once
+//   GET, POST /etsy/drafts/{id}                    -> builds a prepared NEW listing on Etsy as a DRAFT, step by step (src/drafts.js)
 //   once a day (cron)                              -> tidy-up of our own tables; it never calls Etsy
 //
 // Guide for people: service/README.md.
@@ -19,7 +20,8 @@ import { ensureSchema, getSigningKey, tables, housekeeping, kvGet, kvPut } from 
 import { settings, isAllowedOrigin, isMockMode, productKeys, productOf, limitsFor } from './settings.js';
 import { activate, openLink, signLink, recheckOrder } from './links.js';
 import { startConnect, finishConnect, etsyStatus } from './etsy.js';
-import { homePage, connectError, connectDone, editsPage, editPage, ETSY_NOTICE } from './pages.js';
+import { homePage, connectError, connectDone, editsPage, editPage, draftsPage, draftPage, ETSY_NOTICE } from './pages.js';
+import { draftList, draftView, draftStep } from './drafts.js';
 import { showListing, listEdits, previewEdit, applyEdit } from './listings.js';
 import { makeEvent, saveReply, guestList, rsvpHousekeeping } from './rsvp.js';
 
@@ -242,6 +244,14 @@ export default {
         if (!edits[1] && method === 'GET') return editsPage(await listEdits(env));
         if (edits[1] && method === 'GET') return editPage(await previewEdit(env, edits[1]));
         if (edits[1] && method === 'POST') return editPage(await applyEdit(env, edits[1]), true);
+      }
+
+      const drafts = /^\/etsy\/drafts(?:\/([a-z0-9-]{3,61}))?$/.exec(path);
+      if (drafts && env.DB) {
+        await ensureSchema(env);
+        if (!drafts[1] && method === 'GET') return draftsPage(await draftList(env));
+        if (drafts[1] && method === 'GET') return draftPage(await draftView(env, drafts[1]));
+        if (drafts[1] && method === 'POST') return draftPage(await draftStep(env, drafts[1]));
       }
 
       if (path === '/' && method === 'GET') return homePage(env);

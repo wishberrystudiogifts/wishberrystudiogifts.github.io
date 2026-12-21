@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { editMistakes } from '../src/listing-rules.js';
+import { editMistakes, draftMistakes } from '../src/listing-rules.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const RELEASE = process.argv.includes('--release');
@@ -48,6 +48,12 @@ if (d.ttlStartsAt !== 'firstOpen') warn(`service/config.json: ttlStartsAt is "${
     for (const m of editMistakes(e)) err(`listing-edits.json: "${id}": ${m}`);
     if (e && !ours.has(e.listing)) err(`listing-edits.json: "${id}": listing ${e.listing} is not one of ours in config.json`);
   }
+}
+
+// Prepared new listings (drafts)
+for (const [id, dr] of Object.entries(JSON.parse(fs.readFileSync(path.join(REPO, 'service', 'listing-drafts.json'), 'utf8')).drafts || {})) {
+  if (!/^[a-z0-9][a-z0-9-]{2,60}$/.test(id)) err(`listing-drafts.json: "${id}" - the name must be lower-case letters, digits and dashes`);
+  for (const m of draftMistakes(dr)) err(`listing-drafts.json: "${id}": ${m}`);
 }
 
 let hashProducts = 0;

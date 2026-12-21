@@ -46,6 +46,29 @@ export function editMistakes(edit) {
   return out;
 }
 
+/** Mistakes in one entry of listing-drafts.json. [] = fine. */
+export function draftMistakes(d) {
+  const out = [];
+  if (!d || typeof d !== 'object') return ['not an object'];
+  if (!Number.isInteger(d.like) || d.like <= 0) out.push('like must be the number of our listing whose category, section and settings are used');
+  const t = plain(d.title).trim();
+  if (!t || [...t].length > TITLE_MAX || TITLE_BAD.test(t) || [...'%:&+'].some((c) => count(t, c) > 1)) out.push('the title breaks an Etsy rule (1-' + TITLE_MAX + ' characters, each of % : & + once)');
+  if (!/\bAI\b/.test(d.description || '')) out.push('the description must say that AI tools were used (Etsy rule)');
+  if (!(Number(d.price) >= 0.2)) out.push('price is missing');
+  const tags = Array.isArray(d.tags) ? d.tags : [];
+  if (tags.length !== TAGS_MAX || new Set(tags.map(tagKey)).size !== tags.length) out.push('13 different tags are needed');
+  for (const x of tags) if (!String(x).trim() || [...String(x)].length > TAG_MAX || TAG_BAD.test(x)) out.push('tag "' + x + '" breaks an Etsy rule');
+  if (!/^[0-9a-f]{40}$/.test(d.commit || '')) out.push('commit must be the full number of the commit that holds the files');
+  for (const f of [...(d.images || []), ...(d.video ? [d.video] : []), ...(d.files || [])]) {
+    if (!f || !/^[A-Za-z0-9._/-]+$/.test(f.path || '') || f.path.includes('..') || !/^[0-9a-f]{64}$/.test(f.sha256 || '')) out.push('file "' + (f && f.path) + '" needs a plain path and its sha256');
+  }
+  if (!(d.images || []).length || d.images.length > 20) out.push('1-20 images are needed');
+  for (const f of d.images || []) if (!f.alt || [...f.alt].length > 250) out.push('image "' + f.path + '" needs an alt text (up to 250 characters)');
+  if (!(d.files || []).length || d.files.length > 5) out.push('1-5 files for the buyer are needed');
+  for (const f of d.files || []) if (!f.name || f.name.length > 70 || !/^[A-Za-z0-9._-]+$/.test(f.name) || !(f.bytes > 0 && f.bytes <= 20 * 1024 * 1024)) out.push('buyer file "' + (f.name || f.path) + '" breaks an Etsy rule (name up to 70 characters, up to 20 MB)');
+  return out;
+}
+
 /** The three fields as plain text, from Etsy's answer to getListing. */
 export function fieldsOf(listing) {
   return { title: plain(listing.title), description: plain(listing.description), tags: (Array.isArray(listing.tags) ? listing.tags : []).map(plain) };

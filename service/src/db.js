@@ -201,7 +201,7 @@ export async function housekeeping(env) {
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key NOT LIKE 'g:%' AND win < ?1`).bind(hour - 1),
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key LIKE 'g:%' AND ip_key NOT LIKE 'g:etsy:%' AND ip_key <> 'g:listwrite' AND win < ?1`).bind(hour - 48),
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:listwrite' AND win < ?1`).bind(Math.floor(now / 86400000) - 30),
-    env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:etsy:min' AND win < ?1`).bind(Math.floor(now / 60000) - 1440),
+    env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key IN ('g:etsy:min', 'g:etsy:draft') AND win < ?1`).bind(Math.floor(now / 60000) - 1440),
     env.DB.prepare(`DELETE FROM ${t.attempts} WHERE ip_key = 'g:etsy:day' AND win < ?1`).bind(Math.floor(now / 86400000) - 30),
     env.DB.prepare(`UPDATE ${t.orders} SET sealed_order = NULL, status = 'unchecked' WHERE status = 'pending' AND created < ?1`).bind(now - 7 * 86400000),
     env.DB.prepare(`DELETE FROM ${t.orders} WHERE status IN ('rejected', 'unpaid') AND checked_at < ?1`).bind(now - 86400000),

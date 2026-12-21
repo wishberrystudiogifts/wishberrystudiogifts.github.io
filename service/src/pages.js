@@ -145,3 +145,37 @@ export function editPage(r, tried) {
   }
   return html(tried && r.error ? 409 : 200, 'Izmena listinga', body + '<p><a href="/etsy/edits">Sve izmene</a></p>');
 }
+
+// ---------------------------------------------------------------- new listings as drafts (src/drafts.js)
+
+const DRAFT_MSG = {
+  no_edit: 'Ovaj nacrt ne postoji.', mock: EDIT_MSG.mock, no_permission: EDIT_MSG.no_permission, bad_draft: 'Nacrt nije ispravno pripremljen.',
+  running: 'Korak je u toku. Sačekaj malo.', busy: 'Kratka pauza zbog broja zahteva. Nastavlja se za minut.', etsy_down: 'Etsy trenutno ne odgovara.',
+  same_title: 'Na Etsy-ju već postoji nacrt sa istim naslovom. Ništa nije napravljeno.', bad_file: 'Fajl nije isti kao onaj koji je pripremljen. Nije poslat na Etsy.',
+  not_draft: 'Listing više nije nacrt. Ništa više se ne upisuje.', not_as_planned: 'Nacrt na Etsy-ju nije kao u planu.', day_limit: 'Dnevna granica novih nacrta je dostignuta.',
+};
+
+export function draftsPage(list) {
+  return html(200, 'Novi listinzi', '<h1>Novi listinzi</h1>' + (list.length
+    ? '<ul>' + list.map((d) => `<li><a href="/etsy/drafts/${esc(d.id)}">${esc(d.name)}</a> (${d.done ? 'nacrt je gotov' : d.listing ? 'u izradi' : 'nije započet'})</li>`).join('') + '</ul>'
+    : '<p>Nema pripremljenih listinga.</p>'));
+}
+
+export function draftPage(r) {
+  if (r.error === 'no_edit') return html(404, 'Nov listing', `<h1>Nov listing</h1><p class="bad">${DRAFT_MSG.no_edit}</p>`);
+  let body = `<h1>${esc(r.draft.name || 'Nov listing')}</h1><p>${esc(r.draft.title)}</p><p>Cena: ${esc(Number(r.draft.price).toFixed(2))} USD. Tagovi: ${esc(r.draft.tags.join(', '))}</p>`;
+  if (r.done) {
+    body += `<p class="ok">Nacrt je gotov i proveren na Etsy-ju. Broj listinga: ${esc(r.listing)}.</p>
+<p>Ostaje samo ovo, jer Etsy to ne dozvoljava programu:</p>
+<ol><li>Otvori <a href="https://www.etsy.com/your/shops/me/tools/listings">Etsy, Listings</a>, zatim Drafts, i otvori ovaj nacrt.</li>
+<li>Kod pitanja kako je sadržaj napravljen izaberi <b>With an AI generator</b>.</li><li>Pregledaj i klikni <b>Publish</b> (Etsy naplaćuje 0,20 USD).</li></ol>`;
+    if (r.note) body += `<p class="bad">Proveri ručno: ${esc(r.note)}</p>`;
+  } else {
+    body += `<p>Urađeno: ${r.at} od ${r.of}. ${r.next ? 'Sledeće: ' + esc(r.next) + '.' : ''}</p>`;
+    if (r.error) body += `<p class="bad">${DRAFT_MSG[r.error] || 'Etsy nije prihvatio ovaj korak (<code>' + esc(r.error) + '</code>).'}</p>` + (r.detail ? `<p><code>${esc(r.detail)}</code></p>` : '');
+    const auto = r.moved || r.error === 'busy';
+    if (!['bad_draft', 'mock', 'not_draft', 'same_title'].includes(r.error)) body += `<form method="post" id="go"><button type="submit">${r.listing ? 'Nastavi' : 'Napravi nacrt na Etsy-ju'}</button></form>`
+      + (auto ? `<p>Nastavlja se samo. Ne zatvaraj stranicu.</p><script>setTimeout(function(){document.getElementById('go').submit()},${r.error === 'busy' ? 30000 : 400})</script>` : '');
+  }
+  return html(r.error && r.error !== 'busy' ? 409 : 200, 'Nov listing', body + '<p><a href="/etsy/drafts">Svi novi listinzi</a></p>');
+}
