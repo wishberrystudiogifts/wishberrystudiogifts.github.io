@@ -1,18 +1,21 @@
-/* Galentine's Day party invitation "Love Is in the Air" — guest view + shared codec (21 Dec 2026). Built from the 20 Dec 2026
-   invitation page (the series' landscape envelope, the card that leaves it on its side and turns upright; geometry and
-   timing unchanged for now, so the video template stays the series' one). Scene, palette, envelope, seal, face and fonts belong
-   to this product: a pink-and-white checked cloth, a cherry-red envelope with a heart-bottom flap and a heart wax seal, a
-   warm-white card with a cherry colour block ("YOU'RE INVITED TO" / "Galentine's", in the picture) and the details under it.
-     1. ARRIVAL  — the envelope is dropped onto the cloth, already sealed (the heart seal is ON the flap from the start).
-                   MOTION-TODO (main session): the new arrival (balloons: balloon-red / -pink / -blush.webp are preloaded).
-     2. OPENING  — tap: the flap lifts with its seal, the invitation slides out of the pocket lying on its side, rises from
-                   the table and turns upright.
-     3. FINALE   — MOTION-TODO (main session): 2.75-4.45 s after the tap (must be over before the words at 4.5 s).
+/* Galentine's Day party invitation "Love Is in the Air" — guest view + shared codec (21 Dec 2026). The page engine is the
+   birthday series' (landscape envelope 430 x 312, the card's path and timing after the tap - so the video template's geometry
+   holds); everything the guest SEES belongs to this product: a pink-and-white checked cloth with heart balloons, rosé and
+   macarons; a cherry-red envelope with a heart-bottom flap, a liner of paper hearts and a heart wax seal; a warm-white card
+   with a cherry colour block ("YOU'RE INVITED TO" / "Galentine's", in the picture) and the details under it.
+   ONE story - a heart balloon brings the invitation:
+     1. ARRIVAL  — a red heart balloon floats down with the sealed envelope hanging on its ribbon (it swings under the balloon),
+                   the envelope settles back onto the cloth and the balloon stays above it on its ribbon, swaying. No wax is
+                   poured, nothing is stamped (that is the birthday series' signature).
+     2. OPENING  — tap: the flap lifts with its seal (the ribbon runs into the envelope), the balloon RISES and pulls the
+                   invitation out of the pocket, lifts it from the table and it swings upright under the balloon.
+     3. FINALE   — the ribbon lets go: the red balloon floats away and two or three more heart balloons rise past, behind the
+                   card (2.55-4.45 s after the tap; over before the words at 4.5 s).
      4. THE CARD — it steps forward and the details write in (4.5 s).
    The base video is recorded from this page, so page and video cannot differ. Details arrive inside the link (#m=...), are
    decoded in the browser and only ever inserted with textContent, so a crafted link cannot inject markup.
-   Animation = CSS (transform / opacity only; one z-index step when the invitation leaves the envelope). This file builds the
-   scene and switches the states. */
+   Animation = CSS (transform / rotate / opacity only; one z-index step when the invitation leaves the envelope). This file
+   builds the scene and switches the states. */
 (function () {
   'use strict';
   var CFG = window.CARD_CONFIG || {};
@@ -213,12 +216,11 @@
   var LAYOUTS = {
     port: { W: 600, H: 1100, scene: SCENES.tall, sk: 0.5372, sx: -9.4, sy: 0,
       env: { e: 0.874, cx: 293.5, cy: 666, tilt: 45 }, drop: { y: -250, s: 1.42, rot: -7 },
-      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, stamp: 64 },   // stamp: the size of the old stamp tool - unused now (MOTION-TODO)
+      mid: { s: 0.84, cx: 300, cy: 668 }, fin: { s: 1.2, cx: 300, bottom: 902 }, hintY: 846, hintSize: 19, bal: { w: 270, rl: 150 } },   // bal: the red balloon's width and its ribbon's length, in envelope units
     land: { W: 1200, H: 900, scene: SCENES.wide, sk: 0.6945, sx: 0, sy: 0,
       env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
-      mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, stamp: 82 }
+      mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, bal: { w: 200, rl: 105 } }
   };
-  // the three heart balloons are preloaded for the new arrival (MOTION-TODO, main session); no element uses them yet
   var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-seal.webp', 'balloon-red.webp', 'balloon-pink.webp', 'balloon-blush.webp'];
   var LATE = ['env-flapin.webp'];
   var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
@@ -273,6 +275,7 @@
   function build(data) {
     var L = pickLayout(); state.L = L; state.data = data;
     stageEl.innerHTML = ''; stageEl.className = '';
+    stageEl.classList.add(L === LAYOUTS.port ? 'lp' : 'll');   // the layout, for the few sizes that differ (the finale's balloons)
     var S = L.scene, e = L.env.e, port = L === LAYOUTS.port, ta = L.env.tilt * Math.PI / 180;
     function out(u, v) {            // a point of the lying envelope -> stage (the same perspective the style sheet applies)
       var x = u - ENV.W / 2, y = v - ENV.H / 2, k = ENV.P / (ENV.P - y * Math.sin(ta));
@@ -313,8 +316,32 @@
     var flapF = el('div', 'flapF', null, el('div', 'flapFbox', null, envF));
     img(A + 'env-flap.webp', 'full', null, flapF);
     img(A + 'env-seal.webp', 'full seal', null, flapF);   // the heart wax seal is ON the flap from the start (lifts with it)
-    /* MOTION-TODO (main session): the previous product's sealing in front of the guest (wax drop, molten wax, stamp tool, its
-       shadow, glint, the rubber stamp on the pocket) stood here and in the cam above - removed; the new arrival goes here. */
+
+    /* ---- the red heart balloon: its own sheet of the same place (z between the card and the front pocket, so its ribbon runs
+       INTO the envelope under the flap), in the same .slide - it comes down with the envelope - but NOT tilted: it stands up
+       from the table. .bal is moved from anchor to anchor (root units = envelope units, un-tilted):
+         hang (the envelope still hangs, 14 deg) -> a0 = the envelope's top edge -> a1 = the card's upper edge when it is out
+         of the pocket -> a2 = the card's top edge when it stands upright -> away, above the stage.
+       The ribbon ends 14 units below the anchor (under the flap / behind the card), so a small error never shows a gap. */
+    function rootY(v, deg) { var t = deg * Math.PI / 180, y = v - ENV.H / 2; return ENV.H / 2 + y * Math.cos(t) * ENV.P / (ENV.P - y * Math.sin(t)); }
+    var B = L.bal, bh = B.w * 536 / 480, HANG = 14, M = L.mid, RX = 16;
+    var a0 = rootY(0, L.env.tilt), ah = rootY(0, HANG), a1 = rootY(ENV.H / 2 - ENV.out - 240 * ENV.c0, L.env.tilt) + 4;
+    var a2x = (M.cx - L.env.cx) / e + ENV.W / 2, a2y = (M.cy - 336 * M.s - L.env.cy) / e + ENV.H / 2 + 12;
+    var pivot = ah - B.rl - bh * 0.5, DS = 1.15;                               // the rig swings and grows about the balloon
+    var fy0 = ((port ? 46 : 30) - L.env.cy) / e + ENV.H / 2 - pivot - (ENV.H / 2 - pivot) * DS;   // start: the envelope's middle just under the stage's top edge - the seal and "You're invited" are in the very first frame (and in the video's)
+    sv('--bw', px(B.w)); sv('--rl', px(B.rl)); sv('--boy', px(pivot)); sv('--fy0', px(fy0)); sv('--fds', DS);
+    sv('--bhy', px(ah)); sv('--b0y', px(a0)); sv('--b1y', px(a1)); sv('--b2x', px(a2x)); sv('--b2y', px(a2y));
+    sv('--bex', px(a2x + (port ? 70 : 110))); sv('--bey', px(ENV.H / 2 - (L.env.cy + 70) / e)); sv('--sth', px(L.H));
+    el('div', 'bshadow', null, shw);                                           // the balloon's soft shadow on the cloth
+    var bal = el('div', 'bal', null, el('div', 'slide', null, root('rbl')));
+    var sway = el('div', 'balsway', null, bal);
+    var RL = B.rl, sx0 = 30, sy0 = RL + 4;                                     // ribbon: from 14 units under the anchor up to the knot
+    svg('<path d="M' + sx0 + ' ' + (sy0 + 14) + ' L' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="rgba(110,30,50,.30)" stroke-width="3.6" stroke-linecap="round" transform="translate(1.2 1.4)"/>' +
+        '<path d="M' + sx0 + ' ' + (sy0 + 14) + ' L' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="#fff7f3" stroke-width="2.3" stroke-linecap="round"/>',
+      60, RL + 20, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');
+    img(A + 'balloon-red.webp', 'balimg', 'left:' + (RX - B.w * 0.515) + 'px;top:' + (-RL - bh + 9) + 'px;width:' + B.w + 'px;height:' + bh.toFixed(1) + 'px', sway);
+    // ---- the finale's balloons: they rise from under the stage, behind the card (z 6 < the risen card's 7)
+    [['pink', 'fb fb1'], ['blush', 'fb fb2'], ['pink', 'fb fb3']].forEach(function (x) { img(A + 'balloon-' + x[0] + '.webp', x[1], null, cam); });
 
     el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient); under the envelope (z 1): the envelope stays in the light (series, fresh eye 5 Dec)
 
