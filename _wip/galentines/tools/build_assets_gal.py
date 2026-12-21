@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+# Galentine's "Love Is in the Air" (21 Dec 2026): puts the finished art into the product's assets/ folder, in the sizes the page uses.
+# (From build_assets_s40.py.) This product has NO wax drop, stamp tool, glint, rubber-stamp mark, sprig or face stamp - those
+# files are removed from assets/ if a copy of another product left them there. New here: three heart balloons (cut-outs).
+# usage: build_assets_gal.py ENV FACE SCENE_U SCENE_S LAYERS ASSETS_DIR
+#   ENV = _wip/galentines/out/env   FACE = _wip/galentines/out/face   LAYERS = _wip/galentines/out/layers (balloon-*.png)
+#   SCENE_U = 1152 x 2048, SCENE_S = 1728 x 1296      env: T_EXPO / W_EXPO, T_SAT / W_SAT (scene grade, default 1 = unchanged)
+# Repeat (from the repo root):
+#   python3 _wip/galentines/tools/build_assets_gal.py _wip/galentines/out/env _wip/galentines/out/face \
+#     _wip/galentines/src/A-gingham-u-211201.webp _wip/galentines/src/A-gingham-s-211212.webp \
+#     _wip/galentines/out/layers product/galentines-invitation-1-2026-12-21/assets
+import sys, os, shutil, numpy as np, cv2
+from PIL import Image
+ENV, FACE, ST, SW, LAYERS, OUT = sys.argv[1:7]; os.makedirs(OUT, exist_ok=True)
+E = lambda k, d: float(os.environ.get(k, d))
+SIZES = {'env-flapin.webp': (1362, 594), 'env-dropshadow.png': (1506, 1152)}
+for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapin.webp', 'env-flapshadow.png', 'env-seal.webp', 'env-dropshadow.png'):
+    im = Image.open(os.path.join(ENV, n)); assert im.size == SIZES.get(n, (1290, 936)) and im.mode == 'RGBA', (n, im.size, im.mode)
+    shutil.copy(os.path.join(ENV, n), os.path.join(OUT, n))
+ds = Image.open(os.path.join(ENV, 'env-dropshadow.png')).convert('RGBA'); al = np.asarray(ds)[..., 3].astype(np.float32)
+if np.abs(np.diff(al[al.shape[0] // 2])).max() > 20 or np.abs(np.diff(al[:, al.shape[1] // 2])).max() > 20:
+    a2 = np.asarray(ds).copy(); a2[..., 3] = np.clip(cv2.GaussianBlur(al, (0, 0), 26), 0, 255).astype(np.uint8)
+    Image.fromarray(a2, 'RGBA').save(os.path.join(OUT, 'env-dropshadow.png'), optimize=True); print('env-dropshadow.png: hard edge -> softened')
+def grade(im, expo, sat=1.0):
+    a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
+    a = np.clip(a * expo, 0, 1); g = a @ np.array([0.299, 0.587, 0.114], np.float32); a = g[..., None] + (a - g[..., None]) * sat
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+t = Image.open(ST); assert t.size == (1152, 2048), t.size
+w = Image.open(SW); assert w.size == (1728, 1296), w.size
+grade(t, E('T_EXPO', 1.0), E('T_SAT', 1.0)).save(os.path.join(OUT, 'bg.jpg'), quality=86, optimize=True, progressive=True)
+grade(w, E('W_EXPO', 1.0), E('W_SAT', 1.0)).save(os.path.join(OUT, 'bg-land.jpg'), quality=86, optimize=True, progressive=True)
+# the heart balloons: red = the one that delivers the envelope and lifts the card (large); pink and blush float up in the finale
+for name, wpx in (('red', 480), ('pink', 380), ('blush', 380)):
+    b = Image.open(os.path.join(LAYERS, 'balloon-' + name + '.png')).convert('RGBA'); k = wpx / b.width
+    b = b.resize((wpx, round(b.height * k)), Image.LANCZOS); b.save(os.path.join(OUT, 'balloon-' + name + '.webp'), quality=88, method=6, alpha_quality=90)
+    print('balloon-' + name + '.webp', b.size)
+fb = Image.open(os.path.join(FACE, 'face-bg.jpg')).convert('RGB')
+assert abs(fb.width / fb.height - 5 / 7) < 0.002, fb.size
+fb.resize((960, 1344), Image.LANCZOS).save(os.path.join(OUT, 'front-a.jpg'), quality=88, optimize=True, progressive=True)
+fb.resize((1500, 2100), Image.LANCZOS).save(os.path.join(OUT, 'print-a.jpg'), quality=92, subsampling=0)
+Image.open(os.path.join(FACE, 'face-full.jpg')).convert('RGB').resize((300, 420), Image.LANCZOS).save(os.path.join(OUT, 'thumb-a.jpg'), quality=86)
+for n in ('env-mark.webp', 'env-sprig.webp', 'env-wax0.webp', 'drop.webp', 'stamp.webp', 'glint.webp', 'fstamp.webp'):
+    p = os.path.join(OUT, n)
+    if os.path.exists(p): os.remove(p); print('removed', n, '(another product\'s layer)')
+tot = 0
+for f in sorted(os.listdir(OUT)): sz = os.path.getsize(os.path.join(OUT, f)); tot += sz; print(f'{f:24s}{sz:9d}')
+print('total', tot, '(preview.jpg: made from the page, later)')
