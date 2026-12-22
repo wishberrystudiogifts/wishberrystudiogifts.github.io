@@ -13,7 +13,7 @@ import sys, os, shutil, numpy as np, cv2
 from PIL import Image
 ENV, FACE, ST, SW, LAYERS, OUT = sys.argv[1:7]; os.makedirs(OUT, exist_ok=True)
 E = lambda k, d: float(os.environ.get(k, d))
-SIZES = {'env-flapin.webp': (1362, 594), 'env-dropshadow.png': (1506, 1152)}
+SIZES = {'env-flapin.webp': (1362, 732), 'env-dropshadow.png': (1506, 1152)}   # 22 Dec: the open flap's picture is 244 units high (was 198)
 for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapin.webp', 'env-flapshadow.png', 'env-seal.webp', 'env-dropshadow.png'):
     im = Image.open(os.path.join(ENV, n)); assert im.size == SIZES.get(n, (1290, 936)) and im.mode == 'RGBA', (n, im.size, im.mode)
     shutil.copy(os.path.join(ENV, n), os.path.join(OUT, n))
@@ -30,9 +30,13 @@ w = Image.open(SW); assert w.size == (1728, 1296), w.size
 grade(t, E('T_EXPO', 1.0), E('T_SAT', 1.0)).save(os.path.join(OUT, 'bg.jpg'), quality=86, optimize=True, progressive=True)
 grade(w, E('W_EXPO', 1.0), E('W_SAT', 1.0)).save(os.path.join(OUT, 'bg-land.jpg'), quality=86, optimize=True, progressive=True)
 # the heart balloons: red = the one that delivers the envelope and lifts the card (large); pink and blush float up in the finale
-for name, wpx in (('red', 480), ('pink', 380), ('blush', 380)):
+# 22 Dec: the blush one is no longer used (on the shaded table it read as beige) - red and pink only; each cut-out is softened a
+# breath (fresh eye: "the balloon is sharper than the background")
+from PIL import ImageFilter
+if os.path.exists(os.path.join(OUT, 'balloon-blush.webp')): os.remove(os.path.join(OUT, 'balloon-blush.webp'))
+for name, wpx in (('red', 480), ('pink', 380)):
     b = Image.open(os.path.join(LAYERS, 'balloon-' + name + '.png')).convert('RGBA'); k = wpx / b.width
-    b = b.resize((wpx, round(b.height * k)), Image.LANCZOS); b.save(os.path.join(OUT, 'balloon-' + name + '.webp'), quality=88, method=6, alpha_quality=90)
+    b = b.resize((wpx, round(b.height * k)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.55)); b.save(os.path.join(OUT, 'balloon-' + name + '.webp'), quality=88, method=6, alpha_quality=90)
     print('balloon-' + name + '.webp', b.size)
 fb = Image.open(os.path.join(FACE, 'face-bg.jpg')).convert('RGB')
 assert abs(fb.width / fb.height - 5 / 7) < 0.002, fb.size

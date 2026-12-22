@@ -82,12 +82,12 @@ def fibres(seed, n=1500):
     return cv2.GaussianBlur(cv_, (0, 0), 0.45)
 def laid(seed, tone=1.0):
     sh = xx.shape
-    t = 0.020 * noise(sh, 0.6, seed + 3) + 0.014 * noise(sh, 1.6, seed + 5) + 0.014 * noise(sh, 34 * S / 3, seed + 4) + 0.010 * noise(sh, 7 * S, seed + 6)
+    t = 0.026 * noise(sh, 0.6, seed + 3) + 0.016 * noise(sh, 1.6, seed + 5) + 0.005 * noise(sh, 34 * S / 3, seed + 4) + 0.004 * noise(sh, 7 * S, seed + 6)   # 22 Dec (fresh eye: "cloudy red blotches"): the tooth carries the paper, the clouding is only a breath
     out = PAPER[None, None, :] * tone * (1 + t[..., None])
     g_ = 0.7 * noise(sh, 0.55 * S / 3, seed + 9) + 0.3 * noise(sh, 1.2 * S / 3, seed + 19)
     gx_ = cv2.Sobel(g_, cv2.CV_32F, 1, 0, ksize=3); gy_ = cv2.Sobel(g_, cv2.CV_32F, 0, 1, ksize=3)
     out = out * (1 + np.clip(-(gx_ * light[0] + gy_ * light[1]) * 0.022, -0.06, 0.06))[..., None]
-    out = out * (1 + 0.024 * noise(sh, 22 * S, seed + 2) + 0.016 * noise(sh, 70 * S, seed + 7))[..., None]
+    out = out * (1 + 0.007 * noise(sh, 22 * S, seed + 2) + 0.008 * noise(sh, 70 * S, seed + 7))[..., None]
     fb = fibres(seed + 31, 900)
     out = out * (1 - 0.20 * fb[..., None]) + np.array([126, 12, 30], np.float32)[None, None] * 0.20 * fb[..., None]
     fb2 = fibres(seed + 57, 420)
@@ -183,12 +183,14 @@ save(bk, aa(BODY) * (yy < BT + 12), 'env-back.webp')
 fl = laid(3, 1.03)
 hair = aa(np.abs(CURVE + 6.0) - 0.42) * np.clip((yy - 7.0) / 10.0, 0, 1) * np.clip(0.86 + 0.18 * noise(xx.shape, 1.0 * S, 83), 0.5, 1)
 BLUSH = np.array([250, 196, 206], np.float32)
-fl = fl * (1 - 0.80 * hair[..., None]) + BLUSH[None, None] * 0.80 * hair[..., None]
-fl *= edge_light(FLAP, 1.6, 0.13)[..., None]
+# 22 Dec (fresh eye: "a uniform pale line along the flap" read as drawn): the hairline is gone - the heart-bottom edge is told by
+# its relief alone: the cut paper edge catches the light, and the flap's shadow on the pocket is deeper (below)
+fl *= edge_light(FLAP, 1.6, 0.15)[..., None]
+fl *= (1 + 0.10 * aa(np.abs(FLAPD + 0.55) - 0.30) * np.clip((yy - 4.0) / 8.0, 0, 1))[..., None]      # the cut edge: a thin lighter line of paper thickness
 fl *= (1.02 - 0.035 * yy / TIP)[..., None] * LIGHT
 fal = aa(FLAP)
 save(fl, fal, 'env-flap.webp')
-fs = blur(shift(fal, -0.6 * LX * 5, 2.4), 1.7) * 0.42 + blur(shift(fal, 0, 0.8), 0.7) * 0.24
+fs = blur(shift(fal, -0.6 * LX * 5, 2.6), 1.6) * 0.50 + blur(shift(fal, 0.3, 0.9), 0.6) * 0.34
 fs *= np.clip(np.minimum(xx, W - xx) / 26.0, 0, 1) ** 1.5
 save(np.zeros(fs.shape + (3,), np.float32) + np.array([70, 6, 16], np.float32), np.clip(fs * aa(BODY) * (1 - fal), 0, 1), 'env-flapshadow.png')
 
@@ -198,11 +200,9 @@ fa = aa(np.maximum(FLAP + 8.0, -(yy - 0.5)))
 fi = fi * (1 - fa[..., None]) + lining(xx, yy, 23) * fa[..., None]
 fi *= edge_light(FLAP, 1.2, 0.08)[..., None]
 fi *= LIGHT[0:1] * (0.80 + 0.20 * np.clip(yy / 40, 0, 1) ** 0.8)[..., None] * (1 + 0.05 * np.clip(yy / TIP, 0, 1))[..., None]
-rows = int((TIP + 6) * S); PX, PY = 12 * S, 16 * S
-frgb = np.zeros((rows + PY, W * S + 2 * PX, 3), np.float32); fal2 = np.zeros((rows + PY, W * S + 2 * PX), np.float32)
-frgb[PY:, PX:PX + W * S] = fi[:rows][::-1]; fal2[PY:, PX:PX + W * S] = fal[:rows][::-1]
-fsh = np.clip(blur(shift(fal2, -3.0 * LX, 2.4), 3.2) * 0.45 + blur(fal2, 1.0) * 0.35, 0, 0.7) * (1 - fal2)
-save(frgb * fal2[..., None], np.maximum(fal2, fsh), 'env-flapin.webp')
+ROWS_U = 228.0                                                                # 22 Dec: was TIP + 6 - room for the seal's lower part and the tails beyond the point
+rows = int(ROWS_U * S); PX, PY = 12 * S, 16 * S
+FLAPIN = dict(fi=fi, fal=fal)                                                  # finished below, when the seal and the tails exist
 
 # ---------- WAX: height map -> normals -> shading. A HEART of pearl-blush wax, pressed with a heart stamp: raised "xo"
 dc = np.hypot(xx - SC[0], yy - SC[1]); ang = np.arctan2(yy - SC[1], xx - SC[0]); HR = heart_r(ang)
@@ -223,7 +223,7 @@ def wob(seed, lob=1.0):
     return 1 + lob * (0.030 * np.sin(2 * ang + ph[0]) + 0.026 * np.sin(3 * ang + ph[1]) + 0.020 * np.sin(5 * ang + ph[2]) + 0.012 * np.sin(8 * ang + ph[3]) + 0.007 * np.sin(13 * ang + ph[4]))
 def cast(al, amt=0.5):
     return np.clip(blur(shift(al, -2.4 * LX * 3, 2.3), 1.3) * amt + blur(shift(al, 0, 0.7), 0.6) * 0.30, 0, 1) * (1 - al) * aa(BODY)
-RO = SR * HR * wob(7)                                   # outer edge: the heart, a little irregular (squeezed-out wax)
+RO = SR * HR * wob(7, 1.7) * (1 + 0.05 * np.exp(-((ang - 2.2) / 0.35) ** 2) + 0.04 * np.exp(-((ang + 0.6) / 0.3) ** 2))   # outer edge: the heart, irregular (squeezed-out wax, two small bulges)
 RF = 0.74 * SR * HR                                     # the pressed field: a true heart (the stamp's face)
 tr = dc / RO
 rimh = 3.0 * (1 + 0.10 * np.sin(3 * ang + 1.1) + 0.06 * np.sin(7 * ang + 0.3))
@@ -233,6 +233,7 @@ k = np.clip((dc - RF) / (0.88 * RO - RF + 1e-6), 0, 1); k = k * k * (3 - 2 * k)
 hs = np.where(dc < RF, field, field + (prof - field) * k)
 hs = np.where(tr > 0.88, prof, hs)
 hs += 0.05 * noise(xx.shape, 2.5 * S, 52)
+hs += 0.42 * np.exp(-((xx - SC[0] - 0.6) / 2.7) ** 2) * np.clip((RO * 0.97 - dc) / 3.0, 0, 1) * np.clip((dc - RF) / 2.0, 0, 1)   # the ribbon lies UNDER the wax: a soft ridge from the notch down to the tails
 def text_mask(txt, font, size_u, cx, cy):
     K = 4; f = ImageFont.truetype(os.path.join(FONTS, font), round(size_u * S * K)); box = f.getbbox(txt)
     im = Image.new('L', (W * S * K, H * S * K), 0)
@@ -242,14 +243,16 @@ XO = text_mask('xo', 'Shrikhand-Regular.ttf', 27.5, SC[0] + 0.4, SC[1] - 5.4)
 XO = np.clip(blur(XO, 0.22) * 1.7 - 0.25, 0, 1)
 RING = aa(np.abs(dc - (RF - 2.6 * HR)) - 0.38) * 0.85            # a fine heart line inside the field
 D = np.maximum(XO, RING) * (dc < RF + 0.6)
-hs += 1.0 * blur(D, 0.30) * (0.9 + 0.1 * noise(xx.shape, 1.5 * S, 53))
+hs -= 1.25 * blur(D, 0.34) * (0.9 + 0.1 * noise(xx.shape, 1.5 * S, 53))   # 22 Dec (fresh eye: "XO printed rather than pressed"): the stamp presses the letters and the line INTO the wax
 hs = blur(hs, 0.22)
 cs, dif, sp = shade(hs, WAX)
 cs *= (0.95 + 0.05 * np.clip(tr, 0, 1) + 0.02 * noise(xx.shape, 6 * S, 54))[..., None]
 # cherry rubbed over the raised "xo" and the line (a paint pen on the relief), so it reads from far away
 G = np.clip(blur(D, 0.16) * 1.3 - 0.14, 0, 1) * np.clip(0.90 + 0.20 * noise(xx.shape, 1.2 * S, 55), 0.5, 1)
 rub = np.array([198, 36, 60], np.float32)[None, None] * (0.80 + 0.40 * dif)[..., None] + (120 * sp ** 24)[..., None] * np.array([1.0, 0.95, 0.95], np.float32)
-cs = cs * (1 - 0.86 * G[..., None]) + rub * 0.86 * G[..., None]
+# no paint any more: in the pressed letters the wax is thinner over the red paper and lies in shade - a deeper rose, nothing printed
+deep = DEEP[None, None] * (0.86 + 0.34 * dif)[..., None] + (90 * sp ** 30)[..., None]
+cs = cs * (1 - 0.60 * G[..., None]) + deep * 0.60 * G[..., None]
 sa = aa(dc - RO)
 # The balloon's ribbon is TIED UNDER THE SEAL (Nikola, 21 Dec: a ribbon that is fastened to nothing looks unserious): the wax was
 # poured over a white satin ribbon, so two short tails peek out under the heart (same layer, under the wax) - a ribbon-and-seal
@@ -259,10 +262,17 @@ def seg_d(X, Y, p, q):
     t = np.clip((px_ * dx + py_ * dy) / (dx * dx + dy * dy), 0, 1); return np.hypot(px_ - t * dx, py_ - t * dy), t, (px_ * dy - py_ * dx) / np.hypot(dx, dy)
 RIB = np.array([255, 247, 243], np.float32)
 trgb = np.zeros(xx.shape + (3,), np.float32); tal = np.zeros(xx.shape, np.float32)
-for (ex, ey, wdt) in ((SC[0] - 21.0, SC[1] + 57.0, 3.5), (SC[0] + 17.0, SC[1] + 60.0, 3.3)):
-    d_, t_, side_ = seg_d(xx, yy, (SC[0], SC[1] + 6.0), (ex, ey))
-    L_ = np.hypot(ex - SC[0], ey - SC[1] - 6.0)
-    notch = (t_ * L_) > (L_ - 4.5 + np.abs(side_) * 1.25)                       # a swallow-tail end
+# 22 Dec (fresh eye: "the ribbon simply ends on the seal's face ... the tails are wider and flatter, like a different ribbon"):
+# ONE ribbon, 5 units wide everywhere - the two tails, and a short STUB that comes out from under the wax at the heart's notch
+# along the live ribbon's own first direction (the page's ribbon starts ON this stub, 3 units above the wax, so there is no seam);
+# the wax lies over the stub and shades its first millimetres.
+RW = 2.5
+_td = np.array([-10.0, -48.0]); _td /= np.hypot(*_td); _p0 = np.array([SC[0], SC[1] - 19.5])
+STUB = (tuple(_p0 - 12.0 * _td), tuple(_p0 + 3.4 * _td))
+for (sx_, sy_, ex, ey, wdt, swallow) in ((SC[0], SC[1] + 6.0, SC[0] - 19.0, SC[1] + 57.0, RW, True), (SC[0], SC[1] + 6.0, SC[0] + 15.5, SC[1] + 60.0, RW - 0.1, True), (STUB[0][0], STUB[0][1], STUB[1][0], STUB[1][1], RW, False)):
+    d_, t_, side_ = seg_d(xx, yy, (sx_, sy_), (ex, ey))
+    L_ = np.hypot(ex - sx_, ey - sy_)
+    notch = ((t_ * L_) > (L_ - 4.5 + np.abs(side_) * 1.25)) if swallow else np.zeros(xx.shape, bool)   # a swallow-tail end (the stub has none: the live ribbon goes on from it)
     a_ = aa(np.abs(side_) - wdt) * (t_ > 0) * (t_ < 1) * (1 - notch)
     sheen = 0.90 + 0.12 * np.cos(side_ / wdt * 1.5) + 0.012 * noise(xx.shape, 0.5 * S, 71)     # satin: brighter along the middle
     col = RIB[None, None] * sheen[..., None] * LF[..., None]
@@ -270,16 +280,41 @@ for (ex, ey, wdt) in ((SC[0] - 21.0, SC[1] + 57.0, 3.5), (SC[0] + 17.0, SC[1] + 
     trgb = trgb * (1 - a_[..., None]) + col * a_[..., None]; tal = np.maximum(np.maximum(tal, a_), tsh * (1 - np.clip(tal, 0, 1)))
     trgb = np.where((a_ < 0.02)[..., None] & (tsh > 0.01)[..., None] & (tal[..., None] <= tsh[..., None] + 1e-3), np.array([70, 6, 16], np.float32), trgb)
 wsh = cast(sa, 0.55)
+trgb *= (1 - 0.30 * np.clip(blur(sa, 1.1) * 1.6, 0, 1) * (1 - sa))[..., None]      # the wax shades the ribbon where it goes under it (all round, strongest at the edge)
 out_rgb = trgb * (1 - sa[..., None]) + cs * sa[..., None]
 out_al = np.maximum(sa, np.maximum(tal * (1 - sa), wsh))
 out_rgb = np.where((wsh > tal)[..., None] & (sa < 0.02)[..., None], out_rgb * (1 - 0.5 * wsh[..., None]), out_rgb)   # the wax's shadow falls on the tails too
 save(out_rgb, out_al, 'env-seal.webp', q=92)
 
+# ---------- FLAP open, finished (22 Dec; fresh eye: with the flap open "no seal or tail peeks out, so it seems to have evaporated"):
+# the seal stays on the flap. It straddled the flap's point, so with the flap turned over its lower part and the two tails stick
+# out beyond the point - seen from the BACK: flat matte wax (it lay on the pocket), the ribbon's tails on it. Drawn in the closed
+# orientation and mirrored about the hinge with the flap.
+fi, fal = FLAPIN['fi'], FLAPIN['fal']
+beyond = (1 - fal)
+wb = sa * beyond                                                               # the wax beyond the flap's edge
+wback = WAX[None, None] * (0.80 + 0.03 * noise(xx.shape, 3 * S, 91) + 0.012 * noise(xx.shape, 0.7 * S, 92))[..., None] * LIGHT
+wback *= (1 - 0.16 * np.clip(1 + (dc - RO) / 3.0, 0, 1))[..., None]            # its edge turns away from the light
+tb = np.clip(tal, 0, 1) * beyond * (tal > 0.5)                                 # the tails beyond the edge (their own soft shadow is left out here)
+fi2 = fi * fal[..., None] + wback * (wb * (1 - fal))[..., None]
+fi2 = fi2 * (1 - tb[..., None]) + trgb * tb[..., None]
+fal_all = np.clip(np.maximum(fal, np.maximum(wb, tb)), 0, 1)
+frgb = np.zeros((rows + PY, W * S + 2 * PX, 3), np.float32); fal2 = np.zeros((rows + PY, W * S + 2 * PX), np.float32); fonly = fal2.copy()
+frgb[PY:, PX:PX + W * S] = fi2[:rows][::-1]; fal2[PY:, PX:PX + W * S] = fal_all[:rows][::-1]; fonly[PY:, PX:PX + W * S] = fal[:rows][::-1]
+# thin, directional shadows on the cloth (an open flap lies flat; the wax is a little thicker than paper); they die away before the picture's edges
+fsh = np.clip(blur(shift(fonly, 1.4, 1.8), 0.8) * 0.55 + blur(shift(fonly, 3.0, 3.6), 2.2) * 0.26 + blur(shift(fal2, 1.8, 2.2), 1.0) * 0.40, 0, 0.7) * (1 - fal2)
+yy2, xx2 = np.mgrid[0:fsh.shape[0], 0:fsh.shape[1]].astype(np.float32)
+fsh *= np.clip((yy2 - 10.0 * S) / (4.0 * S), 0, 1) * np.clip(xx2 / (4.0 * S), 0, 1) * np.clip((fsh.shape[1] - 1 - xx2) / (4.0 * S), 0, 1)   # the top 10 units stay clear: shift() rolls the hinge side round to the top - that was the faint line across the cloth above the open flap (fresh eye, 22 Dec)
+frgb = np.where(fal2[..., None] > 0.004, frgb / np.maximum(fal2[..., None], 0.004), np.array([70, 6, 16], np.float32))
+save(frgb, np.maximum(fal2, fsh), 'env-flapin.webp')
+
 # ---------- contact shadow on the cloth (padded): window light from the upper left -> a soft shadow down-right, rose-brown
 P = 36; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
 body_p = aa(rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.6, xs, ys))
-sh = blur(shift(body_p, -7.0 * LX * 2.9, 7.4), 5.2) * 0.50 + blur(shift(body_p, -1.2 * LX, 1.3), 0.9) * 0.62 + blur(shift(body_p, 2.0, 4.0), 13.0) * 0.12
-sh = blur(sh, 2.8)
+# 22 Dec (fresh eye: "an even glow-like shadow"): a flat envelope lying on cloth throws a THIN shadow away from the window
+# (down-right): a tight dark contact line, a short soft step, only a breath of ambient shade around
+sh = blur(shift(body_p, 1.5, 1.9), 0.75) * 0.66 + blur(shift(body_p, 3.4, 4.0), 2.2) * 0.34 + blur(shift(body_p, 5.0, 6.0), 6.0) * 0.14 + blur(body_p, 9.0) * 0.06
+sh = sh * (1 - body_p * 0.0)
 save(np.zeros(sh.shape + (3,), np.float32) + np.array([104, 56, 70], np.float32), np.clip(sh, 0, 0.80), 'env-dropshadow.png')
 
 # ---------- checks
@@ -292,12 +327,12 @@ def comp(names, out):
     Image.fromarray(np.dstack([np.clip(cl[..., :3], 0, 255), np.clip(cl[..., 3], 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out))
 comp(('env-back.webp', 'env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp'), 'closed-noseal.png')
 comp(('env-back.webp', 'env-pocket.webp', 'env-flapshadow.png', 'env-flap.webp', 'env-seal.webp'), 'closed.png')
-op = np.zeros(((H + int(TIP) + 6 + 16) * S, (W + 24) * S, 4), np.float32)
+op = np.zeros(((H + int(ROWS_U) + 16) * S, (W + 24) * S, 4), np.float32)
 fin = np.asarray(Image.open(os.path.join(OUT, 'env-flapin.webp')).convert('RGBA')).astype(np.float32); op[:fin.shape[0], :fin.shape[1]] = fin / np.array([1, 1, 1, 255], np.float32)
 y0 = fin.shape[0]; sub = op[y0:y0 + H * S, 12 * S:12 * S + W * S]
 for n in ('env-back.webp', 'env-pocket.webp'): sub = over(sub, n)
 op[y0:y0 + H * S, 12 * S:12 * S + W * S] = sub
 Image.fromarray(np.dstack([np.clip(op[..., :3], 0, 255), np.clip(op[..., 3], 0, 1) * 255]).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'open.png'))
-json.dump(dict(W=W, H=H, S=S, TIP=TIP, BT=BT, QF=QF, seal=dict(cx=SC[0], cy=SC[1], r=SR), flapin=dict(padX=12, padY=16, rows=TIP + 6), shadowPad=P, LX=LX), open(os.path.join(OUT, 'geom.json'), 'w'), indent=1)
+json.dump(dict(W=W, H=H, S=S, TIP=TIP, BT=BT, QF=QF, seal=dict(cx=SC[0], cy=SC[1], r=SR), flapin=dict(padX=12, padY=16, rows=ROWS_U), shadowPad=P, LX=LX), open(os.path.join(OUT, 'geom.json'), 'w'), indent=1)
 for f in sorted(os.listdir(OUT)):
     if f.startswith('env-') or f.endswith('.png'): print(f, os.path.getsize(os.path.join(OUT, f)))

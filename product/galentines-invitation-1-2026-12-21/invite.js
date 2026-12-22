@@ -224,7 +224,7 @@
      Scene numbers are in the picture's own pixels; everything else is in stage units. Two pictures of the same kind
      of table: upright for phones, 4:3 for wide screens. The envelope (430 x 312 units, landscape) lies on the cloth
      with the table's own perspective: tilt = how far the table leans away from the lens. */
-  var ENV = { W: 430, H: 312, seal: [215, 163], c0: 400 / 672, out: 300, P: 2400 };
+  var ENV = { W: 430, H: 312, seal: [215, 163], c0: 400 / 672, out: 318, P: 2400 };   // out 318 (22 Dec; was 300): the card comes to rest clearly ABOVE the envelope, on the open flap - at 300 its lower edge lay exactly on the envelope's rim and read as "behind it"
   var SCENES = { tall: { sfx: '', w: 1152, h: 2048 }, wide: { sfx: '-land', w: 1728, h: 1296 } };
   /* env: e = size of the envelope on the table, (cx, cy) = where it lies; drop: where it is let go (offset up the
      screen, its size and turn there); mid: where the invitation stands for the finale; fin: where it settles
@@ -239,7 +239,7 @@
       env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
       mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, bal: { w: 200, rl: 105 } }
   };
-  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-seal.webp', 'balloon-red.webp', 'balloon-pink.webp', 'balloon-blush.webp'];
+  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-seal.webp', 'balloon-red.webp', 'balloon-pink.webp'];
   var LATE = ['env-flapin.webp'];
   var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
 
@@ -257,6 +257,9 @@
     var s = Math.min(vw / L.W, vh / L.H);
     stageEl.style.width = L.W + 'px'; stageEl.style.height = L.H + 'px';
     stageEl.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+    // how far the window reaches beyond the stage, in stage units (the shade and the finale's balloons go that far)
+    stageEl.style.setProperty('--bandy', (Math.max(0, vh - L.H * s) / 2 / s).toFixed(1) + 'px');
+    stageEl.style.setProperty('--bandx', (Math.max(0, vw - L.W * s) / 2 / s).toFixed(1) + 'px');
     placeControls(s, vw, vh);
   }
 
@@ -302,6 +305,9 @@
     function px(v) { return v.toFixed(2) + 'px'; }
     function sv(n, x) { stageEl.style.setProperty(n, x); }
 
+    var fill = document.getElementById('fill');   // the same scene behind the stage, out of focus, covering the whole window
+    if (!fill) { fill = document.createElement('div'); fill.id = 'fill'; document.body.insertBefore(fill, document.body.firstChild); }
+    fill.innerHTML = ''; img(A + 'bg' + S.sfx + '.jpg', null, null, fill);
     var cam = el('div', 'cam', null, stageEl);
     var sc = el('div', 'scene', 'width:' + S.w + 'px;height:' + S.h + 'px;transform:translate(' + L.sx + 'px,' + L.sy + 'px) scale(' + L.sk + ')', cam);
     img(A + 'bg' + S.sfx + '.jpg', 'bg', 'width:' + S.w + 'px;height:' + S.h + 'px', sc);
@@ -346,8 +352,8 @@
        While the flap is closed the sheet is ABOVE the front pocket and the flap (z 6); once the flap is open it drops UNDER
        the card's sheet (z 2), because the card slides out over the open flap and over the ribbon. */
     function rootY(v, deg) { var t = deg * Math.PI / 180, y = v - ENV.H / 2; return ENV.H / 2 + y * Math.cos(t) * ENV.P / (ENV.P - y * Math.sin(t)); }
-    var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 16.5;
-    var TIPD = 174, aS = rootY(NOTCH, L.env.tilt), aO = rootY(-TIPD, L.env.tilt);
+    var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 19.5;   // 3 units above the heart's notch: the page's ribbon starts ON the stub that comes out from under the wax (env-seal.webp)
+    var TIPD = 171.8, aS = rootY(NOTCH, L.env.tilt), aO = rootY(-TIPD, L.env.tilt);
     function bezier(x1, y1, x2, y2) { return function (x) { var lo = 0, hi = 1, t = x, i, u; for (i = 0; i < 40; i++) { t = (lo + hi) / 2; u = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (u < x) lo = t; else hi = t; } return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t; }; }
     function flapCurve(name, ease, d, opening) {
       var out = '@keyframes ' + name + '{', n = 16, i, t, a, v;
@@ -368,12 +374,21 @@
     var bal = el('div', 'bal', null, el('div', 'slide', null, root('rbl')));
     var sway = el('div', 'balsway', null, bal);
     var RL = B.rl, sx0 = 30, sy0 = RL + 4;                                     // ribbon: from the heart's notch up to the balloon's knot
-    svg('<path d="M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="rgba(110,30,50,.30)" stroke-width="3.6" stroke-linecap="round" transform="translate(1.2 1.4)"/>' +
-        '<path d="M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL) + '" stroke="#fff7f3" stroke-width="2.3" stroke-linecap="round"/>',
+    var RP = 'M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL);
+    // 22 Dec: ONE white satin ribbon, 5 units wide, the same as the two tails under the seal (it was a 2.3-unit thread: "a different ribbon")
+    svg('<path d="' + RP + '" stroke="rgba(110,30,50,.26)" stroke-width="5.4" transform="translate(1.3 1.5)"/>' +
+        '<path d="' + RP + '" stroke="#f1e2de" stroke-width="5"/>' +
+        '<path d="' + RP + '" stroke="#fffaf8" stroke-width="2.3" transform="translate(-0.5 0)"/>',
       60, RL + 20, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');
     img(A + 'balloon-red.webp', 'balimg', 'left:' + (RX - B.w * 0.515) + 'px;top:' + (-RL - bh + 9) + 'px;width:' + B.w + 'px;height:' + bh.toFixed(1) + 'px', sway);
     // ---- the finale's balloons: they rise from under the stage, behind the card (z 6 < the risen card's 7)
-    [['pink', 'fb fb1'], ['blush', 'fb fb2'], ['pink', 'fb fb3']].forEach(function (x) { img(A + 'balloon-' + x[0] + '.webp', x[1], null, cam); });
+    [['pink', 'fb fb1', 7], ['red', 'fb fb2', -9], ['pink', 'fb fb3', 4]].forEach(function (x) {
+      var d = el('div', x[1], null, cam), k = x[2];
+      // its ribbon hangs from the knot and trails a little (drawn first, so the balloon's knot covers its start)
+      svg('<path d="M50 0 C' + (50 + k) + ' 26 ' + (50 - k * 1.4) + ' 54 ' + (50 + k * 0.6) + ' 84 S' + (50 - k) + ' 122 ' + (50 + k * 0.3) + ' 140" stroke="rgba(110,30,50,.22)" stroke-width="2.6" transform="translate(.8 1)"/>' +
+          '<path d="M50 0 C' + (50 + k) + ' 26 ' + (50 - k * 1.4) + ' 54 ' + (50 + k * 0.6) + ' 84 S' + (50 - k) + ' 122 ' + (50 + k * 0.3) + ' 140" stroke="#f6ebe8" stroke-width="2.2" stroke-linecap="round"/>', 100, 140, d);
+      img(A + 'balloon-' + x[0] + '.webp', null, null, d);
+    });
 
     el('div', 'veil', null, cam);     // the table falls into shade when the invitation comes up (one flat colour, no gradient); under the envelope (z 1): the envelope stays in the light (series, fresh eye 5 Dec)
 
