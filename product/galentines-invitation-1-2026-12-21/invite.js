@@ -70,11 +70,23 @@
     x.v = designOf(x.v);
     return x;
   }
+  /* THE PUBLIC DEMO (22 Dec 2026): the page's bare address - no #m - shows the whole invitation with SAMPLE details, so a
+     shopper can try on a phone what the guests will get (shared/config.js: allowBare for this product). The reply form is
+     the real one in its demo mode: nothing is stored, nothing is sent (shared/rsvp.js, demo). A link WITH details is still
+     shown only when it is signed. The sample party is always the next 13 February. */
+  function sample() {
+    var n = new Date(), y = n.getFullYear();
+    if (n.getMonth() > 1 || (n.getMonth() === 1 && n.getDate() > 13)) y++;
+    return { t: 'Brunch', s: 'bubbly, bites & my favorite girls', d: y + '-02-13', tm: '11:00', p: 'Emma\u2019s Place, 24 Maple Street, Austin',
+      dc: 'Wear something pink', n: 'bring your favorite bottle', r: 'Emma', rd: y + '-02-06', h: 'Emma & Chloe', q: 'b' };
+  }
   function readHash() {
     var p = new URLSearchParams(location.hash.replace(/^#/, ''));
-    var data = {};
+    var data = {}, view = p.get('view') || '';
+    var demo = !p.get('m') && !view;
     if (p.get('m')) { try { data = decode(p.get('m')); } catch (e) { data = {}; } }
-    return { data: full(clean(data)), view: p.get('view') || '', size: p.get('size') || '', autoplay: p.get('autoplay') === '1' };
+    if (demo) data = sample();
+    return { data: full(clean(data)), view: view, size: p.get('size') || '', autoplay: p.get('autoplay') === '1', demo: demo };
   }
 
   /* ---------- formatting ---------- */
@@ -386,6 +398,7 @@
     controls(false);
     void stageEl.offsetWidth;
     stageEl.classList.add('arrive');
+    demoMark(true);
     later(function () {
       state.landed = true; stageEl.classList.add('landed');
       if (state.pending) { state.pending = false; open(); }
@@ -398,6 +411,7 @@
     stageEl.classList.add('still', 'landed');
     state.landed = true; state.opened = false; state.finished = false;
     controls(false);
+    demoMark(true);
   }
   function open() {
     if (state.opened || !state.ready) return;
@@ -407,6 +421,7 @@
     scaleStage();
     if (state.reduce) stageEl.classList.add('instant');
     stageEl.classList.add('open');
+    demoMark(false);
     later(function () { state.finished = true; stageEl.classList.add('done'); controls(true); }, state.reduce ? 300 : T.controls);
   }
   function loadOne(n) {
@@ -508,11 +523,11 @@
   function listingUrl() { return CFG.listingUrl || CFG.shopUrl || ''; }
   function rsvp(yes) {
     var d = state.data;
-    if (d.ev && window.WBRsvp) {
+    if ((d.ev || state.demo) && window.WBRsvp) {
       choiceEl.innerHTML = ''; choiceOpen();
       var holder = el('div', 'rsvpform', null, choiceEl);
       // the one thing guests are asked (q, the host's choice on the buyer page) and the buyer's optional "made by" note (mb)
-      var o = { event: d.ev, preset: yes, host: d.r || '', date: d.d || '', yesText: 'Count me in', noText: 'Can\u2019t make it',
+      var o = { event: d.ev, demo: state.demo, preset: yes, host: d.r || '', date: d.d || '', yesText: 'Count me in', noText: 'Can\u2019t make it',
         madeBy: madeByOn(d) && listingUrl() ? { url: listingUrl() } : undefined,
         fallback: function (a) { messageReply(a.yes); } };
       if (d.q === 'b') { o.words = 'bring'; o.wishLabel = 'What are you bringing? (optional)'; o.wishPlaceholder = 'Prosecco, dessert, my best playlist\u2026'; }
@@ -552,7 +567,7 @@
     var rows = el('div', 'crows', null, ctl);
     whenWhere(d, rows);
     var kind = contactKind(d.c);
-    if (kind || (d.ev && window.WBRsvp)) {
+    if (kind || ((d.ev || state.demo) && window.WBRsvp)) {
       var r1 = el('div', 'crow', null, rows);
       var y = el('button', 'cbtn yes', null, r1); y.type = 'button'; y.textContent = 'Count me in'; y.addEventListener('click', function () { rsvp(true); });
       var no = el('button', 'cbtn', null, r1); no.type = 'button'; no.textContent = 'Can\u2019t make it'; no.addEventListener('click', function () { rsvp(false); });
@@ -566,7 +581,20 @@
     var ic = el('span', null, null, rp); ic.textContent = '\u21BB'; ic.setAttribute('aria-hidden', 'true');
     var lb = el('span', 'lbl', null, rp); lb.textContent = ' Watch again';
     rp.addEventListener('click', function () { if (!state.ready) return; state.autoplay = true; if (state.reduce) { still(); open(); } else arrive(); });
-    if (listingUrl() && madeByOn(d)) { var s = el('a', 'cbtn shop', null, r3); s.textContent = 'Send an invitation like this'; s.href = listingUrl(); s.target = '_blank'; s.rel = 'noopener'; }
+    if (listingUrl() && madeByOn(d)) { var s = el('a', 'cbtn shop', null, r3); s.textContent = state.demo ? 'Get this invitation on Etsy' : 'Send an invitation like this'; s.href = listingUrl(); s.target = '_blank'; s.rel = 'noopener'; }
+  }
+  /* the demo's own mark: a small pill at the top - what this page is, and the way to the listing. It is there while the
+     envelope waits; once the invitation is opened it goes (it stood over the card's top and over the reply box on a short
+     phone) - the way to the listing is then the last button under the card. */
+  function demoMark(on) { var t = document.getElementById('demotag'); if (t) t.classList.toggle('off', !on); }
+  function demoTag(on) {
+    var t = document.getElementById('demotag');
+    if (!on) { if (t) t.remove(); return; }
+    if (t) return;
+    t = el('a', null, null, document.body); t.id = 'demotag';
+    t.href = listingUrl() || '#'; t.target = '_blank'; t.rel = 'noopener';
+    var a = el('span', 'dt1', null, t); a.textContent = 'Live demo';
+    var b = el('span', 'dt2', null, t); b.textContent = 'Make it yours on Etsy \u2192';
   }
   /* The big WHEN / WHERE block (from the 20 Dec 2026 invitation): real text above the reply buttons, shown with the
      controls after the finale. It is the first part of .crows, so placeControls keeps the settled card above it exactly as it
@@ -617,7 +645,8 @@
     if (h.view === 'print') { buildPrintView(h.data, h.size); return; }
     if (!stageEl) return;
     clearTimers();
-    state.autoplay = h.autoplay; state.ready = false; state.pending = false;
+    state.autoplay = h.autoplay; state.ready = false; state.pending = false; state.demo = h.demo;
+    demoTag(h.demo);
     state.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     buildControls(h.data);
     build(h.data);

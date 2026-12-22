@@ -18,6 +18,7 @@ const steps = [
   ['guest list words "decade" (80th) in the browser', ['node', path.join(here, 'rsvp-decade.test.mjs')]],
   ['guest list words "secret" (surprise 40th) in the browser', ['node', path.join(here, 'rsvp-secret.test.mjs')]],
   ['guest list words "bring" / "drink" (Galentine\'s) in the browser', ['node', path.join(here, 'rsvp-bring.test.mjs')]],
+  ['the public demo (Galentine\'s bare address; the reply form sends nothing)', ['node', path.join(here, 'rsvp-demo.test.mjs')]],
   ['worked example: a card turned into a new-standard product', ['node', path.join(here, 'card-recipe.test.mjs')]],
 ];
 let failed = 0;

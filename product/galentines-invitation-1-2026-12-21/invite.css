@@ -114,8 +114,14 @@ html,body{margin:0;height:100%;background:#f1c6d1;overflow:hidden;font-family:'F
    over the open flap and over the ribbon). The balloon stays tied to the open flap; the card rises in front of it. */
 .open .bal{animation:balflapa .4s linear .1s both,balflapb .45s linear .5s forwards}   /* the two rules are written by invite.js (flapCurve): the flap's own easings are inside them */
 .instant .bal{transform:translate(215px,var(--bty))}
-.open .envroot.rbl{animation:rbldown .01s linear .5s both}
+.open .envroot.rbl{animation:rbldown .01s linear .5s both,envgone .7s ease-in-out 3.7s both}
 @keyframes rbldown{from{z-index:6}to{z-index:2}}
+/* 22 Dec: while the card steps forward (3.7-4.5) the envelope and its balloon fade away together behind it. With the reply
+   buttons and the when/where block the settled card stands higher, and a strip of the envelope - half of "You're invited" -
+   showed under its lower edge; on a wide screen its corners stood out on both sides of the card. Until then the envelope
+   stays in the light (series). */
+.open .envroot.rb,.open .envroot.rf{animation:envgone .7s ease-in-out 3.7s both}
+@keyframes envgone{from{opacity:1}to{opacity:0}}
 .open .bshadow{animation:bshup .85s ease-out .1s both}
 @keyframes bshup{from{opacity:1;transform:translate(0px,0px) scale(1)}to{opacity:.7;transform:translate(14px,-64px) scale(1.12)}}
 /* FINALE: three more heart balloons, set free, rise past behind the card (each on its own steady curve, swaying a little) */
@@ -191,6 +197,12 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 #controls.wide .wwhen{flex:0 0 100%;width:auto;max-width:560px}
 @media (max-height:700px){.wwhen{padding:5px 10px;margin:0}.wwhen .w2,.wwhen .w3{margin-top:0}}
 #controls:not(.wide) .choice .rsvpform{max-height:min(70vh,calc(100vh - 350px));min-height:0}   /* the box, Close and the buttons fit a short phone (390 x 664) */
+
+/* ---------- the public demo's mark (the page's bare address): a small pill at the top ---------- */
+#demotag{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,250,247,.96);border:1px solid rgba(200,34,50,.45);box-shadow:0 4px 12px rgba(96,22,42,.18);font:600 14px/1 'Figtree','Segoe UI',Arial,sans-serif;color:#7a1024;text-decoration:none}
+#demotag{transition:opacity .4s}#demotag.off{opacity:0;pointer-events:none}
+#demotag .dt1{background:#c82232;color:#fffaf7;border-radius:999px;padding:5px 9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+#demotag .dt2{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,16,36,.45)}
 
 /* ---------- face-only preview ---------- */
 body.inside-view .iface{box-shadow:0 10px 30px rgba(0,0,0,.25)}

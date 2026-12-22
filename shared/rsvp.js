@@ -38,6 +38,11 @@
           offers "I swear" (stored with the reply, see above); from the party day on: "The secret’s out!" and no oath.
           A guest who already replied on this phone sees the thank-you screen at once (with "Change my reply").
         madeBy: { url } - a quiet "made by Wishberry Studio" note with a link at the bottom of the thank-you screen.
+      22 Dec 2026 (Galentine's; the public demo of a product = its bare address with sample details), opt-in - without it
+      nothing changes:
+        demo: true - the same form WITHOUT a guest list: no event id is needed, nothing is read from or written to this
+          browser, nothing is sent. The line under the form and the thank-you screen say so ("This is a demo - nothing was
+          sent"), and onDone gets how = 'demo'.
 
    3) Host page — /shared/guests.html#e=<event>&k=<key>  (WBRsvp.hostPage(), nothing else to do).
 
@@ -47,7 +52,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-21a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-22a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -150,10 +155,12 @@
   /* ---------- 2) guest page: the reply form ---------- */
   R.form = function (container, o) {
     o = o || {};
-    if (!container || !ID_RE.test(o.event || '')) return null;
+    var demo = o.demo === true;   // 22 Dec 2026: the public demo - the same form, nothing stored, nothing sent
+    if (!container || (!demo && !ID_RE.test(o.event || ''))) return null;
+    if (demo) o.event = 'demo00';   // only for the ids of the two fields
     var max = Math.max(1, Math.min(10, o.maxParty || 10));
     var mineKey = 'wb.rsvp.' + o.event;
-    var mine = readJson(mineKey) || {};
+    var mine = demo ? {} : (readJson(mineKey) || {});
     if (!ID_RE.test(mine.g || '')) mine = { g: randomId() };
     var state = { yes: typeof mine.yes === 'boolean' ? mine.yes : null, n: mine.n >= 1 ? Math.min(mine.n, max) : 1 };
     var byDecade = o.words === 'decade', prev = byDecade ? splitDecade(mine.wish) : { tag: '', text: mine.wish || '' };
@@ -212,7 +219,7 @@
     var err = el('p', 'wbr-err', null, box); err.hidden = true; err.setAttribute('role', 'alert');
     var send = el('button', 'wbr-send', 'Send my reply', box); send.type = 'submit';
     var done = el('div', 'wbr-done', null, container); done.hidden = true; done.setAttribute('role', 'status');
-    el('p', 'wbr-small wbr-privacy', 'Only the host sees your reply. It is deleted ' + KEEP_DAYS + ' days after the party.', box);
+    el('p', 'wbr-small wbr-privacy', demo ? 'This is a demo \u2014 nothing is sent or saved.' : 'Only the host sees your reply. It is deleted ' + KEEP_DAYS + ' days after the party.', box);
 
     function paint() {
       yesB.setAttribute('aria-pressed', state.yes === true ? 'true' : 'false');
@@ -242,7 +249,9 @@
       while (done.firstChild) done.removeChild(done.firstChild);
       if (bySecret) secretTop(a, how);
       else el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
-      var line = how === 'message'
+      var line = how === 'demo'
+        ? 'This is a demo \u2014 nothing was sent. On a real invitation ' + (o.host || 'the host') + ' sees every reply on a private guest list.'
+        : how === 'message'
         ? 'We opened a message to ' + (o.host || 'the host') + ' with your reply — just press send.'
         : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' + (a.yes && a.n > 1 ? ' (you answered for ' + a.n + ' people)' : '') + '.'   // secret: the reply goes ONLY to the host - said so; fresh eye: "(2 people)" alone read oddly
           : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.');
@@ -291,6 +300,7 @@
       var a = answer();
       if (!a.name) { fail('Please type your name.'); name.focus(); return; }
       if (state.yes === null) { fail('Please choose: will you be there?'); return; }
+      if (demo) { err.hidden = true; showDone(a, 'demo'); return; }
       err.hidden = true; send.disabled = true; send.textContent = 'Sending…';
       api('/api/rsvp/' + o.event, { g: mine.g, name: a.name, yes: a.yes, n: a.n, wish: a.wish }).then(function (r) {
         if (r.status === 200 && r.body && r.body.ok) {
