@@ -53,9 +53,12 @@ g = cv2.GaussianBlur(ph.astype(np.uint8), (0, 0), 1.2)
 def cross(l1, l2):
     (p1, d1), (p2, d2) = l1, l2; s = np.linalg.solve(np.array([d1, -d2]).T, p2 - p1); return p1 + s[0] * d1
 for seed, path in SCREENS:
-    mask = np.zeros((h0 + 2, w0 + 2), np.uint8)
-    cv2.floodFill(g.copy(), mask, seed, 0, (7,) * 3, (7,) * 3, 4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY | cv2.FLOODFILL_FIXED_RANGE)
-    m = cv2.morphologyEx(mask[1:-1, 1:-1], cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    # the white screen = the bright, connected area round the given point (a flood fill with a fixed tolerance stopped half-way
+    # on a screen that is a touch pinker toward the window)
+    bright = cv2.morphologyEx((g.min(axis=2) > 232).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    nl, lab = cv2.connectedComponents(bright, connectivity=4)
+    assert lab[seed[1], seed[0]] > 0, 'the point %s is not on a white screen' % (seed,)
+    m = cv2.morphologyEx((lab == lab[seed[1], seed[0]]).astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c0 = max(cs, key=cv2.contourArea)
     hull = cv2.convexHull(c0).reshape(-1, 2).astype(np.float32)
     c = np.concatenate([np.linspace(hull[j], hull[(j + 1) % len(hull)], max(2, int(np.linalg.norm(hull[(j + 1) % len(hull)] - hull[j]))), endpoint=False) for j in range(len(hull))]).astype(np.float32)
@@ -84,9 +87,9 @@ for seed, path in SCREENS:
     shot = cv2.imread(path).astype(np.float32)
     sw = warp(shot, quad * K, cv2.BORDER_REPLICATE)                         # the page's own edge colour runs on under the round corners
     near = cv2.resize(cv2.dilate(m, np.ones((9, 9), np.uint8)), (W * S, H * S), interpolation=cv2.INTER_NEAREST) > 0
-    ma = ((big.min(axis=2) > 228) & near).astype(np.float32)
+    ma = ((big.min(axis=2) > 150) & near).astype(np.float32)                # down to the half-lit rim pixels: a brighter threshold left a thin white line round the screen
     ma = cv2.morphologyEx(ma, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    ma = cv2.dilate(ma, np.ones((2 * round(1.1 * K) + 1,) * 2, np.uint8)); ma = cv2.GaussianBlur(ma, (0, 0), 0.6 * K)
+    ma = cv2.dilate(ma, np.ones((2 * round(1.5 * K) + 1,) * 2, np.uint8)); ma = cv2.GaussianBlur(ma, (0, 0), 0.6 * K)
     # glass: the window (upper left) lies across the screen as a soft diagonal band of light; the room lifts the blacks a touch
     ax = (quad[1] - quad[0]) * K; ay = (quad[3] - quad[0]) * K; o = quad[0] * K
     u = ((xx - o[0]) * ax[0] + (yy - o[1]) * ax[1]) / (ax @ ax); v = ((xx - o[0]) * ay[0] + (yy - o[1]) * ay[1]) / (ay @ ay)

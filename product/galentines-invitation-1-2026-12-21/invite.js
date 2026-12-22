@@ -260,6 +260,14 @@
     // how far the window reaches beyond the stage, in stage units (the shade and the finale's balloons go that far)
     stageEl.style.setProperty('--bandy', (Math.max(0, vh - L.H * s) / 2 / s).toFixed(1) + 'px');
     stageEl.style.setProperty('--bandx', (Math.max(0, vw - L.W * s) / 2 / s).toFixed(1) + 'px');
+    // The SCENE alone grows (about the stage's middle) until it covers the whole window - on a tall phone ~1.18x - so the picture
+    // runs edge to edge and nothing is letterboxed; the envelope, the card and the buttons keep their sizes (the cloth is the same
+    // gingham everywhere, so the envelope still lies on it). Beyond 1.3x (very wide windows) the out-of-focus copy behind (#fill)
+    // shows at the sides and the scene's edges melt into it.
+    if (state.sceneEl) {
+      var f = Math.min(1.3, Math.max(vw / s / L.W, vh / s / L.H));
+      state.sceneEl.style.transform = 'translate(' + (L.W / 2 - (L.W / 2 - L.sx) * f).toFixed(2) + 'px,' + (L.H / 2 - (L.H / 2 - L.sy) * f).toFixed(2) + 'px) scale(' + (L.sk * f).toFixed(5) + ')';
+    }
     placeControls(s, vw, vh);
   }
 
@@ -311,6 +319,7 @@
     var cam = el('div', 'cam', null, stageEl);
     var sc = el('div', 'scene', 'width:' + S.w + 'px;height:' + S.h + 'px;transform:translate(' + L.sx + 'px,' + L.sy + 'px) scale(' + L.sk + ')', cam);
     img(A + 'bg' + S.sfx + '.jpg', 'bg', 'width:' + S.w + 'px;height:' + S.h + 'px', sc);
+    state.sceneEl = sc;
 
     sv('--tilt', L.env.tilt + 'deg'); sv('--persp', ENV.P + 'px'); sv('--c0', ENV.c0.toFixed(5)); sv('--out', '-' + ENV.out + 'px');
     sv('--dy', px(L.drop.y / e)); sv('--ds', L.drop.s); sv('--dr', L.drop.rot + 'deg');
