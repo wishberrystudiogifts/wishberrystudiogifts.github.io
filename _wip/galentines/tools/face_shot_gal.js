@@ -6,6 +6,8 @@ const [OUT, KIND, HOST] = process.argv.slice(2);
 const PR = 'http://127.0.0.1:' + (process.env.PORT || 8781) + '/product/galentines-invitation-1-2026-12-21/';
 const DATA = { t: KIND || 'Brunch', s: 'bubbly, bites & my favorite girls', d: '2027-02-13', tm: '11:00', p: 'Emma\u2019s Place, 24 Maple Street, Austin',
   dc: 'Wear something pink', n: 'bring your favorite bottle', r: 'Emma', rd: '2027-02-06', h: HOST || 'Emma & Chloe', q: 'b' };
+// 23 Dec: FACE='{"t":"...","dc":""}' (env, JSON) overrides any of the details (picture 6: three different parties)
+if (process.env.FACE) Object.assign(DATA, JSON.parse(process.env.FACE));
 const FONTS = ["400 30px 'Shrikhand'", "400 30px 'Oooh Baby'", "600 16px 'Figtree'", "700 16px 'Figtree'"];
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });

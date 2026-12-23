@@ -73,3 +73,31 @@ E. Sveže oko 2/2 na gotovom (naslovna + sličica, 4–5 kadrova, 2 slike listin
 3. Stranica kupca: pregledati tekstove (pomoćnik ih je preneo po brifu), probati ceo tok lokalno sa servisom (kao `rsvp-bring.test`).
 4. Široki ekran: proveriti da balon vezan za otvoreni preklop staje u kadar.
 5. Zatim, JEDNOM na kraju: osnovni video + MEASURE, listing video, fajl 05, 10 slika (naslovna: scena + koverta + telefon + balon), lice za upisivanje, START-HERE, paket 01–05, alt tekstovi, tekst listinga (veština etsy-listing), sveže oko (najviše 2×), panel kupaca, Samokontrola PIPELINE §12, Baza §8a red.
+
+## 23. dec — slike 2–10, paket, lični video (pomoćnik na Opus-u)
+- **Slike 2–10** `out/listing/etsy-listing-2…10.jpg` (2700×2025, q90 progresivno) — `tools/make_listing_gal.py` (HTML 900×675 ×3; naslovi Shrikhand ≥ 54 px, tekst Figtree 600 ≥ 26 px, sitna velika slova u trešnja traci sa reckama sa kartice; na 5 traka je VINO jer se trešnja stapala sa kovertom). Pregled `out/Galentines-10-slika-pregled.jpg`. Oooh Baby se u naslovima ne koristi (rukopis je već na licu).
+- **Ekrani** `tools/listing_shots_gal.js` → `out/lshots/` — (a) stranica gosta direct (dolazak 1,3 s; otvaranje 0,8 s posle dodira), (b) PRAVI tok (8841/8842, porudžbina 1000000943, šest gostiju, vremena u lokalnom D1, domaćin America/Chicago; na ekranu kupca lokalna adresa zamenjena javnom). Fraunces se služi iz `video/fonts` (Google Fonts ovde nije dostupan; bez toga su naslovi u zamenskom fontu).
+- **Slika 5:** `tools/make_env_closeup_gal.py` → `out/lshots/art-5.jpg` (koverta ENV_S=5 bez pečata → traka → `env-seal.webp`, pa traka izlazi ISPOD voska; traka ravna, dvaput se okrene; senke dole-desno). **Slika 7:** `make_cover_gal.py` → `out/lshots/mock-7.jpg`.
+- **Slika 8:** srednji kadar je 4,4 s (pozivnica izlazi iz koverte), NE 6,2 s: tada je kartica još bez reči i izgleda kao prazan šablon. **Slika 9:** kartica pored telefona je verzija ZA UPISIVANJE (to je u fajlovima 02–04).
+- **Lice za upisivanje** `tools/make_writein_gal.py` → `out/face/face-writein.jpg|png` (THE PARTY, DATE, TIME, PLACE u dva reda, RSVP TO; redovi na 0,48 in). **Paket** `out/paket/` 01–05 (svi < 3,5 MB); 02 sada ima TrimBox i BleedBox. START-HERE: savet za pisaljku je u redu fajla 02 (nije stajao u „Print it“).
+- **Slika za pregled linka:** stvarni fajl je `product/…/assets/preview.jpg` (index.html ga tako zove). Bio je OD SURPRISE 40th — napravljen nov iz konačne stranice (`tools/preview_gal.js`, 1200×630, isečak y 165 da stanu ceo balon i koverta).
+- **Lični video** (`tools/video_check_gal.js`, 390×844; primer i t „Cocktails & Appetizers“ 22, s 44, mesto 100 znakova): 372 sl., 12,4 s, 4,1 s pravljenja, bez grešaka stranice (jedina poruka: blokiran Google Fonts u ovom okruženju). Naspram stranice u 2,9/6,2/7,9/8,3/11,5 s: isti broj redova, pomeraj reči ≤ ~1 px (1080×1920), ništa dvostruko. PAŽNJA: „Cocktails & Charcuterie“ ima 23 znaka — polje prima 22.
+```
+G=_wip/galentines; T=$G/tools; O=$G/out; F=$G/fonts-ttf; export NODE_PATH=/opt/npm-tools/node_modules PORT=8783
+DIR=/tmp/site-gal-l bash $T/serve_gal.sh                                   # posle: lsof -i :8783 -t | xargs kill
+mkdir -p /tmp/env5 && ENV_S=5 python3 $T/build_envelope_gal.py /tmp/env5 $F   # ~1,5 min
+node $T/listing_shots_gal.js $O/lshots; node $T/phone_shot_gal.js $O/lshots/guest-end.png
+node $T/face_shot_gal.js $O/face/face-sample.png                            # FACE='{"t":"…",…}' → face-girlsnight.png, face-winepaint.png
+for t in 2.9 4.4 11.5; do ffmpeg -y -ss $t -i $O/video/05-video.mp4 -frames:v 1 $O/lshots/vid-$t.png; done
+python3 $T/make_cover_gal.py $G/src/cover-mockup-221202.webp $O/lshots/mock-7.jpg --card 289,468,806,387,1018,1016,429,1132=$O/face/face-sample.png --screen 1180,700=$O/lshots/guest-end.png
+python3 $T/make_env_closeup_gal.py /tmp/env5 $O/layers $G/src/A-gingham-s-211212.webp $O/lshots/art-5.jpg
+python3 $T/make_writein_gal.py $O/face $F
+python3 $T/make_listing_gal.py $O/listing $F $O/lshots $O/face $O/lshots/art-5.jpg $G/src $O/lshots/mock-7.jpg   # + etsy-listing-N za jednu
+B=/tmp/sh-gal; mkdir -p $B/fonts && cp $F/Shrikhand-Regular.ttf $F/BarlowCondensed-*.ttf $B/fonts/
+python3 -c "from PIL import Image; Image.open('$O/face/face-sample.png').convert('RGB').resize((750,1050),1).save('$B/face.jpg',quality=90)"
+python3 $T/make_start_here_gal.py galentines-1-hash $B/start-here.html g7lv
+python3 $T/render_start_here_gal.py $B/start-here.html $O/paket/01_START-HERE.pdf https://wishberrystudiogifts.github.io/product/galentines-invitation-1-2026-12-21/personalize-g7lv.html
+NAME=Galentines-Party-Invitation PEN="dark red or black" FONT=$F/BarlowCondensed-Regular.ttf python3 $T/make_package_gal.py $O/face/face-writein.jpg $O/video/05-video.mp4 $O/paket/01_START-HERE.pdf $O/paket
+node $T/preview_gal.js galentines-invitation-1-2026-12-21 product/galentines-invitation-1-2026-12-21/assets/preview.jpg
+node $T/video_check_gal.js /tmp/pv.mp4                                      # FILL_IN='{"t":"…"}'; štampa m za render_gal.js STILLS
+```
