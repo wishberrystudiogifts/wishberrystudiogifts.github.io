@@ -53,7 +53,7 @@ S['etsy-listing-3'] = page(cloth(stops=(0, 32, 52)) + top('Who&rsquo;s coming &m
     row3([LS + 'guest-form.png', LS + 'guest-done.png', LS + 'host-top.png'], 183, 224, 60) + band('ASK ONE QUESTION: &ldquo;WHAT ARE YOU BRINGING?&rdquo; OR &ldquo;YOUR GO-TO DRINK?&rdquo;', 19.5))
 # ---- 4 how the buyer makes it
 steps = ['Open your page', 'Type the details', 'Send the link']
-S['etsy-listing-4'] = page('<div class="abs" style="inset:0;background:#FDE8EC"></div>' + top('No Canva. No editing.', 'Type your party details into a short form and get one link to text to your girls. About two minutes.', 58) +
+S['etsy-listing-4'] = page('<div class="abs" style="inset:0;background:#FDE8EC"></div>' + top('No Canva. No design work.', 'Type your party details into a short form and get one link to text to your girls. About two minutes.', 58) +
     row3([LS + 'buyer-gate.png', LS + 'buyer-form.png', LS + 'buyer-send.png'], 204, 168, 78) +
     ''.join('<div class="lab" style="left:%dpx;width:290px;top:622px"><span class="n">%d</span>%s</div>' % (168 + i * 282 - 145, i + 1, t) for i, t in enumerate(steps)))
 # ---- 5 the envelope, close: lying on the cloth, the satin ribbon runs from under the wax up to the balloon
@@ -84,7 +84,7 @@ S['etsy-listing-9'] = page('<div class="abs" style="left:0;right:0;top:22px;text
     '<div class="abs" style="left:36px;top:206px;width:462px">' + rows + '</div>' + card('face-writein.png', 500, 262, 212, -5, 1) + phone(LS + 'guest-end.png', 694, 236, 166, 5, z=2) +
     band('INSTANT DOWNLOAD &nbsp;&middot;&nbsp; NOTHING IS SHIPPED', 23))
 # ---- 10 questions
-QA = [('Do my guests need an app?', 'No. The link opens in any phone browser.'), ('Can I change the details later?', 'Yes. Make a new link any time while your page is open (30&nbsp;days).'),
+QA = [('Do my guests need an app?', 'No. The link opens in any phone browser.'), ('Can I change the details later?', 'Yes. Make a new link while your page is open (30&nbsp;days) and send it to everyone.'),
       ('Will my link stop working?', 'No. Every link you sent keeps working, and your guest list stays until 60&nbsp;days after the party.'), ('Is there music?', 'No, the page and the videos are silent.')]
 S['etsy-listing-10'] = page('<div class="abs" style="inset:0;background:#FDE8EC"></div><div class="abs" style="left:0;right:0;top:20px;text-align:center"><h1 style="font-size:60px">Good to know</h1></div>'
     '<div class="abs" style="left:28px;top:98px;width:844px;height:460px;background:#FDF7F2;border-radius:24px;box-shadow:3px 5px 14px rgba(120,30,50,.14);padding:6px 30px;display:flex;flex-direction:column;justify-content:space-evenly">' +

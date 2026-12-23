@@ -1,0 +1,94 @@
+LISTING — Galentine's Party Invitation „Love Is in the Air" — NOV LISTING. NACRT 23. dec 2026 (fabrika, Fable 5.2), usklađen sa konačnom stranicom, paketom i slikama 1–10.
+STATUS: NACRT — panel kupaca urađen 23. dec (ispravke 1–10 i sitnice unete; „free extra“ ostaje kao u seriji); sveže oko 2/2 dalo 6 / 6,5 / 5 → dorada umetnosti 24. dec (DORADA §12); zatim pregled Nikole (najkasnije sub 26. dec) i objava ned 27. dec 18–19 h (nacrt pravi servis, README §17; Nikola: AI opcija + Publish). Važi kopija na grani galentines-wip (_wip/galentines/out/listing-tekst.txt).
+
+eRank (USA, prosek mesečno / konkurencija / KD), 23. dec 2026:
+- galentines invitation 391 / 14.879 / KD 79 (nov 2026: 1.140 — sezona je počela; dec–feb 2026: ~1.130–1.200) — 21 znak, SAMO NASLOV (počinje njom)
+- prolaze prag (≥ ~100) i staju u tag: galentines invite 434 / 12.832 / 74 · galentine invitation 202 / 15.020 (20 zn.) · galentine invite 198 / 12.984 · galentines day 421 / 103.115 · galentines 1.413 / 127.785 · galentines party 101 / 61.957 · brunch invitation 203 / 59.150 · girls night 110 / 185.850 · website invitation 511 / 71.949 (poslednjih 5 meseci 1.160–1.310) · video invitation 308 / 87.505 · animated invitation 109 / 82.679 · digital invitation 2.132 · digital invite 248 · party invitation 258
+- NE prolaze (< 20): galentines brunch, girls night invite · predugačke (21 zn.): galentines day invite 201, valentines invitation 98
+- prolaze ali NE ulaze: invitation template 2.138 (ponavlja kategoriju; zavodi — nema uređivanja šablona) · party invitation 258 (bio bi 5. tag zajednički sa Surprise 40th; pravilo najviše 4)
+
+NASLOV (počinje tačnom frazom; 99 znakova, 13 reči, nijedna se ne ponavlja; „Digital“ po panelu kupaca — grupa žalbi „mislili da je fizičko“):
+Galentines Invitation with RSVP, Animated Heart Balloon Envelope, Digital Girls Night Brunch Invite
+Rezerva (ako Nikola hoće „Printable" u naslovu; 14 reči): Galentines Invitation with RSVP, Animated Heart Balloon Envelope, Girls Night Brunch Invite, Printable 5x7
+
+TAGOVI (13; u jednom redu za kopiranje ispod):
+ 1. galentines invite (17) — 434
+ 2. galentine invitation (20) — 202
+ 3. galentine invite (16) — 198
+ 4. galentines day (14) — 421
+ 5. galentines (10) — 1.413
+ 6. galentines party (16) — 101
+ 7. brunch invitation (17) — 203
+ 8. girls night (11) — 110
+ 9. website invitation (18) — 511
+10. video invitation (16) — 308
+11. animated invitation (19) — 109
+12. digital invitation (18) — 2.132
+13. digital invite (14) — 248
+U jednom redu: galentines invite, galentine invitation, galentine invite, galentines day, galentines, galentines party, brunch invitation, girls night, website invitation, video invitation, animated invitation, digital invitation, digital invite
+Napomena: sa Surprise 40th (4645106099) deli 4 taga (video invitation, animated invitation, digital invitation, digital invite) — na granici pravila „najviše 4". E17 (proba taga od 21 znaka) se NE radi: nacrt pravi servis preko API-ja, a predugačak tag bi oborio ceo nacrt.
+
+CENA: 9.90 USD — odredio Claude prema tržištu (PRAVILA 0 §17.3a): prvih 60 za „galentines invitation" (eRank 23. dec) su skoro svi Canva šabloni, najviše 5–7 $ (raspon 1,99–35 $); dva listinga sa stranicom i RSVP-om: RosieTandCo 4646643806 (Canva sajt, 19,95 AUD ≈ 13 $) i FromYesToAlways 4645072957 (stranica bez Canve, 12,99 EUR ≈ 15 $). Naša cena je ispod oba, iznad običnih šablona; ista kao serija.
+KATEGORIJA: Invitation Templates (Digital) · SEKCIJA: Invitations
+ATRIBUTI: Holiday = Valentine's Day · Orientation = Vertical · boje = Red / Pink · Instant Download
+VIDEO LISTINGA: listing-video.mp4 · SLIKE: etsy-listing-1 … 10.jpg (prva BEZ teksta: dva telefona na stolu)
+POSLE OBJAVE: listing ID → service/config.json → "galentines-1".listingIds; Share & Save link ovog listinga → index.html CARD_CONFIG.listingUrl (+ nova ?v=)
+
+OPIS:
+A Galentines invitation your girls open on their phones: a heart balloon delivers a red envelope, they tap it, and your party details rise out — with RSVP built in. Type your details into a short form and send one link, make it a 12-second video, or print it. No Canva, no app, no account. Nothing will be shipped.
+
+It does not arrive like an ordinary invite. Your friends see a table set for the girls: pink gingham, foil heart balloons, two coupes of rosé, macarons and fresh ranunculus by the window. A red heart balloon floats down carrying a cherry-red envelope by a white satin ribbon, caught under a pearly wax heart pressed with "xo". They tap the envelope: the balloon lifts the flap, a lining of paper hearts shows, and the invitation slides out and stands up while more heart balloons drift past.
+
+The invitation: a warm white card with a cherry-red scalloped top that says "You're invited to Galentine's" in bold retro lettering, sprinkled with tiny hearts. Under it, the details are yours: what kind of party it is ("Brunch", "Girls' Night", "Wine & Paint"), a line in handwriting ("bubbly, bites & my favorite girls"), date, time and place. Optional lines appear only if you fill them in: the plan ("Mimosas · Brunch · Games"), dress code, a short note ("bring your favorite bottle"), reply-by date, your phone or email, and who is hosting. Under the card your guests see the day, time and address again in clear, larger type, with Add to calendar and Directions buttons.
+
+Guests reply right on the invitation with "Count me in" or "Can't make it", say how many are coming, and answer the one question you pick: "What are you bringing?" or "Your go-to drink?" (or they just leave you a note). Everything lands on your private guest list: the head count, every reply, and who is bringing what, ready to copy into your notes. You don't need to enter any names: the list fills in as guests reply. Replies are stored privately and deleted 60 days after the party.
+
+Prefer a video? On the same page, tap "Make it a video": your phone or computer makes a 12-second personalized video with your details, ready for the group chat. The video is for watching only: to collect replies, send the link too.
+
+► WHAT YOU GET (5 files)
+• 01 Start Here PDF — the link to your personal invitation page (send a link, make a video or print) + simple instructions, easy to read on a phone
+• 02 Print-shop PDF — a write-in invitation, 5x7" (12.7 × 17.8 cm), with bleed and cut marks for any print shop, plus a clean 5x7 page
+• 03 Print-at-home PDF — the write-in invitation on US Letter & A4 pages with cut marks
+• 04 High-resolution JPG & PNG of the write-in invitation (1500 × 2100 px, 300 DPI), in one ZIP file
+• 05 Animated preview (MP4, 12 seconds, vertical for phones, no music) — the animation your guests see, shown with sample details; you make the video with your own details on your page
+
+► PERFECT FOR
+• Galentine's Day brunch, dinner, cocktails or a girls' night in
+• Wine & paint, movie night, pajama party, favorite things party — you name the party
+• Friends near and far — one link for the group chat, every reply in one place
+• Potlucks and BYOB — "What are you bringing?" answers itself on your guest list
+• Last-minute plans — ready to send in about two minutes
+
+► HOW IT WORKS
+1. Download your files from Etsy — they are yours to keep (open etsy.com in a web browser, not the Etsy app → You → Purchases → Download files)
+2. Open the link in "01 Start Here" and type your Etsy order number (it is in your Etsy email, or on etsy.com under You → Purchases)
+3. Add your details. Send your invitation as a link or a video, or print it with your details (5x7, Letter or A4) — and open your guest list any time
+
+► YOUR PERSONAL PAGE — GOOD TO KNOW
+• The personal page is a free extra that comes with your files. It opens with your Etsy order number.
+• Your personal invitation page stays open for 30 days after you first open it — so open it when you are ready to send. Make up to 100 invitation links (you can open your own page up to 300 times; guest views don't count); one link is enough for your whole guest list.
+• Need to change the time or place? Edit the details and send the new link to everyone — the old link will still show the old details. Replies from both links go to the same guest list.
+• After 30 days the page closes, but nothing you have is lost: your 5 files are yours forever, every invitation link you sent keeps working, and your guest list keeps filling until 60 days after the party.
+• Need more time? Message us with your order number and we will reopen your page.
+
+► GOOD TO KNOW
+• The invitation artwork and the animated scene were designed by us with the help of AI image tools, then edited and finished in our studio.
+• One design, exactly as shown in the photos: the colors, fonts and layout can't be changed. The "Galentine's" heading is part of the design; the party details under it are yours.
+• The invitation does not include a photo — the card and the scene are the same for every buyer; only the words are yours.
+• Photos show the invitation and its animated envelope in styled scenes. The paper envelope, balloons, flowers and other props in the photos are not included — you receive the 5 digital files listed above
+• The envelope, the wax seal, the ribbon and the balloons are part of the animation your guests see on screen — there is no physical envelope. Our shop name appears in small letters on the animated envelope
+• Guest list: replies are stored privately (up to 300 replies) and deleted 60 days after the party. The list opens only with your private guest list link, so keep that link to yourself
+• One price for your whole guest list — no subscription, no fees per guest
+• Your personalized invitation prints from your browser or saves as a PDF. The 5x7 page has no bleed; if your print shop asks for bleed, use file 02 and write in the details by hand
+• The personalized video is made on your own phone or computer in a few seconds — no app and no account (Safari on iPhone with iOS 16.4 or newer, Chrome on Android and computers); it is vertical (1080 × 1920), made for phones
+• No music — your invitation page and the videos are silent
+• Under the buttons, and after they reply, your guests see a small link to our shop ("Send an invitation like this") — one tick on your page switches it off
+• Downloads work in a web browser, not in the Etsy app
+• This is a digital product — no physical item will be shipped
+
+Questions? Message us — we reply within 24 hours.
+
+ALT TEKSTOVI: u fajlu alt-tekstovi.txt (10 redova, svaki do 250 znakova).
+PLAN SLIKA (10): 1 naslovna BEZ teksta — dva telefona fotografisana na roze kariranom stolu (zapečaćena koverta sa balonom / otvorena pozivnica sa dugmadima) · 2 „It arrives by balloon" tri ekrana · 3 „Who's coming — and who's bringing what" forma, hvala, spisak domaćina · 4 „No Canva. No design work." tri koraka kupca · 5 „Sealed with a heart" koverta krupno · 6 „Your party, your words" tri kartice · 7 „Print it too" štampana kartica (fotografisan mockup) · 8 „Or send it as a video" tri kadra videa · 9 „What you get" 5 fajlova · 10 „Good to know" pitanja i preuzimanje
+
+OTVORENO ZA NIKOLIN PREGLED (jedan red): demo adresa u opisu („Try the free live demo first: …") — konkurent FromYesToAlways je ima u opisu, naša veština etsy-listing kaže „bez spoljnih linkova"; u ovom nacrtu je NEMA. Javni demo radi na golom linku proizvoda čim proizvod ode na main.
