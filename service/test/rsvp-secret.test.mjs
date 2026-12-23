@@ -33,7 +33,7 @@ async function startPages(port, keysFrom) {
   return { url: 'http://127.0.0.1:' + port, stop: () => child.kill('SIGTERM') };
 }
 async function phone(browser, svc, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: opts.h || 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await ctx.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc);
   if (opts.oldRsvp) await ctx.route(/\/shared\/rsvp\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: OLD }));
@@ -70,8 +70,7 @@ async function reply(gp, { name, n, words }) {
   await gp.waitForSelector('.wbr-done', { state: 'visible', timeout: 10000 });
 }
 const doneText = (gp) => gp.$$eval('.wbr-done > *', (xs) => xs.filter((x) => x.offsetParent !== null).map((x) => x.textContent));
-async function shot(gp, name) {   // the reply box scrolled so the thank-you screen is in view
-  await gp.evaluate(() => { const d = document.querySelector('.wbr-done'); const f = document.querySelector('.rsvpform'); if (d && f) f.scrollTop = 0; });
+async function shot(gp, name) {   // 23 Dec 2026: the picture is taken AS THE GUEST SEES IT - the test no longer scrolls the box itself (that hid a bug: the title was above the box)
   await gp.waitForTimeout(450);
   await gp.screenshot({ path: path.join(SHOTS, name) });
 }
@@ -106,7 +105,12 @@ try {
   await reply(gp, { name: 'Laura', words: 'Happy 40th, you legend!' });
   let t = await doneText(gp);
   check('title, secret line, oath button, host line, change link, made-by note',
-    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Only Emma sees your reply.', 'Change my reply', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.See it on Etsy →']), t);
+    JSON.stringify(t) === JSON.stringify(['You’re in, Agent #1.', 'Not a word to Sarah.', 'I swear', 'Only Emma sees your reply.', 'Change my reply', 'Planning one of your own? Wishberry Studio made this.See it on Etsy →']), t);
+  // 23 Dec 2026: right after the real tap on "Send my reply", nothing scrolled by the test - the guest must read the title and "I swear" first
+  const seen = (page) => page.evaluate(() => { const f = document.querySelector('.rsvpform').getBoundingClientRect(); const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top - f.top), bottom: Math.round(b.bottom - f.top) }; }; return { box: Math.round(f.height), win: innerHeight, boxTop: Math.round(f.top), boxBottom: Math.round(f.bottom), scroll: document.querySelector('.rsvpform').scrollTop, title: r('.wbr-done .wbr-title'), swear: r('.wbr-swear'), made: r('.wbr-madeby') }; });
+  const s780 = await seen(gp);
+  check('390 x 780: the thank-you screen opens at its first line (box not scrolled; title and "I swear" inside the box and the window)', s780.scroll === 0 && s780.title.top >= 0 && s780.swear.bottom <= s780.box && s780.boxTop >= 0 && s780.boxTop + s780.swear.bottom <= s780.win, s780);
+  check('390 x 780: the made-by note comes after them', s780.made.top > s780.swear.bottom, s780);
   const mbl = await gp.$eval('.wbr-mblink', (a) => ({ href: a.href, target: a.target, rel: a.rel }));
   check('"See it on Etsy →" opens the shop (listingUrl is empty yet) in a new tab', mbl.href.startsWith('https://wishberrystudiogifts.etsy.com') && mbl.target === '_blank' && mbl.rel === 'noopener', mbl);
   const sw = (await sizes(gp, '.wbr-swear'))[0];
@@ -146,11 +150,14 @@ try {
   check('the changed reply keeps the oath in the service', api.body.replies[0].n === 2 && api.body.replies[0].wish === TOKEN + ' Happy 40th, you legend!', api.body.replies[0]);
 
   section('guest 2 (yes, no oath) and guest 3 (no)');
-  const g2 = await phone(browser, svc.url);
+  const g2 = await phone(browser, svc.url, { h: 664 });   // 23 Dec 2026: an iPhone with the browser bars showing - the height where the title used to be above the box
   const gp2 = await openGuest(g2, b.link, true);
   await reply(gp2, { name: 'Peter' });
   t = await doneText(gp2);
   check('the second guest is Agent #2', t[0] === 'You’re in, Agent #2.' && t[1] === 'Not a word to Sarah.' && t[2] === 'I swear', t);
+  const s664 = await seen(gp2);
+  check('390 x 664: the title and "I swear" are the first thing the guest sees after the real tap (box not scrolled)', s664.scroll === 0 && s664.title.top >= 0 && s664.swear.bottom <= s664.box && s664.boxTop >= 0 && s664.boxTop + s664.swear.bottom <= s664.win, s664);
+  await shot(gp2, 'secret-4a-664-agent2.png');
   const g3 = await phone(browser, svc.url);
   const gp3 = await openGuest(g3, b.link, false);
   await reply(gp3, { name: 'Clara', words: 'So sorry to miss it!' });

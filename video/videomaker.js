@@ -286,8 +286,9 @@
   /* Galentine's Day party invitation "Love Is in the Air" (21 Dec 2026): built from the Surprise 40th page - same envelope, card
      path and timing for now (the new arrival and finale come later; the card's geometry must not change), so the row is the
      40th's (the 80th's measured card), without `face` options: the face has no turned line, no underline and no bars. The
-     base video galentines-1-a-base.mp4 does NOT exist yet - made once at the end; MEASURE again on its frames. Until it
-     exists "Make it a video" of this product is not offered for sale. */
+     base video galentines-1-a-base.mp4 was made on 23 Dec 2026 from the final page (render_gal.js, FILL 1.8, bframes=0,
+     words and controls hidden): 1080 x 1920, 372 frames. MEASURE on its frames: card 1036.802 x 1451.522 at (21.604, 142.086)
+     from 7.5667 s, words from 7.5667 s (0.8 s) - the same card as the 80th / 40th / Surprise 40th, so the numbers stay. */
   TEMPLATES['galentines-1'] = {
     kind: 'invite', fps: 30, defaultDesign: 'a',
     bases: { a: 'galentines-1-a-base.mp4' },

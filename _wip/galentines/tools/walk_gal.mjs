@@ -25,7 +25,7 @@ try {
   for (let i = 0; i < 40; i++) { try { await fetch(pages.url + '/shared/config.js'); break; } catch (e) { await sleep(250); } }
   browser = await pw.chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const ctxOf = async () => {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const c = await browser.newContext({ viewport: { width: 390, height: Number(process.env.H) || 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await c.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
     return c;

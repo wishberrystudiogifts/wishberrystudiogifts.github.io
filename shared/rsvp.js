@@ -38,6 +38,8 @@
           offers "I swear" (stored with the reply, see above); from the party day on: "The secret’s out!" and no oath.
           A guest who already replied on this phone sees the thank-you screen at once (with "Change my reply").
         madeBy: { url } - a quiet "made by Wishberry Studio" note with a link at the bottom of the thank-you screen.
+      23 Dec 2026 (all products): the thank-you screen scrolls its box back to the top (container.scrollTop = 0), and the
+        "made by" note is one short line ("Planning one of your own? Wishberry Studio made this.").
       22 Dec 2026 (Galentine's; the public demo of a product = its bare address with sample details), opt-in - without it
       nothing changes:
         demo: true - the same form WITHOUT a guest list: no event id is needed, nothing is read from or written to this
@@ -52,7 +54,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-22a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-23a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -261,9 +263,12 @@
       var mbUrl = o.madeBy && safeUrl(o.madeBy.url);
       if (mbUrl) {   // 20 Dec 2026 (opt-in): a quiet note for guests who host something of their own; nothing is stored or counted
         var mb = el('div', 'wbr-madeby', null, done);
-        el('p', 'wbr-mbtext', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.', mb);
+        el('p', 'wbr-mbtext', 'Planning one of your own? Wishberry Studio made this.', mb);   // 23 Dec 2026: shorter, so the whole thank-you screen fits a phone
         var ma = el('a', 'wbr-mblink', 'See it on Etsy →', mb); ma.href = mbUrl; ma.target = '_blank'; ma.rel = 'noopener';
       }
+      // 23 Dec 2026: the box the form lives in is usually scrolled down to "Send my reply"; the thank-you screen must open at
+      // its first line (on a 390 x 664 phone the guest otherwise read the "made by" note first and the title was above the box)
+      try { container.scrollTop = 0; } catch (e) {}
       if (typeof o.onDone === 'function') { try { o.onDone(a, how); } catch (e) {} }
     }
     // words 'secret' (20 Dec 2026): "You’re in, Agent #N." + "Not a word to {who}." + "I swear" (or the SWORN TO SECRECY badge)
