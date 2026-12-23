@@ -139,7 +139,7 @@
     line('scr', data.s);
     line('date', fmtDate(data.d));
     line('time', fmtTime(data.tm));
-    line('place', data.p);
+    line('place', keepAtCommas(data.p));
     line('sched', keepTogether(data.sc));
     line('dress', data.dc);
     line('note', data.n);
@@ -150,6 +150,13 @@
   }
   // a schedule like "3:00 Afternoon tea · 4:00 Toasts & stories · 5:00 Cake" must not break inside a part (series, 6 Dec): the words of
   // each short part are held together (no-break spaces), so a line can only break at a dot
+  // 23 Dec 2026: an address like "Mia's Apartment, 8 Pearl Street, Denver" must not break inside a part ("…, 8 / Pearl Street…"):
+  // the words of each short part between commas are held together, so a line breaks after a comma. Only the card's own line -
+  // the calendar, the map and the when/where block keep the buyer's text as typed.
+  function keepAtCommas(t) {
+    if (!t || t.indexOf(', ') < 0) return t;
+    return t.split(', ').map(function (p) { return p.length <= 26 ? p.replace(/ /g, '\u00a0') : p; }).join(', ');
+  }
   function keepTogether(t) {
     if (!t || t.indexOf(' \u00b7 ') < 0) return t;
     return t.split(' \u00b7 ').map(function (p) { return p.length <= 24 ? p.replace(/ /g, '\u00a0') : p; }).join(' \u00b7 ');
@@ -557,6 +564,8 @@
       if (d.q === 'b') { o.words = 'bring'; o.wishLabel = 'What are you bringing? (optional)'; o.wishPlaceholder = 'Prosecco, dessert, my best playlist\u2026'; }
       else if (d.q === 'd') { o.words = 'drink'; o.wishLabel = 'Your go-to drink? (optional)'; o.wishPlaceholder = 'Aperol spritz, mocktail, coffee\u2026'; }
       else o.wishLabel = 'A note for ' + (d.r || 'the host') + ' (optional)';
+      // 23 Dec 2026: a guest who can't come is not asked what she is bringing - she gets a note field instead
+      if (d.q === 'b' || d.q === 'd') { o.noWishLabel = 'A note for ' + (d.r || 'the host') + ' (optional)'; o.noWishPlaceholder = 'So sorry to miss it\u2026'; }
       WBRsvp.form(holder, o);
       var x = el('button', 'cbtn ghost', null, choiceEl); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
       return;

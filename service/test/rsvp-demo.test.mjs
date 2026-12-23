@@ -37,7 +37,7 @@ try {
   check('the demo mark is shown while the envelope waits', await p.evaluate(() => { const t = document.getElementById('demotag'); return !!t && !t.classList.contains('off') && /Live demo/i.test(t.textContent); }));
   await p.click('#stage');
   await p.waitForSelector('#controls.show', { timeout: 15000 });
-  const face = await p.textContent('#stage .itxt');
+  const face = (await p.textContent('#stage .itxt')).replace(/\u00a0/g, ' ');   // 23 Dec 2026: the card holds the words of an address part together (no-break spaces)
   check('the card carries the sample party (Brunch, Emma’s Place)', /Brunch/.test(face) && /Emma\u2019s Place/.test(face), face);
   const ww = await p.textContent('.wwhen');
   check('the when / where block shows the next 13 February at 11:00 AM', /Feb 13 \u00b7 11:00 AM/.test(ww), ww);

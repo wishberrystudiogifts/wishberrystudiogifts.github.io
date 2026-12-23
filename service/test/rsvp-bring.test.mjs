@@ -104,12 +104,38 @@ try {
     // the same order = the same guest list for both questions (one list per purchase), so every answer so far is gathered
     const mems = await hp.locator('.wbr-memory').allTextContents();
     check('the answer and who gave it are there', mems.some((m) => m.includes(C.words) && /— Chloe/.test(m)), mems);
-    check('the answer is not repeated in the reply row', (await hp.locator('.wbr-row .wbr-wishline').count()) === 0);
+    check('the answer is not repeated in the reply row of a guest who comes', (await hp.locator('.wbr-row-yes .wbr-wishline').count()) === 0);
     check('the privacy line says "names and ' + C.noun + '"', new RegExp('names and ' + C.noun + ' are deleted on').test(ht), ht.slice(-260));
     await hp.screenshot({ path: path.join(SHOTS, 'bring-' + (++order) + '-host-' + C.w + '.png'), fullPage: true });
     const ev = /#e=([^&]+)/.exec(b.hostUrl)[1], key = /&k=([^&]+)/.exec(b.hostUrl)[1];
     const api = await call(svc.url, 'POST', '/api/guests', { event: ev, key });
     check('the service stores it in the same field as a wish', api.body.replies.some((r) => r.name === 'Chloe' && r.wish === C.words), api.body);
+
+    // 23 Dec 2026: a guest who can't come is not asked the question - she writes a note, and the host reads it in her row
+    section('Galentine’s guest who can’t come (q = "' + C.q + '"): a note, not the question');
+    const gn = await guest(browser, svc.url, b.link);
+    await gn.click('.cbtn:not(.yes):not(.again):not(.shop):not(.ghost)');
+    await gn.waitForSelector('.wbr-form', { state: 'visible' });
+    check('"Can’t make it": the field is labelled "A note for Emma (optional)"', (await gn.textContent('label[for^="wbr-wish-"]')) === 'A note for Emma (optional)', await gn.textContent('label[for^="wbr-wish-"]'));
+    check('...with the hint "So sorry to miss it…"', (await gn.getAttribute('.wbr-wish', 'placeholder')) === 'So sorry to miss it…');
+    await gn.click('.wbr-yes');
+    check('back to "Count me in": the question and its hint return', (await gn.textContent('label[for^="wbr-wish-"]')) === C.label && (await gn.getAttribute('.wbr-wish', 'placeholder')) === C.ph);
+    await gn.click('.wbr-no');
+    const NOTE = 'Out of town that weekend (' + C.w + ')';
+    await gn.fill('.wbr-form input.wbr-input', 'Hannah ' + C.w); await gn.fill('.wbr-wish', NOTE);
+    await gn.click('.wbr-send');
+    await gn.waitForSelector('.wbr-done', { state: 'visible', timeout: 10000 });
+    check('no script errors on that guest page', gn.errors.length === 0, gn.errors);
+    await hp.reload(); await hp.waitForSelector('.wbr-totals', { timeout: 10000 });
+    const mems2 = await hp.locator('.wbr-memory').allTextContents();
+    check('her note is NOT gathered under "' + C.head + '"', !mems2.some((m) => m.includes(NOTE)) && mems2.some((m) => m.includes(C.words)), mems2);
+    const rowNote = await hp.locator('.wbr-row-no .wbr-wishline').allTextContents();
+    check('...it stands in her own row', rowNote.some((t) => t.includes(NOTE)), rowNote);
+    await hp.evaluate(() => { window.__copied = null; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } }, configurable: true }); } catch (e) {} });
+    await hp.click('text=Copy the list');
+    const copied = await hp.evaluate(() => window.__copied || '');
+    check('"Copy the list": the note is in her line, not under the answers', new RegExp('Hannah ' + C.w + ' — can’t come — “' + NOTE.replace(/[()]/g, '\\$&') + '”').test(copied) && !new RegExp('“' + NOTE.replace(/[()]/g, '\\$&') + '” — Hannah').test(copied), copied);
+    await hp.screenshot({ path: path.join(SHOTS, 'bring-' + (++order) + '-host-' + C.w + '-with-a-no.png'), fullPage: true });
   }
 
   section('Galentine’s without a question (q = ""): a note for the host, plain host link');

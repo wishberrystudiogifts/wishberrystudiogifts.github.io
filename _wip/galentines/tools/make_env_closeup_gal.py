@@ -29,7 +29,7 @@ def wp(l):                                                                # prem
     return p[..., :3], p[..., 3]
 pt = lambda ux, uy: cv2.perspectiveTransform(np.float32([[[ux * 5, uy * 5]]]), M)[0, 0] / C
 env, ea = wp(rd(os.path.join(E5, 'closed-noseal.png'))); seal, sa = wp(rd(os.path.join(E5, 'env-seal.webp')))
-im = dark(im, shift(B(ea, 13), 17, 21), .46); im = dark(im, shift(B(ea, 3), 4, 5), .55)
+im = dark(im, shift(B(ea, 17), 24, 30), .60); im = dark(im, shift(B(ea, 3.5), 5, 7), .72)   # 23 Dec: deeper, longer cast + contact shadow (the envelope read as laid on the picture)
 im = im * (1 - ea[..., None]) + env
 # the ribbon
 bx, by = 748.0, 220.0; p0 = pt(215, 147); p3 = np.array([bx, by]); p1 = p0 + [26, -112]; p2 = p3 + [-40, 118]

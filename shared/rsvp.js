@@ -40,6 +40,10 @@
         madeBy: { url } - a quiet "made by Wishberry Studio" note with a link at the bottom of the thank-you screen.
       23 Dec 2026 (all products): the thank-you screen scrolls its box back to the top (container.scrollTop = 0), and the
         "made by" note is one short line ("Planning one of your own? Wishberry Studio made this.").
+      23 Dec 2026 (Galentine's, opt-in): noWishLabel / noWishPlaceholder - the label and the hint of the words field for a
+        guest who tapped "Can't make it" (a guest who is not coming is not asked what she is bringing: "A note for Emma").
+        On the host page the words 'bring' and 'drink' gather only the answers of guests who COME (yesOnly); the words of a
+        guest who can't come stand in her own row, as a note. Other words (memory, song, decade, secret) are as before.
       22 Dec 2026 (Galentine's; the public demo of a product = its bare address with sample details), opt-in - without it
       nothing changes:
         demo: true - the same form WITHOUT a guest list: no event id is needed, nothing is read from or written to this
@@ -104,8 +108,8 @@
   // what the guests' optional words are, per product (the host page names them so); only these values are ever used
   var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' },
     song: { heading: 'Songs for the playlist', noun: 'songs', copy: 'Songs' },   // 11 Dec 2026, 40th "The Greatest Hits": song requests
-    bring: { heading: 'Who\u2019s bringing what', noun: 'answers', copy: 'Bringing' },   // 21 Dec 2026, Galentine's: what each guest brings
-    drink: { heading: 'Drink orders', noun: 'drink orders', copy: 'Drinks' },   // 21 Dec 2026, Galentine's: each guest's go-to drink
+    bring: { heading: 'Who\u2019s bringing what', noun: 'answers', copy: 'Bringing', yesOnly: true },   // 21 Dec 2026, Galentine's: what each guest brings
+    drink: { heading: 'Drink orders', noun: 'drink orders', copy: 'Drinks', yesOnly: true },   // 21 Dec 2026, Galentine's: each guest's go-to drink
     decade: { heading: 'Friends from every decade', noun: 'messages', groups: true } };
   // words 'decade': the guest's choice is stored as a prefix of the reply's words - only these exact tokens, at the very start
   var DECADES = ['Family', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
@@ -208,9 +212,9 @@
       });
     }
 
-    var wish = null, wishCount = null;
+    var wish = null, wishCount = null, wishLabelEl = null;
     if (o.wish !== false) {
-      var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box);
+      var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box); wishLabelEl = wl;
       wish = el('textarea', 'wbr-input wbr-wish', null, box);
       wish.maxLength = byDecade ? DECADE_ROOM : bySecret ? SECRET_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
       if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
@@ -231,6 +235,11 @@
       num.textContent = String(state.n);
       minus.disabled = state.n <= 1; plus.disabled = state.n >= max;
       if (wishCount) wishCount.textContent = wish.value.length ? (wish.maxLength - Array.from(wish.value).length) + ' characters left' : '';
+      if (wish && o.noWishLabel) {   // 23 Dec 2026 (opt-in): a guest who can't come gets her own label and hint for the words
+        var isNo = state.yes === false;
+        wishLabelEl.textContent = isNo ? String(o.noWishLabel) : (o.wishLabel || 'A birthday wish (optional)');
+        wish.placeholder = isNo ? String(o.noWishPlaceholder || '') : String(o.wishPlaceholder || '');
+      }
     }
     yesB.addEventListener('click', function () { state.yes = true; err.hidden = true; paint(); });
     noB.addEventListener('click', function () { state.yes = false; err.hidden = true; paint(); });
@@ -362,9 +371,9 @@
       }
       if (SEC) { lines.push(swornLine(d)); lines.push(''); }
       d.replies.forEach(function (r) {
-        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (swore(r) ? ' · sworn' : '') + (wishOf(r) && !M ? ' — “' + wishOf(r) + '”' : ''));
+        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (swore(r) ? ' · sworn' : '') + (wishOf(r) && (!M || (M.yesOnly && !r.yes)) ? ' — “' + wishOf(r) + '”' : ''));
       });
-      var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
+      var mem = M ? d.replies.filter(function (r) { return r.wish && (!M.yesOnly || r.yes); }) : [];
       if (mem.length) {
         lines.push(''); lines.push(M.copy + ':');
         mem.forEach(function (r) { lines.push('“' + r.wish + '” — ' + r.name); });
@@ -393,7 +402,7 @@
       } else if (!d.replies.length) {
         el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
-        var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
+        var mem = M ? d.replies.filter(function (r) { return r.wish && (!M.yesOnly || r.yes); }) : [];   // yesOnly (bring / drink): only guests who come
         if (mem.length) {   // the memories together, ready to read aloud at the table
           var ms = el('section', 'wbr-memories', null, root);
           el('h2', 'wbr-mhead', M.heading, ms);
@@ -411,7 +420,7 @@
           var nm = el('span', 'wbr-name', r.name, top);
           if (swore(r)) { nm.appendChild(document.createTextNode(' ')); el('span', 'wbr-swornbadge', 'sworn', nm); }
           el('span', 'wbr-tag', r.yes ? (r.n > 1 ? 'coming · ' + r.n : 'coming') : 'can’t come', top);
-          if (wishOf(r) && !M) el('p', 'wbr-wishline', '“' + wishOf(r) + '”', li);
+          if (wishOf(r) && (!M || (M.yesOnly && !r.yes))) el('p', 'wbr-wishline', '“' + wishOf(r) + '”', li);   // yesOnly: the note of a guest who can't come stays in her row
           var meta = el('div', 'wbr-row-meta', null, li);
           el('span', null, fmtWhen(r.at), meta);
           var rm = el('button', 'wbr-remove', 'Remove', meta); rm.type = 'button';
