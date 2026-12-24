@@ -104,6 +104,9 @@
   window.InviteCodec = { encode: encode, decode: decode, clean: clean, full: full, limits: LIMITS, defaults: DEF, designs: DESIGNS, defaultDesign: DEF_DESIGN, fmtDate: fmtDate, fmtTime: fmtTime, fmtShort: fmtShort, rsvpText: rsvpText };
   window.CardCodec = window.InviteCodec;
 
+  // a CSS cubic-bezier easing as a function (the keyframe rules written by this file are sampled along the moves' own easings)
+  function bezier(x1, y1, x2, y2) { return function (x) { var lo = 0, hi = 1, t = x, i, u; for (i = 0; i < 40; i++) { t = (lo + hi) / 2; u = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (u < x) lo = t; else hi = t; } return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t; }; }
+
   /* ---------- tiny DOM helper ---------- */
   function el(tag, cls, style, parent) {
     var e = document.createElement(tag);
@@ -246,7 +249,7 @@
       env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
       mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, bal: { w: 200, rl: 105 } }
   };
-  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-seal.webp', 'balloon-red.webp', 'balloon-pink.webp'];
+  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-seal.webp', 'balloon-red.webp', 'balloon-pink.webp', 'back-a.jpg'];
   var LATE = ['env-flapin.webp'];
   var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
 
@@ -265,6 +268,7 @@
     stageEl.style.width = L.W + 'px'; stageEl.style.height = L.H + 'px';
     stageEl.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
     // how far the window reaches beyond the stage, in stage units (the shade and the finale's balloons go that far)
+    state.band = { x: Math.max(0, vw - L.W * s) / 2 / s, y: Math.max(0, vh - L.H * s) / 2 / s };
     stageEl.style.setProperty('--bandy', (Math.max(0, vh - L.H * s) / 2 / s).toFixed(1) + 'px');
     stageEl.style.setProperty('--bandx', (Math.max(0, vw - L.W * s) / 2 / s).toFixed(1) + 'px');
     // The SCENE alone grows (about the stage's middle) until it covers the whole window - on a tall phone ~1.18x - so the picture
@@ -306,6 +310,13 @@
     function v(n, x) { stageEl.style.setProperty(n, x); }
     v('--mx', ((M.cx - L.env.cx) / e).toFixed(2) + 'px'); v('--my', ((M.cy - L.env.cy) / e).toFixed(2) + 'px'); v('--cm', (M.s / e).toFixed(5));
     v('--fx', ((F.cx - L.env.cx) / e).toFixed(2) + 'px'); v('--fy', ((F.bottom - 336 * F.s - L.env.cy) / e).toFixed(2) + 'px'); v('--c1', (F.s / e).toFixed(5));
+    /* 24 Dec 2026 (fresh eye 2/2: "at the end the balloon is gone"): the red balloon stays in the story - when the card steps
+       forward it drifts up behind it and keeps peeking over the card's upper edge, swaying; its ribbon runs down behind the
+       card. As much of it shows as the window has room for above the card (on a short phone only its two lobes). */
+    var B = L.bal, bh = B.w * 536 / 480, band = state.band || { x: 0, y: 0 };
+    var top = Math.max(F.bottom - 672 * F.s - 0.46 * bh * e, -band.y + 8);
+    v('--bpx', (ENV.W / 2 + (F.cx + 0.2 * 480 * F.s - L.env.cx) / e - (16 - 0.015 * B.w)).toFixed(2) + 'px');
+    v('--bpy', (ENV.H / 2 + (top - L.env.cy) / e + B.rl + bh - 9).toFixed(2) + 'px');
   }
 
   function build(data) {
@@ -349,6 +360,24 @@
     var card = el('div', 'card', null, rig);
     var face = buildFace(card, data, false, true);
     el('div', 'gloss', null, face.root);
+    /* 24 Dec 2026: the invitation lies FACE DOWN in the envelope and turns over as it rises. Through the open throat the guest
+       sees clean paper (the printed back: small blush hearts) - with the face up, the end of the big word showed there, half a
+       letter ("an S peeking out reads as a glitch", fresh eye 2/2). The turn is drawn flat - the card narrows to its edge and
+       widens again (scaleX), the back is swapped for the face at the edge-on moment - so it needs no 3-D support from the
+       browser and cannot leave a guest with a blank card. The two rules are written here, sampled along the move's own easing. */
+    img(A + 'back-' + designOf(data.v) + '.jpg', 'cback', null, card);
+    el('div', 'cshade', null, card);
+    (function () {
+      var ease = bezier(0.45, 0, 0.2, 1), n = 20, i, t, u, c, turn = '@keyframes cardturn{', shade = '@keyframes cardshade{', mid = 50;
+      for (i = 0; i <= n; i++) {
+        t = i / n; u = ease(t); c = Math.cos(Math.PI * (1 - u));           // -1 (back) ... 0 (edge on) ... 1 (face)
+        if (c < 0 && Math.cos(Math.PI * (1 - ease((i + 1) / n))) >= 0) mid = (t + (1 / n) * (-c) / (Math.cos(Math.PI * (1 - ease((i + 1) / n))) - c)) * 100;
+        turn += (t * 100).toFixed(2) + '%{transform:rotate(' + (-90 * (1 - u)).toFixed(2) + 'deg) scaleX(' + Math.max(Math.abs(c), 0.012).toFixed(4) + ') scale(calc(var(--c0) + (var(--cm) - var(--c0)) * ' + u.toFixed(4) + '))}';
+        shade += (t * 100).toFixed(2) + '%{opacity:' + (0.20 * (1 - Math.abs(c))).toFixed(3) + '}';
+      }
+      var st = document.getElementById('cardkf') || document.head.appendChild(document.createElement('style')); st.id = 'cardkf';
+      st.textContent = turn + '}' + shade + '}@keyframes cardback{0%,' + mid.toFixed(2) + '%{opacity:1}' + (mid + 0.01).toFixed(2) + '%,100%{opacity:0}}';
+    })();
     var rf = root('rf');
     var envF = el('div', 'eg tl envF', null, el('div', 'slide', null, rf));
     img(A + 'env-pocket.webp', 'full', null, envF);
@@ -370,7 +399,6 @@
     function rootY(v, deg) { var t = deg * Math.PI / 180, y = v - ENV.H / 2; return ENV.H / 2 + y * Math.cos(t) * ENV.P / (ENV.P - y * Math.sin(t)); }
     var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 19.5;   // 3 units above the heart's notch: the page's ribbon starts ON the stub that comes out from under the wax (env-seal.webp)
     var TIPD = 171.8, aS = rootY(NOTCH, L.env.tilt), aO = rootY(-TIPD, L.env.tilt);
-    function bezier(x1, y1, x2, y2) { return function (x) { var lo = 0, hi = 1, t = x, i, u; for (i = 0; i < 40; i++) { t = (lo + hi) / 2; u = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (u < x) lo = t; else hi = t; } return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t; }; }
     function flapCurve(name, ease, d, opening) {
       var out = '@keyframes ' + name + '{', n = 16, i, t, a, v;
       for (i = 0; i <= n; i++) {
@@ -389,20 +417,61 @@
     el('div', 'bshadow', null, shw);                                           // the balloon's soft shadow on the cloth
     var bal = el('div', 'bal', null, el('div', 'slide', null, root('rbl')));
     var sway = el('div', 'balsway', null, bal);
-    var RL = B.rl, sx0 = 30, sy0 = RL + 4;                                     // ribbon: from the heart's notch up to the balloon's knot
-    var RP = 'M' + sx0 + ' ' + sy0 + ' C' + (sx0 - 10) + ' ' + (sy0 - RL * 0.32) + ' ' + (sx0 + RX + 9) + ' ' + (sy0 - RL * 0.62) + ' ' + (sx0 + RX) + ' ' + (sy0 - RL);
-    // 22 Dec: ONE white satin ribbon, 5 units wide, the same as the two tails under the seal (it was a 2.3-unit thread: "a different ribbon")
-    svg('<path d="' + RP + '" stroke="rgba(110,30,50,.26)" stroke-width="5.4" transform="translate(1.3 1.5)"/>' +
-        '<path d="' + RP + '" stroke="#f1e2de" stroke-width="5"/>' +
-        '<path d="' + RP + '" stroke="#fffaf8" stroke-width="2.3" transform="translate(-0.5 0)"/>',
-      60, RL + 20, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');
-    img(A + 'balloon-red.webp', 'balimg', 'left:' + (RX - B.w * 0.515) + 'px;top:' + (-RL - bh + 9) + 'px;width:' + B.w + 'px;height:' + bh.toFixed(1) + 'px', sway);
+    /* The ribbon (24 Dec 2026; fresh eye 2/2: "a thin even line - a charging cable"): a flat white SATIN ribbon, 8.6 units wide
+       like its two tails under the seal (a 3-4 mm ribbon on an A7 envelope). A helium balloon pulls its ribbon taut, so it
+       runs almost straight; it turns over once on the way up - where it turns it narrows to its edge, above that it shows its
+       duller back - it is TIED round the balloon's neck (a band, a knot, one short end) and throws a soft shadow near the seal. It is
+       drawn over the balloon (it hangs in front of the neck's little bulb). */
+    var KB = B.w / 270, RW = 8.6, RLT = B.rl + 36 * KB - 9;                    // up to the neck's waist, 36 units (at 270 wide) above the picture's lower edge
+    var sx0 = 60, sy0 = RLT + 30, kx = sx0 + RX + 1.2 * KB, ky = sy0 - RLT;    // the knot
+    var C0 = [sx0, sy0], C1 = [sx0 - 5, sy0 - RLT * 0.33], C2 = [kx + 5, sy0 - RLT * 0.66], C3 = [kx, ky];
+    function cub(t, j) { var m = 1 - t; return m * m * m * C0[j] + 3 * m * m * t * C1[j] + 3 * m * t * t * C2[j] + t * t * t * C3[j]; }
+    function dcub(t, j) { var m = 1 - t; return 3 * m * m * (C1[j] - C0[j]) + 6 * m * t * (C2[j] - C1[j]) + 3 * t * t * (C3[j] - C2[j]); }
+    function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    var NR = 80, rp = [], ri, rm = '', shp = '';
+    for (ri = 0; ri <= NR; ri++) {
+      var rt = ri / NR, dx = dcub(rt, 0), dy = dcub(rt, 1), dl = Math.sqrt(dx * dx + dy * dy) || 1;
+      var cphi = Math.cos(Math.PI * sm((rt - 0.50) / 0.24));   // ONE slow half-turn in its upper half (two short ones read as a string of beads)
+      rp.push({ x: cub(rt, 0), y: cub(rt, 1), nx: dy / dl, ny: -dx / dl, c: cphi, h: RW / 2 * Math.max(Math.abs(cphi), 0.24) });   // (nx, ny) points to the window side (left)
+      if (rt <= 0.5) shp += (ri ? 'L' : 'M') + (rp[ri].x + 3.2 + 20 * rt).toFixed(1) + ' ' + (rp[ri].y + 4 + 26 * rt).toFixed(1);
+    }
+    function quad(a, b, f0, f1, fill) {   // a strip of the ribbon between two samples, from f0 to f1 of its half-width (1 = window side, -1 = far side)
+      function P(q, f) { return (q.x + q.nx * q.h * f).toFixed(2) + ' ' + (q.y + q.ny * q.h * f).toFixed(2); }
+      return '<path d="M' + P(a, f0) + 'L' + P(b, f0) + 'L' + P(b, f1) + 'L' + P(a, f1) + 'Z" fill="' + fill + '" stroke="' + fill + '" stroke-width=".3"/>';
+    }
+    function rgb(c, k) { return 'rgb(' + Math.round(c[0] * k) + ',' + Math.round(c[1] * k) + ',' + Math.round(c[2] * k) + ')'; }
+    for (ri = 0; ri < NR; ri++) {
+      var qa = rp[ri], qb = rp[ri + 1], cc = (qa.c + qb.c) / 2, ac = Math.abs(cc), lit = 0.80 + 0.20 * ac;
+      if (cc >= 0) {   // the satin face: a band of light a little to the window side, a darker woven edge on the far side
+        rm += quad(qa, qb, 1, -1, rgb([247, 236, 232], lit)) + quad(qa, qb, 0.66, -0.06, 'rgba(255,253,251,' + (0.92 * ac).toFixed(2) + ')') + quad(qa, qb, -0.64, -1, 'rgba(205,172,178,' + (0.42 * ac + 0.1).toFixed(2) + ')');
+      } else {         // its back: only a little duller
+        rm += quad(qa, qb, 1, -1, rgb([240, 228, 225], lit)) + quad(qa, qb, 0.55, -0.1, 'rgba(252,246,243,' + (0.6 * ac).toFixed(2) + ')') + quad(qa, qb, -0.62, -1, 'rgba(200,168,174,' + (0.4 * ac + 0.1).toFixed(2) + ')');
+      }
+    }
+    var wst = 19.5 * KB, kn = Math.max(0.82, KB);
+    var tie =   // the band round the neck, the knot, one short free end
+      '<path d="M' + (kx - wst / 2 - 0.6).toFixed(1) + ' ' + (ky - 1.6).toFixed(1) + ' Q' + kx.toFixed(1) + ' ' + (ky + 2.2).toFixed(1) + ' ' + (kx + wst / 2 + 0.6).toFixed(1) + ' ' + (ky - 0.4).toFixed(1) + '" stroke="rgba(96,14,30,.42)" stroke-width="' + (6.4 * kn).toFixed(1) + '" transform="translate(.5 1.5)"/>' +
+      '<path d="M' + (kx - wst / 2 - 0.6).toFixed(1) + ' ' + (ky - 1.6).toFixed(1) + ' Q' + kx.toFixed(1) + ' ' + (ky + 2.2).toFixed(1) + ' ' + (kx + wst / 2 + 0.6).toFixed(1) + ' ' + (ky - 0.4).toFixed(1) + '" stroke="#eaddd9" stroke-width="' + (5.6 * kn).toFixed(1) + '"/>' +
+      '<path d="M' + (kx - wst / 2 - 0.2).toFixed(1) + ' ' + (ky - 2.6).toFixed(1) + ' Q' + kx.toFixed(1) + ' ' + (ky + 1.2).toFixed(1) + ' ' + (kx + wst / 2 + 0.2).toFixed(1) + ' ' + (ky - 1.4).toFixed(1) + '" stroke="#fffbf8" stroke-width="' + (2.2 * kn).toFixed(1) + '"/>' +
+      '<path d="M' + (kx + 2.4).toFixed(1) + ' ' + (ky + 2).toFixed(1) + ' q' + (7 * kn).toFixed(1) + ' ' + (5 * kn).toFixed(1) + ' ' + (5.2 * kn).toFixed(1) + ' ' + (15 * kn).toFixed(1) + '" stroke="rgba(96,14,30,.3)" stroke-width="' + (5.6 * kn).toFixed(1) + '" transform="translate(1 1.6)"/>' +
+      '<path d="M' + (kx + 2.4).toFixed(1) + ' ' + (ky + 2).toFixed(1) + ' q' + (7 * kn).toFixed(1) + ' ' + (5 * kn).toFixed(1) + ' ' + (5.2 * kn).toFixed(1) + ' ' + (15 * kn).toFixed(1) + '" stroke="#ecdcd9" stroke-width="' + (5.4 * kn).toFixed(1) + '"/>' +
+      '<path d="M' + (kx + 1.9).toFixed(1) + ' ' + (ky + 2).toFixed(1) + ' q' + (7 * kn).toFixed(1) + ' ' + (5 * kn).toFixed(1) + ' ' + (5.2 * kn).toFixed(1) + ' ' + (15 * kn).toFixed(1) + '" stroke="#fbf3f0" stroke-width="' + (2.2 * kn).toFixed(1) + '"/>' +
+      '<ellipse cx="' + (kx + 0.4).toFixed(1) + '" cy="' + (ky + 1.2).toFixed(1) + '" rx="' + (4.9 * kn).toFixed(1) + '" ry="' + (4.1 * kn).toFixed(1) + '" fill="rgba(96,14,30,.35)" transform="translate(.6 1.2)"/>' +
+      '<ellipse cx="' + (kx + 0.4).toFixed(1) + '" cy="' + (ky + 1.2).toFixed(1) + '" rx="' + (4.9 * kn).toFixed(1) + '" ry="' + (4.1 * kn).toFixed(1) + '" fill="#f3e6e2"/>' +
+      '<ellipse cx="' + (kx - 0.8).toFixed(1) + '" cy="' + (ky + 0.1).toFixed(1) + '" rx="' + (2.5 * kn).toFixed(1) + '" ry="' + (1.7 * kn).toFixed(1) + '" fill="#fffdfb"/>';
+    img(A + 'balloon-red.webp', 'balimg', 'left:' + (RX - B.w * 0.515) + 'px;top:' + (-B.rl - bh + 9) + 'px;width:' + B.w + 'px;height:' + bh.toFixed(1) + 'px', sway);
+    svg('<defs><filter id="rbblur" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.7"/></filter>' +
+        '<linearGradient id="rbfade" gradientUnits="userSpaceOnUse" x1="0" y1="' + sy0 + '" x2="0" y2="' + (sy0 - RLT * 0.5).toFixed(1) + '"><stop offset="0" stop-color="#5a1022" stop-opacity=".42"/><stop offset="1" stop-color="#5a1022" stop-opacity="0"/></linearGradient></defs>' +
+        '<path d="' + shp + '" stroke="url(#rbfade)" stroke-width="' + (RW * 0.92) + '" filter="url(#rbblur)"/>' + rm + tie,
+      120, RLT + 60, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');
     // ---- the finale's balloons: they rise from under the stage, behind the card (z 6 < the risen card's 7)
     [['pink', 'fb fb1', 7], ['red', 'fb fb2', -9], ['pink', 'fb fb3', 4]].forEach(function (x) {
       var d = el('div', x[1], null, cam), k = x[2];
       // its ribbon hangs from the knot and trails a little (drawn first, so the balloon's knot covers its start)
-      svg('<path d="M50 0 C' + (50 + k) + ' 26 ' + (50 - k * 1.4) + ' 54 ' + (50 + k * 0.6) + ' 84 S' + (50 - k) + ' 122 ' + (50 + k * 0.3) + ' 140" stroke="rgba(110,30,50,.22)" stroke-width="2.6" transform="translate(.8 1)"/>' +
-          '<path d="M50 0 C' + (50 + k) + ' 26 ' + (50 - k * 1.4) + ' 54 ' + (50 + k * 0.6) + ' 84 S' + (50 - k) + ' 122 ' + (50 + k * 0.3) + ' 140" stroke="#f6ebe8" stroke-width="2.2" stroke-linecap="round"/>', 100, 140, d);
+      var fp = 'M50 0 C' + (50 + k) + ' 26 ' + (50 - k * 1.4) + ' 54 ' + (50 + k * 0.6) + ' 84 S' + (50 - k) + ' 122 ' + (50 + k * 0.3) + ' 140';   // 24 Dec: the same flat satin ribbon as the red balloon's, not a thread
+      svg('<path d="' + fp + '" stroke="rgba(110,30,50,.22)" stroke-width="4.4" transform="translate(1 1.2)"/>' +
+          '<path d="' + fp + '" stroke="#eee0dc" stroke-width="4"/>' +
+          '<path d="' + fp + '" stroke="#fffaf8" stroke-width="1.7" transform="translate(-.5 0)"/>', 100, 140, d);
       img(A + 'balloon-' + x[0] + '.webp', null, null, d);
     });
 

@@ -46,7 +46,7 @@ body.inside-view #fill,body.print-view #fill{display:none}
 .scene{position:absolute;left:0;top:0;transform-origin:0 0}
 .scene img{position:absolute;left:0;top:0;display:block;max-width:none}
 .cam>img{position:absolute;display:block;max-width:none;pointer-events:none}
-.veil{position:absolute;inset:calc(-1 * var(--bandy,0px) - 2px) calc(-1 * var(--bandx,0px) - 2px);background:#3a0f1c;opacity:0;z-index:1;pointer-events:none}
+.veil{position:absolute;inset:calc(-1 * var(--bandy,0px) - 2px) calc(-1 * var(--bandx,0px) - 2px);background:#8a2f52;opacity:0;z-index:1;pointer-events:none}
 #stage:not(.arrive):not(.still) .envroot{visibility:hidden}
 
 /* ---------- envelope (430 x 312 units, landscape), three sheets of the same place ---------- */
@@ -57,6 +57,7 @@ body.inside-view #fill,body.print-view #fill{display:none}
 .tl{transform-origin:50% 50%;transform:perspective(var(--persp)) rotateX(var(--tilt))}
 .eg img.full{position:absolute;left:0;top:0;width:430px;height:312px;display:block}
 .eshadow{position:absolute;left:-36px;top:-36px;width:502px;height:384px;display:block;opacity:0}
+.eshadow.eair{filter:blur(7px)}
 .flapBbox{position:absolute;left:-12px;top:-241.8px;width:454px;height:244px;perspective:1600px;perspective-origin:50% 100%}   /* 22 Dec: 244 high (the seal's lower part and the tails show beyond the open flap's point); 2.2 lower than the envelope's top edge - a thin gap showed at the hinge */
 .flapin{position:absolute;left:0;top:0;width:454px;height:244px;transform-origin:50% 100%;transform:rotateX(-90deg);opacity:0}
 .flapFbox{position:absolute;left:0;top:0;width:430px;height:312px;perspective:1600px;perspective-origin:50% 0}
@@ -65,6 +66,13 @@ body.inside-view #fill,body.print-view #fill{display:none}
 .cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
 .card{position:absolute;left:-240px;top:-336px;width:480px;height:672px;transform-origin:50% 50%;transform:rotate(-90deg) scale(var(--c0))}
 .card::before{content:"";position:absolute;inset:0;z-index:3;box-shadow:0 26px 60px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none}
+/* 24 Dec: the card lies FACE DOWN in the envelope (.cback = its printed back, over the face) and turns over as it rises;
+   .cshade darkens it a little while it is edge-on; ::after = its thin shadow while it LIES (on the liner, on the open flap, on
+   the cloth - down-right like every shadow here; the card is turned -90deg, so the offset is written turned too): without it
+   the card slid out "floating" (fresh eye 2/2). */
+.cback{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
+.cshade{position:absolute;inset:0;z-index:2;background:#7a2a40;opacity:0;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;z-index:3;box-shadow:-6px 4px 6px rgba(70,10,26,.42),-1.5px 1px 1.5px rgba(70,10,26,.4);pointer-events:none}
 .gloss{position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,248,232,.08) 0%,rgba(255,248,232,.02) 40%,rgba(255,253,244,0) 62%);pointer-events:none}
 #stage .itxt{opacity:0}
 .hint{position:absolute;z-index:9;text-align:center;font-family:'Figtree','Segoe UI',Arial,sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#7a1024;text-shadow:0 0 2px rgba(255,250,247,.95),0 0 8px rgba(255,250,247,.9),0 0 16px rgba(255,250,247,.75);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -93,7 +101,7 @@ body.inside-view #fill,body.print-view #fill{display:none}
 @keyframes swing{0%{rotate:-6deg;animation-timing-function:ease-in-out}26%{rotate:4.2deg;animation-timing-function:ease-in-out}50%{rotate:-2.6deg;animation-timing-function:ease-in-out}72%{rotate:1.3deg;animation-timing-function:ease-in-out}90%{rotate:-.4deg;animation-timing-function:ease-in-out}100%{rotate:0deg}}
 .arrive .eair{animation:eair 1.2s ease-out 1.2s both}
 .arrive .econ{animation:econ .5s ease-out 1.95s both}
-@keyframes eair{0%{opacity:0;transform:translate(26px,60px) scale(1.2)}100%{opacity:.3;transform:translate(0px,0px) scale(1)}}
+@keyframes eair{0%{opacity:0;transform:translate(26px,60px) scale(1.2)}62%{opacity:.34}100%{opacity:0;transform:translate(3px,4px) scale(1)}}   /* 24 Dec: the soft shadow of the envelope in the air - gone when it has landed (it stayed at .3 all round the envelope: a halo); the contact shadow takes over */
 @keyframes econ{from{opacity:0}to{opacity:.92}}
 .arrive .bshadow{animation:bshin 1.4s ease-out 1.1s both}
 @keyframes bshin{0%{opacity:0;transform:translate(40px,70px) scale(1.5)}100%{opacity:1;transform:translate(0px,0px) scale(1)}}
@@ -109,7 +117,10 @@ body.inside-view #fill,body.print-view #fill{display:none}
 .open .cardrig{animation:cardout .9s cubic-bezier(.45,0,.3,1) 1s both,cardmid .8s cubic-bezier(.45,0,.2,1) 1.9s forwards,cardfin .8s cubic-bezier(.45,0,.2,1) 3.7s forwards}
 .open .envroot.rc{animation:rcup .01s linear 1.9s both}
 .open .cardbox{animation:cardflat .8s cubic-bezier(.45,0,.2,1) 1.9s both}
-.open .card{animation:cardturn .8s cubic-bezier(.45,0,.2,1) 1.9s both,cardgrow .8s cubic-bezier(.45,0,.2,1) 3.7s forwards}
+.open .card{animation:cardturn .8s linear 1.9s both,cardgrow .8s cubic-bezier(.45,0,.2,1) 3.7s forwards}   /* cardturn, cardshade, cardback: written by invite.js (the turn-over, along cubic-bezier(.45,0,.2,1)) */
+.open .cback{animation:cardback .8s linear 1.9s both}
+.open .cshade{animation:cardshade .8s linear 1.9s both}
+.open .card::after{animation:fadeout .25s ease-in 1.9s both}
 .open .card::before{animation:fadein .8s ease 1.9s both}
 .open .veil{animation:veilin .9s ease-in-out 1.9s both}
 .open .itxt{animation:fadein .8s ease 4.5s both}   /* the words: 4.5 s after the tap (series) */
@@ -118,17 +129,17 @@ body.inside-view #fill,body.print-view #fill{display:none}
 @keyframes cardout{0%{transform:translate(0px,0px)}100%{transform:translate(0px,var(--out))}}
 @keyframes cardmid{0%{transform:translate(0px,var(--out))}100%{transform:translate(var(--mx),var(--my))}}
 @keyframes cardfin{0%{transform:translate(var(--mx),var(--my))}100%{transform:translate(var(--fx),var(--fy))}}
-@keyframes cardturn{0%{transform:rotate(-90deg) scale(var(--c0))}100%{transform:rotate(0deg) scale(var(--cm))}}
 @keyframes cardgrow{0%{transform:rotate(0deg) scale(var(--cm))}100%{transform:rotate(0deg) scale(var(--c1))}}
 @keyframes cardflat{0%{transform:perspective(var(--persp)) rotateX(var(--tilt))}100%{transform:perspective(var(--persp)) rotateX(0deg)}}
 @keyframes rcup{from{z-index:3}to{z-index:7}}
-@keyframes veilin{from{opacity:0}to{opacity:.5}}
+@keyframes veilin{from{opacity:0}to{opacity:.4}}   /* 24 Dec: a lighter, rosier shade (#3a0f1c at .5 was "muddy") */
 /* the balloon rises and PULLS THE FLAP OPEN: the ribbon's end keeps to the flap's point - on the flap's own two curves
    (closed -> upright -> open and flat); when the flap is open the balloon's sheet drops under the card's (the card slides out
    over the open flap and over the ribbon). The balloon stays tied to the open flap; the card rises in front of it. */
-.open .bal{animation:balflapa .45s linear .1s both,balflapb .45s linear .55s forwards}   /* the two rules are written by invite.js (flapCurve): the flap's own easings are inside them */
-.instant .bal{transform:translate(215px,var(--bty))}
-.open .envroot.rbl{animation:rbldown .01s linear .55s both,envgone .7s ease-in-out 3.7s both}
+.open .bal{animation:balflapa .45s linear .1s both,balflapb .45s linear .55s forwards,balpeek .9s cubic-bezier(.4,0,.2,1) 3.6s forwards}   /* the two rules are written by invite.js (flapCurve): the flap's own easings are inside them */
+.instant .bal{transform:translate(var(--bpx),var(--bpy))}
+@keyframes balpeek{from{transform:translate(215px,var(--bty))}to{transform:translate(var(--bpx),var(--bpy))}}   /* 24 Dec: the balloon stays - it drifts up behind the card and peeks over its upper edge */
+.open .envroot.rbl{animation:rbldown .01s linear .55s both}
 @keyframes rbldown{from{z-index:6}to{z-index:2}}
 /* 22 Dec: while the card steps forward (3.7-4.5) the envelope and its balloon fade away together behind it. With the reply
    buttons and the when/where block the settled card stands higher, and a strip of the envelope - half of "You're invited" -

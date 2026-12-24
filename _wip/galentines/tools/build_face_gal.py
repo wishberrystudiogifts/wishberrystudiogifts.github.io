@@ -70,7 +70,8 @@ for _ in range(600):
     placed.append((cx, cy, r)); d.polygon(heart_pts(cx, cy, r, rng.uniform(-0.5, 0.5)), fill=255)
 var_m = to_mask(var) * blk_m
 # the words in the block
-cap = layer(); fC = font(FIG, 11.2, 650); text_c(ImageDraw.Draw(cap), 'YOU\u2019RE INVITED TO', fC, 240, 66, 0.34)
+# 24 Dec (fresh eyes 1 and 2: "YOU'RE INVITED TO is faint on the red, xoxo is almost invisible"): larger, heavier, nearly white; the foot in rose
+cap = layer(); fC = font(FIG, 13.0, 700); capw = text_c(ImageDraw.Draw(cap), 'YOU\u2019RE INVITED TO', fC, 240, 65, 0.30); print('capitals', round(capw, 1), 'units'); assert capw <= 300
 HERO_Y, HERO_S = 138.0, 67.0
 fH = font(SHRI, HERO_S)
 hero = layer(); hw, hh = text_mid(ImageDraw.Draw(hero), 'Galentine\u2019s', fH, 240, HERO_Y)
@@ -82,7 +83,7 @@ acc_b = layer(); acc_p = layer()
 for (cx, cy, r, rot, which) in ((62, 62, 7.5, -0.35, 0), (421, 70, 6.0, 0.30, 1), (86, 196, 6.5, 0.25, 1), (398, 190, 8.0, -0.2, 0), (240, 196, 5.2, 0.0, 0), (196, 199, 3.6, -0.3, 1), (284, 199, 3.6, 0.3, 1)):
     ImageDraw.Draw(acc_b if which == 0 else acc_p).polygon(heart_pts(cx, cy, r, rot), fill=255)
 # the foot: "xoxo"
-foot = layer(); text_mid(ImageDraw.Draw(foot), 'xoxo', font(SHRI, 15.0), 240, 634)
+foot = layer(); text_mid(ImageDraw.Draw(foot), 'xoxo', font(SHRI, 17.5), 240, 633)
 
 def printed(base, mask, ink, amt=0.94, seed=0, grain=0.045):
     m = mask if isinstance(mask, np.ndarray) else to_mask(mask)
@@ -91,16 +92,29 @@ def printed(base, mask, ink, amt=0.94, seed=0, grain=0.045):
 red_ink = CHERRY[None, None] * (1 + 0.016 * noise(1.0, 31, (H, W)) + 0.014 * noise(24, 32, (H, W)))[..., None]     # a flood of ink is never perfectly even
 face = paper * (1 - 0.965 * blk_m[..., None]) + red_ink * 0.965 * blk_m[..., None]
 face = face * (1 - 0.085 * var_m[..., None])                                   # varnish hearts: a little deeper
-face = printed(face, cap, BLUSH, 0.95, 1)
+face = printed(face, cap, np.array([255, 236, 238], np.float32), 0.97, 1, grain=0.02)
 face = printed(face, to_mask(shadow) * blk_m, HOT, 0.92, 2)
 face = printed(face, hero, np.array([255, 248, 243], np.float32), 0.975, 3, grain=0.012)      # the big word: an even, opaque white (grain read as glitter)
 face = printed(face, acc_b, BLUSH, 0.95, 4)
 face = printed(face, acc_p, PINK, 0.95, 5)
-face = printed(face, foot, np.array([244, 176, 190], np.float32), 0.92, 6)
+face = printed(face, foot, np.array([226, 92, 132], np.float32), 0.92, 6)
 # the scallops' paper edge: a hair of shadow under the red (ink has a body) - only a whisper
 edge = cv2.GaussianBlur(blk_m, (0, 0), 2.2) * (1 - blk_m)
 face = face * (1 - 0.05 * edge[..., None])
 Image.fromarray(np.clip(face, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'face-bg.jpg'), quality=94, subsampling=0)
+
+# ---------- the card's BACK (24 Dec): the invitation lies FACE DOWN in the envelope - through the open throat the guest sees clean
+# paper, not half a letter of the big word (fresh eye 2/2: "an S peeking out reads as a glitch") - and turns over as it rises.
+# A printed back with no up or down (it lies on its side in the pocket): a loose scatter of small blush hearts, turned every
+# way. (No line round the edge: in the open throat it lay parallel to the fold and read as one more line there.)
+rngb = np.random.default_rng(77); bh_ = layer(); d = ImageDraw.Draw(bh_); placed = []
+for _ in range(2000):
+    if len(placed) >= 54: break
+    cx, cy, r = rngb.uniform(34, 446), rngb.uniform(34, 638), rngb.uniform(6.5, 12.5)
+    if any((cx - a) ** 2 + (cy - b) ** 2 < (r + c + 22) ** 2 for a, b, c in placed): continue
+    placed.append((cx, cy, r)); d.polygon(heart_pts(cx, cy, r, rngb.uniform(0, 2 * math.pi)), fill=255)
+back = printed(paper.copy(), bh_, np.array([249, 206, 216], np.float32), 0.80, 11, grain=0.03)
+Image.fromarray(np.clip(back, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'face-back.jpg'), quality=93, subsampling=0)
 
 # ---------- SAMPLE words (boards only; on the product the page sets them)
 im = Image.open(os.path.join(OUT, 'face-bg.jpg')).convert('RGB'); big = im.resize((W * Q, H * Q), Image.LANCZOS); d = ImageDraw.Draw(big)

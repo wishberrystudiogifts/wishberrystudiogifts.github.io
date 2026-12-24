@@ -11,7 +11,7 @@ const DATA = { t: 'Brunch', s: 'bubbly, bites & my favorite girls', d: '2027-02-
 const FONTS = ["400 30px 'Shrikhand'", "400 30px 'Oooh Baby'", "600 16px 'Figtree'", "700 16px 'Figtree'"];
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +(process.env.DSF || 3), isMobile: true, hasTouch: true });
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.goto(PR + 'index.html'); await p.waitForFunction(() => window.InviteCodec);
   const m = await p.evaluate(d => InviteCodec.encode(d), DATA);

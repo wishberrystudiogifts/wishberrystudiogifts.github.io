@@ -16,8 +16,8 @@ const FONTS = ["400 30px 'Shrikhand'", "400 30px 'Oooh Baby'", "600 16px 'Figtre
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const vp = MODE === 'land' ? { width: 1280, height: 860 } : { width: 390, height: 844 };
-  const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2, isMobile: MODE !== 'land', hasTouch: MODE !== 'land' });
+  const vp = MODE === 'land' ? { width: 1280, height: 860 } : { width: 390, height: +(process.env.VH || 844) };
+  const p = await b.newPage({ viewport: vp, deviceScaleFactor: +(process.env.DSF || 2), isMobile: MODE !== 'land', hasTouch: MODE !== 'land' });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errs.push('FAILED ' + r.url()); });
   await p.route('**/favicon.ico', r => r.fulfill({ status: 204, body: '' }));

@@ -4,7 +4,7 @@
 # files are removed from assets/ if a copy of another product left them there. New here: three heart balloons (cut-outs).
 # usage: build_assets_gal.py ENV FACE SCENE_U SCENE_S LAYERS ASSETS_DIR
 #   ENV = _wip/galentines/out/env   FACE = _wip/galentines/out/face   LAYERS = _wip/galentines/out/layers (balloon-*.png)
-#   SCENE_U = 1152 x 2048, SCENE_S = 1728 x 1296      env: T_EXPO / W_EXPO, T_SAT / W_SAT (scene grade, default 1 = unchanged)
+#   SCENE_U = 1152 x 2048 (24 Dec: the RETOUCHED one, A-gingham-u-211201-retouch.webp - retouch_scene_gal.py), SCENE_S = 1728 x 1296      env: T_EXPO / W_EXPO, T_SAT / W_SAT (scene grade, default 1 = unchanged)
 # Repeat (from the repo root):
 #   python3 _wip/galentines/tools/build_assets_gal.py _wip/galentines/out/env _wip/galentines/out/face \
 #     _wip/galentines/src/A-gingham-u-211201.webp _wip/galentines/src/A-gingham-s-211212.webp \
@@ -17,10 +17,9 @@ SIZES = {'env-flapin.webp': (1362, 732), 'env-dropshadow.png': (1506, 1152)}   #
 for n in ('env-back.webp', 'env-pocket.webp', 'env-flap.webp', 'env-flapin.webp', 'env-flapshadow.png', 'env-seal.webp', 'env-dropshadow.png'):
     im = Image.open(os.path.join(ENV, n)); assert im.size == SIZES.get(n, (1290, 936)) and im.mode == 'RGBA', (n, im.size, im.mode)
     shutil.copy(os.path.join(ENV, n), os.path.join(OUT, n))
-ds = Image.open(os.path.join(ENV, 'env-dropshadow.png')).convert('RGBA'); al = np.asarray(ds)[..., 3].astype(np.float32)
-if np.abs(np.diff(al[al.shape[0] // 2])).max() > 20 or np.abs(np.diff(al[:, al.shape[1] // 2])).max() > 20:
-    a2 = np.asarray(ds).copy(); a2[..., 3] = np.clip(cv2.GaussianBlur(al, (0, 0), 26), 0, 255).astype(np.uint8)
-    Image.fromarray(a2, 'RGBA').save(os.path.join(OUT, 'env-dropshadow.png'), optimize=True); print('env-dropshadow.png: hard edge -> softened')
+# 24 Dec: the contact shadow is copied AS BUILT. Until now a step taken over from the series blurred it here by 26 px whenever
+# it had a crisp edge - that blur was the "halo above the envelope and at its sides" both fresh eyes saw. The soft shadow the
+# envelope throws while it is still in the air is the same picture blurred by the page (.eair, CSS).
 def grade(im, expo, sat=1.0):
     a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
     a = np.clip(a * expo, 0, 1); g = a @ np.array([0.299, 0.587, 0.114], np.float32); a = g[..., None] + (a - g[..., None]) * sat
@@ -42,6 +41,7 @@ fb = Image.open(os.path.join(FACE, 'face-bg.jpg')).convert('RGB')
 assert abs(fb.width / fb.height - 5 / 7) < 0.002, fb.size
 fb.resize((960, 1344), Image.LANCZOS).save(os.path.join(OUT, 'front-a.jpg'), quality=88, optimize=True, progressive=True)
 fb.resize((1500, 2100), Image.LANCZOS).save(os.path.join(OUT, 'print-a.jpg'), quality=92, subsampling=0)
+Image.open(os.path.join(FACE, 'face-back.jpg')).convert('RGB').resize((720, 1008), Image.LANCZOS).save(os.path.join(OUT, 'back-a.jpg'), quality=84, optimize=True, progressive=True)   # 24 Dec: the card's back (it lies face down in the envelope)
 Image.open(os.path.join(FACE, 'face-full.jpg')).convert('RGB').resize((300, 420), Image.LANCZOS).save(os.path.join(OUT, 'thumb-a.jpg'), quality=86)
 for n in ('env-mark.webp', 'env-sprig.webp', 'env-wax0.webp', 'drop.webp', 'stamp.webp', 'glint.webp', 'fstamp.webp'):
     p = os.path.join(OUT, n)

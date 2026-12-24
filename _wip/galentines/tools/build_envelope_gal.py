@@ -174,9 +174,12 @@ save(np.where(pal[..., None] > 0.001, pk, 0), np.maximum(pal, vsh), 'env-pocket.
 
 # ---------- BACK (inside back panel, lined)
 bk = laid(2, 0.92)
-la = aa(np.maximum(BODY + 7.0, -(yy - 0.5)))
+# 24 Dec (fresh eye 2/2: "at the hinge a hard red band, then a pale line"): the liner is ONE sheet that runs from the back panel
+# over the fold into the flap - so there is no red margin along the top edge; the fold itself is a soft valley of shade
+la = aa(np.maximum(rrect(1.6 + 7.0, -40.0, W - 1.6 - 7.0, H - 1.6 - 7.0, 2.0), -(yy + 1.0)))
 bk = bk * (1 - la[..., None]) + lining(xx, yy, 11) * la[..., None]
 bk *= LIGHT * (0.80 + 0.20 * np.clip(yy / 70, 0, 1))[..., None]
+bk *= (1 - 0.20 * np.exp(-(yy / 2.4) ** 2) - 0.07 * np.exp(-(yy / 9.0) ** 2))[..., None]      # the fold: a valley
 save(bk, aa(BODY) * (yy < BT + 12), 'env-back.webp')
 
 # ---------- FLAP closed (outside): one fine blush hairline along the curved edge
@@ -195,11 +198,26 @@ fs *= np.clip(np.minimum(xx, W - xx) / 26.0, 0, 1) ** 1.5
 save(np.zeros(fs.shape + (3,), np.float32) + np.array([70, 6, 16], np.float32), np.clip(fs * aa(BODY) * (1 - fal), 0, 1), 'env-flapshadow.png')
 
 # ---------- FLAP open, liner side: drawn in closed orientation, then mirrored about the hinge (point up)
+# 24 Dec (fresh eye 2/2: "a flat triangle with an even red border; a double line at the fold"): ONE sheet with a fold.
+# The liner runs right over the fold (no red line there); the red margin is the gummed strip - it has the gum's dull sheen,
+# uneven along its length; the liner's cut edge throws a hair of shade on it; the sheet is in shade at the fold and comes
+# into the light toward its point (the balloon holds the point up off the cloth), and its cut edge has a paper's thickness.
 fi = laid(4, 0.97)
-fa = aa(np.maximum(FLAP + 8.0, -(yy - 0.5)))
+LM = 17.0                                                                     # the unlined margin along the flap's edge: a real liner stops 7-8 mm short of it (8 units read as a drawn outline)
+fa = aa(np.maximum(np.maximum(CURVE + LM, rrect(1.6 + 7.0, -40.0, W - 1.6 - 7.0, H + 40.0, 2.0)), -(yy + 1.0)))
+gum = aa(np.abs(FLAPD + 7.5) - 5.5) * (1 - fa) * np.clip(yy / 14.0, 0, 1)
+fi *= (1 + 0.05 * gum * (0.9 + 0.1 * noise(xx.shape, 30 * S, 62)) + 0.006 * gum * noise(xx.shape, 0.5 * S, 61))[..., None]   # a smooth dull sheen (blotches read as painted clouds)
+fi *= (1 - 0.16 * aa(np.abs(CURVE + LM - 0.55) - 0.5) * (1 - fa) * (yy > 6))[..., None]                  # the liner's cut edge: a hair of shade on the red
 fi = fi * (1 - fa[..., None]) + lining(xx, yy, 23) * fa[..., None]
-fi *= edge_light(FLAP, 1.2, 0.08)[..., None]
-fi *= LIGHT[0:1] * (0.80 + 0.20 * np.clip(yy / 40, 0, 1) ** 0.8)[..., None] * (1 + 0.05 * np.clip(yy / TIP, 0, 1))[..., None]
+_lo = np.array([LX, 1.0]); _lo /= np.hypot(*_lo)                                         # this picture is mirrored about the fold: the light comes from BELOW here
+def edge_light_open(d, width=1.3, amt=0.10):
+    d = np.asarray(d, np.float32); gx = cv2.Sobel(d, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(d, cv2.CV_32F, 0, 1, ksize=3); n = np.hypot(gx, gy) + 1e-6
+    f = -(gx / n * _lo[0] + gy / n * _lo[1]); rim = np.clip(1 + d / width, 0, 1) * (d < 0)
+    return 1 + amt * f * rim
+fi *= edge_light_open(FLAP, 1.5, 0.20)[..., None]
+_up = np.clip(yy / TIP, 0, 1)
+fi *= LIGHT[0:1] * (0.80 + 0.26 * _up ** 0.75)[..., None] * (1.0 + LX * 0.10 * (u - 0.5) * 2 * _up)[..., None]   # shade at the fold -> light at the point; the window side a breath lighter
+fi *= (1 - 0.22 * np.exp(-(yy / 2.4) ** 2) - 0.07 * np.exp(-(yy / 9.0) ** 2))[..., None]                         # the fold: the same valley as on the back panel
 ROWS_U = 228.0                                                                # 22 Dec: was TIP + 6 - room for the seal's lower part and the tails beyond the point
 rows = int(ROWS_U * S); PX, PY = 12 * S, 16 * S
 FLAPIN = dict(fi=fi, fal=fal)                                                  # finished below, when the seal and the tails exist
@@ -233,7 +251,7 @@ k = np.clip((dc - RF) / (0.88 * RO - RF + 1e-6), 0, 1); k = k * k * (3 - 2 * k)
 hs = np.where(dc < RF, field, field + (prof - field) * k)
 hs = np.where(tr > 0.88, prof, hs)
 hs += 0.05 * noise(xx.shape, 2.5 * S, 52)
-hs += 0.42 * np.exp(-((xx - SC[0] - 0.6) / 2.7) ** 2) * np.clip((RO * 0.97 - dc) / 3.0, 0, 1) * np.clip((dc - RF) / 2.0, 0, 1)   # the ribbon lies UNDER the wax: a soft ridge from the notch down to the tails
+hs += 0.42 * np.exp(-((xx - SC[0] - 0.6) / 4.4) ** 2) * np.clip((RO * 0.97 - dc) / 3.0, 0, 1) * np.clip((dc - RF) / 2.0, 0, 1)   # the ribbon lies UNDER the wax: a soft ridge from the notch down to the tails
 def text_mask(txt, font, size_u, cx, cy):
     K = 4; f = ImageFont.truetype(os.path.join(FONTS, font), round(size_u * S * K)); box = f.getbbox(txt)
     im = Image.new('L', (W * S * K, H * S * K), 0)
@@ -266,17 +284,18 @@ trgb = np.zeros(xx.shape + (3,), np.float32); tal = np.zeros(xx.shape, np.float3
 # ONE ribbon, 5 units wide everywhere - the two tails, and a short STUB that comes out from under the wax at the heart's notch
 # along the live ribbon's own first direction (the page's ribbon starts ON this stub, 3 units above the wax, so there is no seam);
 # the wax lies over the stub and shades its first millimetres.
-RW = 2.5
+RW = 4.3      # 24 Dec (fresh eye 2/2: "a charging cable"): a real 3-4 mm satin ribbon on an A7 envelope is 8-9 units wide; the page's live ribbon is the same
 _td = np.array([-10.0, -48.0]); _td /= np.hypot(*_td); _p0 = np.array([SC[0], SC[1] - 19.5])
 STUB = (tuple(_p0 - 12.0 * _td), tuple(_p0 + 3.4 * _td))
-for (sx_, sy_, ex, ey, wdt, swallow) in ((SC[0], SC[1] + 6.0, SC[0] - 19.0, SC[1] + 57.0, RW, True), (SC[0], SC[1] + 6.0, SC[0] + 15.5, SC[1] + 60.0, RW - 0.1, True), (STUB[0][0], STUB[0][1], STUB[1][0], STUB[1][1], RW, False)):
+for (sx_, sy_, ex, ey, wdt, swallow) in ((SC[0] - 1.5, SC[1] + 6.0, SC[0] - 25.0, SC[1] + 60.0, RW, True), (SC[0] + 1.5, SC[1] + 6.0, SC[0] + 20.5, SC[1] + 64.0, RW - 0.15, True), (STUB[0][0], STUB[0][1], STUB[1][0], STUB[1][1], RW, False)):
     d_, t_, side_ = seg_d(xx, yy, (sx_, sy_), (ex, ey))
     L_ = np.hypot(ex - sx_, ey - sy_)
-    notch = ((t_ * L_) > (L_ - 4.5 + np.abs(side_) * 1.25)) if swallow else np.zeros(xx.shape, bool)   # a swallow-tail end (the stub has none: the live ribbon goes on from it)
+    notch = ((t_ * L_) > (L_ - 6.0 + np.abs(side_) * 1.35)) if swallow else np.zeros(xx.shape, bool)   # a swallow-tail end (the stub has none: the live ribbon goes on from it)
     a_ = aa(np.abs(side_) - wdt) * (t_ > 0) * (t_ < 1) * (1 - notch)
-    sheen = 0.90 + 0.12 * np.cos(side_ / wdt * 1.5) + 0.012 * noise(xx.shape, 0.5 * S, 71)     # satin: brighter along the middle
+    sheen = 0.865 + 0.15 * np.cos((side_ / wdt + 0.18) * 1.45) + 0.012 * noise(xx.shape, 0.5 * S, 71) + 0.02 * noise(xx.shape, 5 * S, 72)     # satin: a soft band of light a little to the window side, darker at the edges
+    sheen = sheen - 0.05 * aa(np.abs(np.abs(side_) - wdt + 0.35) - 0.3)                           # the woven edge
     col = RIB[None, None] * sheen[..., None] * LF[..., None]
-    tsh = np.clip(blur(shift(a_, -1.2 * LX * 3, 1.5), 0.9) * 0.45, 0, 1) * (1 - a_)
+    tsh = np.clip(blur(shift(a_, -1.3 * LX * 3, 1.7), 0.9) * 0.55, 0, 1) * (1 - a_)
     trgb = trgb * (1 - a_[..., None]) + col * a_[..., None]; tal = np.maximum(np.maximum(tal, a_), tsh * (1 - np.clip(tal, 0, 1)))
     trgb = np.where((a_ < 0.02)[..., None] & (tsh > 0.01)[..., None] & (tal[..., None] <= tsh[..., None] + 1e-3), np.array([70, 6, 16], np.float32), trgb)
 wsh = cast(sa, 0.55)
@@ -291,21 +310,34 @@ save(out_rgb, out_al, 'env-seal.webp', q=92)
 # out beyond the point - seen from the BACK: flat matte wax (it lay on the pocket), the ribbon's tails on it. Drawn in the closed
 # orientation and mirrored about the hinge with the flap.
 fi, fal = FLAPIN['fi'], FLAPIN['fal']
+# 24 Dec (fresh eye 2/2: "a grey blob behind the point, tails sticking up like ears"): the balloon holds the flap's point up off
+# the cloth, so the ribbon's two free tails hang down BEHIND the point - out of sight; what shows beyond the point is the
+# heart's own tip seen from the back: the same pearl-blush wax, flat and matte where it lay on the paper, a rounded rim that
+# catches the window, a hair of shade from the paper's edge on it.
 beyond = (1 - fal)
-wb = sa * beyond                                                               # the wax beyond the flap's edge
-wback = WAX[None, None] * (0.80 + 0.03 * noise(xx.shape, 3 * S, 91) + 0.012 * noise(xx.shape, 0.7 * S, 92))[..., None] * LIGHT
-wback *= (1 - 0.16 * np.clip(1 + (dc - RO) / 3.0, 0, 1))[..., None]            # its edge turns away from the light
-tb = np.clip(tal, 0, 1) * beyond * (tal > 0.5)                                 # the tails beyond the edge (their own soft shadow is left out here)
+ROB = SR * HR * wob(7, 0.45)                                                    # seen from the back the squeezed-out rim is a calmer line
+wb = aa(dc - ROB) * beyond                                                     # the wax beyond the flap's edge
+_rim = np.clip(1 + (dc - ROB) / 2.6, 0, 1)                                      # 0 inside ... 1 at the wax's edge
+wback = WAX[None, None] * (0.97 + 0.02 * noise(xx.shape, 3 * S, 91) + 0.01 * noise(xx.shape, 0.7 * S, 92))[..., None] * LIGHT[0:1]
+wback = wback * (1 - 0.30 * _rim ** 1.5)[..., None] + DEEP[None, None] * (0.30 * _rim ** 1.5)[..., None]     # the rim turns away
+wback *= edge_light_open(dc - ROB, 2.2, 0.30)[..., None]                                                       # ... and its window side catches the light
+wback *= (1 - 0.34 * np.clip(blur(fal, 0.9) * 1.5, 0, 1))[..., None]                                          # shade from the paper's edge lying on it
 fi2 = fi * fal[..., None] + wback * (wb * (1 - fal))[..., None]
-fi2 = fi2 * (1 - tb[..., None]) + trgb * tb[..., None]
-fal_all = np.clip(np.maximum(fal, np.maximum(wb, tb)), 0, 1)
+fal_all = np.clip(np.maximum(fal, wb), 0, 1)
 frgb = np.zeros((rows + PY, W * S + 2 * PX, 3), np.float32); fal2 = np.zeros((rows + PY, W * S + 2 * PX), np.float32); fonly = fal2.copy()
 frgb[PY:, PX:PX + W * S] = fi2[:rows][::-1]; fal2[PY:, PX:PX + W * S] = fal_all[:rows][::-1]; fonly[PY:, PX:PX + W * S] = fal[:rows][::-1]
-# thin, directional shadows on the cloth (an open flap lies flat; the wax is a little thicker than paper); they die away before the picture's edges
-fsh = np.clip(blur(shift(fonly, 1.4, 1.8), 0.8) * 0.55 + blur(shift(fonly, 3.0, 3.6), 2.2) * 0.26 + blur(shift(fal2, 1.8, 2.2), 1.0) * 0.40, 0, 0.7) * (1 - fal2)
-yy2, xx2 = np.mgrid[0:fsh.shape[0], 0:fsh.shape[1]].astype(np.float32)
-fsh *= np.clip((yy2 - 10.0 * S) / (4.0 * S), 0, 1) * np.clip(xx2 / (4.0 * S), 0, 1) * np.clip((fsh.shape[1] - 1 - xx2) / (4.0 * S), 0, 1)   # the top 10 units stay clear: shift() rolls the hinge side round to the top - that was the faint line across the cloth above the open flap (fresh eye, 22 Dec)
-frgb = np.where(fal2[..., None] > 0.004, frgb / np.maximum(fal2[..., None], 0.004), np.array([70, 6, 16], np.float32))
+# The shadow on the cloth: the sheet touches the table at the fold and is held UP at its point, so its shadow slides out from
+# under it toward the lower right (window on the upper left) - nothing at the fold, widest and softest at the point; none on
+# the window side. (It was an even dark outline all round.)
+yy2, xx2 = np.mgrid[0:fal2.shape[0], 0:fal2.shape[1]].astype(np.float32)
+hy = float(fal2.shape[0] - 1); KX, KY = 0.085, 0.060                           # shadow offset per unit of distance from the fold
+ysrc = (yy2 - KY * hy) / (1 - KY); dsrc = (hy - ysrc)
+cast_ = cv2.remap(fal2, (xx2 - KX * dsrc).astype(np.float32), ysrc.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+wgt = np.clip((hy - yy2) / (TIP * S), 0, 1)                                    # 0 at the fold ... 1 at the point
+fsh = (blur(cast_, 0.7) * (1 - wgt) + blur(cast_, 2.4) * wgt) * (0.50 - 0.14 * wgt) + blur(shift(fal2, 0.7, 0.9), 0.5) * 0.30 * (1 - wgt) ** 2
+fsh = np.clip(fsh, 0, 0.7) * (1 - fal2)
+fsh *= np.clip((yy2 - 10.0 * S) / (4.0 * S), 0, 1) * np.clip(xx2 / (4.0 * S), 0, 1) * np.clip((fsh.shape[1] - 1 - xx2) / (3.0 * S), 0, 1)   # the top 10 units stay clear (22 Dec: a faint line across the cloth above the open flap)
+frgb = np.where(fal2[..., None] > 0.004, frgb / np.maximum(fal2[..., None], 0.004), np.array([84, 30, 44], np.float32))
 save(frgb, np.maximum(fal2, fsh), 'env-flapin.webp')
 
 # ---------- contact shadow on the cloth (padded): window light from the upper left -> a soft shadow down-right, rose-brown
@@ -313,9 +345,11 @@ P = 36; xs, ys = grid(W + 2 * P, H + 2 * P, -P, -P)
 body_p = aa(rrect(1.6, 1.6, W - 1.6, H - 1.6, 2.6, xs, ys))
 # 22 Dec (fresh eye: "an even glow-like shadow"): a flat envelope lying on cloth throws a THIN shadow away from the window
 # (down-right): a tight dark contact line, a short soft step, only a breath of ambient shade around
-sh = blur(shift(body_p, 1.5, 1.9), 0.75) * 0.66 + blur(shift(body_p, 3.4, 4.0), 2.2) * 0.34 + blur(shift(body_p, 5.0, 6.0), 6.0) * 0.14 + blur(body_p, 9.0) * 0.06
+# 24 Dec (fresh eye 2/2: "a halo above it and at its sides"): ONE shadow, down-right only - a tight contact line and a short soft
+# step; nothing above, nothing on the window side, no ambient haze
+sh = blur(shift(body_p, 1.6, 2.0), 0.7) * 0.62 + blur(shift(body_p, 3.6, 4.4), 1.9) * 0.36 + blur(shift(body_p, 5.4, 6.6), 3.4) * 0.16
 sh = sh * (1 - body_p * 0.0)
-save(np.zeros(sh.shape + (3,), np.float32) + np.array([104, 56, 70], np.float32), np.clip(sh, 0, 0.80), 'env-dropshadow.png')
+save(np.zeros(sh.shape + (3,), np.float32) + np.array([112, 52, 70], np.float32), np.clip(sh, 0, 0.80), 'env-dropshadow.png')
 
 # ---------- checks
 def over(dst, name):
