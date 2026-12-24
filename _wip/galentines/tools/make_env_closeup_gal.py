@@ -91,8 +91,10 @@ hn = NECK / Z / 2 + .4
 stroke([(-hn, -1.6), (0, 2.2), (hn, -.4)], 6.4, (96, 14, 30), .42, .5, 1.5); stroke([(-hn, -1.6), (0, 2.2), (hn, -.4)], 5.6, (234, 221, 217), 1); stroke([(-hn + .4, -2.6), (0, 1.2), (hn - .4, -1.4)], 2.2, (255, 251, 248), 1)
 stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.6, (96, 14, 30), .3, 1, 1.6); stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.4, (236, 220, 217), 1); stroke([(1.9, 2), (8.9, 7), (7.1, 17)], 2.2, (251, 243, 240), 1)
 stroke((.4, 1.2), (4.9, 4.1), (96, 14, 30), .35, .6, 1.2); stroke((.4, 1.2), (4.9, 4.1), (243, 230, 226), 1); stroke((-.8, .1), (2.5, 1.7), (255, 253, 251), 1)
-im = im * (1 - sa[..., None]) + seal                                       # the wax lies over the ribbon's end
-up = np.clip(((xx / C - p0[0]) * sd[0] + (yy / C - p0[1]) * sd[1]) / (3 * U), 0, 1)   # the ribbon takes over from the stub over its last 3 units: no seam across the satin
-im = over(im, rib, alpha * up * (np.hypot(xx / C - p0[0], yy / C - p0[1]) < 12 * U))
+# the stub in the seal's layer is straight and runs 8.5 units beyond the ribbon's start; here the ribbon bends to the balloon, so the
+# stub gives way to the ribbon (which lies complete under it) over 3 units: no seam, and no stub edge beside the bend
+pj = ((xx / C - p0[0]) * sd[0] + (yy / C - p0[1]) * sd[1]) / U; near0 = np.hypot(xx / C - p0[0], yy / C - p0[1]) < 14 * U
+keep = np.where(near0, 1 - np.clip((pj - .5) / 3, 0, 1), 1)[..., None]
+im = im * (1 - sa[..., None] * keep) + seal * keep                         # the wax lies over the ribbon's end
 g = np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32); im = im + cv2.GaussianBlur(g, (0, 0), .7)[..., None] * 2.2
 cv2.imwrite(OUT, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95]); print('ok', OUT, 'balloon scale %.2f' % f, 'unit %.2f px, ribbon %.1f -> %.1f px, neck %.1f px' % (U, hw[0] * 2, hw[-1] * 2, NECK), 'seal', pt(215, 163).round(1))
