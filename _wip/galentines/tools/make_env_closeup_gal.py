@@ -35,9 +35,10 @@ im = im * (1 - ea[..., None]) + env
 # wide like its two tails, taut (almost straight), ONE slow half-turn in its upper half, the duller back above it, tied round the
 # balloon's neck. The balloon is farther from the lens than the envelope, so the ribbon narrows a little toward it (TAPER).
 BW = 160.0; bx, by = 722.0, 188.0; TAPER = .24                             # balloon width (css px), the knot
-p0 = pt(215, 143.5); p3 = np.array([bx, by]); ch = p3 - p0
+p0 = pt(215, 163 - 34); p3 = np.array([bx, by]); ch = p3 - p0
 U = np.linalg.norm(pt(225, 150) - pt(205, 150)) / 20                       # css px per envelope unit at the seal
-p1 = p0 + ch * .33 + [-15, -13]; p2 = p0 + ch * .66 + [-9, -8]             # the page's gentle bow, leaving the wax upward
+sd = pt(215 - 5, 129 - 58) - p0; sd /= np.linalg.norm(sd)                  # the stub (build_envelope_gal.py STUB) comes up between the heart's lobes; the ribbon goes on in its direction, then bows to the balloon
+p1 = p0 + sd * np.linalg.norm(ch) * .13; p2 = p0 + ch * .60 + [-7, -6]
 N = 240; t = np.linspace(0, 1, N)[:, None]; P = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3
 d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; n = np.stack([-d[:, 1], d[:, 0]], 1); t = t[:, 0]
 sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
@@ -66,12 +67,12 @@ from scipy.spatial import cKDTree
 gy, gx = np.nonzero(alpha > .004); pts = np.stack([gx, gy], 1) / C; _, idx = cKDTree(P).query(pts)
 uu = -((pts - P[idx]) * n[idx]).sum(1) / hw[idx]; F = fc[idx]; ac = np.abs(F)   # uu: 1 = window side, -1 = far side (as on the page)
 def strip(f0, f1, w=.26): return np.clip((f0 - uu) / w + .5, 0, 1) * np.clip((uu - f1) / w + .5, 0, 1)   # the page's strips, their edges softened (3x larger here)
-col = np.where(F[:, None] >= 0, np.float32([[247, 236, 232]]), np.float32([[240, 228, 225]])) * (.80 + .20 * ac)[:, None]
+col = np.where(F[:, None] >= 0, np.float32([[250, 241, 237]]), np.float32([[240, 228, 225]])) * (.80 + .20 * ac)[:, None]
 def lay(c, al):
     global col; col = col * (1 - al[:, None]) + np.float32([c]) * al[:, None]
 fr = F >= 0
-lay([255, 253, 251], strip(.66, -.06) * .92 * ac * fr); lay([252, 246, 243], strip(.55, -.10) * .6 * ac * ~fr)
-lay([205, 172, 178], strip(-.64, -9) * (.42 * ac + .1) * fr); lay([200, 168, 174], strip(-.62, -9) * (.4 * ac + .1) * ~fr)
+lay([255, 253, 251], strip(.80, -.35) * .8 * ac * fr); lay([252, 246, 243], strip(.70, -.30) * .5 * ac * ~fr)
+lay([205, 172, 178], strip(-.72, -9) * (.24 * ac + .06) * fr); lay([200, 168, 174], strip(-.72, -9) * (.24 * ac + .06) * ~fr)
 col = np.clip(col[:, ::-1], 0, 255)
 rib = np.full((H, W, 3), 225, np.float32); rib[gy, gx] = col; rib = np.where((alpha > .004)[..., None], cv2.GaussianBlur(rib, (0, 0), .8), rib)
 im = over(im, rib, alpha)
@@ -91,5 +92,7 @@ stroke([(-hn, -1.6), (0, 2.2), (hn, -.4)], 6.4, (96, 14, 30), .42, .5, 1.5); str
 stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.6, (96, 14, 30), .3, 1, 1.6); stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.4, (236, 220, 217), 1); stroke([(1.9, 2), (8.9, 7), (7.1, 17)], 2.2, (251, 243, 240), 1)
 stroke((.4, 1.2), (4.9, 4.1), (96, 14, 30), .35, .6, 1.2); stroke((.4, 1.2), (4.9, 4.1), (243, 230, 226), 1); stroke((-.8, .1), (2.5, 1.7), (255, 253, 251), 1)
 im = im * (1 - sa[..., None]) + seal                                       # the wax lies over the ribbon's end
+up = np.clip(((xx / C - p0[0]) * sd[0] + (yy / C - p0[1]) * sd[1]) / (3 * U), 0, 1)   # the ribbon takes over from the stub over its last 3 units: no seam across the satin
+im = over(im, rib, alpha * up * (np.hypot(xx / C - p0[0], yy / C - p0[1]) < 12 * U))
 g = np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32); im = im + cv2.GaussianBlur(g, (0, 0), .7)[..., None] * 2.2
 cv2.imwrite(OUT, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95]); print('ok', OUT, 'balloon scale %.2f' % f, 'unit %.2f px, ribbon %.1f -> %.1f px, neck %.1f px' % (U, hw[0] * 2, hw[-1] * 2, NECK), 'seal', pt(215, 163).round(1))
