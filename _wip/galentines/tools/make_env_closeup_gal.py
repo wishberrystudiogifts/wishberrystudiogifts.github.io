@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Galentine's (23 Dec 2026): the ARTWORK of listing picture 5 without its words (2700 x 2025): the closed envelope (ENV_S=5) lying
-# on the gingham of the wide scene, seen at the scene's slant; one satin ribbon comes out from UNDER the wax (layers: envelope without
+# on the gingham of the wide scene, seen at the scene's slant; one satin ribbon (24 Dec: the page's own) comes out from UNDER the wax (layers: envelope without
 # seal -> ribbon -> env-seal.webp) and rises to the red balloon. One light, from the window at the upper left: contact shadow + cast
 # shadow of the envelope, the ribbon's shadow leaves the ribbon as it rises, a faint shadow of the balloon on the cloth.
 # usage: make_env_closeup_gal.py ENV5DIR LAYERS SCENE.webp OUT.jpg
@@ -31,14 +31,17 @@ pt = lambda ux, uy: cv2.perspectiveTransform(np.float32([[[ux * 5, uy * 5]]]), M
 env, ea = wp(rd(os.path.join(E5, 'closed-noseal.png'))); seal, sa = wp(rd(os.path.join(E5, 'env-seal.webp')))
 im = dark(im, shift(B(ea, 17), 24, 30), .60); im = dark(im, shift(B(ea, 3.5), 5, 7), .72)   # 23 Dec: deeper, longer cast + contact shadow (the envelope read as laid on the picture)
 im = im * (1 - ea[..., None]) + env
-# the ribbon
-bx, by = 748.0, 220.0; p0 = pt(215, 147); p3 = np.array([bx, by]); p1 = p0 + [26, -112]; p2 = p3 + [-40, 118]
+# the ribbon. 24 Dec 2026: THE SAME object as on the page (invite.js "The ribbon (24 Dec 2026"): flat white satin, 8.6 envelope units
+# wide like its two tails, taut (almost straight), ONE slow half-turn in its upper half, the duller back above it, tied round the
+# balloon's neck. The balloon is farther from the lens than the envelope, so the ribbon narrows a little toward it (TAPER).
+BW = 160.0; bx, by = 722.0, 188.0; TAPER = .24                             # balloon width (css px), the knot
+p0 = pt(215, 143.5); p3 = np.array([bx, by]); ch = p3 - p0
+U = np.linalg.norm(pt(225, 150) - pt(205, 150)) / 20                       # css px per envelope unit at the seal
+p1 = p0 + ch * .33 + [-15, -13]; p2 = p0 + ch * .66 + [-9, -8]             # the page's gentle bow, leaving the wax upward
 N = 240; t = np.linspace(0, 1, N)[:, None]; P = (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3
 d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; n = np.stack([-d[:, 1], d[:, 0]], 1); t = t[:, 0]
-# a FLAT satin ribbon, as wide as its two tails, that turns over twice on its way up: its seen width narrows at each turn and the
-# reverse is a shade deeper (with even width and round shading it read as a cord)
-ph = np.pi * (.10 + 1.95 * t); fc = np.cos(ph)
-hw = 4.5 * np.sqrt(fc ** 2 + .07) / np.sqrt(1.07) * (1 - .10 * t)
+sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+fc = np.cos(np.pi * sm((t - .50) / .24)); hw = 8.6 * U / 2 * np.maximum(np.abs(fc), .24) * (1 - TAPER * t)
 Q = 2                                                                      # drawn at 2x, brought down: clean edges
 def draw(path, half):
     m = np.zeros((H * Q, W * Q), np.uint8)
@@ -50,23 +53,43 @@ lift = np.stack([26 * t + 1.5, 40 * t + 2], 1)                             # the
 near = draw(P + lift, hw * .95)
 ramp = np.clip((P[0][1] - yy / C) / (P[0][1] - by), 0, 1)
 im = dark(im, B(near, 1.4) * (1 - ramp) ** 1.5 + B(near, 5) * ramp * .8, .50)
-m1 = draw(P, hw); alpha = np.clip(cv2.GaussianBlur(m1, (0, 0), .7), 0, 1)
-from scipy.spatial import cKDTree
-gy, gx = np.nonzero(alpha > .004); pts = np.stack([gx, gy], 1) / C; _, idx = cKDTree(P).query(pts)
-uu = ((pts - P[idx]) * n[idx]).sum(1) / hw[idx]; F = fc[idx]
-front = np.clip(F * 4, -1, 1) * .5 + .5                                    # 1 = the face of the satin, 0 = its reverse
-gloss = np.exp(-((np.abs(F) - .62 - .22 * uu * np.sign(F)) / .20) ** 2)     # the sheen lies where the satin tilts toward the window
-lum = .845 + .085 * front + .085 * gloss - .10 * np.exp(-(F / .16) ** 2) - .045 * np.clip(np.abs(uu) - .8, 0, 1) / .2
-col = np.clip(lum, 0, 1)[:, None] * np.array([246, 249, 255], np.float32) * (1 - (1 - front)[:, None] * np.array([.03, .045, 0], np.float32))
-rib = np.full((H, W, 3), 225, np.float32); rib[gy, gx] = col; rib = np.where((alpha > .004)[..., None], cv2.GaussianBlur(rib, (0, 0), .8), rib)
-im = over(im, rib, alpha)
-im = im * (1 - sa[..., None]) + seal                                       # the wax lies over the ribbon's end
 # the balloon above the table: a faint, wide shadow on the cloth, then the balloon with the knot on the ribbon's end
-bl = rd(os.path.join(LY, 'balloon-red.png')); bw = 188 * C; f = bw / bl.shape[1]
-rows = np.nonzero(bl[..., 3].max(1) > 60)[0]; last = rows.max(); kx = np.nonzero(bl[last - 6, :, 3] > 60)[0].mean()
-Mb = np.float32([[f, 0, bx * C - kx * f], [0, f, by * C - last * f + 3 * C]])
+bl = rd(os.path.join(LY, 'balloon-red.png')); bw = BW * C; f = bw / bl.shape[1]
+NK = 36 / 270 * bl.shape[1]                                                # the neck's waist: 36 units (at 270 wide) above the picture's lower edge, as on the page
+row = int(bl.shape[0] - NK); xs = np.nonzero(bl[row, :, 3] > 128)[0]; kx, NECK = xs.mean(), (xs.max() - xs.min()) * f / C
+Mb = np.float32([[f, 0, bx * C - kx * f], [0, f, by * C - row * f]])
 al = bl[..., 3:] / 255; pb = cv2.warpAffine(np.concatenate([bl[..., :3] * al, al], 2), Mb, (W, H), flags=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
 im = dark(im, shift(B(pb[..., 3], 20), 62, 96) * (1 - .55 * ea), .20)
 im = im * (1 - np.clip(pb[..., 3:], 0, 1)) + pb[..., :3]
+m1 = draw(P, hw); alpha = np.clip(cv2.GaussianBlur(m1, (0, 0), .7), 0, 1)
+from scipy.spatial import cKDTree
+gy, gx = np.nonzero(alpha > .004); pts = np.stack([gx, gy], 1) / C; _, idx = cKDTree(P).query(pts)
+uu = -((pts - P[idx]) * n[idx]).sum(1) / hw[idx]; F = fc[idx]; ac = np.abs(F)   # uu: 1 = window side, -1 = far side (as on the page)
+def strip(f0, f1, w=.26): return np.clip((f0 - uu) / w + .5, 0, 1) * np.clip((uu - f1) / w + .5, 0, 1)   # the page's strips, their edges softened (3x larger here)
+col = np.where(F[:, None] >= 0, np.float32([[247, 236, 232]]), np.float32([[240, 228, 225]])) * (.80 + .20 * ac)[:, None]
+def lay(c, al):
+    global col; col = col * (1 - al[:, None]) + np.float32([c]) * al[:, None]
+fr = F >= 0
+lay([255, 253, 251], strip(.66, -.06) * .92 * ac * fr); lay([252, 246, 243], strip(.55, -.10) * .6 * ac * ~fr)
+lay([205, 172, 178], strip(-.64, -9) * (.42 * ac + .1) * fr); lay([200, 168, 174], strip(-.62, -9) * (.4 * ac + .1) * ~fr)
+col = np.clip(col[:, ::-1], 0, 255)
+rib = np.full((H, W, 3), 225, np.float32); rib[gy, gx] = col; rib = np.where((alpha > .004)[..., None], cv2.GaussianBlur(rib, (0, 0), .8), rib)
+im = over(im, rib, alpha)
+# the tie: a band round the neck, one short free end, the knot (the page's own shapes and colours)
+Z = hw[-1] * 2 / 8.6 * .92                                                 # css px per page unit here: the knot is made of this ribbon
+def stroke(pts3, w, c, al, dx=0, dy=0):                                    # a quadratic stroke, or (pts3 = centre, w = (rx, ry)) an ellipse
+    global im
+    m = np.zeros((H * Q, W * Q), np.uint8); o = np.array([bx + dx * Z, by + dy * Z])
+    if isinstance(w, tuple): cv2.ellipse(m, tuple(int(v) for v in np.round((o + np.array(pts3) * Z) * C * Q * 16)), tuple(int(round(v * Z * C * Q * 16)) for v in w), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
+    else:
+        q0, q1, q2 = [np.array(v, float) for v in pts3]; T = np.linspace(0, 1, 40)[:, None]; pl = (1 - T) ** 2 * q0 + 2 * T * (1 - T) * q1 + T * T * q2
+        g2 = np.gradient(pl, axis=0); g2 /= np.linalg.norm(g2, axis=1)[:, None]; nn = np.stack([-g2[:, 1], g2[:, 0]], 1) * w / 2
+        cv2.fillPoly(m, [np.round((o + np.concatenate([pl - nn, (pl + nn)[::-1]]) * Z) * C * Q * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    im = over(im, np.array(c[::-1], np.float32), cv2.GaussianBlur(cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), .9) * al)
+hn = NECK / Z / 2 + .4
+stroke([(-hn, -1.6), (0, 2.2), (hn, -.4)], 6.4, (96, 14, 30), .42, .5, 1.5); stroke([(-hn, -1.6), (0, 2.2), (hn, -.4)], 5.6, (234, 221, 217), 1); stroke([(-hn + .4, -2.6), (0, 1.2), (hn - .4, -1.4)], 2.2, (255, 251, 248), 1)
+stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.6, (96, 14, 30), .3, 1, 1.6); stroke([(2.4, 2), (9.4, 7), (7.6, 17)], 5.4, (236, 220, 217), 1); stroke([(1.9, 2), (8.9, 7), (7.1, 17)], 2.2, (251, 243, 240), 1)
+stroke((.4, 1.2), (4.9, 4.1), (96, 14, 30), .35, .6, 1.2); stroke((.4, 1.2), (4.9, 4.1), (243, 230, 226), 1); stroke((-.8, .1), (2.5, 1.7), (255, 253, 251), 1)
+im = im * (1 - sa[..., None]) + seal                                       # the wax lies over the ribbon's end
 g = np.random.default_rng(5).normal(0, 1, (H, W)).astype(np.float32); im = im + cv2.GaussianBlur(g, (0, 0), .7)[..., None] * 2.2
-cv2.imwrite(OUT, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95]); print('ok', OUT, 'balloon scale %.2f' % f, 'seal', pt(215, 163).round(1))
+cv2.imwrite(OUT, np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95]); print('ok', OUT, 'balloon scale %.2f' % f, 'unit %.2f px, ribbon %.1f -> %.1f px, neck %.1f px' % (U, hw[0] * 2, hw[-1] * 2, NECK), 'seal', pt(215, 163).round(1))

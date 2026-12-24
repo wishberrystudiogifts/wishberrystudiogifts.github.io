@@ -16,14 +16,16 @@
 # usage: make_cover_gal.py PHOTO OUT.jpg [--w 2700] [--screen X,Y=SHOT.png]... [--card x1,y1,x2,y2,x3,y3,x4,y4=FACE.png]
 #   --screen X,Y   a point INSIDE that phone's white screen in the photograph (photograph pixels)
 #   --hand 1       a hand lies across a screen;   --glare 2   stronger glass glare (cover v5)
+#   --shadow 1     a stronger contact shadow under the printed cards (picture 7)
 #   --card   ...   the blank card's corners in the photograph: top-left, top-right, bottom-right, bottom-left
 import sys, cv2, numpy as np
-args = sys.argv[1:]; PHOTO, OUT = args[0], args[1]; W = 2700; SCREENS = []; CARDS = []; HAND = False; GLARE = 1.0
+args = sys.argv[1:]; PHOTO, OUT = args[0], args[1]; W = 2700; SCREENS = []; CARDS = []; HAND = False; GLARE = 1.0; SHADOW = 0.0
 i = 2
 while i < len(args):
     if args[i] == '--w': W = int(args[i + 1])
     elif args[i] == '--hand': HAND = bool(int(args[i + 1]))        # 1 = a hand lies across a screen (sides by best-supported lines; skin is kept out of the screen's mask)
     elif args[i] == '--glare': GLARE = float(args[i + 1])          # 1 = as on 22 Dec; 2 = the cover of 24 Dec
+    elif args[i] == '--shadow': SHADOW = float(args[i + 1])        # 24 Dec (picture 7): a contact shadow under the printed card, down-right; 0 = none, 1 = normal
     elif args[i] == '--screen': a, b = args[i + 1].split('='); SCREENS.append((tuple(int(v) for v in a.split(',')), b))
     elif args[i] == '--card': a, b = args[i + 1].split('='); CARDS.append((np.float32([float(v) for v in a.split(',')]).reshape(4, 2), b))
     i += 2
@@ -45,6 +47,12 @@ for quad0, path in CARDS:
     fw = warp(face, quad); am = warp(np.full(face.shape[:2], 255, np.float32), quad) / 255.0
     inner = cv2.GaussianBlur(cv2.erode(am, np.ones((2 * round(0.5 * K) + 1,) * 2, np.uint8)), (0, 0), 0.7 * K)   # right to the paper's edge (a kept white rim read as a cut-out's outline)
     core = cv2.erode(am, np.ones((2 * round(8 * K) + 1,) * 2, np.uint8)) > 0.5
+    if SHADOW:   # the card's own outline, moved away from the window: a dark contact line and a short soft step, only OUTSIDE the card
+        big0 = big.copy(); sh_col = np.array([44, 22, 92], np.float32) / 255
+        for sx, sy, sg, amt in ((2.5, 3.5, 2.2, .55), (8, 11, 8, .34)):
+            sm = cv2.GaussianBlur(cv2.warpAffine(am, np.float32([[1, 0, sx * K], [0, 1, sy * K]]), (W * S, H * S)), (0, 0), sg * K) * amt * SHADOW
+            big = big * (1 - np.clip(sm, 0, .85)[..., None] * (1 - sh_col))
+        big = big * (1 - am[..., None]) + big0 * am[..., None]
     ref = np.array([np.percentile(big[..., c][core], 97) for c in range(3)], np.float32)
     shade = np.clip(big / ref, 0.0, 1.06)
     shade = cv2.GaussianBlur(shade, (0, 0), 1.1 * K) * 0.85 + shade * 0.15       # keep a little of the paper's own grain

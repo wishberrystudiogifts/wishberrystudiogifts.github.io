@@ -72,7 +72,8 @@ S['etsy-listing-7'] = page('<img class="abs" src="%s" style="left:0;top:62px;wid
     top('Print it too', 'With your details, straight from your page: 5x7, US&nbsp;Letter or A4. A blank write-in version is included.', 62))
 # ---- 8 video
 S['etsy-listing-8'] = page(cloth() + top('Or send it as a video', 'Tap &ldquo;Make it a video&rdquo;: a 12-second MP4 with your details, made right on your phone. Ready for the group chat.') +
-    phone(LS + 'vid-2.9.png', 22, 176, 274, -3, 16 / 9, 1) + phone(LS + 'vid-4.4.png', 313, 168, 274, 0, 16 / 9, 2) + phone(LS + 'vid-11.5.png', 604, 176, 274, 3, 16 / 9, 1))
+    phone(LS + 'vid-2.9.png', 34, 170, 256, -3, 16 / 9, 1) + phone(LS + 'vid-5.7.png', 322, 164, 256, 0, 16 / 9, 2) + phone(LS + 'vid-11.5.png', 610, 170, 256, 3, 16 / 9, 1) +
+    band('SEND THE LINK TOO FOR RSVPs', 23))   # 24 Dec: 5.7 s = the invitation upright in front of the balloon (4.4 s is now its plain back)
 # ---- 9 what you get
 IC = {'link': '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>'}
 def ico(k): return '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FDF7F2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % IC[k]

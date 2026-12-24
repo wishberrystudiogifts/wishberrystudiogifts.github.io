@@ -135,3 +135,18 @@ python3 $T/make_cover_gal.py $G/src/cover-hand-241212.webp $O/cover/cover-v5.jpg
 ```
 - **Provere 24. dec:** kadrovi telefon 390×844 i 390×664, široko 1280×860, smanjeno kretanje (zapečaćeno + otvoreno: lice gore, `cback` 0), javni demo; bez grešaka stranice; fit primera 11,5 px (344 / 344). `run-all`: vidi DORADA §13.
 - **SLEDEĆE (25. dec), redom:** videi JEDNOM (osnovni + MEASURE, 05, listing; `check-video-smoothness.py`; lični video `video_check_gal.js`) → ekrani (`listing_shots_gal.js`, `phone_shot_gal.js`) → lica (`face_shot_gal.js`, `make_writein_gal.py`) → slike 2–10 (2: novi ekrani; 5: `make_env_closeup_gal.py` sa trakom 8,6 i čvorom na vratu, balon manji; 7: `mock-7` + jača kontaktna senka kartice; 8: novi kadrovi — srednji kadar više NIJE 4,4 s (tada je poleđina), uzeti ~5,6–5,9 s videa = pozivnica uspravna pred balonom; red „Send the link too for RSVPs“) → paket 01–05 → `preview_gal.js` → alt tekstovi (slika 1: ruka koja dodiruje ekran) → `run-all` → Registri + Samokontrola na kanvasu → Nikoli (najkasnije sub 26. dec).
+
+## 24. dec (popodne) — pomoćnik: videi, ekrani, slike 2–10, paket, preview
+- **Videi:** osnovni, 05 i listing iz konačne stranice, po 372 sl. / 12,4 s, bez grešaka stranice. Osnovni ima `MEASURE=…` i extraCss `.itxt,#controls{visibility:hidden!important}` (raspored ostaje isti); 05 i listing `#controls{visibility:hidden!important}`. **MEASURE:** 1036,802 × 1451,522 na (21,604; 142,086) od 7,5667 s, reči kreću posle kadra 7,5667 s → isto kao 23. dec, red u videomaker.js nije diran.
+- **Tečnost:** osnovni i 05 — 0 skokova. Listing — 1 prijavljen u 5,83 s: nije pokret, nego poslednji stepen vela (~1–2 nijanse od 255) koji x264 upiše u jednom kadru dok je slika skoro mirna. Nije ponovo pravljen.
+- **Lični video:** 372 sl., bez grešaka stranice; 2,9 / 7,9 / 8,3 / 11,5 s upoređeno okom sa 05 — isti prelomi i položaj (pomeraj u px nije meren).
+- **Podaci lica slike 6 (FACE), pročitani sa slike od 23. dec** jer nisu bili zapisani:
+```
+FACE='{"t":"Girls’ Night","s":"cocktails, charcuterie & zero boys","d":"2027-02-12","tm":"19:30","p":"Mia’s Apartment, 8 Pearl Street, Denver","dc":"Dress code: red or pink","n":"bring a snack to share","r":"Mia","rd":"2027-02-05","h":"Mia & Harper"}' node $T/face_shot_gal.js $O/face/face-girlsnight.png
+FACE='{"t":"Wine & Paint","s":"sip, paint & celebrate us","d":"2027-02-13","tm":"18:00","p":"The Art Loft, 310 Oak Avenue, Nashville","dc":"","n":"no talent required","r":"Grace","rd":"2027-02-08","h":"Grace & Lily"}' node $T/face_shot_gal.js $O/face/face-winepaint.png
+for t in 2.9 5.7 11.5; do ffmpeg -y -ss $t -i $O/video/05-video.mp4 -frames:v 1 $O/lshots/vid-$t.png; done      # 5,7 umesto 4,4 (poleđina); od 5,77 roze balon već viri dole
+python3 $T/make_cover_gal.py $G/src/cover-mockup-221202.webp $O/lshots/mock-7.jpg --shadow 1.7 --card … --screen …   # novo: --shadow (kontaktna senka kartice; podrazumevano 0)
+```
+- **Slika 5** (`make_env_closeup_gal.py`): traka po formuli sa stranice (8,6 jed. = 13,8 px css, jedan poluokret, čvor i kratak kraj na vratu); balon 160 px (bio 188), traka se ka njemu sužava 24 % (dalje od objektiva). Ovde vosak leži PREKO trake.
+- **Slika 8:** telefoni 256 px (bili 274) da stane traka „SEND THE LINK TOO FOR RSVPs“. Pregledna tabla: `montage` 5×2, 720×540, razmak 14, #3D0F1C.
+- **OTVORENO (stranica, nije dirano):** dok je koverta zatvorena, donji kraj žive trake leži PREKO voska — ravno odsečen kraj stoji na unutrašnjem srcu iznad „xo“ (vidi se od DSF 2 naviše, u svim videima 0–3,6 s, na slikama 2 i 8, u preview.jpg). Uzrok: `NOTCH = seal.y − 19,5` je niže od ureza spoljne ivice voska, a `.rbl` (z 6) je iznad pečata. Ako se popravi: ponovo videi, ekrani, slike 2, 7, 8, 9, preview, 05 (i provera slike 1).
