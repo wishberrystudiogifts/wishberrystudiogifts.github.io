@@ -289,12 +289,13 @@ RW = 4.3      # 24 Dec (fresh eye 2/2: "a charging cable"): a real 3-4 mm satin 
 # - a sheet ABOVE the seal - began in the notch, so its square end lay ON the wax. The stub now runs on up between the heart's
 # two lobes to a little above their tops (the wax covers its sides there, as it would), and the live ribbon begins up there.
 _td = np.array([-5.0, -58.0]); _td /= np.hypot(*_td); _p0 = np.array([SC[0], SC[1] - 34.0])
-STUB = (tuple(_p0 - 30.0 * _td), tuple(_p0 + 3.6 * _td))
+STUB = (tuple(_p0 - 30.0 * _td), tuple(_p0 + 8.5 * _td))     # 8.5 units beyond the live ribbon's start: the live ribbon fades in over them (no step)
 for (sx_, sy_, ex, ey, wdt, swallow) in ((SC[0] - 1.5, SC[1] + 6.0, SC[0] - 25.0, SC[1] + 60.0, RW, True), (SC[0] + 1.5, SC[1] + 6.0, SC[0] + 20.5, SC[1] + 64.0, RW - 0.15, True), (STUB[0][0], STUB[0][1], STUB[1][0], STUB[1][1], RW, False)):
     d_, t_, side_ = seg_d(xx, yy, (sx_, sy_), (ex, ey))
     L_ = np.hypot(ex - sx_, ey - sy_)
     notch = ((t_ * L_) > (L_ - 6.0 + np.abs(side_) * 1.35)) if swallow else np.zeros(xx.shape, bool)   # a swallow-tail end (the stub has none: the live ribbon goes on from it)
     a_ = aa(np.abs(side_) - wdt) * (t_ > 0) * (t_ < 1) * (1 - notch)
+    if not swallow: a_ = a_ * np.clip((1 - t_) * L_ / 4.5, 0, 1)                          # the stub has no end of its own: it thins out under the live ribbon (its square end showed as a faint line across the ribbon)
     sheen = 0.915 + 0.085 * np.cos((side_ / wdt + 0.18) * 1.45) + 0.012 * noise(xx.shape, 0.5 * S, 71) + 0.02 * noise(xx.shape, 5 * S, 72)     # satin: a soft band of light a little to the window side, darker at the edges
     sheen = sheen - 0.035 * aa(np.abs(np.abs(side_) - wdt + 0.35) - 0.3)                           # the woven edge
     col = RIB[None, None] * sheen[..., None] * LF[..., None]

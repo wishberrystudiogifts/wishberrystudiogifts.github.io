@@ -123,7 +123,12 @@ for seed, path in SCREENS:
     sw = warp(shot, quad * K, cv2.BORDER_REPLICATE)                         # the page's own edge colour runs on under the round corners
     near = cv2.resize(cv2.dilate(m, np.ones((9, 9), np.uint8)), (W * S, H * S), interpolation=cv2.INTER_NEAREST) > 0
     if HAND:   # 24 Dec: where the screen's edge is soft (a wide step from white to the bezel) the 4-px margin left a ragged light line inside the bezel: a wider, smooth margin, held inside the screen's own four sides (so the phone's bright metal frame stays out)
-        near = cv2.resize(cv2.dilate(m, np.ones((23, 23), np.uint8)), (W * S, H * S), interpolation=cv2.INTER_LINEAR) > 127
+        # (24 Dec, second look: at 11 px the margin reached bright spots of the phone's frame and of the bezel's reflection - small
+        # coloured dots at two corners, a light patch in a third.) Up to 4 px from the white: any light pixel, as before; from 4 to
+        # 7 px: only NEUTRAL light pixels - the soft grey step of the screen's own edge, not the bluish reflections on the bezel.
+        n4 = cv2.resize(cv2.dilate(m, np.ones((9, 9), np.uint8)), (W * S, H * S), interpolation=cv2.INTER_LINEAR) > 127
+        n7 = cv2.resize(cv2.dilate(m, np.ones((15, 15), np.uint8)), (W * S, H * S), interpolation=cv2.INTER_LINEAR) > 127
+        near = n4 | (n7 & (big.max(axis=2) - big.min(axis=2) < 16))
         qm = np.zeros((H * S, W * S), np.uint8); cv2.fillConvexPoly(qm, np.round(quad * K).astype(np.int32), 255)
         near &= cv2.dilate(qm, np.ones((2 * round(2.5 * K) + 1,) * 2, np.uint8)) > 0
     ma = ((big.min(axis=2) > 150) & near)                                    # down to the half-lit rim pixels: a brighter threshold left a thin white line round the screen
@@ -176,6 +181,11 @@ for seed, path in SCREENS:
         left = cv2.dilate(left, np.ones((5, 5), np.uint8))
         assert left.sum() < 60000 * S * S, 'too much left over (%d px) - the masks are wrong' % left.sum()
         if left.any(): comp[y0_:y1_, x0_:x1_] = cv2.inpaint(reg, left, 5, cv2.INPAINT_TELEA).astype(np.float32); print('  filled in', int(left.sum()), 'left-over pixels')
+    if fmix is not None:   # the skin itself stays the photograph's wherever the finger crosses the screen's edge (two light dashes lay on it along that edge)
+        qb = np.zeros((H * S, W * S), np.uint8); cv2.fillConvexPoly(qb, np.round(quad * K).astype(np.int32), 255)
+        ker = np.ones((2 * round(5 * K) + 1,) * 2, np.uint8)
+        keep = ((cv2.dilate(qb, ker) > 0) & (cv2.erode(qb, ker) == 0) & (cv2.erode(hand, np.ones((2 * round(1.6 * K) + 1,) * 2, np.uint8)) > 0)).astype(np.float32)
+        keep = cv2.GaussianBlur(keep, (0, 0), 0.35 * K)[..., None]; comp = comp * (1 - keep) + big * keep
     big = comp
 
 # ---------- down to the final size, fine grain over all of it ----------
