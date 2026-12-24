@@ -463,7 +463,7 @@
     svg('<defs><filter id="rbblur" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.7"/></filter>' +
         '<linearGradient id="rbfade" gradientUnits="userSpaceOnUse" x1="0" y1="' + (sy0 - 5) + '" x2="0" y2="' + (sy0 - RLT * 0.5).toFixed(1) + '"><stop offset="0" stop-color="#5a1022" stop-opacity="0"/><stop offset=".14" stop-color="#5a1022" stop-opacity=".42"/><stop offset="1" stop-color="#5a1022" stop-opacity="0"/></linearGradient>' +
         // the ribbon's first units melt into the stub that comes out from under the wax (its square end and its shadow lay on the stub: "a small grey collar")
-        '<linearGradient id="rbendg" gradientUnits="userSpaceOnUse" x1="0" y1="' + (sy0 + 0.5) + '" x2="0" y2="' + (sy0 - 7.6) + '"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
+        '<linearGradient id="rbendg" gradientUnits="userSpaceOnUse" x1="0" y1="' + (sy0 + 0.5) + '" x2="0" y2="' + (sy0 - 4) + '"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>' +
         '<mask id="rbend" maskUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="' + (RLT + 260).toFixed(0) + '"><rect x="-80" y="-80" width="360" height="' + (RLT + 260).toFixed(0) + '" fill="url(#rbendg)"/></mask></defs>' +
         '<path d="' + shp + '" stroke="url(#rbfade)" stroke-width="' + (RW * 0.92) + '" filter="url(#rbblur)"/><g mask="url(#rbend)">' + rm + '</g>' + tie,
       120, RLT + 60, sway, 'position:absolute;left:' + (-sx0) + 'px;top:' + (-sy0) + 'px;overflow:visible');

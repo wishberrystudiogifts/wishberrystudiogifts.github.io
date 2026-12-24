@@ -19,11 +19,12 @@
 #   --shadow 1     a stronger contact shadow under the printed cards (picture 7)
 #   --card   ...   the blank card's corners in the photograph: top-left, top-right, bottom-right, bottom-left
 import sys, cv2, numpy as np
-args = sys.argv[1:]; PHOTO, OUT = args[0], args[1]; W = 2700; SCREENS = []; CARDS = []; HAND = False; GLARE = 1.0; SHADOW = 0.0
+args = sys.argv[1:]; PHOTO, OUT = args[0], args[1]; W = 2700; SCREENS = []; CARDS = []; HAND = False; GLARE = 1.0; RETOUCH = []; SHADOW = 0.0
 i = 2
 while i < len(args):
     if args[i] == '--w': W = int(args[i + 1])
     elif args[i] == '--hand': HAND = bool(int(args[i + 1]))        # 1 = a hand lies across a screen (sides by best-supported lines; skin is kept out of the screen's mask)
+    elif args[i] == '--retouch': RETOUCH.append(tuple(int(v) for v in args[i + 1].split(',')))   # x,y,r in the FINAL picture: a speck there (much lighter or darker than its surroundings) is filled in from around - a retoucher's spot tool
     elif args[i] == '--glare': GLARE = float(args[i + 1])          # 1 = as on 22 Dec; 2 = the cover of 24 Dec
     elif args[i] == '--shadow': SHADOW = float(args[i + 1])        # 24 Dec (picture 7): a contact shadow under the printed card, down-right; 0 = none, 1 = normal
     elif args[i] == '--screen': a, b = args[i + 1].split('='); SCREENS.append((tuple(int(v) for v in a.split(',')), b))
@@ -190,6 +191,13 @@ for seed, path in SCREENS:
 
 # ---------- down to the final size, fine grain over all of it ----------
 out = cv2.resize(np.clip(big, 0, 255), (W, H), interpolation=cv2.INTER_AREA)
+for (rx, ry, rr) in RETOUCH:
+    x0_, y0_, x1_, y1_ = max(0, rx - 3 * rr), max(0, ry - 3 * rr), min(W, rx + 3 * rr), min(H, ry + 3 * rr)
+    reg = out[y0_:y1_, x0_:x1_].astype(np.uint8); lum_ = reg.astype(np.float32).mean(axis=2)
+    med = cv2.medianBlur(reg, 2 * rr + 1).astype(np.float32).mean(axis=2)
+    yy_, xx_ = np.mgrid[y0_:y1_, x0_:x1_]; inr = (xx_ - rx) ** 2 + (yy_ - ry) ** 2 <= rr * rr
+    sp = (((lum_ - med > 14) | (med - lum_ > 26)) & inr).astype(np.uint8); sp = cv2.dilate(sp, np.ones((3, 3), np.uint8))
+    if sp.any(): out[y0_:y1_, x0_:x1_] = cv2.inpaint(reg, sp, 3, cv2.INPAINT_TELEA); print('  retouched', int(sp.sum()), 'px at', (rx, ry))
 rng = np.random.default_rng(22); n = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 0.6) * 2.6
 out = np.clip(out + n[..., None], 0, 255).astype(np.uint8)
 cv2.imwrite(OUT, out, [cv2.IMWRITE_JPEG_QUALITY, 92, cv2.IMWRITE_JPEG_PROGRESSIVE, 1])
