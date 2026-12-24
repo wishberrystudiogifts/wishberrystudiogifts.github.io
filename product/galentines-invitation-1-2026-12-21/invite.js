@@ -397,7 +397,7 @@
        While the flap is closed the sheet is ABOVE the front pocket and the flap (z 6); once the flap is open it drops UNDER
        the card's sheet (z 2), because the card slides out over the open flap and over the ribbon. */
     function rootY(v, deg) { var t = deg * Math.PI / 180, y = v - ENV.H / 2; return ENV.H / 2 + y * Math.cos(t) * ENV.P / (ENV.P - y * Math.sin(t)); }
-    var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 19.5;   // 3 units above the heart's notch: the page's ribbon starts ON the stub that comes out from under the wax (env-seal.webp)
+    var B = L.bal, bh = B.w * 536 / 480, RX = 16, NOTCH = ENV.seal[1] - 34;   // 24 Dec: just above the heart's two lobes - the page's ribbon starts ON the stub that comes out from under the wax between them (env-seal.webp). It began in the notch: at 8.6 units it is wider than the notch, and its end lay on the wax
     var TIPD = 171.8, aS = rootY(NOTCH, L.env.tilt), aO = rootY(-TIPD, L.env.tilt);
     function flapCurve(name, ease, d, opening) {
       var out = '@keyframes ' + name + '{', n = 16, i, t, a, v;
@@ -443,9 +443,9 @@
     for (ri = 0; ri < NR; ri++) {
       var qa = rp[ri], qb = rp[ri + 1], cc = (qa.c + qb.c) / 2, ac = Math.abs(cc), lit = 0.80 + 0.20 * ac;
       if (cc >= 0) {   // the satin face: a band of light a little to the window side, a darker woven edge on the far side
-        rm += quad(qa, qb, 1, -1, rgb([247, 236, 232], lit)) + quad(qa, qb, 0.66, -0.06, 'rgba(255,253,251,' + (0.92 * ac).toFixed(2) + ')') + quad(qa, qb, -0.64, -1, 'rgba(205,172,178,' + (0.42 * ac + 0.1).toFixed(2) + ')');
+        rm += quad(qa, qb, 1, -1, rgb([250, 241, 237], lit)) + quad(qa, qb, 0.8, -0.35, 'rgba(255,253,251,' + (0.8 * ac).toFixed(2) + ')') + quad(qa, qb, -0.72, -1, 'rgba(205,172,178,' + (0.24 * ac + 0.06).toFixed(2) + ')');   // FLAT: a wide soft band of light and only a narrow darker edge (a bright middle between two dark edges read as a tube)
       } else {         // its back: only a little duller
-        rm += quad(qa, qb, 1, -1, rgb([240, 228, 225], lit)) + quad(qa, qb, 0.55, -0.1, 'rgba(252,246,243,' + (0.6 * ac).toFixed(2) + ')') + quad(qa, qb, -0.62, -1, 'rgba(200,168,174,' + (0.4 * ac + 0.1).toFixed(2) + ')');
+        rm += quad(qa, qb, 1, -1, rgb([240, 228, 225], lit)) + quad(qa, qb, 0.7, -0.3, 'rgba(252,246,243,' + (0.5 * ac).toFixed(2) + ')') + quad(qa, qb, -0.72, -1, 'rgba(200,168,174,' + (0.24 * ac + 0.06).toFixed(2) + ')');
       }
     }
     var wst = 19.5 * KB, kn = Math.max(0.82, KB);
