@@ -8,6 +8,7 @@
 //   POST /api/event         { hash, date? }        -> the buyer's guest list: event id + host key (src/rsvp.js)
 //   POST /api/rsvp/{event}  { g, name, yes, n, wish? } -> a guest's reply
 //   POST /api/guests        { event, key, remove? } -> the host's list with the totals
+//   POST /api/site, /api/site/mine, /api/site/save; GET /api/site/{id} -> an editable wedding website (src/site.js)
 //   GET  /etsy/connect, /etsy/callback             -> the shop owner connects the shop once (OAuth 2.0 + PKCE)
 //   GET  /api/listing/{id}                         -> title, tags and description of one of our published listings
 //   GET  /etsy/edits, /etsy/edits/{id}             -> prepared changes of our listings: old -> new (src/listings.js)
@@ -24,8 +25,10 @@ import { homePage, connectError, connectDone, editsPage, editPage, draftsPage, d
 import { draftList, draftView, draftStep } from './drafts.js';
 import { showListing, listEdits, previewEdit, applyEdit } from './listings.js';
 import { makeEvent, saveReply, guestList, rsvpHousekeeping } from './rsvp.js';
+import { makeSite, readSite, mySite, saveSite, siteHousekeeping } from './site.js';
 
 const MAX_BODY = 4 * 1024; // the largest honest request is about 100 characters
+const MAX_SITE_BODY = 40 * 1024; // only for a wedding website's own texts (src/site.js then allows 16 KB of clean data)
 
 function corsHeaders(cfg, request) {
   const origin = request.headers.get('Origin');
@@ -57,9 +60,9 @@ function json(cfg, request, status, body) {
  * The size is checked BEFORE and WHILE reading — a large upload is dropped, never held in memory.
  * Answers an object, or null (not JSON / not an object), or 'too_large'.
  */
-async function readBody(request) {
+async function readBody(request, max = MAX_BODY) {
   const declared = Number(request.headers.get('Content-Length') || 0);
-  if (declared > MAX_BODY) return 'too_large';
+  if (declared > max) return 'too_large';
   if (!request.body) return {};
   const reader = request.body.getReader();
   const chunks = [];
@@ -68,7 +71,7 @@ async function readBody(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY) {
+    if (size > max) {
       try { await reader.cancel(); } catch (e) {}
       return 'too_large';
     }
@@ -109,7 +112,8 @@ async function maybeTidy(env) {
 /** Our own tables only: the product link tidy-up (src/db.js) and the guest lists that are past their keeping time. */
 async function tidyAll(env) {
   await housekeeping(env);
-  await env.DB.batch(rsvpHousekeeping(env, settings(env), Date.now()));
+  const now = Date.now();
+  await env.DB.batch([...rsvpHousekeeping(env, settings(env), now), ...siteHousekeeping(env, settings(env), now)]);
 }
 
 export default {
@@ -211,6 +215,20 @@ export default {
           if (body === 'too_large') return json(cfg, request, 413, { ok: false, error: 'too_large' });
           if (!body) return json(cfg, request, 400, { ok: false, error: 'bad_request' });
           const r = await guestList(env, { event: body.event, key: body.key, remove: body.remove, ip: clientIp(request, env) });
+          return json(cfg, request, r.http, r.body);
+        }
+
+        const siteDo = { '/api/site': makeSite, '/api/site/mine': mySite, '/api/site/save': saveSite }[path];
+        if (siteDo && method === 'POST') {
+          const body = await readBody(request, MAX_SITE_BODY);
+          if (body === 'too_large') return json(cfg, request, 413, { ok: false, error: 'too_large' });
+          if (!body) return json(cfg, request, 400, { ok: false, error: 'bad_request' });
+          const r = await siteDo(env, { ...body, ip: clientIp(request, env) });
+          return json(cfg, request, r.http, r.body);
+        }
+        const site = /^\/api\/site\/([^/]+)$/.exec(path);
+        if (site && method === 'GET') {
+          const r = await readSite(env, site[1], clientIp(request, env));
           return json(cfg, request, r.http, r.body);
         }
 

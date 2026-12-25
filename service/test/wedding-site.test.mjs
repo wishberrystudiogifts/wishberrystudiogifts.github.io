@@ -1,0 +1,133 @@
+// API tests of the WEDDING WEBSITE (src/site.js, 25 Dec 2026). Everything local: an empty database, test orders only.
+//   node service/test/wedding-site.test.mjs
+import { execFileSync } from 'node:child_process';
+import { startService, call, check, section, summary, sleep, findSqlite } from './helpers.mjs';
+
+const ID_RE = /^[A-Za-z0-9_-]{22}$/;
+const PY = 'import sqlite3,sys,json\nc=sqlite3.connect(sys.argv[1]);c.row_factory=sqlite3.Row\nrows=[dict(r) for r in c.execute(sys.argv[2])]\nc.commit()\nprint(json.dumps(rows))';
+const sql = (file, q) => JSON.parse(execFileSync('python3', ['-c', PY, file, q], { encoding: 'utf8' }));
+const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const gid = (n) => ('guest' + String(n).padStart(4, '0') + 'xxxxxxxxxxxxxxxxxxxx').slice(0, 22);
+const order = (product) => ({ status: 'paid', products: [product] });
+const OVERRIDES = {
+  products: { 't-wed': { name: 't', rsvp: true, site: true }, 't-wed-short': { name: 't', rsvp: true, site: true, ttlHours: 0.0012 }, 't-card': { name: 't', rsvp: true } },
+  rsvp: { maxRepliesPerVisitorHour: 0, maxEventCallsPerVisitorHour: 0, maxListReadsPerVisitorHour: 0 },
+  sites: { maxSavesPerVisitorHour: 0, maxReadsPerVisitorHour: 0 },
+  mock: { orders: { 3100000001: order('t-wed'), 3100000002: order('t-wed'), 3100000003: order('t-card'), 3100000004: order('t-wed-short'), 3100000005: order('t-wed') } },
+};
+const DATA = {
+  names: 'Elena & Marco', story: 'We met in line for coffee.\n\nHe paid.', showStory: true,
+  schedule: [{ day: 'Friday', time: '6:00 PM', what: 'Welcome aperitivo', where: 'Piazza' }, { day: 'Saturday', time: '4:30 PM', what: 'Ceremony', where: 'Villa garden' }],
+  registryUrl: 'https://www.example.com/registry?id=7', meals: ['Fish', 'Pasta'],
+};
+
+let svc;
+const start = (dir, extra) => startService({ port: 8811, persist: dir, vars: { VERIFIER: 'mock', STAGE: 'test', CONFIG_OVERRIDES: { ...OVERRIDES, ...(extra || {}) } } });
+try {
+  svc = await start();
+  let serial = 0;
+  const ip = () => ({ 'X-Test-IP': 'w' + (++serial) });
+  const post = (p, body, h) => call(svc.url, 'POST', p, body, h || ip());
+  const get = (p, h) => call(svc.url, 'GET', p, null, h || ip());
+  const linkFor = async (o, product) => (await post('/api/activate', { order: o, product })).body.links[0].hash;
+  const opened = async (o, product) => { const h = await linkFor(o, product); await post('/api/open/' + h, null); return h; };
+
+  section('making the site');
+  const h1 = await linkFor('3100000001', 't-wed');
+  check('a product link that was never opened cannot make a site (410)', (await post('/api/site', { hash: h1, date: day(200), data: DATA })).status === 410);
+  await post('/api/open/' + h1, null);
+  check('no date -> 400 bad_date', (await post('/api/site', { hash: h1, data: DATA })).body.error === 'bad_date');
+  const m = await post('/api/site', { hash: h1, date: day(200), data: DATA });
+  const A = m.body;
+  check('an opened link makes a site: four different ids of 22 characters', m.status === 200 && A.made === true && [A.site, A.edit, A.event, A.key].every((x) => ID_RE.test(x)) && new Set([A.site, A.edit, A.event, A.key, h1]).size === 5, A);
+  const again = (await post('/api/site', { hash: h1, date: day(10), data: { names: 'Somebody else' } })).body;
+  check('asking again gives the SAME site and never overwrites it', again.made === false && again.site === A.site && again.edit === A.edit && again.data.names === DATA.names && again.date === day(200), again);
+  check('the guest list is the one of the same purchase (/api/event)', (await post('/api/event', { hash: h1 })).body.event === A.event);
+  const h2 = await opened('3100000002', 't-wed');
+  const B = (await post('/api/site', { hash: h2, date: day(100), data: {} })).body;
+  check('another purchase gets another site', B.site !== A.site && B.edit !== A.edit);
+  check('a product without "site": true -> 409 site_off', (await post('/api/site', { hash: await opened('3100000003', 't-card'), date: day(50) })).body.error === 'site_off');
+  check('an unknown product link -> 404', (await post('/api/site', { hash: 'A'.repeat(22), date: day(50) })).status === 404);
+
+  section('what a guest gets');
+  const g = await get('/api/site/' + A.site);
+  check('the guest reads the texts and the date', g.status === 200 && g.body.data.schedule[1].what === 'Ceremony' && g.body.data.story === DATA.story && g.body.date === day(200), g.body);
+  check('...but neither the edit key nor the host key nor the product link', !g.text.includes(A.edit) && !g.text.includes(A.key) && !g.text.includes(h1));
+  check('an unknown or malformed site -> 404', (await get('/api/site/' + 'B'.repeat(22))).status === 404 && (await get('/api/site/x')).status === 404);
+  check('a guest can reply through the site\'s guest list', (await post('/api/rsvp/' + g.body.event, { g: gid(1), name: 'Ana', yes: true, n: 2, wish: 'Dinner: Fish' })).status === 200);
+
+  section('changing it: the guests\' link stays the same');
+  const s1 = await post('/api/site/save', { site: A.site, edit: A.edit, v: 1, date: day(207), data: { ...DATA, dress: 'Garden formal' } });
+  check('a change is saved as version 2', s1.status === 200 && s1.body.v === 2, s1.body);
+  const g2 = (await get('/api/site/' + A.site)).body;
+  check('the same guest address shows the new text and the new date', g2.v === 2 && g2.data.dress === 'Garden formal' && g2.date === day(207), g2);
+  const lst = (await post('/api/guests', { event: A.event, key: A.key })).body;
+  check('the guest list kept its reply and moved to the new date', lst.totals.people === 2 && new Date(lst.partyAt).toISOString().slice(0, 10) === day(207), lst);
+  check('an old version is not saved over a newer one (409)', (await post('/api/site/save', { site: A.site, edit: A.edit, v: 1, data: { names: 'old' } })).body.error === 'changed_meanwhile');
+  check('...and nothing was overwritten', (await get('/api/site/' + A.site)).body.data.names === DATA.names);
+  const race = await Promise.all([1, 2, 3].map((i) => post('/api/site/save', { site: B.site, edit: B.edit, v: 1, data: { names: 'n' + i } })));
+  check('three saves of the same version at once: exactly one wins', race.map((r) => r.status).sort().join() === '200,409,409', race.map((r) => r.status));
+  check('a wrong edit key -> 404', (await post('/api/site/save', { site: A.site, edit: B.edit, data: {} })).status === 404 && (await post('/api/site/mine', { site: A.site, edit: A.key })).status === 404);
+  const mine = (await post('/api/site/mine', { site: A.site, edit: A.edit })).body;
+  check('the couple opens the editor with the edit key alone', mine.v === 2 && mine.key === A.key && mine.data.dress === 'Garden formal', mine);
+
+  section('what may be stored');
+  const save = (data) => post('/api/site/save', { site: A.site, edit: A.edit, data });
+  const read = async () => (await get('/api/site/' + A.site)).body.data;
+  await save({ aUrl: 'javascript:alert(1)', bUrl: 'http://example.com', cUrl: 'example.com/list', dUrl: 'https://u:p@example.com', t: 'a\u202Eb\u200Bc\u0007\r\n\n\n\n<b>x</b>' });
+  const u = await read();
+  check('only https addresses survive; one without "https://" is completed', u.aUrl === '' && u.bUrl === '' && u.cUrl === 'https://example.com/list' && u.dUrl === '', u);
+  check('invisible characters go, line breaks stay (two at most), markup is just text', u.t === 'abc\n\n<b>x</b>', u.t);
+  check('a field name out of the ordinary -> 400', (await save({ __proto: 'x' })).body.error === 'bad_data' && (await post('/api/site/save', { site: A.site, edit: A.edit })).body.error === 'bad_data');
+  check('25 items in a list -> 400', (await save({ l: Array(25).fill('x') })).status === 400);
+  check('too deep -> 400', (await save({ a: { b: { c: { d: { e: 'x' } } } } })).status === 400);
+  const long = {}; for (let i = 0; i < 20; i++) long['f' + i] = 'x'.repeat(1200);
+  check('more than 16 KB -> 400 too_long', (await save(long)).body.error === 'too_long');
+  check('more than 40 KB -> 413', (await save({ t: 'x'.repeat(50000) })).status === 413);
+  check('other addresses still take 4 KB only', (await post('/api/rsvp/' + A.event, { g: gid(2), name: 'x'.repeat(5000), yes: true })).status === 413);
+  check('...and the last good text is still there', (await read()).t === 'abc\n\n<b>x</b>');
+
+  section('the product link runs out, the site does not');
+  const hs = await opened('3100000004', 't-wed-short');
+  const C = (await post('/api/site', { hash: hs, date: day(300), data: DATA })).body;
+  await sleep(5200);
+  check('the product link is over (410)', (await post('/api/site', { hash: hs, date: day(300) })).status === 410);
+  check('the couple still edits and guests still read', (await post('/api/site/save', { site: C.site, edit: C.edit, v: 1, data: { names: 'Later' } })).status === 200 && (await get('/api/site/' + C.site)).body.data.names === 'Later');
+
+  section('keeping time, withdrawing, privacy');
+  await svc.stop();
+  const file = findSqlite(svc.dir).find((f) => sql(f, "SELECT name FROM sqlite_master WHERE name='sites'").length);
+  const stored = JSON.stringify(sql(file, 'SELECT * FROM sites'));
+  check('neither the edit key, the host key nor the product link is stored with the site', ![A.edit, A.key, h1, B.edit, C.edit, hs].some((x) => stored.includes(x)));
+  sql(file, `UPDATE sites SET party_at = ${Date.now() - 61 * 86400000} WHERE site_id = '${A.site}'`);
+  sql(file, `UPDATE events SET party_at = ${Date.now() - 61 * 86400000} WHERE event_id = '${A.event}'`);
+  sql(file, `UPDATE sites SET party_at = ${Date.now() - 20 * 86400000} WHERE site_id = '${C.site}'`);
+  sql(file, `UPDATE sites SET revoked = 1 WHERE site_id = '${B.site}'`);
+  svc = await start(svc.dir);
+  check('61 days after the wedding the site is closed at once (404), also for the couple', (await get('/api/site/' + A.site)).status === 404 && (await post('/api/site/mine', { site: A.site, edit: A.edit })).status === 404);
+  check('...and the same purchase cannot reopen it (410 closed)', (await post('/api/site', { hash: h1, date: day(100) })).body.error === 'closed');
+  check('a withdrawn site is closed (404)', (await get('/api/site/' + B.site)).status === 404);
+  check('20 days after the wedding the couple can still save (same date)', (await post('/api/site/save', { site: C.site, edit: C.edit, date: day(-20), data: { names: 'Thank you' } })).status === 200);
+  await fetch(svc.url + '/__scheduled?cron=17+3+*+*+*');
+  await sleep(1500);
+  await svc.stop();
+  const left = sql(file, 'SELECT site_id FROM sites').map((r) => r.site_id);
+  check('the daily tidy-up deleted the site of 61 days ago with its replies, and kept the others', !left.includes(A.site) && left.includes(C.site) && sql(file, `SELECT COUNT(*) AS n FROM rsvps WHERE event_id = '${A.event}'`)[0].n === 0, left);
+
+  section('brakes');
+  svc = await start(undefined, { sites: { maxSavesPerVisitorHour: 3, maxReadsPerVisitorHour: 2 } });
+  const same = { 'X-Test-IP': 'one-address' };
+  const h5 = await opened('3100000005', 't-wed');
+  const D = (await post('/api/site', { hash: h5, date: day(90), data: {} }, same)).body;
+  const codes = [];
+  for (let i = 0; i < 3; i++) codes.push((await post('/api/site/save', { site: D.site, edit: D.edit, data: { n: i } }, same)).status);
+  check('the 4th write from one address in an hour -> 429', codes.join() === '200,200,429', codes);
+  const reads = [];
+  for (let i = 0; i < 3; i++) reads.push((await get('/api/site/' + D.site, same)).status);
+  check('the 3rd read over the limit -> 429', reads.join() === '200,200,429', reads);
+} catch (e) {
+  check('test run finished without an exception', false, e && (e.stack || e.message));
+} finally {
+  if (svc) await svc.stop();
+}
+process.exit(summary() ? 0 : 1);

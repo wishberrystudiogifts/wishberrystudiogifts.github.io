@@ -52,6 +52,8 @@
     "otherListingIds": [4640882229]
   },
 
+  "_sites_note": "Wedding websites (src/site.js, 25 Dec 2026; README section 18). A product needs \"site\": true and \"rsvp\": true. The keeping time is rsvp.keepDaysAfterParty.",
+  "sites": { "maxBytes": 16384, "textMaxChars": 1200, "listMaxItems": 24, "maxSavesPerVisitorHour": 120, "maxReadsPerVisitorHour": 1200 },
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",
   "products": {
     "birthday-60-1": {

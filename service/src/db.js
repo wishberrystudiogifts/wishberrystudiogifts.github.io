@@ -9,7 +9,7 @@ export function tables(env) {
   const raw = env.TABLE_PREFIX === undefined || env.TABLE_PREFIX === null ? '' : String(env.TABLE_PREFIX);
   if (raw !== '' && !/^[a-z][a-z0-9_]{0,15}$/.test(raw)) throw new Error('TABLE_PREFIX is not valid (lower-case letter, then up to 15 letters, digits or _)');
   const p = raw;
-  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps' };
+  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps', sites: p + 'sites' };
 }
 
 const schemaReady = new Map(); // table prefix -> Promise
@@ -68,6 +68,18 @@ export function ensureSchema(env) {
          created INTEGER NOT NULL,
          updated INTEGER NOT NULL,
          PRIMARY KEY (event_id, guest_id)
+       )`,
+      // wedding websites (src/site.js, 25 Dec 2026): the couple's own page, editable; deleted after the wedding
+      `CREATE TABLE IF NOT EXISTS ${t.sites} (
+         site_id TEXT PRIMARY KEY,
+         product TEXT NOT NULL,
+         event_id TEXT NOT NULL,
+         data TEXT NOT NULL,
+         party_at INTEGER NOT NULL,
+         v INTEGER NOT NULL DEFAULT 1,
+         created INTEGER NOT NULL,
+         updated INTEGER NOT NULL,
+         revoked INTEGER NOT NULL DEFAULT 0
        )`,
     ].map((sql) => env.DB.prepare(sql.replace(/\s+/g, ' ')));
     const p = env.DB.batch(stmts).catch((e) => { schemaReady.delete(t.prefix); throw e; });

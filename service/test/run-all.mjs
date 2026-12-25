@@ -12,6 +12,7 @@ const steps = [
   ['new listings as drafts', ['node', path.join(here, 'drafts.test.mjs')]],
   ['browser tests', ['node', path.join(here, 'site.test.mjs')]],
   ['guest list (RSVP) API tests', ['node', path.join(here, 'rsvp.test.mjs')]],
+  ['wedding website API tests', ['node', path.join(here, 'wedding-site.test.mjs')]],
   ['guest list (RSVP) browser test on the LAB product', ['node', path.join(here, 'rsvp-site.test.mjs')]],
   ['guest list words "memory" (70th) in the browser', ['node', path.join(here, 'rsvp-memory.test.mjs')]],
   ['guest list words "song" (40th) in the browser', ['node', path.join(here, 'rsvp-song.test.mjs')]],

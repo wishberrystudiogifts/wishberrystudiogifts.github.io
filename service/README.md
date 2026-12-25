@@ -461,3 +461,27 @@ nacrta dnevno. Pravljenje nacrta ima svoju minutnu granicu i ne usporava proveru
 
 **Nije ispitano uživo:** ništa od ovoga. Posebno: da li besplatan Cloudflare plan podnosi obradu fajlova od 3–4 MB, i da li Etsy
 preko API-ja prima .mp4 kao fajl za kupca.
+
+---
+
+## 18. Svadbeni sajt — stranica koju par menja i posle slanja (od 25. dec 2026)
+
+**Zašto:** pozivnica nosi svoj tekst u samom linku, pa izmena teksta znači nov link. Svadbeni sajt se šalje mesecima
+ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje isti. Kôd: `src/site.js`.
+
+1. Kupac otvori product link → `POST /api/site {hash, date, data}` → `{site, edit, event, key}`. Jedna kupovina = jedan sajt.
+   Datum je obavezan (po njemu se sve briše). Ponovni poziv vraća isti sajt i ništa ne pregazi.
+2. Gosti: `GET /api/site/<site>` → tekst, datum, `event` za spisak odgovora (odeljak 15). Bez ključa za izmenu i bez ključa domaćina.
+3. Par menja: `POST /api/site/mine {site, edit}` otvara, `POST /api/site/save {site, edit, v, date, data}` čuva. Radi i kad
+   product link istekne (30 dana). `v` = verzija sa kojom je otvoreno; ako je drugo od njih sačuvalo u međuvremenu → 409, ništa se ne gazi.
+   Promena datuma pomera i brisanje spiska gostiju.
+4. **Link za izmenu (`edit`) se nigde ne čuva** i ne sme u link za goste; na stranici ide iza `#`. Par ga ponovo dobija preko
+   product linka dok on važi; posle toga ga vlasnik radnje ne može pročitati iz baze → stranica kupca mora jasno da kaže „sačuvajte ovaj link“.
+5. Podaci: tekst (sa prelomima reda), da/ne, celi brojevi, liste do 24, najviše 3 nivoa, 16 KB; adrese samo u poljima koja se
+   završavaju na `Url`, i samo https. Stranice ih prikazuju kao tekst (`textContent`), nikad kao HTML.
+6. Briše se 60 dana posle svadbe, zajedno sa spiskom gostiju. Povlačenje: `UPDATE sites SET revoked = 1 WHERE site_id = '…'`.
+
+**Nov proizvod:** `"site": true` i `"rsvp": true` u `config.json`. **Pre puštanja prvog proizvoda OBAVEZNO:** dopuniti
+`shared/terms.html` („What we keep“) i odeljak 8 — za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
+
+**Testovi:** `test/wedding-site.test.mjs` (39 provera). **Nije ispitano uživo** (Cloudflare D1 u oblaku).
