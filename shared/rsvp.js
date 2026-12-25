@@ -12,6 +12,9 @@
       Same field, same API, nothing changes in the service.
       Option words: 'song' (11 Dec 2026, 40th "The Greatest Hits") = the guests' optional words are a SONG REQUEST for the party
       playlist: the host link carries &w=song and the host page gathers them under "Songs for the playlist" (shown like memories).
+      Option words: 'bring' and 'drink' (21 Dec 2026, Galentine's "Love Is in the Air"; the host picks one on the buyer page) =
+      the guests' optional words are what they are BRINGING, or their go-to DRINK: the host link carries &w=bring / &w=drink
+      and the host page gathers them under "Who’s bringing what" / "Drink orders" (shown like memories and songs).
       Option words: 'decade' (9 Dec 2026, 80th "The Family Album") = the guest also taps how long they have known the guest of
       honor (Family, 1950s … 2020s); the choice travels at the very start of the same field as "[1970s] " (+ the guest's own
       words, so those are at most 191 characters). The host link then carries &w=decade and the host page groups the coming
@@ -35,6 +38,17 @@
           offers "I swear" (stored with the reply, see above); from the party day on: "The secret’s out!" and no oath.
           A guest who already replied on this phone sees the thank-you screen at once (with "Change my reply").
         madeBy: { url } - a quiet "made by Wishberry Studio" note with a link at the bottom of the thank-you screen.
+      23 Dec 2026 (all products): the thank-you screen scrolls its box back to the top (container.scrollTop = 0), and the
+        "made by" note is one short line ("Planning one of your own? Wishberry Studio made this.").
+      23 Dec 2026 (Galentine's, opt-in): noWishLabel / noWishPlaceholder - the label and the hint of the words field for a
+        guest who tapped "Can't make it" (a guest who is not coming is not asked what she is bringing: "A note for Emma").
+        On the host page the words 'bring' and 'drink' gather only the answers of guests who COME (yesOnly); the words of a
+        guest who can't come stand in her own row, as a note. Other words (memory, song, decade, secret) are as before.
+      22 Dec 2026 (Galentine's; the public demo of a product = its bare address with sample details), opt-in - without it
+      nothing changes:
+        demo: true - the same form WITHOUT a guest list: no event id is needed, nothing is read from or written to this
+          browser, nothing is sent. The line under the form and the thank-you screen say so ("This is a demo - nothing was
+          sent"), and onDone gets how = 'demo'.
 
    3) Host page — /shared/guests.html#e=<event>&k=<key>  (WBRsvp.hostPage(), nothing else to do).
 
@@ -44,7 +58,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-20a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-23a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -94,6 +108,8 @@
   // what the guests' optional words are, per product (the host page names them so); only these values are ever used
   var WORDS = { memory: { heading: 'Memories from your guests', noun: 'memories', copy: 'Memories' },
     song: { heading: 'Songs for the playlist', noun: 'songs', copy: 'Songs' },   // 11 Dec 2026, 40th "The Greatest Hits": song requests
+    bring: { heading: 'Who\u2019s bringing what', noun: 'answers', copy: 'Bringing', yesOnly: true },   // 21 Dec 2026, Galentine's: what each guest brings
+    drink: { heading: 'Drink orders', noun: 'drink orders', copy: 'Drinks', yesOnly: true },   // 21 Dec 2026, Galentine's: each guest's go-to drink
     decade: { heading: 'Friends from every decade', noun: 'messages', groups: true } };
   // words 'decade': the guest's choice is stored as a prefix of the reply's words - only these exact tokens, at the very start
   var DECADES = ['Family', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
@@ -145,10 +161,12 @@
   /* ---------- 2) guest page: the reply form ---------- */
   R.form = function (container, o) {
     o = o || {};
-    if (!container || !ID_RE.test(o.event || '')) return null;
+    var demo = o.demo === true;   // 22 Dec 2026: the public demo - the same form, nothing stored, nothing sent
+    if (!container || (!demo && !ID_RE.test(o.event || ''))) return null;
+    if (demo) o.event = 'demo00';   // only for the ids of the two fields
     var max = Math.max(1, Math.min(10, o.maxParty || 10));
     var mineKey = 'wb.rsvp.' + o.event;
-    var mine = readJson(mineKey) || {};
+    var mine = demo ? {} : (readJson(mineKey) || {});
     if (!ID_RE.test(mine.g || '')) mine = { g: randomId() };
     var state = { yes: typeof mine.yes === 'boolean' ? mine.yes : null, n: mine.n >= 1 ? Math.min(mine.n, max) : 1 };
     var byDecade = o.words === 'decade', prev = byDecade ? splitDecade(mine.wish) : { tag: '', text: mine.wish || '' };
@@ -194,9 +212,9 @@
       });
     }
 
-    var wish = null, wishCount = null;
+    var wish = null, wishCount = null, wishLabelEl = null;
     if (o.wish !== false) {
-      var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box);
+      var wl = el('label', 'wbr-label', o.wishLabel || 'A birthday wish (optional)', box); wishLabelEl = wl;
       wish = el('textarea', 'wbr-input wbr-wish', null, box);
       wish.maxLength = byDecade ? DECADE_ROOM : bySecret ? SECRET_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
       if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
@@ -207,7 +225,7 @@
     var err = el('p', 'wbr-err', null, box); err.hidden = true; err.setAttribute('role', 'alert');
     var send = el('button', 'wbr-send', 'Send my reply', box); send.type = 'submit';
     var done = el('div', 'wbr-done', null, container); done.hidden = true; done.setAttribute('role', 'status');
-    el('p', 'wbr-small wbr-privacy', 'Only the host sees your reply. It is deleted ' + KEEP_DAYS + ' days after the party.', box);
+    el('p', 'wbr-small wbr-privacy', demo ? 'This is a demo \u2014 nothing is sent or saved.' : 'Only the host sees your reply. It is deleted ' + KEEP_DAYS + ' days after the party.', box);
 
     function paint() {
       yesB.setAttribute('aria-pressed', state.yes === true ? 'true' : 'false');
@@ -217,6 +235,11 @@
       num.textContent = String(state.n);
       minus.disabled = state.n <= 1; plus.disabled = state.n >= max;
       if (wishCount) wishCount.textContent = wish.value.length ? (wish.maxLength - Array.from(wish.value).length) + ' characters left' : '';
+      if (wish && o.noWishLabel) {   // 23 Dec 2026 (opt-in): a guest who can't come gets her own label and hint for the words
+        var isNo = state.yes === false;
+        wishLabelEl.textContent = isNo ? String(o.noWishLabel) : (o.wishLabel || 'A birthday wish (optional)');
+        wish.placeholder = isNo ? String(o.noWishPlaceholder || '') : String(o.wishPlaceholder || '');
+      }
     }
     yesB.addEventListener('click', function () { state.yes = true; err.hidden = true; paint(); });
     noB.addEventListener('click', function () { state.yes = false; err.hidden = true; paint(); });
@@ -237,7 +260,9 @@
       while (done.firstChild) done.removeChild(done.firstChild);
       if (bySecret) secretTop(a, how);
       else el('p', 'wbr-title', a.yes ? 'See you there, ' + a.name + '!' : 'Thank you, ' + a.name + '.', done);
-      var line = how === 'message'
+      var line = how === 'demo'
+        ? 'This is a demo \u2014 nothing was sent. On a real invitation ' + (o.host || 'the host') + ' sees every reply on a private guest list.'
+        : how === 'message'
         ? 'We opened a message to ' + (o.host || 'the host') + ' with your reply — just press send.'
         : (o.words === 'secret' ? 'Only ' + (o.host || 'the host') + ' sees your reply' + (a.yes && a.n > 1 ? ' (you answered for ' + a.n + ' people)' : '') + '.'   // secret: the reply goes ONLY to the host - said so; fresh eye: "(2 people)" alone read oddly
           : (o.host || 'The host') + ' will see your reply' + (a.yes ? ' (' + plural(a.n, 'person', 'people') + ')' : '') + '.');
@@ -247,9 +272,12 @@
       var mbUrl = o.madeBy && safeUrl(o.madeBy.url);
       if (mbUrl) {   // 20 Dec 2026 (opt-in): a quiet note for guests who host something of their own; nothing is stored or counted
         var mb = el('div', 'wbr-madeby', null, done);
-        el('p', 'wbr-mbtext', 'Hosting something of your own this year? This invitation was made by Wishberry Studio — the same envelope, your details, one link for every guest.', mb);
+        el('p', 'wbr-mbtext', 'Planning one of your own? Wishberry Studio made this.', mb);   // 23 Dec 2026: shorter, so the whole thank-you screen fits a phone
         var ma = el('a', 'wbr-mblink', 'See it on Etsy →', mb); ma.href = mbUrl; ma.target = '_blank'; ma.rel = 'noopener';
       }
+      // 23 Dec 2026: the box the form lives in is usually scrolled down to "Send my reply"; the thank-you screen must open at
+      // its first line (on a 390 x 664 phone the guest otherwise read the "made by" note first and the title was above the box)
+      try { container.scrollTop = 0; } catch (e) {}
       if (typeof o.onDone === 'function') { try { o.onDone(a, how); } catch (e) {} }
     }
     // words 'secret' (20 Dec 2026): "You’re in, Agent #N." + "Not a word to {who}." + "I swear" (or the SWORN TO SECRECY badge)
@@ -286,6 +314,7 @@
       var a = answer();
       if (!a.name) { fail('Please type your name.'); name.focus(); return; }
       if (state.yes === null) { fail('Please choose: will you be there?'); return; }
+      if (demo) { err.hidden = true; showDone(a, 'demo'); return; }
       err.hidden = true; send.disabled = true; send.textContent = 'Sending…';
       api('/api/rsvp/' + o.event, { g: mine.g, name: a.name, yes: a.yes, n: a.n, wish: a.wish }).then(function (r) {
         if (r.status === 200 && r.body && r.body.ok) {
@@ -315,7 +344,7 @@
     var q = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
     var event = q.get('e') || '', key = q.get('k') || '', W = WORDS[wordsOf(q.get('w'))] || null;
     // words 'secret' (20 Dec 2026): the words are plain wishes (shown like the default, without the oath token) + "sworn" badges.
-    // M = the words gathered in a section (memory / song); for every other product M is exactly W, as before.
+    // M = the words gathered in a section (memory / song / bring / drink); for every other product M is exactly W, as before.
     var SEC = !!(W && W.secret), M = SEC ? null : W;
     function wishOf(r) { return SEC ? splitSworn(r.wish).text : r.wish; }
     function swore(r) { return SEC && r.yes && splitSworn(r.wish).sworn; }
@@ -342,9 +371,9 @@
       }
       if (SEC) { lines.push(swornLine(d)); lines.push(''); }
       d.replies.forEach(function (r) {
-        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (swore(r) ? ' · sworn' : '') + (wishOf(r) && !M ? ' — “' + wishOf(r) + '”' : ''));
+        lines.push(r.name + ' — ' + (r.yes ? 'coming' + (r.n > 1 ? ' (' + r.n + ')' : '') : 'can’t come') + (swore(r) ? ' · sworn' : '') + (wishOf(r) && (!M || (M.yesOnly && !r.yes)) ? ' — “' + wishOf(r) + '”' : ''));
       });
-      var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
+      var mem = M ? d.replies.filter(function (r) { return r.wish && (!M.yesOnly || r.yes); }) : [];
       if (mem.length) {
         lines.push(''); lines.push(M.copy + ':');
         mem.forEach(function (r) { lines.push('“' + r.wish + '” — ' + r.name); });
@@ -373,7 +402,7 @@
       } else if (!d.replies.length) {
         el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
-        var mem = M ? d.replies.filter(function (r) { return r.wish; }) : [];
+        var mem = M ? d.replies.filter(function (r) { return r.wish && (!M.yesOnly || r.yes); }) : [];   // yesOnly (bring / drink): only guests who come
         if (mem.length) {   // the memories together, ready to read aloud at the table
           var ms = el('section', 'wbr-memories', null, root);
           el('h2', 'wbr-mhead', M.heading, ms);
@@ -391,7 +420,7 @@
           var nm = el('span', 'wbr-name', r.name, top);
           if (swore(r)) { nm.appendChild(document.createTextNode(' ')); el('span', 'wbr-swornbadge', 'sworn', nm); }
           el('span', 'wbr-tag', r.yes ? (r.n > 1 ? 'coming · ' + r.n : 'coming') : 'can’t come', top);
-          if (wishOf(r) && !M) el('p', 'wbr-wishline', '“' + wishOf(r) + '”', li);
+          if (wishOf(r) && (!M || (M.yesOnly && !r.yes))) el('p', 'wbr-wishline', '“' + wishOf(r) + '”', li);   // yesOnly: the note of a guest who can't come stays in her row
           var meta = el('div', 'wbr-row-meta', null, li);
           el('span', null, fmtWhen(r.at), meta);
           var rm = el('button', 'wbr-remove', 'Remove', meta); rm.type = 'button';

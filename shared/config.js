@@ -104,6 +104,14 @@ window.WB_CONFIG = {
       name: 'Surprise 40th Birthday invitation',
       kind: 'invitation'
     },
+    'galentines-1': {
+      mode: 'hash',   // SWITCH of the Galentine's party invitation "Love Is in the Air" — this ONE line: 'hash' or 'direct'
+      folder: 'product/galentines-invitation-1-2026-12-21',
+      entry: 'personalize-g7lv.html',
+      name: 'Galentine\u2019s invitation',
+      kind: 'invitation',
+      allowBare: true   // 22 Dec 2026: the bare page address is the PUBLIC DEMO - the whole invitation with sample details; its reply form sends nothing
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

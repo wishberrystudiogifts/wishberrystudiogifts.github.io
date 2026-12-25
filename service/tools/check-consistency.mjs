@@ -177,6 +177,20 @@ for (const [key, p] of Object.entries(site.products || {})) {
       else if (m[1] < '20261220') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the secret words need ?v=20261220a or later`);
     }
   }
+  // Guest list words 'bring' / 'drink' (21 Dec 2026, Galentine's "Love Is in the Air"): the host picks the question on the buyer
+  // page (codec key q), so the guest form's words and the host link's words both follow q - the buyer page must ask for the
+  // matching host link, and both pages must load shared/rsvp.js of 2026-12-21 or later (the version that knows these words).
+  const bdGuest = /words\s*[=:]\s*'(bring|drink)'/.test(all);
+  const bdBuyerFiles = files.filter((f) => /WBRsvp\.event\(\{/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  const bdBuyer = bdBuyerFiles.some((f) => { const t = fs.readFileSync(path.join(dir, f), 'utf8'); return /'bring'/.test(t) && /'drink'/.test(t); });
+  if (bdGuest !== bdBuyer) err(`product "${key}": the guest page ${bdGuest ? 'asks what guests bring / drink' : 'does not ask what guests bring / drink'} but the buyer page ${bdBuyer ? 'asks for the bring / drink host link' : 'does not ask for the bring / drink host link (words: \'bring\' / \'drink\')'} — the host list would name the replies wrongly`);
+  if (bdGuest || bdBuyer) {
+    for (const f of files.filter((x) => x.endsWith('.html'))) {
+      const t = fs.readFileSync(path.join(dir, f), 'utf8'), m = /\/shared\/rsvp\.js\?v=(\d{8})/.exec(t);
+      if (!m) err(`product "${key}": ${f} does not load /shared/rsvp.js?v=… — the bring / drink words need ?v=20261221a or later`);
+      else if (m[1] < '20261221') err(`product "${key}": ${f} loads /shared/rsvp.js?v=${m[1]} — the bring / drink words need ?v=20261221a or later`);
+    }
+  }
   // Guest list words 'decade' (9 Dec 2026, 80th "The Family Album"): the guest form asks "How long have you known …?" only
   // when the buyer page asks for the host link with words 'decade' (and the other way round) - otherwise the host page would
   // show the "[1970s]" prefixes raw, or group nothing. Both pages must load shared/rsvp.js of 2026-12-09 or later.
