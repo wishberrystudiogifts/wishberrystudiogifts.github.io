@@ -10,10 +10,10 @@ const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 const gid = (n) => ('guest' + String(n).padStart(4, '0') + 'xxxxxxxxxxxxxxxxxxxx').slice(0, 22);
 const order = (product) => ({ status: 'paid', products: [product] });
 const OVERRIDES = {
-  products: { 't-wed': { name: 't', rsvp: true, site: true }, 't-wed-short': { name: 't', rsvp: true, site: true, ttlHours: 0.0012 }, 't-card': { name: 't', rsvp: true } },
+  products: { 't-wed': { name: 't', rsvp: true, site: true }, 't-wed-short': { name: 't', rsvp: true, site: true, ttlHours: 0.0012 }, 't-full': { name: 't', rsvp: true, site: true, siteLevel: 2 }, 't-card': { name: 't', rsvp: true } },
   rsvp: { maxRepliesPerVisitorHour: 0, maxEventCallsPerVisitorHour: 0, maxListReadsPerVisitorHour: 0 },
   sites: { maxSavesPerVisitorHour: 0, maxReadsPerVisitorHour: 0 },
-  mock: { orders: { 3100000001: order('t-wed'), 3100000002: order('t-wed'), 3100000003: order('t-card'), 3100000004: order('t-wed-short'), 3100000005: order('t-wed') } },
+  mock: { orders: { 3100000001: order('t-wed'), 3100000002: order('t-wed'), 3100000003: order('t-card'), 3100000004: order('t-wed-short'), 3100000005: order('t-wed'), 3100000006: order('t-wed'), 3100000007: order('t-full'), 3100000008: order('t-full'), 3100000009: order('t-wed'), 3100000010: order('t-full') } },
 };
 const DATA = {
   names: 'Elena & Marco', story: 'We met in line for coffee.\n\nHe paid.', showStory: true,
@@ -94,11 +94,39 @@ try {
   check('the product link is over (410)', (await post('/api/site', { hash: hs, date: day(300) })).status === 410);
   check('the couple still edits and guests still read', (await post('/api/site/save', { site: C.site, edit: C.edit, v: 1, data: { names: 'Later' } })).status === 200 && (await get('/api/site/' + C.site)).body.data.names === 'Later');
 
+  section('save the date -> wedding website: a second purchase, the same link');
+  const E = (await post('/api/site', { hash: await opened('3100000006', 't-wed'), date: day(250), data: DATA })).body;
+  await post('/api/rsvp/' + E.event, { g: gid(7), name: 'Iva', yes: true, n: 3 });
+  const full = await linkFor('3100000007', 't-full');
+  const up = (h, s) => post('/api/site/upgrade', { hash: h, site: s.site, edit: s.edit });
+  check('a second purchase that was never opened cannot upgrade (410)', (await up(full, E)).status === 410);
+  await post('/api/open/' + full, null);
+  check('without the couple\'s edit key there is no upgrade (404)', (await up(full, { site: E.site, edit: B.edit })).status === 404);
+  const U = await up(full, E);
+  check('the upgrade keeps the link, the edit key, the texts and the guest list', U.status === 200 && U.body.site === E.site && U.body.edit === E.edit && U.body.event === E.event && U.body.data.names === DATA.names && U.body.product === 't-full', U.body);
+  const gu = (await get('/api/site/' + E.site)).body;
+  check('the guests\' old address now shows the whole website', gu.product === 't-full' && gu.v === 2, gu);
+  check('the replies given to the save the date are still there', (await post('/api/guests', { event: E.event, key: E.key })).body.totals.people === 3);
+  check('...and guests can go on replying', (await post('/api/rsvp/' + E.event, { g: gid(8), name: 'Leo', yes: true })).status === 200);
+  check('asking twice changes nothing', (await up(full, E)).body.v === 2);
+  const viaNew = (await post('/api/site', { hash: full, date: day(9), data: {} })).body;
+  check('the page of the second purchase opens the same site, not a new one', viaNew.made === false && viaNew.site === E.site && viaNew.data.names === DATA.names, viaNew);
+  const F = (await post('/api/site', { hash: await opened('3100000009', 't-wed'), date: day(120), data: {} })).body;
+  check('one purchase cannot upgrade two sites (409)', (await up(full, F)).body.error === 'already_used');
+  const own = await opened('3100000008', 't-full');
+  const O = (await post('/api/site', { hash: own, date: day(130), data: {} })).body;
+  check('a purchase that already has its own site cannot upgrade another (409)', (await up(own, F)).body.error === 'already_used');
+  check('a save the date is not an upgrade of a website (409)', (await up(await opened('3100000005', 't-wed'), O)).body.error === 'not_an_upgrade');
+  const two = await opened('3100000010', 't-full');
+  const both = await Promise.all([up(two, F), post('/api/site', { hash: two, date: day(140), data: {} })]);
+  const after = (await post('/api/site', { hash: two, date: day(140), data: {} })).body;
+  check('upgrade and "make my own" at the same moment: the purchase ends up with exactly one site', (both[0].status === 200) === (after.site === F.site) && [200, 409].includes(both[0].status), [both[0].body, after.site === F.site]);
+
   section('keeping time, withdrawing, privacy');
   await svc.stop();
   const file = findSqlite(svc.dir).find((f) => sql(f, "SELECT name FROM sqlite_master WHERE name='sites'").length);
   const stored = JSON.stringify(sql(file, 'SELECT * FROM sites'));
-  check('neither the edit key, the host key nor the product link is stored with the site', ![A.edit, A.key, h1, B.edit, C.edit, hs].some((x) => stored.includes(x)));
+  check('neither the edit key, the host key nor the product link is stored with the site', ![A.edit, A.key, h1, B.edit, C.edit, hs, E.edit, full].some((x) => stored.includes(x)));
   sql(file, `UPDATE sites SET party_at = ${Date.now() - 61 * 86400000} WHERE site_id = '${A.site}'`);
   sql(file, `UPDATE events SET party_at = ${Date.now() - 61 * 86400000} WHERE event_id = '${A.event}'`);
   sql(file, `UPDATE sites SET party_at = ${Date.now() - 20 * 86400000} WHERE site_id = '${C.site}'`);

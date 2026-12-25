@@ -74,6 +74,7 @@ export function ensureSchema(env) {
          site_id TEXT PRIMARY KEY,
          product TEXT NOT NULL,
          event_id TEXT NOT NULL,
+         joined TEXT UNIQUE,
          data TEXT NOT NULL,
          party_at INTEGER NOT NULL,
          v INTEGER NOT NULL DEFAULT 1,

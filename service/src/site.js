@@ -4,6 +4,7 @@
 //   GET  /api/site/{id}                                     -> { product, data, date, v, event }  what a guest's page shows
 //   POST /api/site/save   { site, edit, data, date, v? }    -> { v }   saves a change; the guests' link stays the same
 //   POST /api/site/mine   { site, edit }                    -> { data, date, v, event, key }   opens the couple's editor
+//   POST /api/site/upgrade { hash, site, edit }             -> the same site, now shown as the product of the second purchase
 //
 // How it differs from an invitation (src/links.js, "sign"):
 // - An invitation carries its own text inside the link, so a changed text is a new link. A wedding site is sent out months
@@ -12,6 +13,9 @@
 //   product with "site": true in config.json. After that the edit key is enough: the couple can edit until the site itself
 //   closes, long after the 30 days of the product link.
 // - The site id and the edit key are DERIVED (HMAC with HASH_KEY): one purchase has one site, and the edit key is never stored.
+// - UPGRADE (save the date -> wedding website): the couple's second purchase does not make a second site, it lifts the first
+//   one ("siteLevel" 1 -> 2 in config.json). The guests' link, the texts and the replies stay. One purchase is used once:
+//   either for its own site or for one upgrade ("joined" = the site id that purchase would have had, never its link).
 // - Everything is deleted "keepDaysAfterParty" days after the wedding, together with the guest list (same clock, same date).
 import { tables, getHashKey, counterBump } from './db.js';
 import { hmac, b64url, ipKey } from './crypto.js';
@@ -37,6 +41,12 @@ export function siteSettings(cfg) {
 export function siteOn(cfg, product) {
   const p = productOf(cfg, product);
   return !!(p && p.site === true && p.rsvp === true);
+}
+
+/** 1 = save the date, 2 = the whole wedding website. */
+export function siteLevel(cfg, product) {
+  const n = Number((productOf(cfg, product) || {}).siteLevel);
+  return Number.isInteger(n) && n > 0 ? n : 1;
 }
 
 async function siteIdFor(key, linkHash) { return b64url(await hmac(key, 'site:' + linkHash)).slice(0, 22); }
@@ -155,7 +165,9 @@ export async function makeSite(env, input) {
   }
   if (!siteOn(cfg, link.product)) return { http: 409, body: { ok: false, error: 'site_off' } };
 
-  const have = await env.DB.prepare(`SELECT site_id FROM ${t.sites} WHERE site_id = ?1`).bind(siteId).first();
+  // "joined": this purchase was used to upgrade an earlier site, so its page opens that one
+  const known = () => env.DB.prepare(`SELECT site_id FROM ${t.sites} WHERE site_id = ?1 OR joined = ?1`).bind(siteId).first();
+  const have = await known();
   if (!have) {
     const date = partyDate(input.date, now);
     if (date === null) return bad('bad_date'); // a wedding site needs its date: it decides when everything is deleted
@@ -167,13 +179,15 @@ export async function makeSite(env, input) {
         `INSERT INTO ${t.events} (event_id, product, created, party_at, updated) VALUES (?1, ?2, ?3, ?4, ?3)
          ON CONFLICT(event_id) DO UPDATE SET party_at = excluded.party_at, updated = excluded.updated`).bind(eventId, link.product, now, date),
       env.DB.prepare(
-        `INSERT OR IGNORE INTO ${t.sites} (site_id, product, event_id, data, party_at, v, created, updated, revoked) VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6, ?6, 0)`)
+        `INSERT OR IGNORE INTO ${t.sites} (site_id, product, event_id, data, party_at, v, created, updated, revoked)
+         SELECT ?1, ?2, ?3, ?4, ?5, 1, ?6, ?6, 0 WHERE NOT EXISTS (SELECT 1 FROM ${t.sites} WHERE joined = ?1)`)
         .bind(siteId, link.product, eventId, p.text, date, now),
     ]);
   }
-  const row = await liveSite(env, cfg, siteId, now);
+  const id = have ? have.site_id : (await known()).site_id;
+  const row = await liveSite(env, cfg, id, now);
   if (!row) return { http: 410, body: { ok: false, error: 'closed' } };
-  return { http: 200, body: { ok: true, made: !have, site: siteId, edit: await editKeyFor(key, siteId), ...(await inside(key, row)) } };
+  return { http: 200, body: { ok: true, made: !have, site: id, edit: await editKeyFor(key, id), ...(await inside(key, row)) } };
 }
 
 async function inside(key, row) {
@@ -233,6 +247,42 @@ export async function saveSite(env, input) {
   if (!upd) return { http: 409, body: { ok: false, error: 'changed_meanwhile' } };
   await env.DB.prepare(`UPDATE ${t.events} SET party_at = ?2, updated = ?3 WHERE event_id = ?1`).bind(row.event_id, date, now).run();
   return { http: 200, body: { ok: true, v: upd.v, date: isoDay(date) } };
+}
+
+// ---------------------------------------------------------------- POST /api/site/upgrade
+
+export async function upgradeSite(env, input) {
+  const hash = typeof input.hash === 'string' ? input.hash : '';
+  if (!HASH_RE.test(hash)) return notFound;
+  const cfg = settings(env);
+  const t = tables(env);
+  const now = Date.now();
+  if (!(await brake(env, input.ip, 's', siteSettings(cfg).savesPerVisitor))) return slowDown;
+  const me = await asOwner(env, cfg, input, now); // both are needed: the second purchase AND the couple's own edit link
+  if (!me) return notFound;
+
+  const link = await env.DB.prepare(`SELECT product, revoked, first_open, expires FROM ${t.links} WHERE hash = ?1`).bind(hash).first();
+  if (!link) return notFound;
+  if (link.revoked || link.first_open === null || link.expires === null || link.expires <= now) return { http: 410, body: { ok: false, error: 'expired' } };
+  if (!siteOn(cfg, link.product)) return { http: 409, body: { ok: false, error: 'site_off' } };
+
+  const from = me.row.product;
+  const own = await siteIdFor(me.key, hash);
+  const done = await env.DB.prepare(`SELECT site_id FROM ${t.sites} WHERE joined = ?1`).bind(own).first();
+  if (!(done && done.site_id === me.row.site_id)) { // asking twice is harmless
+    if (done || own === me.row.site_id) return { http: 409, body: { ok: false, error: 'already_used' } };
+    if (siteLevel(cfg, link.product) <= siteLevel(cfg, from)) return { http: 409, body: { ok: false, error: 'not_an_upgrade' } };
+    // one statement: the purchase has not been used for a site or another upgrade, and nobody upgraded this site meanwhile
+    const up = await env.DB.prepare(
+      `UPDATE ${t.sites} SET product = ?2, joined = ?3, updated = ?4, v = v + 1
+        WHERE site_id = ?1 AND product = ?5 AND NOT EXISTS (SELECT 1 FROM ${t.sites} WHERE site_id = ?3 OR joined = ?3) RETURNING v`)
+      .bind(me.row.site_id, link.product, own, now, from).first();
+    if (!up) return { http: 409, body: { ok: false, error: 'already_used' } };
+    await env.DB.prepare(`UPDATE ${t.events} SET product = ?2, updated = ?3 WHERE event_id = ?1`).bind(me.row.event_id, link.product, now).run();
+  }
+  const row = await liveSite(env, cfg, me.row.site_id, now);
+  if (!row) return notFound;
+  return { http: 200, body: { ok: true, site: row.site_id, edit: input.edit, ...(await inside(me.key, row)) } };
 }
 
 // ---------------------------------------------------------------- daily tidy-up

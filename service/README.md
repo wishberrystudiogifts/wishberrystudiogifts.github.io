@@ -481,7 +481,12 @@ ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje
    završavaju na `Url`, i samo https. Stranice ih prikazuju kao tekst (`textContent`), nikad kao HTML.
 6. Briše se 60 dana posle svadbe, zajedno sa spiskom gostiju. Povlačenje: `UPDATE sites SET revoked = 1 WHERE site_id = '…'`.
 
-**Nov proizvod:** `"site": true` i `"rsvp": true` u `config.json`. **Pre puštanja prvog proizvoda OBAVEZNO:** dopuniti
+7. **Save the Date → ceo sajt, isti link:** `POST /api/site/upgrade {hash, site, edit}`; `hash` = product link DRUGE kupovine
+   (otvoren i važeći), `site` + `edit` = postojeći sajt para. Proizvod druge kupovine mora imati veći `siteLevel` (Save the Date 1,
+   sajt 2). Ostaju link za goste, link za izmenu, tekst i odgovori. Jedna kupovina vredi jednom: ili za svoj sajt ili za jednu nadogradnju.
+   Stranica kupca zato PRVO pita „Already sent a save the date with us? Paste your edit link“, pa tek onda pravi nov sajt.
+
+**Nov proizvod:** `"site": true`, `"rsvp": true` i `"siteLevel"` u `config.json`. **Pre puštanja prvog proizvoda OBAVEZNO:** dopuniti
 `shared/terms.html` („What we keep“) i odeljak 8 — za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
 
-**Testovi:** `test/wedding-site.test.mjs` (39 provera). **Nije ispitano uživo** (Cloudflare D1 u oblaku).
+**Testovi:** `test/wedding-site.test.mjs`. **Nije ispitano uživo** (Cloudflare D1 u oblaku).
