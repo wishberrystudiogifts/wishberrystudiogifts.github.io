@@ -61,13 +61,15 @@ in `Url`. `prefers-reduced-motion` respected. Only `transform` / `opacity` anima
 - Level 1 shows only the fields a Save the Date uses, and a quiet box "Turn this into your whole wedding website —
   same link, replies stay" with `listingUrl` of the website listing (empty until that listing is published).
 
-## 5. Data (kept by the service: plain text, max 3 levels, lists up to 24, 16 KB in all)
-Keep keys short and stable; suggestion (adjust if `site.js` cleaning rules need it, and write the final list here):
-`n1`, `n2` (names) · `time` · `intro` · `city` · `venue`, `addr`, `mapUrl` · `welcome` ·
-`days: [{label, date, rows: [{t, what, where}]}]` · `travel: [{h, text, linkUrl}]` · `dress` ·
-`faq: [{q, a}]` · `gifts`, `giftsUrl` · `story` · `rsvpBy` · `host` (who replies go to, shown to guests) ·
-`off: {welcome, countdown, days, venue, travel, dress, faq, gifts, story, madeBy}` (true = hidden).
-The wedding date itself is the service's own `date` field.
+## 5. Data (FINAL, 26 Dec; kept by the service: plain text, max 3 levels, lists up to 24, 16 KB in all)
+The rows of the schedule stand in ONE flat list (`plan`), because `days[].rows[]` with objects is a 4th level, which `cleanData` in
+`service/src/site.js` refuses. Everything is optional in the service; the form asks for `n1`, `n2` and the date. Times are `HH:MM`, dates `YYYY-MM-DD`.
+`n1`, `n2` (names) · `intro` (script line under the names) · `time` · `city` · `venue`, `addr`, `mapUrl` · `welcome` ·
+`days: [{label, date}]` · `plan: [{d, t, what, where}]` (`d` = index in `days`; at most 24 rows in all) ·
+`travel: [{h, text, linkUrl}]` (8) · `dress` · `faq: [{q, a}]` (12; shown only with an answer) · `gifts`, `giftsUrl` · `story` · `rsvpBy` ·
+`host` (whose name guests see at the reply; empty = the two names) ·
+`off: {welcome, countdown, days, venue, travel, dress, faq, gifts, story, madeBy}` (true = hidden; an absent key = shown).
+The wedding date itself is the service's own `date` field. A key the form does not know is kept as it is when the couple saves.
 
 ## 6. Design 1 — "A Letter from Tuscany" (art comes from the main session; build with placeholders)
 - Scene (final): `_wip/wedding-1/src/T-terrace-u-261223.webp` (upright, 1152×2048: dusk terrace table with a linen
@@ -78,13 +80,14 @@ The wedding date itself is the service's own `date` field.
   put a plain, clearly temporary envelope and card there (flat colours: olive green #5b6341 envelope, ivory #f4efe4
   card, terracotta #b5603c accents), behind ONE small interface in `design.js`:
   `WBDesign = { mount(stageEl, data, level), open() -> Promise, instant(), fonts: [...], sample(level) }`
-  so the real art replaces it without touching the engine.
+  so the real art replaces it without touching the engine. (Final form, with `view`, `stamps`, `--wed-under` and `--wed-top`: head comment of `shared/wedding.js`.)
 - Fonts (SIL OFL, served locally, none used by another product): **Della Respira** (headings, capitals),
   **Cardo** (text, italics), **Corinthia** (script accents: "and", "together with their families").
   Get them as files (e.g. `npm pack @fontsource/della-respira @fontsource/cardo @fontsource/corinthia`, latin +
   latin-ext woff2, plus the OFL text). Form controls use the system font, as on other products.
 - Colours: ivory paper #f4efe4, ink #2f2a24, olive #5b6341, deep olive #2f3524 (page ground behind the paper
-  panels), terracotta #b5603c (rules, small capitals), dusk blue #6f7f96 (rare accent). No gold.
+  panels), terracotta #b5603c (rules) and its darker shade #964a2a for WORDS on paper
+  (#b5603c on ivory is only 3.9 : 1), dusk blue #6f7f96 (rare accent). No gold.
 - Sections look like the pages of a letter: ivory paper panels on the deep olive ground, a thin terracotta rule,
   heading in spaced Della Respira capitals, text in Cardo 17–18 px. Leave an empty 72×88 px slot at the top of each
   panel for a small "postage stamp" picture (class `stamp`, hidden while it has no picture).

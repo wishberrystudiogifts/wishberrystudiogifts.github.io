@@ -27,3 +27,34 @@ Pouka: „high angle looking down across a long table“ daje prenizak kadar (st
 ## Fontovi (van Registra, SIL OFL): Della Respira (naslovi, verzal) · Cardo (tekst) · Corinthia (pisani akcenti). Konačno posle probe imena na licu.
 
 ## OTVORENO — vidi DORADA „Šta sledi“
+
+## Motor (26. dec, pomoćnik na Opus-u)
+Engine and pages work end to end locally. Interface for the art: head comment of `shared/wedding.js`; the placeholder is marked in
+`product/wedding-tuscany-1-2026-12-26/design.css` (between the PLACEHOLDER lines) and is what `mount / open / instant` in `design.js` draw.
+
+**Start everything locally** (from the repo root; `cd service && npm ci` once):
+```
+NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/walk_wed.mjs --serve
+```
+It starts the service (8861) and the pages (8862), makes one sample page of each product and prints every address: demo, demo of the
+save the date (`?level=1`), the buyer's page of each product with its test order, a guest page and an edit link of each level. In your
+browser run once, on http://127.0.0.1:8862 : `localStorage.setItem('wb.serviceUrl','http://127.0.0.1:8861')`. Stop: `kill <the pid it prints>`.
+By hand instead: `cd service && npm run dev` (8787; needs `VERIFIER=mock` in `.dev.vars`, see `.dev.vars.example`) and
+`node service/tools/pages-server.mjs --port=8080 --keys=http://127.0.0.1:8787`; then no localStorage line is needed.
+
+| Page (under `/product/wedding-tuscany-1-2026-12-26/`) | Address |
+|---|---|
+| buyer, `save-the-date-1` | `personalize-d6sv.html?new=1` — orders 1000000951, 1000000952 |
+| buyer, `wedding-site-1` | `personalize-w9tk.html?new=1` — orders 1000000953, 1000000954, 1000000955 |
+| the couple's edit link | `edit.html#s=<site>&k=<edit>` |
+| guest | `#w=<site>` |
+| demo | bare address; `?level=1` = save the date |
+
+**Screenshots of the whole path:** `NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/walk_wed.mjs` → `out/shots/` + `contact-sheet.jpg`
+(also reports text under 16 px, buttons under 44 px and sideways overflow; `H=664`, `W=1280 H=800` for other screens; the PNGs are not in git).
+**Tests:** `node service/test/wedding-pages.test.mjs`; everything: `NODE_PATH=/opt/npm-tools/node_modules node service/test/run-all.mjs`.
+
+**Before publishing:** the real art and `assets/preview.jpg` (now a plain crop of the wide scene) · `listingUrl` of both products in
+`shared/config.js` (until the website's one is filled, the couple's "Turn this into your whole wedding website" box is not shown; other links
+go to the shop) · `listingIds` in `service/config.json` · raise `?v=` of changed files · the shared guest list page still says "wishes" and
+"after the party".

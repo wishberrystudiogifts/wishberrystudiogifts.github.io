@@ -73,7 +73,14 @@ for (const [key, p] of Object.entries(site.products || {})) {
   const q = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (!new RegExp(`ProductLink\\.entry\\(\\s*\\{\\s*product:\\s*'${q}'`).test(entry)) err(`${where}: ${p.entry} must call ProductLink.entry({ product: '${key}' }) in <head>`);
   if (!/ProductLink\.ready\(/.test(entry)) err(`${where}: ${p.entry} must run its maker code inside ProductLink.ready(function (session) { … })`);
-  if (!/ProductLink\.invitationLink\(/.test(entry)) err(`${where}: ${p.entry} must build the link to send with ProductLink.invitationLink(…)`);
+  // wedding websites (26 Dec 2026): the page is kept by the service, so its guest link holds only the site's id and nothing is signed
+  const isSite = !!(svc.products && svc.products[key] && svc.products[key].site === true);
+  if (isSite) {
+    if (!/WBWedding\.couplePage\(/.test(entry) || !entry.includes('/shared/wedding.js')) err(`${where}: ${p.entry} must start WBWedding.couplePage(session) from /shared/wedding.js`);
+    if (!fs.existsSync(path.join(dir, 'edit.html'))) err(`${where}: missing ${p.folder}/edit.html (the couple's edit link)`);
+    if (Number(p.siteLevel) !== Number(svc.products[key].siteLevel)) err(`${where}: siteLevel differs — site says ${p.siteLevel}, service says ${svc.products[key].siteLevel}`);
+    if (p.mode !== 'hash' || p.allowBare !== true) err(`${where}: a wedding website needs mode 'hash' and allowBare: true`);
+  } else if (!/ProductLink\.invitationLink\(/.test(entry)) err(`${where}: ${p.entry} must build the link to send with ProductLink.invitationLink(…)`);
   if (!new RegExp(`ProductLink\\.recipientPage\\(\\s*\\{\\s*product:\\s*'${q}'`).test(guest)) err(`${where}: index.html must call ProductLink.recipientPage({ product: '${key}' }) in <head>`);
   for (const [file, text] of [[p.entry, entry], ['index.html', guest]]) {
     for (const need of ['/shared/config.js', '/shared/keys.js', '/shared/product-link.js', '/shared/product-link.css']) {
@@ -121,6 +128,12 @@ for (const [key, p] of Object.entries(site.products || {})) {
     if (!sp.lab && !(sp.listingIds || []).length) (RELEASE ? err : warn)(`${where}: listingIds is empty in service/config.json — until the Etsy listing ID is filled in, ANY paid order of the shop unlocks this product`);
     if (sp.lab && p.mode === 'hash' && !/TEST COPY/.test(guest)) warn(`${where}: a lab product should mark its pages as a TEST COPY`);
   }
+}
+// Wedding websites: the form stops the couple before the service would refuse the page
+{
+  const m = /var LIST_MAX = (\d+), BYTES_MAX = (\d+);/.exec(fs.readFileSync(path.join(REPO, 'shared', 'wedding.js'), 'utf8')), s = svc.sites || {};
+  if (!m) err('shared/wedding.js: the line "var LIST_MAX = …, BYTES_MAX = …;" is missing');
+  else if (+m[1] > Number(s.listMaxItems) || +m[2] > Number(s.maxBytes)) err(`shared/wedding.js allows ${m[1]} items / ${m[2]} bytes, service/config.json → sites allows ${s.listMaxItems} / ${s.maxBytes}`);
 }
 // Guest list (2 Dec 2026): the pages promise how long guests' replies are kept — it must be what the service does.
 {

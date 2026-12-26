@@ -112,6 +112,28 @@ window.WB_CONFIG = {
       kind: 'invitation',
       allowBare: true   // 22 Dec 2026: the bare page address is the PUBLIC DEMO - the whole invitation with sample details; its reply form sends nothing
     },
+    // WEDDING WEBSITES (26 Dec 2026): one folder and one guest link for two products (shared/wedding.js, service/README.md §18).
+    // siteLevel must equal service/config.json. listingUrl: the listing's address, '' until it is published.
+    'save-the-date-1': {
+      mode: 'hash',   // stays 'hash': a wedding page is kept by the service, so there is no 'direct' reserve
+      folder: 'product/wedding-tuscany-1-2026-12-26',
+      entry: 'personalize-d6sv.html',
+      name: 'Save the Date \u201cA Letter from Tuscany\u201d',
+      kind: 'invitation',
+      siteLevel: 1,
+      listingUrl: '',
+      allowBare: true   // the bare address is the public demo; a guest link carries only the site's id (#w=…), there is nothing to sign
+    },
+    'wedding-site-1': {
+      mode: 'hash',   // stays 'hash', see above
+      folder: 'product/wedding-tuscany-1-2026-12-26',
+      entry: 'personalize-w9tk.html',
+      name: 'Wedding website \u201cA Letter from Tuscany\u201d',
+      kind: 'invitation',
+      siteLevel: 2,
+      listingUrl: '',
+      allowBare: true
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

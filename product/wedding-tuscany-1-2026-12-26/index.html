@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>We’re getting married!</title>
+<meta name="description" content="Tap to open your invitation.">
+<meta property="og:title" content="We’re getting married!">
+<meta property="og:description" content="Tap to open">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wishberrystudiogifts.github.io/product/wedding-tuscany-1-2026-12-26/">
+<meta property="og:image" content="https://wishberrystudiogifts.github.io/product/wedding-tuscany-1-2026-12-26/assets/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f3524">
+<!-- What guests see: …/#w=<site id>. The bare address is the public demo (?level=1 = the save the date). One page for two
+     products; which one is shown comes from the service. Engine: /shared/wedding.js, art: design.js + design.css. -->
+<link rel="stylesheet" href="/shared/product-link.css?v=20261124">
+<link rel="stylesheet" href="/shared/rsvp.css?v=20261220a">
+<link rel="stylesheet" href="/shared/wedding.css?v=20261226a">
+<link rel="stylesheet" href="design.css?v=20261226a">
+<script src="/shared/config.js?v=20261226a"></script>
+<script src="/shared/keys.js?v=20261126"></script>
+<script src="/shared/product-link.js?v=20261124"></script>
+<script src="/shared/rsvp.js?v=20261223a"></script>
+<script>
+ProductLink.recipientPage({ product: 'save-the-date-1' });
+ProductLink.recipientPage({ product: 'wedding-site-1' });
+</script>
+</head>
+<body style="background:#2f3524">
+<noscript><p style="color:#f4efe4;font:18px/1.5 Georgia,serif;padding:20vh 24px;text-align:center">Please turn on JavaScript to open this page.</p></noscript>
+<script src="design.js?v=20261226a"></script>
+<script src="/shared/wedding.js?v=20261226a"></script>
+<script>
+// if the shared code did not load, the page stays closed
+if (window.ProductLink && window.WBWedding && window.WBRsvp && window.WBDesign) ProductLink.guard(WBWedding.guestPage)();
+else document.body.textContent = 'This page could not load completely. Please reload it.';
+</script>
+</body>
+</html>

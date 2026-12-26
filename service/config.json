@@ -98,6 +98,22 @@
       "rsvp": true,
       "listingIds": [4648274305]
     },
+    "save-the-date-1": {
+      "_note": "Save the Date 'A Letter from Tuscany' (26 Dec 2026): level 1 of the wedding website, same pages and same guest link (README section 18). The page's text is kept by the service. Fill listingIds right after the listing is published.",
+      "name": "Save the Date - A Letter from Tuscany",
+      "rsvp": true,
+      "site": true,
+      "siteLevel": 1,
+      "listingIds": []
+    },
+    "wedding-site-1": {
+      "_note": "Wedding website 'A Letter from Tuscany' (26 Dec 2026): level 2. A couple who already has the save the date upgrades the same site. Fill listingIds right after the listing is published.",
+      "name": "Wedding website - A Letter from Tuscany",
+      "rsvp": true,
+      "site": true,
+      "siteLevel": 2,
+      "listingIds": []
+    },
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
@@ -164,6 +180,11 @@
       "1000000941": { "status": "paid", "products": ["birthday-40-1"] },
       "1000000942": { "status": "paid", "products": ["surprise-40-1"] },
       "1000000943": { "status": "paid", "products": ["galentines-1"] },
+      "1000000951": { "status": "paid", "products": ["save-the-date-1"] },
+      "1000000952": { "status": "paid", "products": ["save-the-date-1"] },
+      "1000000953": { "status": "paid", "products": ["wedding-site-1"] },
+      "1000000954": { "status": "paid", "products": ["wedding-site-1"] },
+      "1000000955": { "status": "paid", "products": ["wedding-site-1"] },
       "1000000402": { "status": "unpaid" },
       "1000000404": { "status": "not_found" },
       "1000000500": { "status": "error" },

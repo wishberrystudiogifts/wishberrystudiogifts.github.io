@@ -249,7 +249,10 @@ API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UT
 
 ## 8. Šta servis čuva (privatnost)
 
-- Tekst pozivnice/čestitke **nikad ne stiže** do servisa (šalje se samo otisak za potpis).
+- Tekst pozivnice/čestitke **nikad ne stiže** do servisa (šalje se samo otisak za potpis). **Izuzetak: Save the Date i svadbeni sajt**
+  (`"site": true`, odeljak 18) — tekst stranice (imena, datum, mesta, raspored i ostalo) STIŽE do servisa i čuva se u tabeli `sites`,
+  jer se menja posle slanja a link za goste ostaje isti. Čita ga svako ko ima link za goste. Link za izmenu i ključ domaćina se ne
+  čuvaju. Sve se briše 60 dana posle datuma svadbe, zajedno sa spiskom gostiju. Isto piše kupcu u `shared/terms.html` („What we keep“).
 - Broj porudžbine se ne čuva u izvornom obliku: čuva se kôd (HMAC) napravljen iz njega. Izuzetak: dok Etsy ne može da
   potvrdi porudžbinu, broj se čuva šifrovan, najduže 7 dana.
 - IP adresa se ne čuva: u brojaču pokušaja je kôd napravljen iz nje, briše se u roku od dva dana.
@@ -486,7 +489,14 @@ ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje
    sajt 2). Ostaju link za goste, link za izmenu, tekst i odgovori. Jedna kupovina vredi jednom: ili za svoj sajt ili za jednu nadogradnju.
    Stranica kupca zato PRVO pita „Already sent a save the date with us? Paste your edit link“, pa tek onda pravi nov sajt.
 
-**Nov proizvod:** `"site": true`, `"rsvp": true` i `"siteLevel"` u `config.json`. **Pre puštanja prvog proizvoda OBAVEZNO:** dopuniti
-`shared/terms.html` („What we keep“) i odeljak 8 — za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
+**Nov proizvod:** `"site": true`, `"rsvp": true` i `"siteLevel"` u `config.json`. `shared/terms.html`
+(„What we keep“) i odeljak 8 su dopunjeni 26. dec: za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
 
-**Testovi:** `test/wedding-site.test.mjs`. **Nije ispitano uživo** (Cloudflare D1 u oblaku).
+**Stranice (od 26. dec 2026):** motor `shared/wedding.js` + `shared/wedding.css`; dizajn = folder sa `design.js` (`window.WBDesign`),
+`design.css`, slikama i fontovima. U folderu su `index.html` (gosti, `#w=<sajt>`; gola adresa = demo, `?level=1` = Save the Date),
+po jedna `personalize-….html` za svaki ključ proizvoda (oba ključa imaju isti `folder`) i `edit.html` (`#s=<sajt>&k=<edit>`, radi i kad
+product link istekne). U `shared/config.js` proizvod ima i `siteLevel` (isti kao ovde), `listingUrl` i `allowBare: true`; link gosta se
+ne potpisuje jer nosi samo id. Podaci i njihovi ključevi: zaglavlje `shared/wedding.js`. Ako nadogradnja vodi na DRUGI dizajn, isti
+link za goste sam prelazi u folder tog dizajna.
+
+**Testovi:** `test/wedding-site.test.mjs` (servis), `test/wedding-pages.test.mjs` (stranice na telefonu). **Nije ispitano uživo** (Cloudflare D1 u oblaku).
