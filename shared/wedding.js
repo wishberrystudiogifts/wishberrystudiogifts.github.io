@@ -31,7 +31,7 @@
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var LIST_MAX = 24, BYTES_MAX = 16384; // must not exceed "sites" in service/config.json
-  var W = { version: '2026-12-26a' };
+  var W = { version: '2026-12-27a' };
 
   /* ---------- small helpers ---------- */
   function el(tag, cls, text, parent) {
@@ -844,7 +844,7 @@
       copyB(r, 'Copy edit link', eu, 'wedc-btn wedc-primary');
       el('a', 'wedc-btn', 'Email it to myself', r).href = 'mailto:?subject=' + encodeURIComponent('Our wedding page — edit link (keep this)') + '&body=' + encodeURIComponent('Our private edit link. With it we can change our wedding page any time. Not for guests!\n\n' + eu + '\n\nThe link for our guests:\n' + gu);
 
-      var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key);
+      var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key, 'wedding');
       el('h2', 'wedc-h', 'Your guest list', h);
       el('p', 'wedc-help', 'Every reply lands here by itself: who is coming, how many, and their note. It is private — anyone with this link can see it.', h);
       r = el('div', 'wedc-lbtns', null, h);

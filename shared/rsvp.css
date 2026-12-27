@@ -53,6 +53,12 @@
 .wbr-row-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 16px; color: #7C6F5E; }
 .wbr-remove { background: none; border: 0; color: #7C6F5E; font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 0 8px 12px; min-height: 44px; }
 .wbr-remove.wbr-armed { color: #9B1C1C; font-weight: 700; }
+/* host page of a wedding (27 Dec 2026): a third number (replies with a note) and the switch that shows only those */
+.wbr-totals.wbr-totals3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wbr-totals3 .wbr-total { padding: 14px 10px; line-height: 1.3; }
+.wbr-only { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 12px 0 0; font-size: 17px; cursor: pointer; }
+.wbr-only input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1F3326; }
+.wbr-row[hidden] { display: none; }
 /* host page: the guests' memories together (products with words 'memory', 6 Dec 2026) */
 .wbr-memories { margin: 18px 0 6px; }
 .wbr-mhead { font: 600 22px/1.25 'Fraunces', Georgia, serif; margin: 0 0 10px; color: #1F3326; }

@@ -73,6 +73,8 @@ try {
   check('the same guest address shows the new text and the new date', g2.v === 2 && g2.data.dress === 'Garden formal' && g2.date === day(207), g2);
   const lst = (await post('/api/guests', { event: A.event, key: A.key })).body;
   check('the guest list kept its reply and moved to the new date', lst.totals.people === 2 && new Date(lst.partyAt).toISOString().slice(0, 10) === day(207), lst);
+  const pe = (await post('/api/event', { hash: hc })).body, plist = (await post('/api/guests', { event: pe.event, key: pe.key })).body;
+  check('the list says that it is a wedding\'s; the list of another product says nothing new', lst.site === true && plist.ok === true && !('site' in plist), plist);
   check('an old version is not saved over a newer one (409)', (await post('/api/site/save', { site: A.site, edit: A.edit, v: 1, data: { names: 'old' } })).body.error === 'changed_meanwhile');
   check('...and nothing was overwritten', (await get('/api/site/' + A.site)).body.data.names === DATA.names);
   const race = await Promise.all([1, 2, 3].map((i) => post('/api/site/save', { site: B.site, edit: B.edit, v: 1, data: { names: 'n' + i } })));

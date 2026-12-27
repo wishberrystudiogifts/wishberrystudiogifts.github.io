@@ -25,6 +25,9 @@
       SWORN_TOKEN ("⟦sworn⟧", two characters nobody types by accident) + " " + the guest's own words (so those are at most 192
       characters). The host link carries &w=secret and the host page shows a "sworn" badge next to each coming guest who swore
       and "N of the M who said yes have sworn to keep the secret"; the token is never shown.
+      Option words: 'wedding' (27 Dec 2026, wedding websites; shared/wedding.js makes the link) = the host page speaks of notes and of
+      the wedding instead of wishes and a party, counts the replies with a note, and can show only those. The service also marks
+      such a list (site: true), so the page is right even when the link lost its &w=wedding.
 
    2) Recipient (guest) page — the reply form:
         WBRsvp.form(container, { event: data.ev, fallback: function (answer) { …open the old SMS/e-mail message… } })
@@ -58,7 +61,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-23a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-27a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -120,6 +123,7 @@
   function decadeTitle(tag) { return tag === 'Family' ? 'Family' : 'Since the ' + tag; }
   R.splitDecade = splitDecade; R.joinDecade = joinDecade; R.decades = DECADES.slice();
   // words 'secret' (20 Dec 2026): the oath is stored as this exact prefix of the reply's words; shown nowhere
+  WORDS.wedding = { noun: 'notes', wedding: true };   // 27 Dec 2026, wedding websites: the words are a meal choice, an allergy or a note
   WORDS.secret = { noun: 'wishes', secret: true };
   var SWORN_TOKEN = '\u27E6sworn\u27E7', SECRET_ROOM = WISH_MAX - (SWORN_TOKEN + ' ').length;
   function splitSworn(w) {
@@ -345,7 +349,8 @@
     var event = q.get('e') || '', key = q.get('k') || '', W = WORDS[wordsOf(q.get('w'))] || null;
     // words 'secret' (20 Dec 2026): the words are plain wishes (shown like the default, without the oath token) + "sworn" badges.
     // M = the words gathered in a section (memory / song / bring / drink); for every other product M is exactly W, as before.
-    var SEC = !!(W && W.secret), M = SEC ? null : W;
+    var SEC = !!(W && W.secret), WED = !!(W && W.wedding), M = SEC || WED ? null : W;
+    var notesOnly = false;   // wedding: "Show only replies with a note" (stays while the page refreshes itself)
     function wishOf(r) { return SEC ? splitSworn(r.wish).text : r.wish; }
     function swore(r) { return SEC && r.yes && splitSworn(r.wish).sworn; }
     function swornLine(d) {
@@ -384,6 +389,7 @@
     }
     function render(d) {
       last = d;
+      if (d.site === true && !W) WED = true;
       clear();
       el('p', 'wb-badge', 'Your guest list', root);
       el('h1', null, d.partyAt ? fmtDay(d.partyAt) : 'Who’s coming', root);
@@ -395,12 +401,19 @@
       var c2 = el('div', 'wbr-total', null, sum);
       el('span', 'wbr-big', String(d.totals.no), c2);
       el('span', null, 'can’t come', c2);
+      var notes = WED ? d.replies.filter(function (r) { return r.wish; }).length : 0;
+      if (WED) {
+        sum.classList.add('wbr-totals3');
+        var c3 = el('div', 'wbr-total wbr-total-notes', null, sum);
+        el('span', 'wbr-big', String(notes), c3);
+        el('span', null, 'with a note', c3);
+      }
       el('p', 'wb-small', plural(d.totals.replies, 'reply', 'replies') + ' so far · updated ' + fmtWhen(d.now), root);
 
       if (d.replies.length && W && W.groups) {
         renderGroups(d);
       } else if (!d.replies.length) {
-        el('p', 'wbr-empty', 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
+        el('p', 'wbr-empty', WED ? 'No replies yet. As soon as a guest replies on your wedding page, they appear here.' : 'No replies yet. As soon as a guest answers your invitation, they appear here.', root);
       } else {
         var mem = M ? d.replies.filter(function (r) { return r.wish && (!M.yesOnly || r.yes); }) : [];   // yesOnly (bring / drink): only guests who come
         if (mem.length) {   // the memories together, ready to read aloud at the table
@@ -413,9 +426,18 @@
           });
         }
         if (SEC) el('p', 'wbr-swornsum', swornLine(d), root);
-        var ul = el('ul', 'wbr-list', null, root);
+        if (!notes) notesOnly = false;
+        if (notes) {
+          var ol = el('label', 'wbr-only', null, root), only = el('input', null, null, ol);
+          only.type = 'checkbox'; only.checked = notesOnly;
+          el('span', null, 'Show only replies with a note', ol);
+          only.addEventListener('change', function () { notesOnly = only.checked; sift(); });
+        }
+        var ul = el('ul', 'wbr-list', null, root), quiet = [];   // quiet = the rows without a note
+        var sift = function () { quiet.forEach(function (x) { x.hidden = notesOnly; }); };
         d.replies.slice().reverse().forEach(function (r) {
           var li = el('li', 'wbr-row' + (r.yes ? ' wbr-row-yes' : ' wbr-row-no'), null, ul);
+          if (!r.wish) quiet.push(li);
           var top = el('div', 'wbr-row-top', null, li);
           var nm = el('span', 'wbr-name', r.name, top);
           if (swore(r)) { nm.appendChild(document.createTextNode(' ')); el('span', 'wbr-swornbadge', 'sworn', nm); }
@@ -430,6 +452,7 @@
             api('/api/guests', { event: event, key: key, remove: r.id }).then(function (x) { if (x.status === 200 && x.body.ok) render(x.body); else load(); }, load);
           });
         });
+        sift();
       }
 
       var row = el('div', 'wb-btns', null, root);
@@ -442,7 +465,7 @@
         else { fallbackCopy(text); ok(); }
       });
       el('p', 'wb-small wb-legal', 'Keep this link to yourself — anyone who has it can see your guest list. Save it in your notes or bookmarks. '
-        + 'Guests’ names and ' + (W ? W.noun : 'wishes') + ' are deleted on ' + fmtDay(d.deleteAt) + (d.partyAt ? ' (' + KEEP_DAYS + ' days after the party)' : '') + '.', root);
+        + 'Guests’ names and ' + (WED ? 'notes' : W ? W.noun : 'wishes') + ' are deleted on ' + fmtDay(d.deleteAt) + (d.partyAt ? ' (' + KEEP_DAYS + ' days after the ' + (WED ? 'wedding' : 'party') + ')' : '') + '.', root);
     }
     // words 'decade': the coming guests grouped by how long they have known the guest of honor (Family first, then the
     // decades in order, then "More guests" without a choice), then "Can't come"; each reply shows its words without the prefix
@@ -510,7 +533,7 @@
       if (!last) message('Opening your guest list…', []);
       api('/api/guests', { event: event, key: key }).then(function (r) {
         if (r.status === 200 && r.body && r.body.ok) return render(r.body);
-        if (r.status === 404) return message('This guest list isn’t available', ['The link is incomplete, or the list was deleted ' + KEEP_DAYS + ' days after the party.', 'Need help? Message us on Etsy — we reply within 24 hours.']);
+        if (r.status === 404) return message('This guest list isn’t available', ['The link is incomplete, or the list was deleted ' + KEEP_DAYS + ' days after the ' + (WED ? 'wedding' : 'party') + '.', 'Need help? Message us on Etsy — we reply within 24 hours.']);
         if (r.status === 429) return message('Please try again a little later', ['This list was opened many times from your connection in the last hour. Nothing is lost.'], true);
         message('We couldn’t open your guest list', ['Please check your internet connection and try again.'], true);
       }, function () { message('We couldn’t open your guest list', ['Please check your internet connection and try again.'], true); });
