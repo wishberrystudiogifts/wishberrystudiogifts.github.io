@@ -9,7 +9,7 @@ export function tables(env) {
   const raw = env.TABLE_PREFIX === undefined || env.TABLE_PREFIX === null ? '' : String(env.TABLE_PREFIX);
   if (raw !== '' && !/^[a-z][a-z0-9_]{0,15}$/.test(raw)) throw new Error('TABLE_PREFIX is not valid (lower-case letter, then up to 15 letters, digits or _)');
   const p = raw;
-  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps', sites: p + 'sites' };
+  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps', sites: p + 'sites', photos: p + 'photos' };
 }
 
 const schemaReady = new Map(); // table prefix -> Promise
@@ -81,6 +81,14 @@ export function ensureSchema(env) {
          created INTEGER NOT NULL,
          updated INTEGER NOT NULL,
          revoked INTEGER NOT NULL DEFAULT 0
+       )`,
+      // one optional photo of the couple (27 Dec 2026), base64 text; goes with its site. "data" is last, so reading "stamp" stays cheap
+      `CREATE TABLE IF NOT EXISTS ${t.photos} (
+         site_id TEXT PRIMARY KEY,
+         stamp TEXT NOT NULL,
+         type TEXT NOT NULL,
+         updated INTEGER NOT NULL,
+         data TEXT NOT NULL
        )`,
     ].map((sql) => env.DB.prepare(sql.replace(/\s+/g, ' ')));
     const p = env.DB.batch(stmts).catch((e) => { schemaReady.delete(t.prefix); throw e; });

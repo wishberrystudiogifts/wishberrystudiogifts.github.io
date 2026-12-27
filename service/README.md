@@ -251,7 +251,8 @@ API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UT
 
 - Tekst pozivnice/čestitke **nikad ne stiže** do servisa (šalje se samo otisak za potpis). **Izuzetak: Save the Date i svadbeni sajt**
   (`"site": true`, odeljak 18) — tekst stranice (imena, datum, mesta, raspored i ostalo) STIŽE do servisa i čuva se u tabeli `sites`,
-  jer se menja posle slanja a link za goste ostaje isti. Čita ga svako ko ima link za goste. Link za izmenu i ključ domaćina se ne
+  jer se menja posle slanja a link za goste ostaje isti. Čuva se i **jedna fotografija para**, ako je dodaju (tabela `photos`): smanjena u
+  pregledaču, bez lokacije i ostalih podataka iz originalnog fajla, dok je ne uklone ili najduže 60 dana posle svadbe. Čita ih svako ko ima link za goste. Link za izmenu i ključ domaćina se ne
   čuvaju. Sve se briše 60 dana posle datuma svadbe, zajedno sa spiskom gostiju. Isto piše kupcu u `shared/terms.html` („What we keep“).
 - Broj porudžbine se ne čuva u izvornom obliku: čuva se kôd (HMAC) napravljen iz njega. Izuzetak: dok Etsy ne može da
   potvrdi porudžbinu, broj se čuva šifrovan, najduže 7 dana.
@@ -505,6 +506,14 @@ po jedna `personalize-….html` za svaki ključ proizvoda (oba ključa imaju ist
 product link istekne). U `shared/config.js` proizvod ima i `siteLevel` (isti kao ovde), `listingUrl` i `allowBare: true`; link gosta se
 ne potpisuje jer nosi samo id. Podaci i njihovi ključevi: zaglavlje `shared/wedding.js`. Ako nadogradnja vodi na DRUGI dizajn, isti
 link za goste sam prelazi u folder tog dizajna.
+
+**Fotografija para (27. dec):** jedna, neobavezna, na oba nivoa. `PUT /api/site/<sajt>/photo?k=<edit>` (telo = bajtovi slike) → `{photo, photoV}`;
+`DELETE` na istu adresu je uklanja; `GET /api/site/<sajt>/photo` je slika (`max-age=300`) ili 404. Greške: 404 (pogrešan ključ), 413
+`too_large`, 415 `not_a_photo`, 429. Prima se samo JPEG ili WebP, po prvim bajtovima, do 350 KB (`sites.photoMaxBytes`). `GET /api/site/<sajt>`
+i odgovori za par imaju `photo` i `photoV` (otisak slike, menja se sa slikom). Stranica je smanji na najviše 1600 px i 300 KB pre slanja.
+Čuva se u D1 kao base64 tekst, tabela `photos`, jedan red po sajtu. Granice besplatnog plana (Cloudflare dokumentacija, dec 2026): vrednost
+u D1 do 2 MB, baza 500 MB (oko 1.000 najvećih slika istovremeno), 10 ms procesora po zahtevu. Briše se sa sajtom, a ostaje kod nadogradnje.
+Nije ispitano uživo: potrošnja procesora za sliku od 300 KB u oblaku. Dizajn može dati `WBDesign.samplePhoto` za demo.
 
 **Spisak gostiju za svadbu (27. dec):** link nosi `&w=wedding`, a servis uz spisak vraća `site: true`. Stranica tada kaže „notes“ i
 „after the wedding“, pored dolazi / ne dolazi broji odgovore sa beleškom i ima „Show only replies with a note“. Ostali proizvodi: kao pre.

@@ -45,7 +45,7 @@ async function reply(p, name, note) {
   if (note) await p.fill('.wbr-wish', note);
   await p.click('.wbr-send'); await p.waitForSelector('.wbr-done', { state: 'visible', timeout: 10000 });
 }
-const saveIt = async (p) => { await p.click('.wedc-bar .wedc-primary'); await p.waitForSelector('.wedc-ok', { timeout: 10000 }); };
+const saveIt = async (p) => { await p.click('.wedc-bar .wedc-primary'); await p.waitForSelector('.wedc-ok', { timeout: 10000 }); await p.waitForFunction(() => /^Saved/.test(document.querySelector('.wedc-state').textContent)); };
 const openAll = (p) => p.evaluate(() => document.querySelectorAll('.wedc-step').forEach((d) => { d.open = true; }));
 const text = (p, s) => p.textContent(s);
 const has = async (p, s) => (await p.locator(s).count()) > 0;
@@ -109,6 +109,28 @@ try {
   const stored = (await call(svc.url, 'GET', '/api/site/' + /w=(.+)$/.exec(guestLink)[1])).body;
   check('the schedule is stored as days + plan', stored.data.days.length === 2 && stored.data.plan.length === 2 && stored.data.plan[1].d === 1, stored.data);
 
+  section('the photo of the two');
+  // a large noisy picture with a place hidden in it, as a phone makes it
+  const raw = Buffer.from(await c.evaluate(async () => {
+    const k = document.createElement('canvas'); k.width = 3000; k.height = 2000; const x = k.getContext('2d'), d = x.createImageData(3000, 2000);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = 90 + Math.random() * 120; d.data[i + 1] = 80 + Math.random() * 110; d.data[i + 2] = i % 200; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0);
+    const b = await new Promise((r) => k.toBlob(r, 'image/jpeg', .9)), u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s);
+  }), 'base64');
+  const exif = Buffer.from('Exif\0\0MM\0*\0\0\0\b\0\0GPS 43.4710 N 11.2860 E', 'latin1'), app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
+  const phonePic = { name: 'IMG_1.jpg', mimeType: 'image/jpeg', buffer: Buffer.concat([raw.subarray(0, 2), app1, raw.subarray(2)]) };
+  const photoAt = (l) => svc.url + '/api/site/' + /w=(.+)$/.exec(l)[1] + '/photo';
+  await c.setInputFiles('#wedc-photo', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a picture') });
+  await c.waitForSelector('.wedc-photo .wedc-err:not([hidden])');
+  check('a file that is no picture is refused in place', /choose a JPG or PNG/.test(await text(c, '.wedc-photo .wedc-err')) && !(await c.isVisible('.wedc-photoimg')));
+  c.api.length = 0;
+  await c.setInputFiles('#wedc-photo', phonePic); await c.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 20000 }); await sleep(500);
+  check('the chosen photo is shown in the form and in the preview, nothing is sent yet', (await pv.locator('#wed-welcome > .wed-photo img').count()) === 1 && c.api.length === 0, c.api);
+  check('the note about the location', /We resize it in your browser; location data is removed\./.test(await text(c, '.wedc-photo')));
+  await saveIt(c);
+  const kept = Buffer.from(await (await fetch(photoAt(guestLink))).arrayBuffer());
+  check('what was sent: a JPEG of at most 300 KB, without the place', phonePic.buffer.length > 400000 && kept[0] === 0xff && kept[1] === 0xd8 && kept.length <= 307200 && !kept.includes('GPS') && !kept.includes('Exif'), [phonePic.buffer.length, kept.length]);
+
   section('a guest opens it');
   const g = await phone();
   await openEnvelope(g, guestLink);
@@ -116,7 +138,7 @@ try {
   const btns = await g.locator('.wed-btns .wed-btn').allTextContents();
   check('buttons RSVP / Add to calendar / Directions', btns.join() === 'RSVP,Add to calendar,Directions', btns);
   check('names with markup are shown as text', (await text(g, '.wed-stage')).includes('<b>Luca</b>') && !(await has(g, '.wed b')));
-  check('the welcome note is text too, with its line breaks', (await text(g, '#wed-welcome .wed-text')).includes('<img src=x') && !(await has(g, '#wed-welcome img')) && !(await g.evaluate(() => window.__bad)));
+  check('the welcome note is text too, with its line breaks', (await text(g, '#wed-welcome .wed-text')).includes('<img src=x') && !(await has(g, '#wed-welcome .wed-text img')) && !(await g.evaluate(() => window.__bad)));
   const order = await g.locator('.wed-panel').evaluateAll((a) => a.map((x) => x.id.slice(4)));
   check('sections in the agreed order; empty ones (story) are not there', order.join() === 'welcome,countdown,days,venue,travel,dress,faq,gifts,rsvp', order);
   check('the countdown', /^(199|200)$/.test(await text(g, '.wed-big')), await text(g, '.wed-big'));
@@ -126,6 +148,11 @@ try {
   check('a question without an answer is not shown', /parking/.test(qa) && !/weather/.test(qa), qa);
   const hrefs = await g.locator('.wed-rest a').evaluateAll((a) => a.map((x) => x.href));
   check('links only to https', hrefs.length >= 3 && hrefs.every((h) => h.startsWith('https://')) && hrefs.includes('https://example.com/fund') && hrefs.includes('https://inn.example.com/rooms'), hrefs);
+  await g.locator('.wed-photo').scrollIntoViewIfNeeded();
+  await g.waitForFunction(() => { const i = document.querySelector('.wed-photo img'); return i && i.complete && i.naturalWidth > 0; });
+  const ph = await g.evaluate(() => { const f = document.querySelector('.wed-photo'), i = f.firstChild, r = i.getBoundingClientRect(); return { first: f.parentNode.id === 'wed-welcome' && f.parentNode.firstChild === f, alt: i.alt, w: i.naturalWidth, h: i.naturalHeight, ratio: r.width / r.height, tall: r.height / innerHeight, lazy: i.loading }; });
+  check('the photo stands at the top of the welcome, whole and at most 1600 px', ph.first && ph.alt === 'Sofia & <b>Luca</b>' && Math.max(ph.w, ph.h) <= 1600 && Math.abs(ph.ratio - ph.w / ph.h) < .02 && ph.tall <= .625 && ph.lazy === 'lazy', ph);
+  if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/photo2.png' });
   check('the page fits the phone', await noSideways(g));
   await g.click('text=Add to calendar');
   const [dl] = await Promise.all([g.waitForEvent('download'), g.click('text=Apple or Outlook calendar')]);
@@ -175,12 +202,15 @@ try {
   await openAll(e);
   await e.fill('#wedc-n2', 'Luca'); await e.fill('#wedc-date', D2); await e.fill('#wedc-story', 'We met in line for coffee.');
   await e.locator('.wedc-prow').first().locator('.wedc-input').nth(1).fill('Pizza night');
+  check('the photo is in the form of the edit link', /photo\?v=/.test(await e.getAttribute('.wedc-photoimg', 'src')));
+  await e.uncheck('[data-off=welcome]');
   await e.uncheck('[data-off=gifts]'); await e.uncheck('[data-off=madeBy]');
   await saveIt(e);
   check('the links are the same as before', (await e.inputValue('#wedc-guest')) === guestLink && (await e.inputValue('#wedc-edit')) === editLink);
   await g.goto('about:blank'); await g.goto(guestLink); await g.waitForSelector('.wed-opened');
   check('the guest sees the change under the same link', (await text(g, '.wed-w1')).startsWith(long(D2)) && /Pizza night/.test(await text(g, '#wed-days')) && /in line for coffee/.test(await text(g, '#wed-story')));
   check('a section that was switched off is gone', !(await has(g, '#wed-gifts')));
+  check('without the welcome the photo opens the first section that is shown', (await g.evaluate(() => { const f = document.querySelector('.wed-photo'); return f.parentNode.id + (f.parentNode === document.querySelector('.wed-panel')); })) === 'wed-countdowntrue');
   check('the reply is still there', /coming/.test(await text(g, '.wed-mine')));
   await g.click('.wbr-yes'); await g.click('.wbr-send'); await g.waitForSelector('.wbr-done', { state: 'visible' });
   check('the "made by" line can be switched off', !(await has(g, '.wbr-madeby')));
@@ -188,10 +218,16 @@ try {
   await e2.fill('#wedc-dress', 'Black tie'); await e2.click('.wedc-bar .wedc-primary');
   await e2.waitForSelector('.wedc-conflict:not([hidden])');
   const now = (await call(svc.url, 'GET', '/api/site/' + /w=(.+)$/.exec(guestLink)[1])).body;
-  check('the other phone cannot save over it', now.data.dress === 'Summer formal' && now.data.n2 === 'Luca' && now.v === 2, now);
+  check('the other phone cannot save over it', now.data.dress === 'Summer formal' && now.data.n2 === 'Luca' && now.v === 3, now);
   await e2.click('.wedc-conflict button'); await e2.waitForFunction(() => document.getElementById('wedc-n2') && document.getElementById('wedc-n2').value === 'Luca');
   await openAll(e2); await e2.fill('#wedc-dress', 'Black tie'); await saveIt(e2);
   check('after loading the latest version it can', (await call(svc.url, 'GET', '/api/site/' + /w=(.+)$/.exec(guestLink)[1])).body.data.dress === 'Black tie');
+  await e2.click('text=Remove photo');
+  check('"Remove photo" waits for the save too', !(await e2.isVisible('.wedc-photoimg')) && (await fetch(photoAt(guestLink))).status === 200);
+  await saveIt(e2);
+  check('...then the photo is gone', (await fetch(photoAt(guestLink))).status === 404);
+  await g.goto('about:blank'); await g.goto(guestLink); await g.waitForSelector('.wed-opened');
+  check('...and the page has no empty frame', !(await has(g, '.wed-photo')));
   await e2.fill('#wedc-dress', 'Typed but not saved'); await e2.evaluate(() => { window.onbeforeunload = null; });
   e2.on('dialog', (x) => x.accept()); await e2.reload(); await e2.waitForSelector('#wedc-n1');
   check('words typed but not saved wait on the device', (await e2.inputValue('#wedc-dress')) === 'Typed but not saved' && /kept the changes/.test(await text(e2, '.wedc-note')));
@@ -202,13 +238,21 @@ try {
   const labels = await s.locator('.wedc-h').allTextContents();
   check('the save the date form is short: names, day, replies', labels.join() === 'The two of you,The day,Replies', labels);
   await s.fill('#wedc-n1', 'Mia'); await s.fill('#wedc-n2', 'Jonah'); await s.fill('#wedc-date', D1); await s.fill('#wedc-city', 'Tuscany');
+  await s.setInputFiles('#wedc-photo', phonePic); await s.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 20000 });
+  await s.route('**/photo?k=*', (r) => r.abort());
+  await s.click('.wedc-bar .wedc-primary'); await s.waitForSelector('.wedc-saveerr:not([hidden])');
+  check('the photo did not get through: the page is made, its links are there, the form says what to do', /words are saved, but the photo isn’t there yet/.test(await text(s, '.wedc-saveerr')) && (await has(s, '#wedc-edit')) && /Not saved/.test(await text(s, '.wedc-state')));
+  await s.unroute('**/photo?k=*');
   await saveIt(s);
+  check('...the next save sends it, on the very first page too', (await fetch(photoAt(await s.inputValue('#wedc-guest')))).status === 200);
   const sLink = await s.inputValue('#wedc-guest'), sEdit = await s.inputValue('#wedc-edit'), sList = await s.getAttribute('#wedc-guests', 'href');
   check('the quiet box with the way to the website listing', (await s.getAttribute('.wedc-up a', 'href')) === 'https://example.com/listing/1');
   const plain = await phone(); await plain.goto(sEdit); await plain.waitForSelector('#wedc-guest');
   check('...not there while that listing is not published', !(await has(plain, '.wedc-up')));
   const sg = await phone(); await openEnvelope(sg, sLink);
   check('the card says SAVE THE DATE; below only the days, the soft reply and "Formal invitation to follow"', /save the date/i.test(await text(sg, '.wed-stage')) && (await sg.locator('.wed-panel').evaluateAll((a) => a.map((x) => x.id).join())) === 'wed-countdown,wed-rsvp' && /Formal invitation to follow/.test(await text(sg, '.wed-rest')));
+  check('the photo stands under the countdown', await sg.evaluate(() => document.querySelector('#wed-countdown').nextSibling === document.querySelector('.wed-photo')));
+  if (process.env.SHOTS) { await sg.locator('.wed-photo').scrollIntoViewIfNeeded(); await sleep(600); await sg.screenshot({ path: process.env.SHOTS + '/photo1.png' }); await s.locator('.wedc-photo').scrollIntoViewIfNeeded(); await s.screenshot({ path: process.env.SHOTS + '/form.png' }); }
   check('its buttons', (await sg.locator('.wed-btns .wed-btn').allTextContents()).join() === 'Will you be there?,Add to calendar');
   await reply(sg, 'Noah');
 
@@ -225,7 +269,7 @@ try {
   await sg.goto('about:blank'); await sg.goto(sLink); await sg.waitForSelector('.wed-tap');
   check('a guest who saw the save the date gets the new opening', await sg.isVisible('.wed-tap') && !(await has(sg, '.wed-opened')));
   await sg.click('.wed-open'); await sg.waitForSelector('.wed-opened');
-  check('...and the whole website, with the earlier answer', /See you in June/.test(await text(sg, '#wed-welcome')) && /coming/.test(await text(sg, '.wed-mine')) && (await sg.inputValue('.wbr-form input.wbr-input')) === 'Noah');
+  check('...and the whole website, with the earlier answer', /See you in June/.test(await text(sg, '#wed-welcome')) && (await has(sg, '#wed-welcome > .wed-photo')) && /coming/.test(await text(sg, '.wed-mine')) && (await sg.inputValue('.wbr-form input.wbr-input')) === 'Noah');
   const l2 = (await call(svc.url, 'POST', '/api/guests', { event: /e=([^&]+)/.exec(sList)[1], key: /k=([^&]+)/.exec(sList)[1] })).body;
   check('the reply to the save the date is still on the list', l2.replies.length === 1 && l2.replies[0].name === 'Noah', l2);
   const back = await phone(); await enter(back, 'personalize-w9tk.html', '1000000955'); await back.waitForSelector('#wedc-n1', { timeout: 15000 });
@@ -235,11 +279,16 @@ try {
   const q = await phone({ h: 664, reduce: true });
   await openEnvelope(q, P + DIR);
   check('the whole sample wedding with the mark LIVE DEMO', /LIVE DEMO/.test(await text(q, '.wed-demo')) && /Sofia/.test(await text(q, '.wed-stage')) && (await q.locator('.wed-panel').count()) === 9, await q.locator('.wed-panel').count());
+  check('no photo in the demo of a design without a sample one', (await q.evaluate(() => !WBDesign.samplePhoto)) === !(await has(q, '.wed-photo')));
   await reply(q, 'Chloe');
   check('its form says nothing was sent', /This is a demo — nothing was sent/.test(await text(q, '.wbr-done')));
   await q.goto(P + DIR + '?level=1'); await q.waitForSelector('.wed-tap'); await q.click('.wed-open'); await q.waitForSelector('.wed-opened');
   check('?level=1: the save the date', /save the date/i.test(await text(q, '.wed-stage')) && (await q.locator('.wed-panel').count()) === 2);
   check('the demo never called the service and left nothing on the device', q.api.length === 0 && (await q.evaluate(() => Object.keys(localStorage).join())) === 'wb.serviceUrl', q.api);
+  const q2 = await phone({ reduce: true });
+  await q2.route(/\/design\.js/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()) + "\nWBDesign.samplePhoto = 'assets/preview.jpg';" }); });
+  await openEnvelope(q2, P + DIR);
+  check('a design that gives a sample photo shows it in the demo, still without the service', (await q2.getAttribute('#wed-welcome > .wed-photo img', 'src')) === 'assets/preview.jpg' && q2.api.length === 0);
   check('fits a 390 x 664 phone', await noSideways(q));
 
   section('links that cannot be opened');

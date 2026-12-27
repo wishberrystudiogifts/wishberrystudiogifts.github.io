@@ -135,6 +135,10 @@ for (const [key, p] of Object.entries(site.products || {})) {
   if (!m) err('shared/wedding.js: the line "var LIST_MAX = …, BYTES_MAX = …;" is missing');
   else if (+m[1] > Number(s.listMaxItems) || +m[2] > Number(s.maxBytes)) err(`shared/wedding.js allows ${m[1]} items / ${m[2]} bytes, service/config.json → sites allows ${s.listMaxItems} / ${s.maxBytes}`);
 }
+{
+  const m = /PHOTO_MAX = (\d+)/.exec(fs.readFileSync(path.join(REPO, 'shared', 'wedding.js'), 'utf8')), max = Number((svc.sites || {}).photoMaxBytes);
+  if (!m || !(+m[1] <= max)) err(`shared/wedding.js sends a photo of up to ${m && m[1]} bytes, service/config.json → sites.photoMaxBytes is ${max}`);
+}
 // Guest list (2 Dec 2026): the pages promise how long guests' replies are kept — it must be what the service does.
 {
   const rsvpJs = fs.readFileSync(path.join(REPO, 'shared', 'rsvp.js'), 'utf8');

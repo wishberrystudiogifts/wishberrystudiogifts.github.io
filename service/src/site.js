@@ -5,6 +5,8 @@
 //   POST /api/site/save   { site, edit, data, date, v? }    -> { v }   saves a change; the guests' link stays the same
 //   POST /api/site/mine   { site, edit }                    -> { data, date, v, event, key }   opens the couple's editor
 //   POST /api/site/upgrade { hash, site, edit }             -> the same site, now shown as the product of the second purchase
+//   PUT, DELETE /api/site/{id}/photo?k={edit key}           -> { photo, photoV }   the one photo of the couple (the body = its bytes)
+//   GET  /api/site/{id}/photo                               -> the picture itself, or 404
 //
 // How it differs from an invitation (src/links.js, "sign"):
 // - An invitation carries its own text inside the link, so a changed text is a new link. A wedding site is sent out months
@@ -18,7 +20,7 @@
 //   either for its own site or for one upgrade ("joined" = the site id that purchase would have had, never its link).
 // - Everything is deleted "keepDaysAfterParty" days after the wedding, together with the guest list (same clock, same date).
 import { tables, getHashKey, counterBump } from './db.js';
-import { hmac, b64url, ipKey } from './crypto.js';
+import { hmac, sha256, b64url, ipKey } from './crypto.js';
 import { settings, productOf } from './settings.js';
 import { visitorOf, HASH_RE } from './links.js';
 import { ID_RE, rsvpSettings, eventIdFor, hostKeyFor, partyDate, SITE_DAYS_AHEAD } from './rsvp.js';
@@ -34,6 +36,7 @@ export function siteSettings(cfg) {
     textMax: Math.floor(num(s.textMaxChars, 1200, 20)),
     listMax: Math.floor(num(s.listMaxItems, 24, 1)),
     savesPerVisitor: Math.floor(num(s.maxSavesPerVisitorHour, 120)),
+    photoMax: Math.floor(num(s.photoMaxBytes, 358400, 1024)),
     readsPerVisitor: Math.floor(num(s.maxReadsPerVisitorHour, 1200)),
   };
 }
@@ -187,11 +190,11 @@ export async function makeSite(env, input) {
   const id = have ? have.site_id : (await known()).site_id;
   const row = await liveSite(env, cfg, id, now);
   if (!row) return { http: 410, body: { ok: false, error: 'closed' } };
-  return { http: 200, body: { ok: true, made: !have, site: id, edit: await editKeyFor(key, id), ...(await inside(key, row)) } };
+  return { http: 200, body: { ok: true, made: !have, site: id, edit: await editKeyFor(key, id), ...(await inside(env, key, row)) } };
 }
 
-async function inside(key, row) {
-  return { product: row.product, data: JSON.parse(row.data), date: isoDay(row.party_at), v: row.v, event: row.event_id, key: await hostKeyFor(key, row.event_id) };
+async function inside(env, key, row) {
+  return { ...(await photoOf(env, row.site_id)), product: row.product, data: JSON.parse(row.data), date: isoDay(row.party_at), v: row.v, event: row.event_id, key: await hostKeyFor(key, row.event_id) };
 }
 
 // ---------------------------------------------------------------- GET /api/site/{id}
@@ -203,7 +206,7 @@ export async function readSite(env, id, ip) {
   const row = await liveSite(env, cfg, id, Date.now());
   if (!row) return notFound;
   // never the edit key and never the host key: whoever has the guests' link sees the page and can reply, nothing else
-  return { http: 200, body: { ok: true, product: row.product, data: JSON.parse(row.data), date: isoDay(row.party_at), v: row.v, event: row.event_id } };
+  return { http: 200, body: { ok: true, product: row.product, data: JSON.parse(row.data), date: isoDay(row.party_at), v: row.v, event: row.event_id, ...(await photoOf(env, id)) } };
 }
 
 // ---------------------------------------------------------------- POST /api/site/mine, POST /api/site/save
@@ -221,7 +224,7 @@ export async function mySite(env, input) {
   const cfg = settings(env);
   if (!(await brake(env, input.ip, 's', siteSettings(cfg).savesPerVisitor))) return slowDown;
   const me = await asOwner(env, cfg, input, Date.now());
-  return me ? { http: 200, body: { ok: true, ...(await inside(me.key, me.row)) } } : notFound;
+  return me ? { http: 200, body: { ok: true, ...(await inside(env, me.key, me.row)) } } : notFound;
 }
 
 export async function saveSite(env, input) {
@@ -282,12 +285,80 @@ export async function upgradeSite(env, input) {
   }
   const row = await liveSite(env, cfg, me.row.site_id, now);
   if (!row) return notFound;
-  return { http: 200, body: { ok: true, site: row.site_id, edit: input.edit, ...(await inside(me.key, row)) } };
+  return { http: 200, body: { ok: true, site: row.site_id, edit: input.edit, ...(await inside(env, me.key, row)) } };
+}
+
+// ---------------------------------------------------------------- the photo: GET, PUT, DELETE /api/site/{id}/photo
+//
+// One per site, in our own D1 (a value there may be up to 2 MB, also on the free plan; ours is at most 350 KB of picture = 467 KB of
+// base64 text). Text and not a BLOB, because D1 hands a BLOB over as a list of numbers, which costs far more computing time.
+// The pages send a picture that the browser has made small and drawn anew, so nothing else of the original file comes here.
+
+/** What the page needs to show the photo; photoV changes with the picture, so an old one is never taken from the browser's memory. */
+async function photoOf(env, id) {
+  const p = await env.DB.prepare(`SELECT stamp FROM ${tables(env).photos} WHERE site_id = ?1`).bind(id).first();
+  return { photo: !!p, photoV: p ? p.stamp : '' };
+}
+
+/** The type by the first bytes, never by what the sender says: JPEG or WebP, or '' for everything else. */
+export function photoType(b) {
+  const has = (at, ...x) => x.every((v, i) => b[at + i] === v);
+  if (b.length > 100 && has(0, 0xff, 0xd8, 0xff)) return 'image/jpeg';
+  if (b.length > 30 && has(0, 0x52, 0x49, 0x46, 0x46) && has(8, 0x57, 0x45, 0x42, 0x50)) return 'image/webp';
+  return '';
+}
+
+// base64: the engine's own functions where it has them (much faster), else by hand
+function toText(b) {
+  if (b.toBase64) return b.toBase64();
+  let s = '';
+  for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+  return btoa(s);
+}
+function toBytes(t) { return Uint8Array.fromBase64 ? Uint8Array.fromBase64(t) : Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); }
+
+export async function readPhoto(env, id, ip) {
+  if (!ID_RE.test(id)) return notFound;
+  const cfg = settings(env);
+  if (!(await brake(env, ip, 'sp', siteSettings(cfg).readsPerVisitor))) return slowDown;
+  if (!(await liveSite(env, cfg, id, Date.now()))) return notFound;
+  const p = await env.DB.prepare(`SELECT type, data FROM ${tables(env).photos} WHERE site_id = ?1`).bind(id).first();
+  return p ? { type: p.type, bytes: toBytes(p.data) } : notFound;
+}
+
+/** read(max) gives the bytes, or 'too_large'. It is asked only after the edit key has been checked. */
+export async function putPhoto(env, input, read) {
+  const cfg = settings(env);
+  const S = siteSettings(cfg);
+  if (!(await brake(env, input.ip, 's', S.savesPerVisitor))) return slowDown;
+  const me = await asOwner(env, cfg, input, Date.now());
+  if (!me) return notFound;
+  const bytes = await read(S.photoMax);
+  if (bytes === 'too_large') return { http: 413, body: { ok: false, error: 'too_large', max: S.photoMax } };
+  const type = photoType(bytes);
+  if (!type) return { http: 415, body: { ok: false, error: 'not_a_photo', types: ['image/jpeg', 'image/webp'] } };
+  const stamp = b64url(await sha256(bytes)).slice(0, 12);
+  await env.DB.prepare(
+    `INSERT INTO ${tables(env).photos} (site_id, stamp, type, updated, data) VALUES (?1, ?2, ?3, ?4, ?5)
+     ON CONFLICT(site_id) DO UPDATE SET stamp = excluded.stamp, type = excluded.type, updated = excluded.updated, data = excluded.data`)
+    .bind(me.row.site_id, stamp, type, Date.now(), toText(bytes)).run();
+  return { http: 200, body: { ok: true, photo: true, photoV: stamp } };
+}
+
+export async function dropPhoto(env, input) {
+  const cfg = settings(env);
+  if (!(await brake(env, input.ip, 's', siteSettings(cfg).savesPerVisitor))) return slowDown;
+  const me = await asOwner(env, cfg, input, Date.now());
+  if (!me) return notFound;
+  await env.DB.prepare(`DELETE FROM ${tables(env).photos} WHERE site_id = ?1`).bind(me.row.site_id).run();
+  return { http: 200, body: { ok: true, photo: false, photoV: '' } };
 }
 
 // ---------------------------------------------------------------- daily tidy-up
 
 export function siteHousekeeping(env, cfg, now) {
   const t = tables(env);
-  return [env.DB.prepare(`DELETE FROM ${t.sites} WHERE party_at + ?2 <= ?1`).bind(now, rsvpSettings(cfg).keepAfterMs)];
+  return [env.DB.prepare(`DELETE FROM ${t.sites} WHERE party_at + ?2 <= ?1`).bind(now, rsvpSettings(cfg).keepAfterMs),
+    // a photo never outlives its site, however the site went
+    env.DB.prepare(`DELETE FROM ${t.photos} WHERE site_id NOT IN (SELECT site_id FROM ${t.sites})`)];
 }
