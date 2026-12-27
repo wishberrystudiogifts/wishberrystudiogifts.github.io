@@ -1,9 +1,9 @@
-"""Wishberry: zastita napajanja za Wan 2.2 u ComfyUI (RX 7900 XTX). Postupak iz projekta "YouTube istorija" (wan-proba, 17. dec 2026).
+"""Wishberry: zastita napajanja za Wan 2.2 u ComfyUI (RX 7900 XTX). Izmereno 17. dec 2026.
 1) Posle svakog Wan / T5 / VAE bloka i komada paznje: pauza 0,6 x trajanje rada -> graficka radi ~62 % vremena.
 2) Cuvar cita snagu i temperaturu kroz AMD ADL (samo citanje) na 0,5 s i pise output\\wedding1\\snaga.csv:
    prosek 3 s > 200 W -> posao se prekida; i dalje > 200 W 4 s kasnije -> ComfyUI se gasi. Vruca tacka >= 108 C -> pauza dok ne padne na 92 C.
 3) Ako senzor ne moze da se procita, Wan se NE pokrece (slike rade, uz pauze).
-Isto vazi i za slike (z_image: blokovi modela, tekst qwen, VAE), jer se napajanje gasi posle ~45 s pune graficke. Ako je postavljen WAN_PRIGUSENJE (YouTube skripta ima svoju zastitu), ovaj dodatak se sam iskljuci.
+Isto vazi i za slike (z_image: blokovi modela, tekst qwen, VAE), jer se napajanje gasi posle ~45 s pune graficke. Ako je postavljen WAN_PRIGUSENJE (posebna skripta ima svoju zastitu), ovaj dodatak se sam iskljuci.
 Uklanjanje: obrisati ovaj folder i ponovo pokrenuti ComfyUI."""
 import os, time, logging, threading, collections, ctypes as C
 def _zapis(t):
@@ -122,7 +122,7 @@ def _omotaj(torch, cls):
     if getattr(orig, "_prigusen", False): return
     def forward(self, *a, **k):
         if not any(t.is_cuda for t in list(a) + list(k.values()) if torch.is_tensor(t)): return orig(self, *a, **k)
-        if wan and S["mem"] >= 0: S["mem"] = torch.cuda.memory_reserved() / 2**30; torch.cuda.empty_cache()   # bez gomilanja memorije (YouTube: PYTORCH_NO_HIP_MEMORY_CACHING): inace Windows seli podatke u obican RAM i blok traje 50-80 s
+        if wan and S["mem"] >= 0: S["mem"] = torch.cuda.memory_reserved() / 2**30; torch.cuda.empty_cache()   # bez gomilanja memorije (PYTORCH_NO_HIP_MEMORY_CACHING): inace Windows seli podatke u obican RAM i blok traje 50-80 s
         S["minK"] = 1.0 if wan else 0.65; S["k"] = max(S["k"], S["minK"])   # stedljiva paznja trosi do 380 W u naletu: na 0,65 prosek je bio 228 W i cuvar je prekinuo posao (27. dec 12:33)
         if wan and S.setdefault("dij", 0) < 3 and S.get("zap") != S["blok"]: S["zap"] = S["blok"]; _zapis("pocetak Wan bloka: slobodno %.1f GB" % (torch.cuda.mem_get_info()[0] / 2**30))
         S["radi"] = time.time(); torch.cuda.synchronize(); t0 = time.perf_counter(); u0 = _unutra[0]

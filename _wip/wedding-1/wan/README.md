@@ -6,10 +6,10 @@
 - PRE pokretanja: snaga grafičke ograničena i izmerena (≤ 250 W). Afterburner radi kao administrator → Claude u njemu ne može da klikće, podešava ga Nikola (profil 1).
 - Proba je na staroj sceni; konačna petlja tek na novoj sceni sa znakom venčanja.
 
-## Napajanje — REŠENJE IZ YOUTUBE PROJEKTA (našao Nikola 27. dec; kod: `prigusenje/__init__.py`)
+## Napajanje — REŠENJE (27. dec; kod: `prigusenje/__init__.py`)
 Ne dira se Afterburner. Mali dodatak za ComfyUI posle svakog Wan / T5 / VAE bloka pravi pauzu 0,6× trajanja bloka → grafička radi ~62 % vremena. Izmereno 17. dec: najviše 199 W trenutno, 182 W prosek u 3 s (pun rad na istom senzoru ~220 W), računar se nije ugasio; klip 848×480, 33 kadra = 10 min 48 s. Čuvar gasi ComfyUI ako prosek 3 s pređe 200 W.
-Na računaru: `Documents\YouTube istorija\wan-proba` (skripte `wan_proba.py`, `gpu_snaga.py`). UPOZORENJE iz istog izveštaja: vruća tačka grafičke do 109–110 °C (razlika prema ivici ~65 °C, obično 20–30) → klipovi kratki, sa pauzama.
-Traži pokretanje ComfyUI-ja sa tim dodatkom; iz razgovora u oblaku nema komandne linije na računaru → dodatak se stavlja u `custom_nodes` ComfyUI-ja (Nikola odobri pristup folderu) i čuvar mora da radi iz istog dodatka.
+Skripte: `wan_proba.py`, `gpu_snaga.py`. UPOZORENJE iz istog izveštaja: vruća tačka grafičke do 109–110 °C (razlika prema ivici ~65 °C, obično 20–30) → klipovi kratki, sa pauzama.
+Traži pokretanje ComfyUI-ja sa tim dodatkom; iz razgovora u oblaku nema komandne linije na računaru → dodatak se stavlja u `custom_nodes` ComfyUI-ja (uz pristup folderu) i čuvar mora da radi iz istog dodatka.
 
 ## Wan na ovom računaru — šta stvarno radi (27. dec 2026, posle ~2 sata traženja)
 Dodatak `wishberry_prigusenje/` (u `custom_nodes` ComfyUI-ja; uklanjanje = obrisati folder). Bez SVE četiri stvari ispod video stoji:
