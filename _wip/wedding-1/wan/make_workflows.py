@@ -28,6 +28,7 @@ def wf(w, h, n, seed, name):
       "16": N("VAEDecodeTiled", samples=["15",0], vae=["10",0], tile_size=256, overlap=64, temporal_size=64, temporal_overlap=8),
       "17": N("CreateVideo", images=["16",0], fps=16.0), "18": N("SaveVideo", video=["17",0], filename_prefix="wedding1/"+name, format="mp4", codec="h264"),
     }
-out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-for name, a in {"svece-1-proba-snage": (480,832,33), "svece-2-proba": (480,832,81), "svece-3-konacno": (720,1248,81)}.items():
-    json.dump(wf(*a, 271226, name), open(f"{out}/{name}.json","w"), indent=1)
+if __name__ == '__main__':
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    for name, a in {"svece-1-proba-snage": (480,832,33), "svece-2-proba": (480,832,81), "svece-3-konacno": (720,1248,81)}.items():
+        json.dump(wf(*a, 271226, name), open(f"{out}/{name}.json","w"), indent=1)

@@ -1,0 +1,133 @@
+{
+ "napomena": "Fable, 27. dec 2026, posle IZBOR-1. Ovde su SAMO poslovi koji tek treba da se urade; izabrano i odbaceno je u IZBOR-1.md i u polju 'izabrano'.",
+ "slike": [
+  {
+   "id": "scena-s",
+   "namena": "Siroka scena za racunar i slike listinga; prompt uskladjen sa pobednikom 270103 (jedan niz sijalica, luk na nebu, vila desno).",
+   "sirina": 2048,
+   "visina": 1152,
+   "seeds": [
+    270511,
+    270512,
+    270513
+   ],
+   "prompt": "Wide horizontal photograph taken at dusk a few minutes after sunset on the stone terrace of a Tuscan villa, shot from standing height at the near end of a very long weathered light-brown wooden wedding banquet table, looking down along its length. The table top fills the lower half of the frame as one flat surface receding into the distance, and its near end is cut off by the bottom edge of the frame. A natural pale grey-ivory linen runner lies flat along the middle of the table. At the near end there is one place setting without a plate: a single polished silver dinner fork lying on the linen on the left and a single silver dinner knife lying on the linen on the right, and between them a wide, completely empty, clean, smooth area of linen. Further along the table, on both sides, wooden cross-back chairs, pale grey plates with folded white linen napkins and cut crystal goblets recede into the distance, and down the middle of the far half of the table runs a low garland of white garden roses and olive branches with six lit ivory taper candles in aged brass candlesticks. Directly beyond the far end of the table, on a green lawn, stands a tall wedding ceremony arch completely covered in white roses and soft greenery, centered in the frame, its top standing against the open sky. One single string of small warm glowing festoon bulbs hangs in a gentle curve across the sky above the arch, from the left edge of the frame to the right edge. Far behind, rolling Tuscan hills, and on a hill to the right a small stone farmhouse with one warm glowing window beside a dark cypress tree; tall dark cypress trees stand at the far left and far right edges of the frame. The sky is pale pink and peach at the horizon fading to soft grey-lilac above. Soft, even, shadowless dusk light with gentle candle glow, realistic linen and wood texture, natural film grain, editorial destination wedding photography, 35mm lens, the table sharp and the landscape softly out of focus."
+  }
+ ],
+ "wan": [
+  {
+   "id": "dostava-proba",
+   "namena": "Proba ruke. Ruka ulazi sa DESNE ivice, nisko, iznad noza. Pregledati kadrove 10, 25, 40, 50, 60, 75 na 100 %: pet prstiju u rukavici, noz i viljuska se ne pomeraju, koverta ne menja boju. Najvise dve probe.",
+   "prvi_kadar": "scena-u-270103 posle retusa (kod/retus-scene), isecak 1152x1996 od vrha smanjen na 960x1664, BEZ koverte",
+   "poslednji_kadar": "isti isecak sa kovertom na mestu: uglovi u pikselima kadra 960x1664 = (312.6,1317.5) (595.8,1307.6) (615.8,1451.2) (302.6,1462.1), meka senka 3 px desno i 6 px dole",
+   "prompt": "Static locked-off camera, the framing never changes. A long wooden wedding banquet table with a linen runner at dusk; at the near end a silver fork lies on the left and a silver knife on the right with empty linen between them. From the right edge of the frame, low, just above the knife, a waiter's right forearm in a black tailcoat sleeve with a white shirt cuff and a white cotton glove reaches in, holding a flat terracotta envelope with an ivory wax seal by its right short edge. The gloved hand calmly lowers the envelope flat onto the empty linen between the fork and the knife, presses it lightly and straightens it with the fingertips, then lets go and the arm withdraws smoothly back out of the frame to the right. The envelope stays perfectly still exactly where it was placed. The fork and the knife never move. The candle flames in the distance flicker gently and the string of bulbs glows steadily. Nothing else in the scene moves. Realistic natural motion, soft even dusk light, cinematic, shallow depth of field.",
+   "negativ": "bare skin, extra fingers, deformed hand, two hands, face, body, person walking, camera movement, zoom, shaking, envelope changing colour or shape, text, flicker, morphing, moving plates, moving cutlery, blur, low quality (uz lightx2v LoRA i CFG 1 negativ skoro ne deluje)",
+   "kadrova": 81,
+   "sirina": 480,
+   "visina": 832
+  },
+  {
+   "id": "dostava-konacno",
+   "namena": "Konacan klip. Posle: izbaciti poslednji kadar, H.264 720x1248 bez zvuka do 1,5 MB, poster = prvi kadar.",
+   "prvi_kadar": "scena-u-270103 posle retusa (kod/retus-scene), isecak 1152x1996 od vrha smanjen na 960x1664, BEZ koverte",
+   "poslednji_kadar": "isti isecak sa kovertom na mestu: uglovi u pikselima kadra 960x1664 = (312.6,1317.5) (595.8,1307.6) (615.8,1451.2) (302.6,1462.1), meka senka 3 px desno i 6 px dole",
+   "prompt": "isti kao dostava-proba",
+   "negativ": "isti kao dostava-proba",
+   "kadrova": 81,
+   "sirina": 720,
+   "visina": 1248
+  }
+ ],
+ "zvuk": [
+  {
+   "id": "ambijent",
+   "trenutak": "od prvog dodira do kraja, petlja 20 s, tiho",
+   "opis": "Letnje vece: cvrcci, blag povetarac, jedno daleko crkveno zvono na pocetku.",
+   "kako se pravi": "Python/numpy: cvrcci = uski sum 4-5 kHz modulisan impulsima 18 Hz u grupama; vetar = ruzicasti sum kroz spor niskopropusni filter; zvono = 5 neharmonijskih sinusa sa dugim opadanjem i odjekom. Mono, petlja bez sava, AAC 64 kb/s (oko 160 KB). Pusta se kroz WebAudio bafer."
+  },
+  {
+   "id": "pecat",
+   "trenutak": "dodir na kovertu",
+   "opis": "Vosak pukne: kratak suv prasak i tup udar.",
+   "kako se pravi": "WebAudio uzivo: 40 ms belog suma kroz pojasni filter 2,5 kHz + sinus 90 Hz koji pada 60 ms."
+  },
+  {
+   "id": "papir",
+   "trenutak": "preklop se dize, karta izlazi",
+   "opis": "Sustanje debelog papira, dva poteza.",
+   "kako se pravi": "WebAudio uzivo: ruzicasti sum, pojasni filter klizi 1,5 -> 5 kHz za 350 ms, pa drugi potez 600 ms."
+  },
+  {
+   "id": "serenada",
+   "trenutak": "pocinje kad karta izadje, svira jednom (24 s); tiha repriza poslednjih 8 taktova na kraju",
+   "opis": "Nasa originalna melodija, 16 taktova u 6/8, D-dur, mandolina sa tremolom i gitarska pratnja. Bez tudje muzike.",
+   "kako se pravi": "Python: Karplus-Strong zica, dvostruke zice razdesene 4 centa, tremolo 12 trzaja/s na dugim tonovima, rezonanca tela (3 pojasna filtera), sinteticki odjek. AAC 96 kb/s mono (oko 300 KB). Note pise Fable; prvih 10 s poslusati na telefonu pre nastavka."
+  },
+  {
+   "id": "sijalice",
+   "trenutak": "posle 'Joyfully accept'",
+   "opis": "Po jedan tih stakleni ton za svaku sijalicu koja se pali (uzlazna pentatonika), na kraju zveckanje dve case.",
+   "kako se pravi": "WebAudio uzivo: sinus + oktava, opadanje 250 ms, razmak 70 ms; case = dva kratka neharmonijska tona 2,1 i 2,9 kHz."
+  },
+  {
+   "id": "spustanje",
+   "trenutak": "samo pri 'Watch the opening again' (zvuk je vec dozvoljen), uz klip",
+   "opis": "Mek dodir papira o lan.",
+   "kako se pravi": "WebAudio uzivo: 25 ms suma kroz niskopropusni filter 800 Hz + vrlo tih sinus 140 Hz."
+  }
+ ],
+ "kod": [
+  {
+   "id": "scena-uzivo",
+   "sta": "living.js i candles.js na novoj sceni",
+   "kako tacno treba da izgleda": "Scena 270103, pikseli slike 1152x2048. SIJALICE (10, sleva nadesno; sredista sjaja, poluprecnik sjaja 8): (20,227) (129,268) (242,298) (356,320) (478,332) (604,335) (734,322) (863,298) (986,265) (1105,223). PLAMENOVI (6; x, y podnozja, visina): (493,888,34) (516,811,24) (549,762,26) (549,899,40) (588,794,27) (607,890,30) — visine proveriti kroz make_sheet. PROZORI VILE: postojeci (919,549) 15x23; dvorisna lampa (1093,566) 13x12; drugi prozor dodati kodom tek u noci, oko (962,548) 10x16, tek posto se pogleda fasada na 400 %. Nebo: y < 500. Granica stola: prednja ivica y oko 1850. Sijalice i plamenovi izuzeti od zatamnjenja. n vezan za skrol: karta 0,25 · odbrojavanje 0,35 · raspored 0,6 · put i pitanja 0,85 · RSVP i kraj 1; promena glatka 2 s. Rezervna mirna slika bez WebGL-a, 'reduce motion', pauza kad stranica nije vidljiva."
+  },
+  {
+   "id": "retus-scene",
+   "sta": "retus pobednicke scene pre svega ostalog",
+   "kako tacno treba da izgleda": "Na 270103 ukloniti kloniranjem pet tamnih tackica na lanu oko (370,1705) (392,1640) (486,1735) (505,1670) (713,1735). Nista drugo se ne dira: bez izostravanja, bez promene boje. Sacuvati kao novu datoteku, original ostaje."
+  },
+  {
+   "id": "postava-mramor-kod",
+   "sta": "firentinski mramorni papir izracunat u kodu (zamenjuje posao slike)",
+   "kako tacno treba da izgleda": "Pravo mramorisanje, ne sum: na podlozi slonovace #EFE6D2 oko 60 kapi boje koje se sire jedna u drugoj (maslina #54603E, prigusena terakota #A8603F, tamna maslina #2E3524, antikno zlato #B8924A samo kao tanke zile), zatim cesalj uspravno (zupci na 28 px, pomak 40 px), cesalj vodoravno u suprotnom smeru, pa blagi talas — sitni lukovi 'cesljanog' firentinskog papira. Slonovaca ostaje oko 55 % povrsine da postava ne bude teza od karte. Lukovi 8-14 px na ekranu telefona. Preko: zrno papira i blaga neravnomernost boje. 1536x1024, bez ponavljanja. Ne sme da lici ni na perje ni na pejzaz."
+  },
+  {
+   "id": "dostava",
+   "sta": "klip dostave na prvom ekranu",
+   "kako tacno treba da izgleda": "<video muted playsinline autoplay> preko scene, poster = prvi kadar. Na kraj klipa pretapanje 300 ms u mirnu scenu sa kovertom kao pravim elementom stranice na istom mestu (poklapanje do piksela). Ako se video ne pusti za 1,5 s, na 'reduce motion', pri stednji podataka ili kod gosta koji se vraca: odmah mirna scena sa kovertom. Koverta nikad ne lebdi: senka uvek dodiruje lan."
+  },
+  {
+   "id": "koverta",
+   "sta": "nova koverta, pecat i postava",
+   "kako tacno treba da izgleda": "Iz tekstura (poslovi 2-4): telo #B25E3E, preklop sa cepanom ivicom i tankom svetlom ivicom, senka ispod preklopa, postava od mramornog papira, pecat slonovace. Inicijali para su pravi tekst (Della Respira) utisnut svetlom i senkom, citljiv na 190 px. Na dodir: pecat se prelomi na dve polovine koje ostaju na papiru, preklop se dize, karta izlazi iza dzepa. Uporediti pored mandarine 40th: mora biti jasno druga boja. POLOZAJ NA STOLU (slika 1152x2048): uglovi GL (375,1581) GD (715,1569) DD (739,1741) DL (363,1755); sredina (548,1662), sirina oko 360 px, okrenuta 2 stepena suprotno od kazaljke. Senka meka, 3 px desno i 7 px dole, uvek dodiruje lan. Boju koverte spustiti na oko 86 % da legne u sumrak. Pecat: slike/pecat-prazan-270201 isecen sa sive podloge, kapljica na donjoj ivici oko (568,828) retusirana; inicijali u praznom krugu."
+  },
+  {
+   "id": "svetla-za-da",
+   "sta": "sijalice na odgovor",
+   "kako tacno treba da izgleda": "JEDAN niz od 10 sijalica je dovoljan; drugi niz se NE dodaje. Pre odgovora sjaj 30 %. 'Joyfully accept': pale se sleva nadesno, razmak 90 ms, svaka kratko prebaci na 120 % pa se smiri na 100 %; zajedno sa poslednjom plamenovi svece ojacaju 15 % na 1 s i digne se 8 svitaca. Stranica se sama pomeri da se nebo i luk vide 2 s. Ispod imena gosta rukopisni red 'The lights are on for you.' 'Can't make it': ostaju svece, red 'We'll save you a story.' Stanje se pamti."
+  },
+  {
+   "id": "zvuk-motor",
+   "sta": "zvuk i dugme",
+   "kako tacno treba da izgleda": "AudioContext se pravi tek na dodir koverte. Okruglo dugme 44 px gore desno, uvek vidljivo, pamti izbor. Zvuk staje kad stranica nije vidljiva. Gost koji se vraca: zvuk iskljucen dok ga sam ne ukljuci."
+  },
+  {
+   "id": "kraj",
+   "sta": "zavrsni ekran",
+   "kako tacno treba da izgleda": "Cela scena u noci, zvezde, svici, sijalice; imena para (Corinthia, pravi tekst), ispod verzalom 'A SEAT IS WAITING FOR YOU', pa 'Watch the opening again'."
+  },
+  {
+   "id": "proba-190",
+   "sta": "provera pre predaje",
+   "kako tacno treba da izgleda": "Prvi ekran i slika listinga smanjeni na 190 px: svez model bez teksta mora da kaze 'wedding'. Uporedna tabla staro/novo za Nikolu. Merenje brzine i tezine prve stranice (ispod oko 1 MB bez klipa) na pravom telefonu."
+  }
+ ],
+ "izabrano": {
+  "scena-u": "slike/scena-u-270103_00001_.png",
+  "pecat-prazan": "slike/pecat-prazan-270201_00001_.png (rezerva 270203)",
+  "postava-mramor": "ODBACENO sva tri seeda; postava se racuna u kodu (posao kod/postava-mramor-kod)",
+  "scena-u-rezerva": "OTKAZANO, nije potrebna",
+  "papir-terakota": "u toku po starom promptu, bez izmene; bira Fable kad stigne"
+ }
+}

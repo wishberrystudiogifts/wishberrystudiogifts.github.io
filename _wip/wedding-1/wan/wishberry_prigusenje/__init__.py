@@ -2,13 +2,21 @@
 1) Posle svakog Wan / T5 / VAE bloka i komada paznje: pauza 0,6 x trajanje rada -> graficka radi ~62 % vremena.
 2) Cuvar cita snagu i temperaturu kroz AMD ADL (samo citanje) na 0,5 s i pise output\\wedding1\\snaga.csv:
    prosek 3 s > 200 W -> posao se prekida; i dalje > 200 W 4 s kasnije -> ComfyUI se gasi. Vruca tacka >= 108 C -> pauza dok ne padne na 92 C.
-3) Ako senzor ne moze da se procita, Wan se NE pokrece.
-Slike (z_image) i ostalo rade kao pre. Ako je postavljen WAN_PRIGUSENJE (YouTube skripta ima svoju zastitu), ovaj dodatak se sam iskljuci.
+3) Ako senzor ne moze da se procita, Wan se NE pokrece (slike rade, uz pauze).
+Isto vazi i za slike (z_image: blokovi modela, tekst qwen, VAE), jer se napajanje gasi posle ~45 s pune graficke. Ako je postavljen WAN_PRIGUSENJE (YouTube skripta ima svoju zastitu), ovaj dodatak se sam iskljuci.
 Uklanjanje: obrisati ovaj folder i ponovo pokrenuti ComfyUI."""
 import os, time, logging, threading, collections, ctypes as C
-NODE_CLASS_MAPPINGS = {}
-FAKTOR, KOMAD, GRANICA, VRUCE, HLADNO = 0.6, 8192, 200.0, 108, 92
-S = {"ok": False, "stani": "", "vruca": 0, "radi": 0.0, "blok": 0, "rad": 0.0, "pauza": 0.0}
+class WishberryOslobodi:
+    """Izbaci tekstualni model iz memorije graficke pre crtanja (inace 7 GB ostaje i velika slika radi 3-4 puta sporije)."""
+    @classmethod
+    def INPUT_TYPES(s): return {"required": {"conditioning": ("CONDITIONING",)}}
+    RETURN_TYPES = ("CONDITIONING",); FUNCTION = "go"; CATEGORY = "wishberry"
+    def go(self, conditioning):
+        import comfy.model_management as mm
+        mm.unload_all_models(); mm.soft_empty_cache(); return (conditioning,)
+NODE_CLASS_MAPPINGS = {"WishberryOslobodi": WishberryOslobodi}
+FAKTOR, FAKTOR_SLIKE, KOMAD, GRANICA, VRUCE, HLADNO = 0.9, 1.8, 8192, 200.0, 97, 80   # 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
+S = {"ok": False, "stani": "", "vruca": 0, "radi": 0.0, "blok": 0, "rad": 0.0, "pauza": 0.0, "k": 1.15, "hladi": False, "mem": 0.0}
 _unutra = [0.0]
 
 def _senzor():
@@ -36,41 +44,50 @@ def _cuvar():
     except Exception as e:
         logging.error("wishberry zastita: senzor ne radi (%r) - Wan se nece pokretati" % (e,)); return
     import folder_paths
-    d = os.path.join(folder_paths.get_output_directory(), "wedding1"); os.makedirs(d, exist_ok=True); p3 = collections.deque(maxlen=6); preko = 0
+    d = os.path.join(folder_paths.get_output_directory(), "wedding1"); os.makedirs(d, exist_ok=True); p3 = collections.deque(maxlen=6); preko = 0; blok0 = pocetak = 0
     S["ok"] = True; logging.info("wishberry zastita: cuvar radi, granica %d W" % GRANICA)
     while True:
         try: w, ivica, vruca, mhz, pct = citaj()
         except Exception: S["ok"] = False; time.sleep(1); continue
         S["ok"] = True; S["vruca"] = vruca; p3.append(w); avg = sum(p3) / len(p3); wan = time.time() - S["radi"] < 20
         if wan:
-            with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("%s,%d,%.0f,%d,%d,%d,%d,%d,%.0f,%.0f\n" % (time.strftime("%H:%M:%S"), w, avg, ivica, vruca, mhz, pct, S["blok"], S["rad"], S["pauza"]))
+            with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("%s,%d,%.0f,%d,%d,%d,%d,%d,%.0f,%.0f,%.2f,%.1f\n" % (time.strftime("%H:%M:%S"), w, avg, ivica, vruca, mhz, pct, S["blok"], S["rad"], S["pauza"], S["k"], S["mem"]))
+        novih = S["blok"] - blok0; blok0 = S["blok"]                    # pauze se podesavaju samo dok se stvarno crta (ne dok se model ucitava)
+        if novih > 0 and S["blok"] - pocetak > 12: S["k"] = min(2.5, max(0.65, S["k"] * (1 + (0.25 if avg > 172 else 0.06) * (avg - 172) / 172)))
+        elif time.time() - S["radi"] > 5: S["k"] = 1.15; pocetak = S["blok"]
+        S["hladi"] = avg > 185 or (S["hladi"] and avg > 130)             # blizu granice: stani dok prosek ne padne
         if wan and len(p3) == 6 and avg > GRANICA:
-            preko += 1; S["stani"] = "prosek %.0f W" % avg
+            preko += 1; S["stani"] = "prosek %.0f W" % avg if avg > 215 or preko > 3 else ""
             if preko > 8:
                 with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("GASENJE ComfyUI: %.0f W\n" % avg)
                 os._exit(1)
         else: preko = 0
         time.sleep(0.5)
 
-def _pauza(rad):
+def _pauza(rad, wan=False, faktor=FAKTOR):
     import comfy.model_management as mm
-    S["radi"] = time.time(); p = FAKTOR * max(rad, 0.0); time.sleep(p); S["rad"] += max(rad, 0.0); S["pauza"] += p
+    S["radi"] = time.time(); p = faktor * S["k"] * max(rad, 0.0); time.sleep(p); S["rad"] += max(rad, 0.0); S["pauza"] += p
+    if S["hladi"]:
+        t = time.time()
+        while S["hladi"] and time.time() - t < 20: time.sleep(0.2)
+        p += time.time() - t; S["pauza"] += time.time() - t
     if S["vruca"] >= VRUCE:
         t = time.time()
         while S["vruca"] > HLADNO and time.time() - t < 60: time.sleep(0.5)
         p += time.time() - t; S["pauza"] += time.time() - t
-    if S["stani"] or not S["ok"]:
+    if S["stani"] or (wan and not S["ok"]):
         r, S["stani"] = S["stani"] or "senzor ne radi", ""; logging.error("wishberry zastita: posao prekinut, " + r); raise mm.InterruptProcessingException()
     return p
 
 def _omotaj(torch, cls):
-    orig = cls.forward
+    orig = cls.forward; wan = cls.__name__ == "WanAttentionBlock"; faktor = FAKTOR if ("wan" in cls.__module__ or cls.__name__ == "T5Block") else FAKTOR_SLIKE
     if getattr(orig, "_prigusen", False): return
     def forward(self, *a, **k):
         if not any(t.is_cuda for t in list(a) + list(k.values()) if torch.is_tensor(t)): return orig(self, *a, **k)
+        if wan and S["mem"] >= 0: S["mem"] = torch.cuda.memory_reserved() / 2**30; torch.cuda.empty_cache()   # bez gomilanja memorije (YouTube: PYTORCH_NO_HIP_MEMORY_CACHING): inace Windows seli podatke u obican RAM i blok traje 50-80 s
         S["radi"] = time.time(); torch.cuda.synchronize(); t0 = time.perf_counter(); u0 = _unutra[0]
         r = orig(self, *a, **k); torch.cuda.synchronize(); dt = time.perf_counter() - t0
-        _unutra[0] += _pauza(dt - (_unutra[0] - u0)); S["blok"] += 1
+        _unutra[0] += _pauza(dt - (_unutra[0] - u0), wan, faktor); S["blok"] += 1
         return r
     forward._prigusen = True; cls.forward = forward
 
@@ -79,16 +96,27 @@ def _paznja(torch, wm):
     orig = wm.optimized_attention
     def att(q, k, v, *a, **kw):
         qt = q.peek() if isinstance(q, Kont) else q
-        if qt.dim() != 3 or qt.shape[1] <= KOMAD or kw.get("skip_reshape") or not qt.is_cuda: return orig(q, k, v, *a, **kw)
+        KOM = max(256, min(KOMAD, int(1.8e9 / (80 * max(1, qt.shape[1])))))   # tabela paznje po komadu do 1,8 GB: veca ne staje u memoriju (52 s po bloku) i greje cip na 110 C
+        if qt.dim() != 3 or qt.shape[1] <= KOM or kw.get("skip_reshape") or not qt.is_cuda: return orig(q, k, v, *a, **kw)
         kt = k.take() if isinstance(k, Kont) else k; vt = v.take() if isinstance(v, Kont) else v
         if isinstance(q, Kont): q.take()
-        out = []
-        for i in range(0, qt.shape[1], KOMAD):
-            torch.cuda.synchronize(); t0 = time.perf_counter(); out.append(orig(qt[:, i:i + KOMAD], kt, vt, *a, **kw)); torch.cuda.synchronize(); _unutra[0] += _pauza(time.perf_counter() - t0)
+        out = []; torch.cuda.empty_cache()
+        for i in range(0, qt.shape[1], KOM):
+            torch.cuda.synchronize(); t0 = time.perf_counter(); out.append(orig(qt[:, i:i + KOM], kt, vt, *a, **kw)); torch.cuda.synchronize(); _unutra[0] += _pauza(time.perf_counter() - t0)
         return torch.cat(out, dim=1)
     wm.optimized_attention = att
 
 if os.name == "nt" and "WAN_PRIGUSENJE" not in os.environ:
-    import torch, comfy.ldm.wan.model as wm, comfy.text_encoders.t5 as t5, comfy.ldm.wan.vae as wvae
-    for c in (wm.WanAttentionBlock, t5.T5Block, wvae.ResidualBlock, wvae.AttentionBlock): _omotaj(torch, c)
-    _paznja(torch, wm); threading.Thread(target=_cuvar, daemon=True).start(); logging.info("wishberry zastita: prigusenje %.1f" % FAKTOR)
+    os.environ["PYTORCH_NO_HIP_MEMORY_CACHING"] = os.environ["PYTORCH_NO_CUDA_MEMORY_CACHING"] = "1"   # samo za ovaj proces; inace 10 GB stoji zauzeto a prazno (izmereno 27. dec)
+    import torch, comfy.ldm.wan.model as wm
+    import importlib
+    for m, c in (("comfy.ldm.wan.model", "WanAttentionBlock"), ("comfy.text_encoders.t5", "T5Block"), ("comfy.ldm.wan.vae", "ResidualBlock"), ("comfy.ldm.wan.vae", "AttentionBlock"),
+                 ("comfy.ldm.lumina.model", "JointTransformerBlock"), ("comfy.text_encoders.llama", "TransformerBlock"),
+                 ("comfy.ldm.modules.diffusionmodules.model", "ResnetBlock"), ("comfy.ldm.modules.diffusionmodules.model", "AttnBlock")):
+        try: _omotaj(torch, getattr(importlib.import_module(m), c)); logging.info("wishberry zastita: %s.%s" % (m, c))
+        except Exception as e: logging.error("wishberry zastita: %s.%s NIJE prigusen (%r)" % (m, c, e))
+    try:                                                                  # proveri da li je gomilanje memorije stvarno iskljuceno (promenljiva vazi samo ako je postavljena pre prvog zauzimanja)
+        proba = torch.ones(1024, device="cuda"); S["mem"] = -1.0 if torch.cuda.memory_reserved() == 0 else 1.0; del proba
+        logging.info("wishberry zastita: gomilanje memorije " + ("ISKLJUCENO" if S["mem"] < 0 else "JE I DALJE UKLJUCENO"))
+    except Exception as e: logging.error("wishberry zastita: proba memorije (%r)" % (e,))
+    _paznja(torch, wm); threading.Thread(target=_cuvar, daemon=True).start(); logging.info("wishberry zastita: prigusenje Wan %.1f, slike %.1f" % (FAKTOR, FAKTOR_SLIKE))
