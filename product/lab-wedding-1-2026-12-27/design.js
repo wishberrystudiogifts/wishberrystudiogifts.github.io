@@ -7,7 +7,7 @@
    Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var HAND = 'assets/hand.mp4';                                   // 'assets/hand.mp4' once the film of the hand is approved; '' = the envelope already lies there
+  var HAND = '';                                                  // OFF since 27 Dec 2026 20:50: Nikola saw the first film on his phone — the hand see-through and cut, the envelope out of thin air. Back only with a film checked in motion ('assets/hand.mp4'); '' = the envelope already lies there
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.0, CRACK = .3, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
   var LIE = { u: [[375, 1581], [715, 1569], [739, 1741], [363, 1755]], s: [[742, 958], [1014, 948], [1052, 1047], [712, 1059]] };
