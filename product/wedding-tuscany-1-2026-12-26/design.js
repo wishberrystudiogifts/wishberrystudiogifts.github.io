@@ -70,7 +70,12 @@ window.WBDesign = (function () {
   function loop(now) {
     requestAnimationFrame(loop);
     if (document.hidden || calm() || now - Sky.last < 31 || !stage || !stage.isConnected) return;
-    var dt = Math.min(.1, (now - Sky.last) / 1000); Sky.last = now; aim(); if (covered()) return; skyFrame(1 - Math.exp(-dt * 1.7));
+    var gap = now - Sky.last, dt = Math.min(.1, gap / 1000); Sky.last = now; aim(); if (covered()) return;
+    if (Sky.draw && gap < 400) {                      // a phone that cannot keep up gets a smaller picture, never a stuttering one
+      Sky.seen = (Sky.seen || 0) + 1; if (gap > 52) Sky.slow = (Sky.slow || 0) + 1;
+      if (Sky.seen >= 45) { if (Sky.slow > 18 && Sky.cv.width > 500) { Sky.cv.width = Math.round(Sky.cv.width * .75); Sky.cv.height = Math.round(Sky.cv.height * .75); } Sky.seen = Sky.slow = 0; }
+    }
+    skyFrame(1 - Math.exp(-dt * 1.7));
   }
   function skyFrame(k) {
     if (calm()) aim();
