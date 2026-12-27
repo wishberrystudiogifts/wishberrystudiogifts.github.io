@@ -25,8 +25,8 @@ class WishberryOslobodi:
         if hasattr(mm, "EXTRA_RESERVED_VRAM"): mm.EXTRA_RESERVED_VRAM = int((9.5 if wan else 1.0) * 2**30)
         S["dij"] = 0; _zapis("oslobodjeno: pre %.1f GB, posle %.1f GB slobodno, wan=%s" % (pre, torch.cuda.mem_get_info()[0] / 2**30, wan)); return (conditioning,)
 NODE_CLASS_MAPPINGS = {"WishberryOslobodi": WishberryOslobodi}
-FAKTOR, FAKTOR_SLIKE, GRANICA, VRUCE, HLADNO = 1.0, 1.8, 230.0, 97, 80   # GRANICA 230 W (65 % kartice): Nikola 27. dec 12:44 dozvolio +15 % (bila 200 W = 56 %); temperatura se NE popusta. 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
-CILJ = 0.86 * GRANICA                                                    # prosek ka kome se pauze same podesavaju
+FAKTOR, FAKTOR_SLIKE, GRANICA, VRUCE, HLADNO = 1.5, 1.8, 200.0, 95, 78   # GRANICA 200 W: sa 230 W (Nikola 12:44, +15 %) racunar se UGASIO 27. dec 13:18 posle 28 min -> vraceno i spusteno (Nikola 13:20: 'nastavi sa nesto nizim opterecenjem'). 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
+CILJ = 0.72 * GRANICA                                                    # 144 W                                                    # prosek ka kome se pauze same podesavaju
 S = {"ok": False, "stani": "", "vruca": 0, "radi": 0.0, "blok": 0, "rad": 0.0, "pauza": 0.0, "k": 1.15, "hladi": False, "mem": 0.0}
 _unutra = [0.0]
 
@@ -91,34 +91,71 @@ def _pauza(rad, wan=False, faktor=FAKTOR):
         r, S["stani"] = S["stani"] or "senzor ne radi", ""; logging.error("wishberry zastita: posao prekinut, " + r); raise mm.InterruptProcessingException()
     return p
 
+TAKT = {"t": None, "acc": 0.0}
+RAFAL = 0.10                                                            # najduzi rad graficke u komadu (s). Gasenje 13:18 nisu izazvali prosecni vati (~120 W) nego naleti 360-380 W po ~2 s
+def _takt(torch, kraj=False):
+    """Zove se posle svakog sloja i svakog komada paznje u Wan bloku: kad se skupi RAFAL rada, pauza srazmerna tom radu."""
+    if TAKT["t"] is None: return
+    torch.cuda.synchronize(); TAKT["acc"] += time.perf_counter() - TAKT["t"]
+    if TAKT["acc"] >= RAFAL or (kraj and TAKT["acc"] > 0): _unutra[0] += _pauza(TAKT["acc"], True, FAKTOR); TAKT["acc"] = 0.0
+    TAKT["t"] = time.perf_counter()
+
+KOMAD = 2.8e7                                                           # v20: veliki sloj (20.280 tokena x 13.824) radio je 0,5-1,5 s u komadu = naleti 330-370 W i cuvar je prekinuo posao u 13:26:57
+def _komadi(torch, orig, x, w, b, kom, posle):
+    """Isti racun kao orig(x, w, b), ali po `kom` tokena: sloj radi nad svakim tokenom posebno, pa je rezultat isti."""
+    o = orig(x[:, :kom], w, b); out = torch.empty((x.shape[0], x.shape[1], o.shape[-1]), dtype=o.dtype, device=o.device); out[:, :kom] = o; del o; posle()
+    for i in range(kom, x.shape[1], kom): out[:, i:i + kom] = orig(x[:, i:i + kom], w, b); posle()
+    return out
+
+def _linearno(torch):
+    F = torch.nn.functional; orig = F.linear
+    if getattr(orig, "_prigusen", False): return
+    def linear(x, w, b=None):
+        if TAKT["t"] is None or not torch.is_tensor(x) or x.dim() != 3 or x.shape[1] < 4096 or not x.is_cuda: return orig(x, w, b)
+        kom = max(256, int(KOMAD / max(w.shape[0], w.shape[-1])))
+        if x.shape[1] <= kom: return orig(x, w, b)
+        return _komadi(torch, orig, x, w, b, kom, lambda: _takt(torch))
+    linear._prigusen = True; F.linear = linear
+
 def _omotaj(torch, cls):
     orig = cls.forward; wan = cls.__name__ == "WanAttentionBlock"; faktor = FAKTOR if ("wan" in cls.__module__ or cls.__name__ == "T5Block") else FAKTOR_SLIKE
     if getattr(orig, "_prigusen", False): return
     def forward(self, *a, **k):
         if not any(t.is_cuda for t in list(a) + list(k.values()) if torch.is_tensor(t)): return orig(self, *a, **k)
         if wan and S["mem"] >= 0: S["mem"] = torch.cuda.memory_reserved() / 2**30; torch.cuda.empty_cache()   # bez gomilanja memorije (YouTube: PYTORCH_NO_HIP_MEMORY_CACHING): inace Windows seli podatke u obican RAM i blok traje 50-80 s
-        S["minK"] = 0.8 if wan else 0.65; S["k"] = max(S["k"], S["minK"])   # stedljiva paznja trosi do 380 W u naletu: na 0,65 prosek je bio 228 W i cuvar je prekinuo posao (27. dec 12:33)
+        S["minK"] = 1.0 if wan else 0.65; S["k"] = max(S["k"], S["minK"])   # stedljiva paznja trosi do 380 W u naletu: na 0,65 prosek je bio 228 W i cuvar je prekinuo posao (27. dec 12:33)
         if wan and S.setdefault("dij", 0) < 3 and S.get("zap") != S["blok"]: S["zap"] = S["blok"]; _zapis("pocetak Wan bloka: slobodno %.1f GB" % (torch.cuda.mem_get_info()[0] / 2**30))
         S["radi"] = time.time(); torch.cuda.synchronize(); t0 = time.perf_counter(); u0 = _unutra[0]
+        if wan:
+            if not getattr(self, "_wb_takt", False):                      # jednom po bloku: posle svakog sloja pitaj takt
+                self._wb_takt = True; n = 0
+                for m in self.modules():
+                    if not any(True for _ in m.children()): m.register_forward_hook(lambda mod, i, o: _takt(torch)); n += 1
+                if S["blok"] < 400 and not S.get("kuke"): S["kuke"] = True; _zapis("takt: %d slojeva u bloku, rafal %.2f s, faktor %.1f" % (n, RAFAL, FAKTOR))
+            TAKT["t"] = time.perf_counter(); TAKT["acc"] = 0.0
+            try: r = orig(self, *a, **k); _takt(torch, True)
+            finally: TAKT["t"] = None
+            S["blok"] += 1; return r
         r = orig(self, *a, **k); torch.cuda.synchronize(); dt = time.perf_counter() - t0
         _unutra[0] += _pauza(dt - (_unutra[0] - u0), wan, faktor); S["blok"] += 1
         return r
     forward._prigusen = True; cls.forward = forward
 
-def _stedljivo(torch, q, k, v, heads, pauza, tabela=5e8):
+def _stedljivo(torch, q, k, v, heads, pauza, tabela=2.5e8):
     """Paznja u malim komadima (tabela do 0,5 GB). AMD na Windowsu racuna celu tabelu odjednom: za 20.280 tokena > 30 GB,
     to se preliva u obican RAM i blok traje 50 s umesto oko 2 s (izmereno 27. dec: slobodno 0,0 GB)."""
     R = lambda t: t.reshape(t.shape[0], t.shape[1], heads, -1).transpose(1, 2)
     b, n, c = q.shape; Q, K, V = R(q), R(k).float(), R(v).float(); kom = max(32, int(tabela / (4 * heads * K.shape[2] * b))); out = torch.empty((b, n, c), dtype=v.dtype, device=v.device); t0 = time.perf_counter()
     for i in range(0, n, kom):
         o = torch.nn.functional.scaled_dot_product_attention(Q[:, :, i:i + kom].float(), K, V); out[:, i:i + kom] = o.transpose(1, 2).reshape(b, -1, c).to(v.dtype); del o
-        if (i // kom) % 3 == 2: t0 = pauza(t0)
-    pauza(t0); return out
+        pauza(t0)
+    return out
 
 def _paznja(torch, wm):
     from comfy.ldm.modules.attention import AttentionTensorContainer as Kont
     orig = wm.optimized_attention
     def pauza(t0):
+        if TAKT["t"] is not None: _takt(torch); return time.perf_counter()
         torch.cuda.synchronize(); _unutra[0] += _pauza(time.perf_counter() - t0); return time.perf_counter()
     def att(q, k, v, heads=None, *a, **kw):
         g = lambda t: t.peek() if isinstance(t, Kont) else t
@@ -146,4 +183,4 @@ if os.name == "nt" and "WAN_PRIGUSENJE" not in os.environ:
         proba = torch.ones(1024, device="cuda"); S["mem"] = -1.0 if torch.cuda.memory_reserved() == 0 else 1.0; del proba
         logging.info("wishberry zastita: gomilanje memorije " + ("ISKLJUCENO" if S["mem"] < 0 else "JE I DALJE UKLJUCENO"))
     except Exception as e: logging.error("wishberry zastita: proba memorije (%r)" % (e,))
-    _paznja(torch, wm); threading.Thread(target=_cuvar, daemon=True).start(); logging.info("wishberry zastita: prigusenje Wan %.1f, slike %.1f" % (FAKTOR, FAKTOR_SLIKE))
+    _linearno(torch); _paznja(torch, wm); threading.Thread(target=_cuvar, daemon=True).start(); logging.info("wishberry zastita: prigusenje Wan %.1f, slike %.1f" % (FAKTOR, FAKTOR_SLIKE))
