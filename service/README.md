@@ -242,14 +242,18 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `GET /etsy/edits`, `/etsy/edits/<ime>` | pripremljene izmene listinga, staro → novo; `POST` na istu adresu upisuje odobrenu izmenu (odeljak 16) |
 | `POST /api/event` `{hash, date?}` | spisak odgovora kupca: 200 `{event, key, partyAt, deleteAt}` · 404 · 409 `rsvp_off` · 410 `expired` · 400 `bad_date` · 429 (odeljak 15) |
 | `POST /api/rsvp/<event>` `{g, name, yes, n, wish?}` | odgovor gosta: 200 `{changed, no}` (`no` = redni broj gosta među onima koji dolaze, po vremenu PRVOG odgovora; 0 za „ne“; od 20. dec) · 400 `no_name` / `bad_answer` / `bad_count` / `bad_guest` · 404 · 409 `list_full` · 429 |
-| `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
+| `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` (svadba i `site: true`) · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
 
 API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UTC) servis čisti sopstvene tabele; to
 čišćenje **nikad ne zove Etsy**.
 
 ## 8. Šta servis čuva (privatnost)
 
-- Tekst pozivnice/čestitke **nikad ne stiže** do servisa (šalje se samo otisak za potpis).
+- Tekst pozivnice/čestitke **nikad ne stiže** do servisa (šalje se samo otisak za potpis). **Izuzetak: Save the Date i svadbeni sajt**
+  (`"site": true`, odeljak 18) — tekst stranice (imena, datum, mesta, raspored i ostalo) STIŽE do servisa i čuva se u tabeli `sites`,
+  jer se menja posle slanja a link za goste ostaje isti. Čuva se i **jedna fotografija para**, ako je dodaju (tabela `photos`): smanjena u
+  pregledaču, bez lokacije i ostalih podataka iz originalnog fajla, dok je ne uklone ili najduže 60 dana posle svadbe. Čita ih svako ko ima link za goste. Link za izmenu i ključ domaćina se ne
+  čuvaju. Sve se briše 60 dana posle datuma svadbe, zajedno sa spiskom gostiju. Isto piše kupcu u `shared/terms.html` („What we keep“).
 - Broj porudžbine se ne čuva u izvornom obliku: čuva se kôd (HMAC) napravljen iz njega. Izuzetak: dok Etsy ne može da
   potvrdi porudžbinu, broj se čuva šifrovan, najduže 7 dana.
 - IP adresa se ne čuva: u brojaču pokušaja je kôd napravljen iz nje, briše se u roku od dva dana.
@@ -446,7 +450,7 @@ Etsy dokumentacija. Ako Etsy traži drugačiji oblik, odbija zahtev i listing os
 Kôd: `src/drafts.js`; spisak: `listing-drafts.json` (pravi ga `tools/prepare-draft.mjs`, ne ručno).
 
 **Šta servis uradi sam:** nacrt sa naslovom, opisom, cenom i 13 tagova; kategorija, sekcija i podešavanja kao na našem listingu
-`like`; atributi (`attributes` menja ili izbacuje pojedine); slike sa alt tekstovima; video; fajlovi za kupca; na kraju provera.
+`like` (kategorija može i drugačije, vidi ispod); atributi (`attributes` menja ili izbacuje pojedine); slike sa alt tekstovima; video; fajlovi za kupca; na kraju provera.
 
 **Šta ostaje Nikoli (oko minut):** na gotovom nacrtu izabrati „With an AI generator“ i kliknuti Publish. Etsy API nema polje za taj
 odgovor (`github.com/etsy/open-api/discussions/1630`, otvoreno od 22. jun 2026), a naši proizvodi ga moraju imati. Zato servis
@@ -455,9 +459,63 @@ NIKAD ne objavljuje. To je ujedno Nikolino odobrenje. Etsy Ads se takođe ne vod
 **Postupak.** 1) Fajlovi proizvoda su na GitHub-u (bilo koja grana). 2) `node service/tools/prepare-draft.mjs <ime> spec.json <commit>`.
 3) `main`. 4) `/etsy/drafts/<ime>` → „Napravi nacrt na Etsy-ju“; stranica sama ide korak po korak, ne zatvarati je.
 
+**Kategorija (od 27. dec 2026).** U `spec.json` neobavezno `"taxonomy_id": <broj Etsy kategorije>`. Bez njega nacrt ide u kategoriju
+listinga `like`, kao i do sada (naše pozivnice: 1294, Invitation Templates). **Svadbeni sajtovi i Save the Date: 2818, Website Templates.**
+Ako je kategorija drugačija od one na listingu `like`, njegovi atributi se NE prepisuju: idu samo oni koji su navedeni u `attributes`, i
+to samo ako u novoj kategoriji postoje pod tim imenom (ostali se vide pod „Proveri ručno“). Na gotovom nacrtu stranica piše kategoriju
+pročitanu sa Etsy-ja, a ako nije ona iz plana, i „Proveri ručno“.
+
 **Zaštita.** Svaki fajl se šalje samo ako mu je otisak (sha256) isti kao pri pripremi. Pre svakog koraka se čita stanje na Etsy-ju, pa
 se korak bez odgovora ne radi dvaput. Ako listing više nije nacrt, ništa se ne upisuje. Opis bez reči o AI se odbija. Najviše 6
 nacrta dnevno. Pravljenje nacrta ima svoju minutnu granicu i ne usporava proveru porudžbina.
 
 **Nije ispitano uživo:** ništa od ovoga. Posebno: da li besplatan Cloudflare plan podnosi obradu fajlova od 3–4 MB, i da li Etsy
 preko API-ja prima .mp4 kao fajl za kupca.
+
+---
+
+## 18. Svadbeni sajt — stranica koju par menja i posle slanja (od 25. dec 2026)
+
+**Zašto:** pozivnica nosi svoj tekst u samom linku, pa izmena teksta znači nov link. Svadbeni sajt se šalje mesecima
+ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje isti. Kôd: `src/site.js`.
+
+1. Kupac otvori product link → `POST /api/site {hash, date, data}` → `{site, edit, event, key}`. Jedna kupovina = jedan sajt.
+   Datum je obavezan (po njemu se sve briše) i sme biti najviše 1100 dana unapred (`SITE_DAYS_AHEAD` u `src/rsvp.js`; ostali proizvodi: 730).
+   Ponovni poziv vraća isti sajt i ništa ne pregazi.
+2. Gosti: `GET /api/site/<site>` → tekst, datum, `event` za spisak odgovora (odeljak 15). Bez ključa za izmenu i bez ključa domaćina.
+3. Par menja: `POST /api/site/mine {site, edit}` otvara, `POST /api/site/save {site, edit, v, date, data}` čuva. Radi i kad
+   product link istekne (30 dana). `v` = verzija sa kojom je otvoreno; ako je drugo od njih sačuvalo u međuvremenu → 409, ništa se ne gazi.
+   Promena datuma pomera i brisanje spiska gostiju.
+4. **Link za izmenu (`edit`) se nigde ne čuva** i ne sme u link za goste; na stranici ide iza `#`. Par ga ponovo dobija preko
+   product linka dok on važi; posle toga ga vlasnik radnje ne može pročitati iz baze → stranica kupca mora jasno da kaže „sačuvajte ovaj link“.
+5. Podaci: tekst (sa prelomima reda), da/ne, celi brojevi, liste do 24, najviše 3 nivoa, 16 KB; adrese samo u poljima koja se
+   završavaju na `Url`, i samo https. Stranice ih prikazuju kao tekst (`textContent`), nikad kao HTML.
+6. Briše se 60 dana posle svadbe, zajedno sa spiskom gostiju. Povlačenje: `UPDATE sites SET revoked = 1 WHERE site_id = '…'`.
+
+7. **Save the Date → ceo sajt, isti link:** `POST /api/site/upgrade {hash, site, edit}`; `hash` = product link DRUGE kupovine
+   (otvoren i važeći), `site` + `edit` = postojeći sajt para. Proizvod druge kupovine mora imati veći `siteLevel` (Save the Date 1,
+   sajt 2). Ostaju link za goste, link za izmenu, tekst i odgovori. Jedna kupovina vredi jednom: ili za svoj sajt ili za jednu nadogradnju.
+   Stranica kupca zato PRVO pita „Already sent a save the date with us? Paste your edit link“, pa tek onda pravi nov sajt.
+
+**Nov proizvod:** `"site": true`, `"rsvp": true` i `"siteLevel"` u `config.json`. `shared/terms.html`
+(„What we keep“) i odeljak 8 su dopunjeni 26. dec: za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
+
+**Stranice (od 26. dec 2026):** motor `shared/wedding.js` + `shared/wedding.css`; dizajn = folder sa `design.js` (`window.WBDesign`),
+`design.css`, slikama i fontovima. U folderu su `index.html` (gosti, `#w=<sajt>`; gola adresa = demo, `?level=1` = Save the Date),
+po jedna `personalize-….html` za svaki ključ proizvoda (oba ključa imaju isti `folder`) i `edit.html` (`#s=<sajt>&k=<edit>`, radi i kad
+product link istekne). U `shared/config.js` proizvod ima i `siteLevel` (isti kao ovde), `listingUrl` i `allowBare: true`; link gosta se
+ne potpisuje jer nosi samo id. Podaci i njihovi ključevi: zaglavlje `shared/wedding.js`. Ako nadogradnja vodi na DRUGI dizajn, isti
+link za goste sam prelazi u folder tog dizajna.
+
+**Fotografija para (27. dec):** jedna, neobavezna, na oba nivoa. `PUT /api/site/<sajt>/photo?k=<edit>` (telo = bajtovi slike) → `{photo, photoV}`;
+`DELETE` na istu adresu je uklanja; `GET /api/site/<sajt>/photo` je slika (`max-age=300`) ili 404. Greške: 404 (pogrešan ključ), 413
+`too_large`, 415 `not_a_photo`, 429. Prima se samo JPEG ili WebP, po prvim bajtovima, do 350 KB (`sites.photoMaxBytes`). `GET /api/site/<sajt>`
+i odgovori za par imaju `photo` i `photoV` (otisak slike, menja se sa slikom). Stranica je smanji na najviše 1600 px i 300 KB pre slanja.
+Čuva se u D1 kao base64 tekst, tabela `photos`, jedan red po sajtu. Granice besplatnog plana (Cloudflare dokumentacija, dec 2026): vrednost
+u D1 do 2 MB, baza 500 MB (oko 1.000 najvećih slika istovremeno), 10 ms procesora po zahtevu. Briše se sa sajtom, a ostaje kod nadogradnje.
+Nije ispitano uživo: potrošnja procesora za sliku od 300 KB u oblaku. Dizajn može dati `WBDesign.samplePhoto` za demo.
+
+**Spisak gostiju za svadbu (27. dec):** link nosi `&w=wedding`, a servis uz spisak vraća `site: true`. Stranica tada kaže „notes“ i
+„after the wedding“, pored dolazi / ne dolazi broji odgovore sa beleškom i ima „Show only replies with a note“. Ostali proizvodi: kao pre.
+
+**Testovi:** `test/wedding-site.test.mjs` (servis), `test/wedding-pages.test.mjs` (stranice na telefonu). **Nije ispitano uživo** (Cloudflare D1 u oblaku).

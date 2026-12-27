@@ -112,6 +112,41 @@ window.WB_CONFIG = {
       kind: 'invitation',
       allowBare: true   // 22 Dec 2026: the bare page address is the PUBLIC DEMO - the whole invitation with sample details; its reply form sends nothing
     },
+    // WEDDING WEBSITES (26 Dec 2026): one folder and one guest link for two products (shared/wedding.js, service/README.md §18).
+    // siteLevel must equal service/config.json. listingUrl: the listing's address, '' until it is published.
+    'save-the-date-1': {
+      mode: 'hash',   // stays 'hash': a wedding page is kept by the service, so there is no 'direct' reserve
+      folder: 'product/wedding-tuscany-1-2026-12-26',
+      entry: 'personalize-d6sv.html',
+      name: 'Save the Date \u201cA Letter from Tuscany\u201d',
+      kind: 'invitation',
+      siteLevel: 1,
+      listingUrl: '',
+      allowBare: true   // the bare address is the public demo; a guest link carries only the site's id (#w=…), there is nothing to sign
+    },
+    'wedding-site-1': {
+      mode: 'hash',   // stays 'hash', see above
+      folder: 'product/wedding-tuscany-1-2026-12-26',
+      entry: 'personalize-w9tk.html',
+      name: 'Wedding website \u201cA Letter from Tuscany\u201d',
+      kind: 'invitation',
+      siteLevel: 2,
+      listingUrl: '',
+      allowBare: true
+    },
+    // TEST COPY of the wedding website (27 Dec 2026): the same pages in their own folder; opens ONLY with a test order number
+    // (service/config.json: lab:true + mock.ranges 1000002000-1000002099). Remake the copy after every change of the product:
+    //   node service/tools/make-lab-wedding.mjs      Never linked from a listing.
+    'lab-wedding-1': {
+      mode: 'hash',
+      folder: 'product/lab-wedding-1-2026-12-27',
+      entry: 'personalize-t3wd.html',
+      name: 'Wedding website (TEST COPY)',
+      kind: 'invitation',
+      siteLevel: 2,
+      listingUrl: '',
+      allowBare: true   // a wedding page needs it: the bare address shows the sample page
+    },
     'lab-party-1': {
       mode: 'hash',   // <-- THE SWITCH for this product: 'hash' or 'direct'
       folder: 'product/lab-party-1-2026-11-24',

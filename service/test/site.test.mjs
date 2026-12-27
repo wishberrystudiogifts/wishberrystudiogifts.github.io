@@ -69,7 +69,7 @@ async function activate(page, site, order) {
   await page.click('#wb-gate button[type=submit]');
 }
 async function fillParty(page) {
-  await page.fill('#h', 'The Millers'); await page.fill('#d', '2026-12-19'); await page.fill('#tm', '19:00'); await page.fill('#p', '24 Holly Lane, Springfield');
+  await page.fill('#h', 'The Millers'); await page.fill('#d', new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)); /* always ahead: the service refuses a date more than a week ago */ await page.fill('#tm', '19:00'); await page.fill('#p', '24 Holly Lane, Springfield');
 }
 async function makeLink(page) {
   await page.click('#send');

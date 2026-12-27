@@ -12,6 +12,7 @@ const steps = [
   ['new listings as drafts', ['node', path.join(here, 'drafts.test.mjs')]],
   ['browser tests', ['node', path.join(here, 'site.test.mjs')]],
   ['guest list (RSVP) API tests', ['node', path.join(here, 'rsvp.test.mjs')]],
+  ['wedding website API tests', ['node', path.join(here, 'wedding-site.test.mjs')]],
   ['guest list (RSVP) browser test on the LAB product', ['node', path.join(here, 'rsvp-site.test.mjs')]],
   ['guest list words "memory" (70th) in the browser', ['node', path.join(here, 'rsvp-memory.test.mjs')]],
   ['guest list words "song" (40th) in the browser', ['node', path.join(here, 'rsvp-song.test.mjs')]],
@@ -19,6 +20,7 @@ const steps = [
   ['guest list words "secret" (surprise 40th) in the browser', ['node', path.join(here, 'rsvp-secret.test.mjs')]],
   ['guest list words "bring" / "drink" (Galentine\'s) in the browser', ['node', path.join(here, 'rsvp-bring.test.mjs')]],
   ['the public demo (Galentine\'s bare address; the reply form sends nothing)', ['node', path.join(here, 'rsvp-demo.test.mjs')]],
+  ['wedding website: the couple\'s pages, the guests\' page, the demo', ['node', path.join(here, 'wedding-pages.test.mjs')]],
   ['worked example: a card turned into a new-standard product', ['node', path.join(here, 'card-recipe.test.mjs')]],
 ];
 let failed = 0;

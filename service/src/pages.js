@@ -155,6 +155,10 @@ const DRAFT_MSG = {
   not_draft: 'Listing više nije nacrt. Ništa više se ne upisuje.', not_as_planned: 'Nacrt na Etsy-ju nije kao u planu.', day_limit: 'Dnevna granica novih nacrta je dostignuta.',
 };
 
+// Etsy categories we use, by name (the number is what Etsy answers)
+const CATEGORY = { 1294: 'Invitation Templates', 2818: 'Website Templates' };
+const category = (n) => esc(n) + (CATEGORY[n] ? ' (' + CATEGORY[n] + ')' : '');
+
 export function draftsPage(list) {
   return html(200, 'Novi listinzi', '<h1>Novi listinzi</h1>' + (list.length
     ? '<ul>' + list.map((d) => `<li><a href="/etsy/drafts/${esc(d.id)}">${esc(d.name)}</a> (${d.done ? 'nacrt je gotov' : d.listing ? 'u izradi' : 'nije započet'})</li>`).join('') + '</ul>'
@@ -164,8 +168,10 @@ export function draftsPage(list) {
 export function draftPage(r) {
   if (r.error === 'no_edit') return html(404, 'Nov listing', `<h1>Nov listing</h1><p class="bad">${DRAFT_MSG.no_edit}</p>`);
   let body = `<h1>${esc(r.draft.name || 'Nov listing')}</h1><p>${esc(r.draft.title)}</p><p>Cena: ${esc(Number(r.draft.price).toFixed(2))} USD. Tagovi: ${esc(r.draft.tags.join(', '))}</p>`;
+  if (r.draft.taxonomy_id) body += `<p>Kategorija u planu: ${category(r.draft.taxonomy_id)}</p>`;
   if (r.done) {
-    body += `<p class="ok">Nacrt je gotov i proveren na Etsy-ju. Broj listinga: ${esc(r.listing)}.</p>
+    body += `<p class="ok">Nacrt je gotov i proveren na Etsy-ju. Broj listinga: ${esc(r.listing)}.</p>${r.category ? `
+<p>Kategorija na Etsy-ju: ${category(r.category)}</p>` : ''}
 <p>Ostaje samo ovo, jer Etsy to ne dozvoljava programu:</p>
 <ol><li>Otvori <a href="https://www.etsy.com/your/shops/me/tools/listings">Etsy, Listings</a>, zatim Drafts, i otvori ovaj nacrt.</li>
 <li>Kod pitanja kako je sadržaj napravljen izaberi <b>With an AI generator</b>.</li><li>Pregledaj i klikni <b>Publish</b> (Etsy naplaćuje 0,20 USD).</li></ol>`;

@@ -52,6 +52,8 @@
     "otherListingIds": [4640882229]
   },
 
+  "_sites_note": "Wedding websites (src/site.js, 25 Dec 2026; README section 18). A product needs \"site\": true and \"rsvp\": true. The keeping time is rsvp.keepDaysAfterParty. photoMaxBytes = the couple's one photo; the page itself sends at most 300 KB (shared/wedding.js).",
+  "sites": { "maxBytes": 16384, "textMaxChars": 1200, "listMaxItems": 24, "maxSavesPerVisitorHour": 120, "maxReadsPerVisitorHour": 1200, "photoMaxBytes": 358400 },
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",
   "products": {
     "birthday-60-1": {
@@ -96,6 +98,23 @@
       "rsvp": true,
       "listingIds": [4648274305]
     },
+    "save-the-date-1": {
+      "_note": "Save the Date 'A Letter from Tuscany' (26 Dec 2026): level 1 of the wedding website, same pages and same guest link (README section 18). The page's text is kept by the service. Fill listingIds right after the listing is published.",
+      "name": "Save the Date - A Letter from Tuscany",
+      "rsvp": true,
+      "site": true,
+      "siteLevel": 1,
+      "listingIds": []
+    },
+    "wedding-site-1": {
+      "_note": "Wedding website 'A Letter from Tuscany' (26 Dec 2026): level 2. A couple who already has the save the date upgrades the same site. Fill listingIds right after the listing is published.",
+      "name": "Wedding website - A Letter from Tuscany",
+      "rsvp": true,
+      "site": true,
+      "siteLevel": 2,
+      "listingIds": []
+    },
+    "lab-wedding-1": {"_note": "TEST COPY of the wedding website (27 Dec 2026), for trying the buyer's whole path on the live service. lab:true = only a test order opens it (mock.ranges 1000002000-1000002099), never a real one.", "name": "LAB - Wedding website (test copy, not for sale)", "lab": true, "rsvp": true, "site": true, "siteLevel": 2, "listingIds": []},
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
@@ -137,7 +156,8 @@
   "_mock_note": "Test orders (MockVerifier) - they never reach Etsy. On the LIVE service a test order can only unlock a product marked lab:true; every other status is answered as 'no such order' there. With the variable VERIFIER=mock (local tests, previews) a test order may unlock any product it lists, and status may also be unpaid | not_found | error | busy (error = pretend Etsy is unreachable: the buyer is let in and checked later). ranges: every number from..to behaves the same - plenty of fresh test numbers for the LAB product (each number is one link with its own deadline and counter).",
   "mock": {
     "ranges": [
-      { "from": 1000001000, "to": 1000001999, "status": "paid", "products": ["lab-party-1"] }
+      { "from": 1000001000, "to": 1000001999, "status": "paid", "products": ["lab-party-1"] },
+      { "from": 1000002000, "to": 1000002099, "status": "paid", "products": ["lab-wedding-1"] }
     ],
     "orders": {
       "1000000001": { "status": "paid", "products": ["lab-party-1"] },
@@ -162,6 +182,11 @@
       "1000000941": { "status": "paid", "products": ["birthday-40-1"] },
       "1000000942": { "status": "paid", "products": ["surprise-40-1"] },
       "1000000943": { "status": "paid", "products": ["galentines-1"] },
+      "1000000951": { "status": "paid", "products": ["save-the-date-1"] },
+      "1000000952": { "status": "paid", "products": ["save-the-date-1"] },
+      "1000000953": { "status": "paid", "products": ["wedding-site-1"] },
+      "1000000954": { "status": "paid", "products": ["wedding-site-1"] },
+      "1000000955": { "status": "paid", "products": ["wedding-site-1"] },
       "1000000402": { "status": "unpaid" },
       "1000000404": { "status": "not_found" },
       "1000000500": { "status": "error" },

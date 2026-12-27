@@ -3,7 +3,7 @@
 //   POST /api/event          { hash, date? }                      -> { event, key }   the buyer's event (one per product link)
 //   POST /api/rsvp/{event}   { g, name, yes, n, wish? }           -> a guest's reply (the same guest id may change it);
 //                                                                    answers { ok, changed, no } - no = the guest's place among those coming (0 for "no")
-//   POST /api/guests         { event, key, remove? }              -> the host's list: every reply and the totals
+//   POST /api/guests         { event, key, remove? }              -> the host's list: every reply and the totals (a wedding's list also says site: true)
 //
 // Who may do what:
 // - An event is made only through a product link that may still sign (opened, not run out, not withdrawn) and only for a
@@ -73,12 +73,16 @@ export function cleanText(v, max) {
   return s;
 }
 
+/** How far ahead a date may be. A save the date goes out early, so a wedding ("site": true) may be about three years away. */
+export const DAYS_AHEAD = 730, SITE_DAYS_AHEAD = 1100;
+const daysAhead = (cfg, product) => ((productOf(cfg, product) || {}).site === true ? SITE_DAYS_AHEAD : DAYS_AHEAD);
+
 /** "2027-03-14" -> that day at 12:00 UTC (ms); anything else, or a date too far away, -> null. */
-export function partyDate(v, now) {
+export function partyDate(v, now, maxDays = DAYS_AHEAD) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   const t = Date.parse(v + 'T12:00:00Z');
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== v) return null;
-  if (t < now - 7 * DAY || t > now + 730 * DAY) return null;
+  if (t < now - 7 * DAY || t > now + maxDays * DAY) return null;
   return t;
 }
 
@@ -118,7 +122,7 @@ export async function makeEvent(env, input) {
 
   const key = await getHashKey(env);
   const eventId = await eventIdFor(key, hash);
-  const date = input.date === undefined || input.date === null || input.date === '' ? undefined : partyDate(input.date, now);
+  const date = input.date === undefined || input.date === null || input.date === '' ? undefined : partyDate(input.date, now, daysAhead(cfg, link.product));
   if (date === null) return { http: 400, body: { ok: false, error: 'bad_date' } };
 
   // a date that is given replaces the old one; "no date" leaves the old one as it is
@@ -204,7 +208,7 @@ export async function guestList(env, input) {
 
   const key = await getHashKey(env);
   if (!sameText(await hostKeyFor(key, eventId), hostKey)) return notFound;
-  const ev = await env.DB.prepare(`SELECT event_id, party_at, created FROM ${t.events} WHERE event_id = ?1`).bind(eventId).first();
+  const ev = await env.DB.prepare(`SELECT event_id, product, party_at, created FROM ${t.events} WHERE event_id = ?1`).bind(eventId).first();
   if (!ev || deleteAt(S, ev.party_at, ev.created) <= now) return notFound;
 
   if (input.remove !== undefined) {
@@ -223,7 +227,8 @@ export async function guestList(env, input) {
   });
   return {
     http: 200,
-    body: { ok: true, partyAt: ev.party_at, deleteAt: deleteAt(S, ev.party_at, ev.created), max: S.maxReplies, totals, replies, now },
+    body: { ok: true, partyAt: ev.party_at, deleteAt: deleteAt(S, ev.party_at, ev.created), max: S.maxReplies, totals, replies, now,
+      ...((productOf(cfg, ev.product) || {}).site === true ? { site: true } : {}) }, // the page then speaks of a wedding, not of a party
   };
 }
 
