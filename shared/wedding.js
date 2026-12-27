@@ -928,6 +928,15 @@
     }
 
     /* ---------- the links ---------- */
+    /* "Email" opens the mail app of the device (mailto:). A computer where mail is read in the browser has none, and then nothing happens —
+       so on a computer the same message is also offered in Gmail and Outlook on the web (27 Dec 2026, found by Nikola on the live test copy). */
+    function mailB(r, label, subject, body, touch) {
+      var q = encodeURIComponent(subject), w = encodeURIComponent(body);
+      el('a', 'wedc-btn', !touch && label === 'Email' ? 'Mail app' : label, r).href = 'mailto:?subject=' + q + '&body=' + w;
+      if (touch) return;
+      outLink(el('a', 'wedc-btn wedc-webmail', 'Gmail', r), 'https://mail.google.com/mail/?view=cm&fs=1&su=' + q + '&body=' + w);
+      outLink(el('a', 'wedc-btn wedc-webmail', 'Outlook', r), 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + q + '&body=' + w);
+    }
     function copyB(p, text, value, cls) {
       var b = btn(cls || 'wedc-btn', text, p, function () {
         var ok = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = text; }, 2200); };
@@ -951,7 +960,7 @@
       if (touch && navigator.share) btn('wedc-btn', 'Send with my phone…', r, function () { navigator.share({ title: t, text: t, url: gu }).catch(function () {}); });
       outLink(el('a', 'wedc-btn', 'WhatsApp', r), 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + gu));
       if (touch) el('a', 'wedc-btn', 'Text message', r).href = 'sms:?&body=' + encodeURIComponent(t + ' ' + gu);
-      el('a', 'wedc-btn', 'Email', r).href = 'mailto:?subject=' + encodeURIComponent(t) + '&body=' + encodeURIComponent(t + '\n\n' + gu);
+      mailB(r, 'Email', t, t + '\n\n' + gu, touch);
       outLink(el('a', 'wedc-btn', 'Open the page', r), gu);
 
       var k = el('div', 'wedc-lbox wedc-keep', null, b);
@@ -960,7 +969,8 @@
       linkBox(k, 'wedc-edit', 'Your edit link', eu);
       r = el('div', 'wedc-lbtns', null, k);
       copyB(r, 'Copy edit link', eu, 'wedc-btn wedc-primary');
-      el('a', 'wedc-btn', 'Email it to myself', r).href = 'mailto:?subject=' + encodeURIComponent('Our wedding page — edit link (keep this)') + '&body=' + encodeURIComponent('Our private edit link. With it we can change our wedding page any time. Not for guests!\n\n' + eu + '\n\nThe link for our guests:\n' + gu);
+      mailB(r, 'Email it to myself', 'Our wedding page — edit link (keep this)', 'Our private edit link. With it we can change our wedding page any time. Not for guests!\n\n' + eu + '\n\nThe link for our guests:\n' + gu, touch);
+      el('p', 'wedc-help wedc-nomail', 'Nothing opens when you tap Email? Then this device has no mail app set up. Copy the link and paste it into a message or a note to yourself.', k);
 
       var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key, 'wedding');
       el('h2', 'wedc-h', 'Your guest list', h);
