@@ -23,7 +23,7 @@ window.WBSound = (function () {
     if (!on || !ctx()) return; var t = A.currentTime + .02;
     hiss(t, .05, 3200, 2200, .5, .7); tone(t, 90, .09, .4, 60);
     hiss(t + crack + .95, .38, 1500, 5000, .11); hiss(t + crack + 1.7, .7, 1200, 3800, .09); hiss(t + crack + 3.3, .3, 2200, 4200, .06); hiss(t + crack + 3.85, .35, 1800, 4600, .06);
-    evening(); play('bell', t + .5, .26); if (song) { try { song.s.stop(); } catch (e) {} } songEnd = t + crack + 1.9 + 28; again = false; play('serenade', t + crack + 1.9, .62).then(function (x) { song = x; });
+    evening(); play('bell', t + .5, .16); if (song) { try { song.s.stop(); } catch (e) {} } songEnd = t + crack + 1.9 + 44; again = false; play('serenade', t + crack + 1.9, .24).then(function (x) { song = x; });
   }
   /* one soft glass tone for every bulb that comes on, and two glasses that meet */
   function reply(lights, count, wait) {
@@ -33,7 +33,7 @@ window.WBSound = (function () {
     [[2100, 1.35], [2900, 1.41]].forEach(function (q) { [1, 2.32, 4.25].forEach(function (r, k) { tone(t + q[1], q[0] * r, .9 / (1 + k), .035 / (1 + k)); }); });
   }
   /* the end of the page: the second half of the serenade once more, quietly (bars 9-16 stand alone) */
-  function ending() { if (!on || !A || !started || again || A.currentTime < songEnd) return; again = true; play('serenade', A.currentTime + .1, .3, false, 12.03); }
+  function ending() { if (!on || !A || !started || again || A.currentTime < songEnd) return; again = true; play('serenade', A.currentTime + .1, .14, false, 19.23); }
   function show() { if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on'); } }
   function button(root) {
     if (b && b.isConnected) return;
