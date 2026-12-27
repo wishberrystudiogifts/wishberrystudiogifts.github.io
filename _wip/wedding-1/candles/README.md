@@ -1,0 +1,5 @@
+# Žive sveće bez videa (27. dec 2026) — VAŽI umesto Wan petlje
+`candles.js` + `out/flames.webp` (~24 KB) preko mirne slike scene. Pomera se samo plamen; fotografija je netaknuta, a bez pokreta je slika ista kao original.
+Vatra se savija od fitilja naviše, isti povetarac prolazi kroz sveće redom, svetlo diše po vosku i cveću. „Reduce motion“ = mirna slika; ne zavisi od puštanja videa, pa je štednja baterije na iPhone-u ne zaustavlja (na pravom telefonu NIJE ispitano).
+**Nova scena:** (1) u `scene-*.json` upisati za svaku sveću x, y podnožja plamena i visinu plamena u pikselima slike; iza plamena mora biti mirna, zamućena pozadina; (2) `python3 make_sheet.py SCENA.webp SPEC.json out/flames.webp`; (3) `WBCandles.start(img, 'flames.webp', spec)` — img i roditelj iste veličine; ako je slika isečena (object-fit), i slojevi moraju u isti okvir.
+**Provera:** `ln -s /opt/npm-tools/node_modules node_modules`, pa `node film.mjs 10 30 IZLAZ` (kadrovi 1080×1920, petlja 10 s); `STILL=1` = mirno stanje, poredi se sa slikom.
