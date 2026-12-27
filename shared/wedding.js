@@ -17,6 +17,7 @@
        instant()                       the finished state at once (returning guests, reduced motion, the couple's preview)
        fonts: ['16px "Family"', …]     loaded before the first draw
        sample(level)                   { date: 'YYYY-MM-DD', data: {…} } - the sample wedding of the demo
+       samplePhoto: 'assets/…'         optional: the address of a photo of the sample couple; the demo shows a photo only when it is given
        stamps: { days: 'assets/…' }    optional: a small picture (72 x 88) at the top of a section's panel
      }
 
@@ -24,14 +25,17 @@
    DATA as the service keeps it (it allows 3 levels, so the rows of the days stand in one flat list):
      n1 n2 intro time city venue addr mapUrl welcome dress gifts giftsUrl story host rsvpBy(date)
      days [{label, date}] · plan [{d: index of the day, t: 'HH:MM', what, where}] · travel [{h, text, linkUrl}] · faq [{q, a}]
-     off { welcome countdown days venue travel dress faq gifts story madeBy }  true = hidden. The wedding date is the service's own "date". */
+     off { welcome countdown days venue travel dress faq gifts story madeBy }  true = hidden. The wedding date is the service's own "date".
+     The couple's one photo is not in DATA: the service keeps it beside the site (photo: true, photoV) and the page shows it as
+     <figure class="wed-photo"><img></figure>: level 2 at the top of the first section, level 1 under the countdown. */
 (function () {
   'use strict';
   var ID = '[A-Za-z0-9_-]{22}', DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var LIST_MAX = 24, BYTES_MAX = 16384; // must not exceed "sites" in service/config.json
-  var W = { version: '2026-12-26a' };
+  var PHOTO_SIDE = 1600, PHOTO_MAX = 307200; // the photo leaves the browser as a JPEG of at most this size (the service takes 350 KB)
+  var W = { version: '2026-12-27a' };
 
   /* ---------- small helpers ---------- */
   function el(tag, cls, text, parent) {
@@ -55,7 +59,8 @@
   function list(v) { return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === 'object'; }) : []; }
   function api(method, path, body) {
     var init = { method: method, mode: 'cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
-    if (body) { init.headers = { 'Content-Type': 'text/plain;charset=UTF-8' }; init.body = JSON.stringify(body); }
+    if (body instanceof Blob) { init.headers = { 'Content-Type': 'image/jpeg' }; init.body = body; }
+    else if (body) { init.headers = { 'Content-Type': 'text/plain;charset=UTF-8' }; init.body = JSON.stringify(body); }
     return fetch(ProductLink.serviceUrl() + path, init).then(function (res) {
       return res.json().then(function (j) { return { status: res.status, body: j || {} }; }, function () { return { status: res.status, body: {} }; });
     }, function () { return { status: 0, body: {} }; });   // status 0 = the service could not be reached
@@ -85,6 +90,7 @@
     return me ? Object.keys(ps).filter(function (k) { return ps[k].folder === me.folder && ps[k].siteLevel === level; })[0] || '' : '';
   }
   function guestUrl(key, site) { return location.origin + folderOf(product(key)) + '#w=' + site; }
+  function photoUrl(site, v) { return ProductLink.serviceUrl() + '/api/site/' + site + '/photo?v=' + v; }
   function editUrl(key, site, edit) { return location.origin + folderOf(product(key)) + 'edit.html#s=' + site + '&k=' + edit; }
 
   /* ---------- dates: a day is a day, the same everywhere ---------- */
@@ -136,7 +142,7 @@
     var raw = String(location.hash || '').replace(/^#/, '');
     if (!raw) {
       var lv = /[?&]level=1(&|$)/.test(location.search) ? 1 : 2, s = WBDesign.sample(lv);
-      return start({ mode: 'demo', level: lv, key: pageProduct(lv), date: s.date, data: s.data, event: '' });
+      return start({ mode: 'demo', level: lv, key: pageProduct(lv), date: s.date, data: s.data, event: '', photo: str(WBDesign.samplePhoto) });
     }
     var m = new RegExp('^w=(' + ID + ')(?![A-Za-z0-9_-])').exec(raw);
     if (!m) return incomplete();
@@ -148,7 +154,7 @@
         if (!p) return incomplete();
         // a save the date upgraded to a website of ANOTHER design: the same link leads to that design's folder
         if (location.pathname.indexOf(folderOf(p)) !== 0) { location.replace(folderOf(p) + '#w=' + id); return; }
-        return start({ mode: 'site', id: id, level: levelOf(b.product), key: b.product, date: b.date, data: b.data || {}, event: b.event });
+        return start({ mode: 'site', id: id, level: levelOf(b.product), key: b.product, date: b.date, data: b.data || {}, event: b.event, photo: b.photo ? photoUrl(id, b.photoV) : '' });
       }
       if (r.status === 404) return message('This page isn’t available', ['The link may be incomplete, or the page has already closed — a wedding page closes ' + (window.WBRsvp ? WBRsvp.keepDays : 60) + ' days after the wedding.', 'Please ask the couple to send you the link again.']);
       if (r.status === 429) return message('Please try again a little later', ['This page was opened many times from your internet connection in the last hour. Nothing is lost.'], { retry: true });
@@ -241,7 +247,13 @@
     var q = placeText(d); return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '';
   }
   function smooth() { return reduced() ? 'auto' : 'smooth'; }
-  function goTo(id) { var s = document.getElementById(id); if (s) s.scrollIntoView({ behavior: smooth(), block: 'start' }); }
+  function goTo(id) {
+    var s = document.getElementById(id), i = G.rest.querySelector('.wed-photo img'), t = Date.now();
+    var go = function () { s.scrollIntoView({ behavior: smooth(), block: 'start' }); };
+    if (!s) return;
+    if (i && !i.complete) { i.loading = 'eager'; i.addEventListener('load', function () { if (Date.now() - t < 3000) go(); }, { once: true }); }   // the photo arrives on the way and moves what is below it
+    go();
+  }
 
   /* everything the engine writes: the sheet under the card and the sections */
   function fill() {
@@ -313,6 +325,7 @@
       if (show('story') && d.story) { s = panel('story', 'Our story'); para(s, d.story); }
     }
     if (canReply) replyPanel(off);
+    if (G.photo) photo(L2 ? r.querySelector('.wed-panel') : null);
     if (!L2) el('p', 'wed-formal', 'Formal invitation to follow', r);
 
     var foot = el('footer', 'wed-foot', null, r);
@@ -327,6 +340,14 @@
       if (src) { var i = el('img', null, null, st); i.src = src; i.alt = ''; i.width = 72; i.height = 88; i.loading = 'lazy'; }
       el('h2', 'wed-h', title, p);
       return p;
+    }
+    function photo(p) {   // level 2: the top of the first section that is shown · level 1: under the countdown
+      var f = el('figure', 'wed-photo'), i = el('img', null, null, f), c = document.getElementById('wed-countdown');
+      f.id = 'wed-photo';
+      i.alt = namesOf(d); i.loading = 'lazy'; i.decoding = 'async';
+      i.addEventListener('error', function () { f.remove(); });   // removed in the meantime, or no connection: no empty frame
+      if (p) p.insertBefore(f, p.firstChild); else r.insertBefore(f, c ? c.nextSibling : r.firstChild);
+      i.src = G.photo;
     }
     function para(p, t, cls) { return t ? el('p', cls || 'wed-text', str(t), p) : null; }
     function link(p, url) { var x = cleanUrl(url); if (x) outLink(el('a', 'wed-btn', 'Visit ' + hostName(x) + ' →', p), x); }
@@ -418,10 +439,10 @@
   function previewPage() {
     var first = true, last = '';
     function show(s) {
-      s = { mode: 'preview', level: s.level === 1 ? 1 : 2, key: s.product, date: str(s.date), data: s.data || {}, event: '' };
+      s = { mode: 'preview', level: s.level === 1 ? 1 : 2, key: s.product, date: str(s.date), data: s.data || {}, event: '', photo: str(s.photo) };
       if (first || G.level !== s.level) { first = false; return start(s).then(function () { last = JSON.stringify(G.view); callDesign('instant'); }); }
       var y = window.scrollY;
-      G.data = s.data; G.date = s.date;
+      G.data = s.data; G.date = s.date; G.photo = s.photo;
       fill(); measure();
       if (JSON.stringify(viewOf(s.data, s.date)) !== last) { mountDesign(); last = JSON.stringify(G.view); callDesign('instant'); }
       window.scrollTo(0, y);
@@ -465,6 +486,33 @@
   };
   function readEditLink(t) { var m = new RegExp('#s=(' + ID + ')&k=(' + ID + ')(?![A-Za-z0-9_-])').exec(t || ''); return m ? { site: m[1], edit: m[2] } : null; }
 
+  /* ---------- the photo: made small and drawn anew in the browser, so nothing else of the file (place, time, phone) goes with it ---------- */
+  function shrink(file) {   // a Promise of a JPEG Blob of at most PHOTO_MAX bytes; fails for what the browser cannot show
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), i = new Image();
+      i.onload = function () { URL.revokeObjectURL(u); if (i.naturalWidth && i.naturalHeight) ok(i); else no(new Error('empty')); };
+      i.onerror = function () { URL.revokeObjectURL(u); no(new Error('unreadable')); };
+      i.src = u;
+    }).then(function (i) {
+      var side = PHOTO_SIDE;
+      function draw(q) {
+        var k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'), x;
+        c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
+        x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
+        x.drawImage(i, 0, 0, c.width, c.height);
+        return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }).then(function (b) {
+          if (!b || b.type !== 'image/jpeg') throw new Error('no jpeg');
+          if (b.size <= PHOTO_MAX) return b;
+          if (q > .55) return draw(q - .1);
+          side = Math.round(side * .8);
+          return draw(.75);
+        });
+      }
+      return draw(.88);
+    });
+  }
+
   function editor(E) {
     /* E: product, hash (under the product link), site + edit (once the site exists), v, event, key, date, d (texts as the form holds them) */
     var root = el('div', 'wedc', null, document.body), F = {}, dirty = false, busy = false, frameReady = false, tmr = null, savedDays = {};
@@ -487,7 +535,7 @@
     function take(b) {   // what the service answered becomes what the form holds
       if (b.site) E.site = b.site;
       if (b.edit) E.edit = b.edit;
-      E.product = b.product; E.v = b.v; E.event = b.event; E.key = b.key; E.date = b.date;
+      E.product = b.product; E.v = b.v; E.event = b.event; E.key = b.key; E.date = b.date; E.photoV = b.photo ? b.photoV : ''; E.newPhoto = undefined;
       hold(b.data);
     }
     function hold(data) {
@@ -499,7 +547,7 @@
     function level() { return levelOf(E.product); }
     function fresh() {
       hold({});
-      E.date = ''; E.v = null;
+      E.date = ''; E.v = null; E.photoV = '';
       if (level() === 2) E.d.days = [{ label: '', date: '', rows: [{ t: '', what: '', where: '' }] }];
       form('');
     }
@@ -573,6 +621,7 @@
       g = group('The two of you', 'top', true);
       two(g, function (a) { field(a, d, 'n1', 'First name', { max: 40, ph: 'Sofia', req: true }); }, function (a) { field(a, d, 'n2', 'Second name', { max: 40, ph: 'Luca', req: true }); });
       field(g, d, 'intro', 'A line under your names', { opt: true, max: 60, ph: 'together with their families', chips: L2 ? ['together with their families', 'are getting married'] : ['are getting married', 'we said yes!'] });
+      photoField(g);
       if (L2) {
         field(g, d, 'welcome', 'A welcome note', { opt: true, area: 4, max: 900, ph: 'We can’t wait to celebrate with you…', off: 'welcome' });
         field(g, d, 'story', 'Our story', { opt: true, area: 5, max: 1200, ph: 'How you met, how you got here…', off: 'story' });
@@ -614,7 +663,7 @@
       F.conflict = el('section', 'wedc-conflict', null, col); F.conflict.hidden = true;
       F.links = el('section', 'wedc-links', null, col); F.links.hidden = true;
       var lg = el('p', 'wedc-help wedc-legal', null, col);
-      lg.appendChild(document.createTextNode('What you write here is kept by our small service so your guests’ link can stay the same. It is deleted ' + KEEP() + ' days after the wedding. '));
+      lg.appendChild(document.createTextNode('What you write here, and your photo if you add one, is kept by our small service so your guests’ link can stay the same. It is deleted ' + KEEP() + ' days after the wedding. '));
       var ta = el('a', null, 'Terms and privacy', lg); outLink(ta, '/shared/terms.html');
 
       var bar = el('div', 'wedc-bar', null, root);
@@ -661,6 +710,51 @@
       if (o.off) sw(w, o.off, 'Show this on the page');
       i.addEventListener('input', function () { obj[key] = i.value; err.hidden = true; changed(); });
       return i;
+    }
+    /* E.newPhoto = what the next save does: undefined nothing · { blob, url } sends it · null removes the one that is kept */
+    function myPhoto() { return E.newPhoto ? E.newPhoto.url : E.newPhoto === undefined && E.photoV ? photoUrl(E.site, E.photoV) : ''; }
+    function photoField(p) {
+      var w = el('div', 'wedc-field wedc-photo', null, p);
+      var lab = el('label', 'wedc-label', 'A photo of the two of you ', w), i = el('input', null, null, w);
+      el('span', 'wedc-opt', '(optional)', lab);
+      i.type = 'file'; i.accept = 'image/*'; i.id = 'wedc-photo'; i.hidden = true; lab.htmlFor = i.id;
+      var img = el('img', 'wedc-photoimg', null, w); img.alt = 'Your photo';
+      var row = el('div', 'wedc-photobtns', null, w);
+      var pick = btn('wedc-btn', '', row, function () { i.click(); });
+      var rm = btn('wedc-link', 'Remove photo', row, function () { set(E.photoV ? null : undefined); });
+      var err = el('p', 'wedc-err', null, w); err.hidden = true; err.setAttribute('role', 'alert');
+      el('p', 'wedc-help', 'We resize it in your browser; location data is removed. Everyone with your guest link can see it.', w);
+      i.addEventListener('change', function () {
+        var f = i.files && i.files[0]; i.value = '';
+        if (!f) return;
+        err.hidden = true; pick.disabled = true; pick.textContent = 'Getting it ready…';
+        shrink(f).then(function (b) { set({ blob: b, url: URL.createObjectURL(b) }); }, function () {
+          paint(); err.textContent = 'We can’t open this picture here. Please choose a JPG or PNG photo.'; err.hidden = false;
+        });
+      });
+      paint();
+      function set(v) {
+        if (E.newPhoto) URL.revokeObjectURL(E.newPhoto.url);
+        E.newPhoto = v; err.hidden = true; dirty = true; paint(); paintBar(); preview();
+        if (v) tell({ show: 'photo' });
+      }
+      function paint() {
+        var u = myPhoto();
+        pick.disabled = false; pick.textContent = u ? 'Choose another photo' : 'Choose a photo';
+        rm.hidden = img.hidden = !u;
+        if (u) img.src = u; else img.removeAttribute('src');
+      }
+    }
+    /* after the words are saved; true = done (or nothing to do) */
+    function sendPhoto() {
+      var p = E.newPhoto;
+      if (p === undefined) return Promise.resolve(true);
+      return api(p ? 'PUT' : 'DELETE', '/api/site/' + E.site + '/photo?k=' + E.edit, p ? p.blob : undefined).then(function (r) {
+        if (r.status !== 200 || !r.body.ok) return false;
+        E.photoV = r.body.photoV;
+        if (E.newPhoto === p) E.newPhoto = undefined;   // another one may have been chosen meanwhile
+        return true;
+      });
     }
     function removeB(p, what, fn) { var b = btn('wedc-link wedc-rm', 'Remove', p, fn); b.setAttribute('aria-label', 'Remove ' + what); }
 
@@ -735,7 +829,7 @@
     function tell(m) { if (!frameReady) return; m.wb = 'wedding'; try { F.frame.contentWindow.postMessage(m, location.origin); } catch (e) {} }
     function preview() {
       var o = tidy(); if (!o.n1) o.n1 = 'Your name'; if (!o.n2) o.n2 = 'Your love';
-      tell({ level: level(), product: E.product, date: E.date, data: o });
+      tell({ level: level(), product: E.product, date: E.date, data: o, photo: myPhoto() });
     }
     window.addEventListener('message', function (e) {
       if (e.origin === location.origin && F.frame && e.source === F.frame.contentWindow && e.data && e.data.wb === 'wedding-ready') { frameReady = true; preview(); }
@@ -773,21 +867,24 @@
       busy = true; paintBar();
       var first = !E.site;
       (first ? api('POST', '/api/site', { hash: E.hash, date: E.date, data: data }) : api('POST', '/api/site/save', { site: E.site, edit: E.edit, v: E.v, date: E.date, data: data })).then(function (r) {
-        busy = false;
-        var b = r.body;
-        if (r.status === 200 && b.ok && !(first && b.made === false)) {
+        var b = r.body, saved = r.status === 200 && b.ok && !(first && b.made === false);
+        busy = saved;   // the photo still has to go
+        if (saved) {
           store(draftKey(), null);
           if (first) { E.site = b.site; E.edit = b.edit; E.event = b.event; E.key = b.key; }
           E.v = b.v; dirty = JSON.stringify([E.date, E.d]) !== sent;   // typed while it was being saved
           if (dirty) changed();
           if (level() === 1) store('wb.wed.std', editUrl(E.product, E.site, E.edit));
-          F.note.hidden = true; paintBar(); full(false); links(true);
-          return;
+          return sendPhoto().then(function (sent) {
+            busy = false; if (E.newPhoto !== undefined) dirty = true;
+            F.note.hidden = true; paintBar(); full(false); links(sent);
+            if (!sent) fail('Your words are saved, but the photo isn’t there yet. Please check your internet connection and tap “Save changes” again.');
+          });
         }
         paintBar();
         if (r.status === 200) { E.site = b.site; E.edit = b.edit; return conflict('Your page was already made on another device in the meantime.'); }   // made: false
         if (r.status === 409 && b.error === 'changed_meanwhile') return conflict('Someone else with your edit link saved a change in the meantime.');
-        if (r.status === 400 && b.error === 'bad_date') return bad('wedc-date', 'Please choose a date within the next two years.');
+        if (r.status === 400 && b.error === 'bad_date') return bad('wedc-date', 'Please choose a date within the next three years.');
         if (r.status === 400 && b.error === 'too_long') return fail('That is a little too much text for one page. Please shorten a few of the longer parts and save again.');
         if (r.status === 429) return fail('That was a lot of saves in a short time. Please wait a few minutes and save again — nothing you typed is lost.');
         if (r.status === 410) return fail('Your personal link has expired. Message us on Etsy with your order number.');
@@ -844,7 +941,7 @@
       copyB(r, 'Copy edit link', eu, 'wedc-btn wedc-primary');
       el('a', 'wedc-btn', 'Email it to myself', r).href = 'mailto:?subject=' + encodeURIComponent('Our wedding page — edit link (keep this)') + '&body=' + encodeURIComponent('Our private edit link. With it we can change our wedding page any time. Not for guests!\n\n' + eu + '\n\nThe link for our guests:\n' + gu);
 
-      var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key);
+      var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key, 'wedding');
       el('h2', 'wedc-h', 'Your guest list', h);
       el('p', 'wedc-help', 'Every reply lands here by itself: who is coming, how many, and their note. It is private — anyone with this link can see it.', h);
       r = el('div', 'wedc-lbtns', null, h);

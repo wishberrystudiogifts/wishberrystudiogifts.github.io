@@ -9,6 +9,7 @@
 //   POST /api/rsvp/{event}  { g, name, yes, n, wish? } -> a guest's reply
 //   POST /api/guests        { event, key, remove? } -> the host's list with the totals
 //   POST /api/site, /api/site/mine, /api/site/save, /api/site/upgrade; GET /api/site/{id} -> an editable wedding website (src/site.js)
+//   GET, PUT, DELETE /api/site/{id}/photo          -> the couple's one photo (writing needs ?k=<edit key>)
 //   GET  /etsy/connect, /etsy/callback             -> the shop owner connects the shop once (OAuth 2.0 + PKCE)
 //   GET  /api/listing/{id}                         -> title, tags and description of one of our published listings
 //   GET  /etsy/edits, /etsy/edits/{id}             -> prepared changes of our listings: old -> new (src/listings.js)
@@ -25,7 +26,7 @@ import { homePage, connectError, connectDone, editsPage, editPage, draftsPage, d
 import { draftList, draftView, draftStep } from './drafts.js';
 import { showListing, listEdits, previewEdit, applyEdit } from './listings.js';
 import { makeEvent, saveReply, guestList, rsvpHousekeeping } from './rsvp.js';
-import { makeSite, readSite, mySite, saveSite, upgradeSite, siteHousekeeping } from './site.js';
+import { makeSite, readSite, mySite, saveSite, upgradeSite, siteHousekeeping, readPhoto, putPhoto, dropPhoto } from './site.js';
 
 const MAX_BODY = 4 * 1024; // the largest honest request is about 100 characters
 const MAX_SITE_BODY = 40 * 1024; // only for a wedding website's own texts (src/site.js then allows 16 KB of clean data)
@@ -35,7 +36,7 @@ function corsHeaders(cfg, request) {
   const h = { Vary: 'Origin' };
   if (origin && isAllowedOrigin(cfg, origin)) {
     h['Access-Control-Allow-Origin'] = origin;
-    h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    h['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
     h['Access-Control-Allow-Headers'] = 'Content-Type';
     h['Access-Control-Max-Age'] = '86400';
   }
@@ -61,9 +62,22 @@ function json(cfg, request, status, body) {
  * Answers an object, or null (not JSON / not an object), or 'too_large'.
  */
 async function readBody(request, max = MAX_BODY) {
+  const all = await readBytes(request, max);
+  if (all === 'too_large') return all;
+  if (!all.byteLength) return {};
+  try {
+    const o = JSON.parse(new TextDecoder().decode(all));
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** The bytes of the request, or 'too_large'. */
+async function readBytes(request, max) {
   const declared = Number(request.headers.get('Content-Length') || 0);
   if (declared > max) return 'too_large';
-  if (!request.body) return {};
+  if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   const chunks = [];
   let size = 0;
@@ -77,16 +91,10 @@ async function readBody(request, max = MAX_BODY) {
     }
     chunks.push(value);
   }
-  if (!size) return {};
   const all = new Uint8Array(size);
   let at = 0;
   for (const c of chunks) { all.set(c, at); at += c.byteLength; }
-  try {
-    const o = JSON.parse(new TextDecoder().decode(all));
-    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
-  } catch (e) {
-    return null;
-  }
+  return all;
 }
 
 function clientIp(request, env) {
@@ -229,6 +237,18 @@ export default {
         const site = /^\/api\/site\/([^/]+)$/.exec(path);
         if (site && method === 'GET') {
           const r = await readSite(env, site[1], clientIp(request, env));
+          return json(cfg, request, r.http, r.body);
+        }
+
+        const photo = /^\/api\/site\/([^/]+)\/photo$/.exec(path);
+        if (photo && method === 'GET') {
+          const r = await readPhoto(env, photo[1], clientIp(request, env));
+          if (!r.bytes) return json(cfg, request, r.http, r.body);
+          return new Response(r.bytes, { headers: { 'Content-Type': r.type, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...corsHeaders(cfg, request) } });
+        }
+        if (photo && (method === 'PUT' || method === 'DELETE')) {
+          const who = { site: photo[1], edit: url.searchParams.get('k'), ip: clientIp(request, env) };
+          const r = method === 'PUT' ? await putPhoto(env, who, (max) => readBytes(request, max)) : await dropPhoto(env, who);
           return json(cfg, request, r.http, r.body);
         }
 

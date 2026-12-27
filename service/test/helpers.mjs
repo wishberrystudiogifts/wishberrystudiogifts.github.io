@@ -155,11 +155,12 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
           state.lastCreate = f;
           if (state.fail.create) return json(res, 400, { error: 'title is not valid' });
           const id = 900000 + (++state.serial);
-          L[id] = { state: 'draft', title: f.title, description: f.description, tags: f.tags.split(','), price: { amount: Math.round(f.price * 100), divisor: 100 }, taxonomy_id: Number(f.taxonomy_id), images: [], videos: [], files: [], props: {} };
+          L[id] = { state: 'draft', title: f.title, description: f.description, tags: f.tags.split(','), price: { amount: Math.round(f.price * 100), divisor: 100 }, taxonomy_id: state.putInCategory || Number(f.taxonomy_id), images: [], videos: [], files: [], props: {} };
           if (state.fail.createNoAnswer) { req.socket.destroy(); return; }
           return json(res, 201, { listing_id: id });
         }
-        if (/^\/seller-taxonomy\/nodes\/\d+\/properties$/.test(p)) return json(res, 200, { results: [{ property_id: 46, name: 'Holiday', display_name: 'Celebration', possible_values: [{ value_id: 1, name: "Valentine&#39;s Day" }, { value_id: 2, name: 'Christmas' }] }] });
+        const node = /^\/seller-taxonomy\/nodes\/(\d+)\/properties$/.exec(p);
+        if (node) return json(res, 200, { results: (state.taxonomy || {})[node[1]] || [{ property_id: 46, name: 'Holiday', display_name: 'Celebration', possible_values: [{ value_id: 1, name: "Valentine&#39;s Day" }, { value_id: 2, name: 'Christmas' }] }] });
         const up = /^(?:\/shops\/\d+)?\/listings\/(\d+)\/(images|videos|files|properties)(?:\/(\d+))?$/.exec(p);
         if (up) {
           const l = find(up[1]);
