@@ -1,0 +1,72 @@
+{
+ "name": "Svadbeni sajt - A Letter from Tuscany (A Seat at the Long Table)",
+ "like": 4648274305,
+ "taxonomy_id": 2818,
+ "price": 24.9,
+ "title": "Wedding Website Template, RSVP, Terracotta Tuscany Invitation, Save the Date, Animated Envelope, No Canva",
+ "tags": [
+  "wedding website",
+  "wedding invitation",
+  "save the date",
+  "digital invitation",
+  "wedding invite",
+  "wedding timeline",
+  "wedding countdown",
+  "wedding itinerary",
+  "rustic wedding",
+  "wedding details",
+  "website invitation",
+  "destination wedding",
+  "wedding template"
+ ],
+ "descriptionFile": "_wip/wedding-1/listing/opis-sajt.txt",
+ "images": [
+  {
+   "path": "_wip/wedding-1/listing/slike/01-naslovna.jpg",
+   "alt": "A phone on a Tuscan terrace at dusk showing a wedding website: an ivory invitation with the names Sofia and Luca, the date, the venue and an RSVP button, beside white roses, two gold rings and candles"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/02-opens.jpg",
+   "alt": "Three phone screens: a waiter's gloved hand sets a terracotta envelope at a place on a long table, the envelope opens on a marbled lining with an ivory wax seal, and the wedding invitation with names, date and place"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/03-night.jpg",
+   "alt": "Three phone screens of the wedding website as evening falls: a countdown and the weekend schedule, the RSVP form, and the table at night with the string lights on and the words The lights are on for you"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/04-details.jpg",
+   "alt": "Four phone screens of the wedding website sections: the weekend schedule, the venue with a map button, travel and places to stay, and questions and answers"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/05-rsvp.jpg",
+   "alt": "Three phone screens: a guest filling in the RSVP form with a meal note, the table at night with the lights on after the reply, and the private guest list with the head count and the note"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/06-easy.jpg",
+   "alt": "Three phone screens of the form the couple fills in: a live preview of the invitation, simple fields for the schedule, and the finished page with one guest link and share buttons. Text: No Canva. No account. Ready in minutes."
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/07-save-the-date.jpg",
+   "alt": "Three phone screens: the page as a save the date, the switch in the form between Save the date and The whole website, and the whole wedding website on the same link"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/08-edit.jpg",
+   "alt": "Three phone screens: the private edit link and guest list link, the form with dress code and questions, and a preview of the invitation before saving. Text: Change anything, any time"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/09-what-you-get.jpg",
+   "alt": "A list of what is included: a wedding website on one link, an animated invitation with initials on the seal, Save the Date mode, RSVP with a private guest list, schedule, venue and map, one photo, soft music, editing any time"
+  },
+  {
+   "path": "_wip/wedding-1/listing/slike/10-ending.jpg",
+   "alt": "A phone showing the end of the wedding website at night: the long table under string lights, the names Sofia and Luca and the words A seat is waiting for you"
+  }
+ ],
+ "video": "_wip/wedding-1/listing/video-1.mp4",
+ "files": [
+  {
+   "path": "_wip/wedding-1/listing/paket/01_START-HERE.pdf",
+   "name": "01_START-HERE.pdf"
+  }
+ ]
+}
