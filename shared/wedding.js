@@ -68,6 +68,9 @@
     }, function () { return { status: 0, body: {} }; });   // status 0 = the service could not be reached
   }
   function framed() { try { return window.top !== window.self; } catch (e) { return true; } }
+  /* A wedding WEBSITE can be shown as a save the date for now (the couple's switch in the form, data.off.site): guests then get the
+     save-the-date page on the same link, and the whole website the day the couple switches it on (27 Dec 2026). */
+  function shownLevel(level, data) { return level === 2 && data && data.off && data.off.site === true ? 1 : level; }
   function reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /* the same rule as cleanUrl in service/src/site.js: only https, "https://" may be left out */
   function cleanUrl(v) {
@@ -156,7 +159,7 @@
         if (!p) return incomplete();
         // a save the date upgraded to a website of ANOTHER design: the same link leads to that design's folder
         if (location.pathname.indexOf(folderOf(p)) !== 0) { location.replace(folderOf(p) + '#w=' + id); return; }
-        return start({ mode: 'site', id: id, level: levelOf(b.product), key: b.product, date: b.date, data: b.data || {}, event: b.event, photo: b.photo ? photoUrl(id, b.photoV) : '' });
+        return start({ mode: 'site', id: id, level: shownLevel(levelOf(b.product), b.data), key: b.product, date: b.date, data: b.data || {}, event: b.event, photo: b.photo ? photoUrl(id, b.photoV) : '' });
       }
       if (r.status === 404) return message('This page isn’t available', ['The link may be incomplete, or the page has already closed — a wedding page closes ' + (window.WBRsvp ? WBRsvp.keepDays : 60) + ' days after the wedding.', 'Please ask the couple to send you the link again.']);
       if (r.status === 429) return message('Please try again a little later', ['This page was opened many times from your internet connection in the last hour. Nothing is lost.'], { retry: true });
@@ -443,7 +446,7 @@
   function previewPage() {
     var first = true, last = '';
     function show(s) {
-      s = { mode: 'preview', level: s.level === 1 ? 1 : 2, key: s.product, date: str(s.date), data: s.data || {}, event: '', photo: str(s.photo) };
+      s = { mode: 'preview', level: shownLevel(s.level === 1 ? 1 : 2, s.data), key: s.product, date: str(s.date), data: s.data || {}, event: '', photo: str(s.photo) };
       if (first || G.level !== s.level) { first = false; return start(s).then(function () { last = JSON.stringify(G.view); callDesign('instant'); }); }
       var y = window.scrollY;
       G.data = s.data; G.date = s.date; G.photo = s.photo;
@@ -621,6 +624,20 @@
 
       var col = F.col = el('form', 'wedc-form', null, grid); col.setAttribute('novalidate', ''); col.addEventListener('submit', function (e) { e.preventDefault(); save(); });
       var d = E.d, n = 0, g;
+
+      if (L2) {   // the website holds the save the date too: one switch decides what guests see on the same link
+        var md = el('fieldset', 'wedc-mode', null, col); el('legend', null, 'What do your guests see right now?', md);
+        var mrow = el('div', 'wedc-modes', null, md), mhint = el('p', 'wedc-modehint', null, md);
+        var paintMode = function () {
+          var std = d.off.site === true;
+          mb1.setAttribute('aria-pressed', std ? 'true' : 'false'); mb2.setAttribute('aria-pressed', std ? 'false' : 'true');
+          mhint.textContent = std ? 'Guests see your save the date: your names, the date, the place and a countdown. Fill in the rest whenever you like — it stays hidden until you switch to the whole website. The link stays the same.'
+            : 'Guests see everything you fill in below. Not ready yet? Start with the save the date and switch to the whole website later — the link stays the same.';
+        };
+        var mb1 = btn('wedc-btn wedc-modebtn', 'Save the date', mrow, function () { d.off.site = true; paintMode(); changed(); });
+        var mb2 = btn('wedc-btn wedc-modebtn', 'The whole website', mrow, function () { delete d.off.site; paintMode(); changed(); });
+        mb1.type = mb2.type = 'button'; paintMode();
+      }
 
       g = group('The two of you', 'top', true);
       two(g, function (a) { field(a, d, 'n1', 'First name', { max: 40, ph: 'Sofia', req: true }); }, function (a) { field(a, d, 'n2', 'Second name', { max: 40, ph: 'Luca', req: true }); });

@@ -346,10 +346,15 @@
 
     var steps = el('ol', 'wb-steps', null, main);
     el('li', null, 'Type your order number above.', steps);
-    el('li', null, 'Make your ' + (p.kind === 'card' ? 'card' : 'invitation') + ' with your own words.', steps);
-    el('li', null, 'Send it, print it or save it.', steps);
+    if (p.siteLevel) {   // a wedding page is a website the couple keeps changing: nothing to print, no files (27 Dec 2026)
+      el('li', null, 'Fill in your names, your date and your details — you see your page as you type.', steps);
+      el('li', null, 'Send one link to all your guests. You can change your page any time.', steps);
+    } else {
+      el('li', null, 'Make your ' + (p.kind === 'card' ? 'card' : 'invitation') + ' with your own words.', steps);
+      el('li', null, 'Send it, print it or save it.', steps);
+    }
 
-    el('p', 'wb-small', 'Your personal page stays open for ' + ttlWords(lim.ttlHours) + ' from the first time you open it (up to ' + lim.maxOpens + ' openings). Your files are yours to keep, and every link you send keeps working after that.', main);
+    el('p', 'wb-small', 'Your personal page stays open for ' + ttlWords(lim.ttlHours) + ' from the first time you open it (up to ' + lim.maxOpens + ' openings). ' + (p.siteLevel ? 'After that you change your page with the edit link you save when you make it, and your guests’ link keeps working until ' + ((window.WBRsvp && WBRsvp.keepDays) || 60) + ' days after the wedding.' : 'Your files are yours to keep, and every link you send keeps working after that.'), main);
     el('p', 'wb-small', 'Stuck? Message us on Etsy — we reply within 24 hours.', main);
     var legal = el('p', 'wb-small wb-legal', null, main);
     legal.appendChild(document.createTextNode('By opening your page you agree to our short '));
