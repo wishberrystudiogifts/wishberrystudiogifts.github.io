@@ -49,9 +49,14 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
     const page = async (who) => {
       const c = await browser.newContext({ viewport: { width: W, height: Number(process.env.H) || 844 }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, reducedMotion: 'no-preference' });
       await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
-      const p = await c.newPage(); p.on('pageerror', (e) => errs.push(who + ': ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(who + ': ' + m.text()); });
+      const p = await c.newPage(); p.on('response', (r) => { const u = r.url().split('?')[0].split('#')[0]; /* by design: the personal address /<hash> is served by 404.html; POST /api/site answers 400 bad_date while there is no site yet */ if (r.status() >= 400 && !/:\d+\/[\w-]{22}$/.test(u) && !(r.status() === 400 && /\/api\/site$/.test(u))) errs.push(who + ': ' + r.status() + ' ' + r.request().method() + ' ' + r.url().split('?')[0].split('#')[0]); }); p.on('pageerror', (e) => errs.push(who + ': ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of (404|400)/.test(m.text())) errs.push(who + ': ' + m.text()); });
       return p;
     };
+    // In a picture the links read as they will on the live site (the local address means nothing to a buyer); put back right after, the walk goes on using them.
+    const live = (p, on) => p.evaluate(([from, to]) => {
+      document.querySelectorAll('input,textarea').forEach((e) => { if (e.value.includes(from)) e.value = e.value.split(from).join(to); });
+      const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) if (w.currentNode.data.includes(from)) w.currentNode.data = w.currentNode.data.split(from).join(to);
+    }, on ? [P, 'https://wishberrystudiogifts.github.io'] : ['https://wishberrystudiogifts.github.io', P]);
     const shot = async (p, name, full) => {
       await sleep(350);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -61,7 +66,7 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
       const tiny = await p.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || e.closest('.wed-stage,script,style,.wed-sr') || !e.getClientRects().length) continue; const s = parseFloat(getComputedStyle(e).fontSize); if (s < 16) o.push(s + ' ' + w.currentNode.data.trim().slice(0, 30)); } return o; });
       if (tiny.length) errs.push(name + ': smaller than 16 px: ' + tiny.join(' | '));
       const f = String(++n).padStart(2, '0') + '-' + name + '.png'; names.push(f);
-      await p.screenshot({ path: path.join(OUT, f), fullPage: !!full });
+      await live(p, true); await p.screenshot({ path: path.join(OUT, f), fullPage: !!full }); await live(p, false);
     };
     const top = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 14); }, sel);
     const enter = async (p, entry, order) => { await p.goto(P + DIR + entry + '?new=1'); await p.fill('#wb-order', order); await p.click('#wb-gate button[type=submit]'); };
@@ -95,7 +100,7 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
     await top(g, '#wed-rsvp'); await shot(g, 'guest-rsvp-form');
     await g.click('.wbr-send'); await g.waitForSelector('.wbr-done:visible'); await sleep(800); await shot(g, 'guest-reply-done');
     await shot(g, 'guest-whole-page', true);
-    const h = await page('host'); await h.goto(host); await h.waitForSelector('.wbr-totals'); n++; await h.screenshot({ path: path.join(OUT, String(n) + '-guest-list.png') }); names.push(n + '-guest-list.png');
+    const h = await page('host'); await h.goto(host); await h.waitForSelector('.wbr-totals'); n++; await live(h, true); await h.screenshot({ path: path.join(OUT, String(n) + '-guest-list.png') }); names.push(n + '-guest-list.png');
 
     // the save the date
     const std = await made('1000000952', 'save-the-date-1', 1);
