@@ -1,8 +1,9 @@
 // Checks the website's switch "Save the date / The whole website": preview, saved page as guests see it, and switching back through the edit link.
 //   NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/switch_check.mjs [OUTDIR]
+//   the test copy:  DIR=/product/lab-wedding-1-2026-12-27/ ENTRY=personalize-t3wd.html ORDER=1000002001 KEY=lab-wedding-1 node …/switch_check.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
 import { startService, sleep, SERVICE_DIR } from '../../../service/test/helpers.mjs';
-const REPO = path.join(SERVICE_DIR, '..'), DIR = '/product/wedding-tuscany-1-2026-12-26/', OUT = process.argv[2] || '/tmp/switch'; fs.mkdirSync(OUT, { recursive: true });
+const REPO = path.join(SERVICE_DIR, '..'), DIR = process.env.DIR || '/product/wedding-tuscany-1-2026-12-26/', ENTRY = process.env.ENTRY || 'personalize-w9tk.html', ORDER = process.env.ORDER || '1000000955', KEY = process.env.KEY || 'wedding-site-1', OUT = process.argv[2] || '/tmp/switch'; fs.mkdirSync(OUT, { recursive: true });
 const W = {}; new Function('window', fs.readFileSync(path.join(REPO, DIR, 'design.js'), 'utf8'))(W); const sample = W.WBDesign.sample(2); let svc, child, browser; const out = [], bad = [];
 const ok = (name, v) => { out.push((v ? 'ok   ' : 'FAIL ') + name); if (!v) bad.push(name); };
 try {
@@ -12,11 +13,11 @@ try {
   browser = await createRequire(import.meta.url)('playwright').chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await ctx.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
   const c = await ctx.newPage(); c.on('pageerror', (e) => bad.push('page error: ' + e.message));
-  await c.goto(P + DIR + 'personalize-w9tk.html?new=1'); await c.waitForSelector('#wb-order'); await c.screenshot({ path: OUT + '/1-gate.png' });
+  await c.goto(P + DIR + ENTRY + '?new=1'); await c.waitForSelector('#wb-order'); await c.screenshot({ path: OUT + '/1-gate.png' });
   ok('gate speaks of a website, not of printing', await c.evaluate(() => { const t = document.querySelector('#wb-gate').innerText; return /one link to all your guests/.test(t) && !/print it/.test(t) && !/files are yours/.test(t); }));
   ok('gate button is olive', await c.evaluate(() => getComputedStyle(document.querySelector('#wb-gate .wb-primary')).backgroundColor === 'rgb(76, 84, 54)'));
-  await c.fill('#wb-order', '1000000955'); await c.click('#wb-gate button[type=submit]'); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1');
-  await c.evaluate(({ s }) => { const x = JSON.parse(JSON.stringify(s.data)); x.days = x.days.map((y, i) => ({ ...y, rows: x.plan.filter((r) => r.d === i) })); delete x.plan; x.off = {}; localStorage.setItem('wedDraft-wedding-site-1', JSON.stringify({ v: null, date: s.date, d: x })); }, { s: sample });
+  await c.fill('#wb-order', ORDER); await c.click('#wb-gate button[type=submit]'); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1');
+  await c.evaluate(({ s, k }) => { const x = JSON.parse(JSON.stringify(s.data)); x.days = x.days.map((y, i) => ({ ...y, rows: x.plan.filter((r) => r.d === i) })); delete x.plan; x.off = {}; localStorage.setItem('wedDraft-' + k, JSON.stringify({ v: null, date: s.date, d: x })); }, { s: sample, k: KEY });
   await c.reload(); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('.wedc-mode'); await sleep(1800);
   const lvl = () => c.frameLocator('.wedc-phone iframe').locator('body').getAttribute('class');
   ok('starts as the whole website', /wed-level2/.test(await lvl())); await c.screenshot({ path: OUT + '/2-form-website.png' });

@@ -1,0 +1,94 @@
+/* "A Seat at the Long Table" — design 1 of the wedding websites: fonts, colours, the evening, the envelope and the letter.
+   The engine's styles are in shared/wedding.css. assets/ are built by _wip/wedding-1/table/ (27 Dec 2026); all movement is in design.js, the light in evening.js. */
+@font-face { font-family: 'Della Respira'; src: url(fonts/della-respira-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cardo'; src: url(fonts/cardo-latin-ext-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+100-130, U+132-151, U+154-1FF, U+200-2BA, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20B0; }
+@font-face { font-family: 'Cardo'; src: url(fonts/cardo-latin-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+20-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+2002, U+2009, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Cardo'; font-style: italic; src: url(fonts/cardo-latin-ext-400-italic.woff2) format('woff2'); font-display: swap; unicode-range: U+100-130, U+132-151, U+154-1FF, U+200-2BA, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20B0; }
+@font-face { font-family: 'Cardo'; font-style: italic; src: url(fonts/cardo-latin-400-italic.woff2) format('woff2'); font-display: swap; unicode-range: U+20-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+2002, U+2009, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: 'Cardo'; font-weight: 700; src: url(fonts/cardo-latin-ext-700-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+100-130, U+132-151, U+154-1FF, U+200-2BA, U+1E00-1EFF; }
+@font-face { font-family: 'Cardo'; font-weight: 700; src: url(fonts/cardo-latin-700-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+20-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
+@font-face { font-family: 'Corinthia'; src: url(fonts/corinthia-latin-ext-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+100-130, U+132-151, U+154-1FF, U+200-2BA, U+1E00-1EFF; }
+@font-face { font-family: 'Corinthia'; src: url(fonts/corinthia-latin-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+20-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
+
+:root {
+  --wed-paper: #f4efe4; --wed-ink: #2f2a24; --wed-muted: #62594c; --wed-line: #d3c8b0;
+  --wed-olive: #5b6341; --wed-ground: #2f3524; --wed-accent: #b5603c;
+  --wed-accent-ink: #964a2a;   /* the terracotta, darker: #b5603c on the ivory paper is 3.9 : 1, too weak for words */
+  --wed-blue: #6f7f96;
+  --wed-title: 'Della Respira', 'Cardo', Georgia, serif; --wed-body: 'Cardo', Georgia, serif; --wed-hand: 'Corinthia', 'Cardo', cursive;
+}
+
+/* ---------- the evening: one picture behind the whole page (design.js places and draws it) ---------- */
+.wed-body { background: #232a3a; }
+.t-sky { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; background: #3a3f4d; }
+.t-scene { position: absolute; background: center / 100% 100% no-repeat; }
+.t-u { background-image: url(assets/scene.webp); } .t-s { background-image: url(assets/scene-wide.webp); }
+.t-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wed-stage { container-type: size; background: none; }
+.wed-arrival, .wed-rest { position: relative; z-index: 1; }
+.t-film { position: absolute; z-index: 0; object-fit: fill; opacity: 0; transition: opacity .3s; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+.t-film.t-on { opacity: 1; }
+.t-wait { opacity: 0 !important; }
+.t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
+
+/* ---------- the envelope: 430 x 307 units, in two groups (behind and in front of the letter) that always move together ---------- */
+.t-eg, .t-esh { position: absolute; left: 0; top: 0; width: 430px; height: 307px; transform-origin: 0 0; will-change: transform; }
+.t-eg i { position: absolute; left: 0; top: 0; width: 430px; height: 307px; background: center / 100% 100% no-repeat; }
+.t-eb { z-index: 1; } .t-ef { z-index: 3; }
+.t-esh { z-index: 0; border-radius: 5px; background: rgba(24, 14, 10, .9); }
+.t-eg .t-back { background-image: url(assets/env-back.webp); }
+.t-eg .t-pocket { background-image: url(assets/env-pocket.webp); }
+.t-eg .t-flap { height: 159.7px; background-image: url(assets/env-flap.webp); transform-origin: 50% 0; }
+.t-eg .t-flapin { top: -159px; height: 159.7px; background-image: url(assets/env-flapin.webp); transform-origin: 50% 100%; visibility: hidden; }
+.t-seal { position: absolute; left: 160.7px; top: 109.3px; width: 107.3px; height: 97.1px; background: url(assets/env-seal.webp) center / 100% 100% no-repeat; }
+.t-seal canvas { position: absolute; left: 22.6%; top: 19.1%; width: 62%; height: auto; aspect-ratio: 1; }
+/* the seal is two halves from the start; the break runs along the edge of the flap */
+.t-s1 { clip-path: polygon(-5% -5%, 105% -5%, 105.0% 47.5%, 92.1% 46.0%, 83.9% 43.5%, 83.7% 44.6%, 73.3% 43.3%, 70.8% 44.3%, 68.6% 42.7%, 67.6% 44.9%, 64.8% 44.1%, 64.7% 44.4%, 63.6% 43.7%, 62.0% 46.0%, 54.0% 46.7%, 53.9% 46.7%, 47.2% 47.3%, 45.6% 46.7%, 41.9% 47.3%, 39.4% 44.7%, 35.5% 46.2%, 30.9% 47.7%, 22.9% 47.3%, 21.4% 46.2%, 14.3% 49.0%, 12.9% 49.9%, 8.1% 49.9%, 3.7% 51.0%, 3.2% 49.6%, -5.0% 49.4%); }
+.t-s2 { clip-path: polygon(-5% 105%, 105% 105%, 105.0% 47.5%, 92.1% 46.0%, 83.9% 43.5%, 83.7% 44.6%, 73.3% 43.3%, 70.8% 44.3%, 68.6% 42.7%, 67.6% 44.9%, 64.8% 44.1%, 64.7% 44.4%, 63.6% 43.7%, 62.0% 46.0%, 54.0% 46.7%, 53.9% 46.7%, 47.2% 47.3%, 45.6% 46.7%, 41.9% 47.3%, 39.4% 44.7%, 35.5% 46.2%, 30.9% 47.7%, 22.9% 47.3%, 21.4% 46.2%, 14.3% 49.0%, 12.9% 49.9%, 8.1% 49.9%, 3.7% 51.0%, 3.2% 49.6%, -5.0% 49.4%); }
+
+/* ---------- the letter: always 5 x 7, between the free top and the sheet with the buttons; it leaves the envelope folded in half ---------- */
+.t-card { --ch: min(100cqh - var(--wed-under, 0px) - var(--wed-top, 16px) - 18px, 88cqw * 1.4, 620px); position: absolute; z-index: 2; left: 50%; top: calc(var(--wed-top, 16px) + (100cqh - var(--wed-under, 0px) - var(--wed-top, 16px) - var(--ch)) / 2); height: var(--ch); width: calc(var(--ch) / 1.4); margin-left: calc(var(--ch) / -2.8); color: #2f2a24; visibility: hidden; container-type: size; will-change: transform; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .42)); }
+.t-half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; }
+.t-h1 { top: 0; transform-origin: 50% 100%; } .t-h2 { top: 50%; }
+.t-face { position: absolute; left: 0; top: 0; width: 100%; height: 200%; background: url(assets/card-paper.webp) center / 100% 100% no-repeat; }
+.t-h2 .t-face { top: -100%; }
+.t-flip { position: absolute; left: 0; top: 50%; width: 100%; height: 50%; transform-origin: 50% 0; background: url(assets/card-paper.webp) center bottom / 100% 200% no-repeat; }   /* the back of the upper half, folded down over the lower one: only the pressed monogram */
+.t-in { position: absolute; left: 9cqw; right: 9cqw; top: 26%; bottom: 7.5%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.t-in > div { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.t-top { height: 36.1%; justify-content: flex-end; padding-bottom: 2.2cqw; box-sizing: border-box; } .t-bot { height: 63.9%; justify-content: flex-start; padding-top: 4.2cqw; box-sizing: border-box; }
+.t-in p { margin: 0; }
+.t-cap { font: 4.6cqw/1.4 var(--wed-title); letter-spacing: .22em; text-indent: .22em; text-transform: uppercase; color: #964a2a; }
+.t-intro { font: 8.4cqw/1.0 var(--wed-hand); color: #964a2a; text-wrap: balance; }
+.t-names { display: flex; flex-direction: column; align-items: center; }
+.t-name { font: calc(11.6cqw * var(--fit, 1))/1.1 var(--wed-title); letter-spacing: .07em; text-indent: .07em; text-transform: uppercase; white-space: nowrap; }
+.t-and { font: 9.5cqw/.82 var(--wed-hand); color: #964a2a; }
+.t-rule { flex: none; width: 13cqw; height: 1px; margin: 4.4cqw 0 4cqw; background: #b5603c; }
+.t-date { font: 4.5cqw/1.45 var(--wed-title); letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; text-wrap: balance; }
+.t-time { font: italic 4.9cqw/1.5 var(--wed-body); }
+.t-place { font: 5.3cqw/1.35 var(--wed-body); text-wrap: balance; padding-top: 2.6cqw; }
+.t-city { font: italic 4.5cqw/1.4 var(--wed-body); color: #62594c; text-wrap: balance; }
+
+.t-mono { position: absolute; left: 50%; top: 7.2%; width: 23cqw; height: auto; aspect-ratio: 1; margin-left: -11.5cqw; }
+.t-monoback { top: 50%; margin-top: -11.5cqw; }
+.wed-level1 .t-mono:not(.t-monoback) { top: 4.2%; width: 18cqw; margin-left: -9cqw; }   /* the save the date has one more line above the names */
+
+/* ---------- the reply lights the evening; the end is the whole scene ---------- */
+.wed-rest, .wed-arrival { transition: opacity .7s; }
+/* the envelope is not in the middle of a wide picture: what belongs to it moves along (design.js: --t-off) */
+.wed-tap, .t-line, .wed-foot { translate: var(--t-off, 0) 0; }
+@media (min-aspect-ratio: 9 / 10) { .wed-tap { bottom: 1.4vh; } }
+.t-aside .wed-rest, .t-aside .wed-arrival { opacity: 0; pointer-events: none; }
+.t-line { position: fixed; z-index: 2; left: 20px; right: 20px; bottom: 21vh; margin: 0; color: #fbf1dc; font: clamp(44px, 12.5vw, 72px)/1 var(--wed-hand); text-align: center; text-wrap: balance; text-shadow: 0 1px 14px rgba(20, 10, 4, .75); opacity: 0; animation: t-line 3.2s .9s both; pointer-events: none; }
+@keyframes t-line { 0%, 100% { opacity: 0; } 22%, 80% { opacity: 1; } }
+.wed-panel { margin-bottom: 15vh; }
+.wed-formal { color: #fbf1dc; }
+.wed-foot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 0 4vh; text-shadow: 0 1px 12px rgba(16, 9, 5, .8); }
+.wed-foot .wed-btn { text-shadow: none; }
+.wed-footnames { margin: 0; font: clamp(58px, 17vw, 96px)/.95 var(--wed-hand); color: #fdf4e2; }
+.wed-footnames::after { content: 'A seat is waiting for you'; display: block; margin: 14px 0 20px; font: 16px/1.4 var(--wed-title); letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; }
+.t-snd { position: fixed; z-index: 5; right: 2px; top: max(10px, env(safe-area-inset-top)); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(26, 22, 24, .46); color: #fdf4e2; cursor: pointer; }
+.t-snd svg { display: block; width: 24px; height: 24px; margin: 10px; }
+.t-snd[aria-pressed=false] .t-w, .t-snd[aria-pressed=true] .t-x { display: none; }
+.t-snd:focus-visible { outline: 3px solid #fdf4e2; outline-offset: 2px; }
+.t-demo .t-snd { top: max(62px, calc(env(safe-area-inset-top) + 52px)); }
+@media (prefers-reduced-motion: reduce) { .wed-rest, .wed-arrival { transition: none; } }

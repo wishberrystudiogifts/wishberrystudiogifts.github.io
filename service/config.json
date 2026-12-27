@@ -114,6 +114,7 @@
       "siteLevel": 2,
       "listingIds": []
     },
+    "lab-wedding-1": {"_note": "TEST COPY of the wedding website (27 Dec 2026), for trying the buyer's whole path on the live service. lab:true = only a test order opens it (mock.ranges 1000002000-1000002099), never a real one.", "name": "LAB - Wedding website (test copy, not for sale)", "lab": true, "rsvp": true, "site": true, "siteLevel": 2, "listingIds": []},
     "lab-party-1": {
       "name": "LAB - Christmas Party invitation (test copy, not for sale)",
       "lab": true,
@@ -155,7 +156,8 @@
   "_mock_note": "Test orders (MockVerifier) - they never reach Etsy. On the LIVE service a test order can only unlock a product marked lab:true; every other status is answered as 'no such order' there. With the variable VERIFIER=mock (local tests, previews) a test order may unlock any product it lists, and status may also be unpaid | not_found | error | busy (error = pretend Etsy is unreachable: the buyer is let in and checked later). ranges: every number from..to behaves the same - plenty of fresh test numbers for the LAB product (each number is one link with its own deadline and counter).",
   "mock": {
     "ranges": [
-      { "from": 1000001000, "to": 1000001999, "status": "paid", "products": ["lab-party-1"] }
+      { "from": 1000001000, "to": 1000001999, "status": "paid", "products": ["lab-party-1"] },
+      { "from": 1000002000, "to": 1000002099, "status": "paid", "products": ["lab-wedding-1"] }
     ],
     "orders": {
       "1000000001": { "status": "paid", "products": ["lab-party-1"] },
