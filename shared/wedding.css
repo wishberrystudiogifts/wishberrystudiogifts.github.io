@@ -123,6 +123,7 @@ textarea.wedc-input { resize: vertical; }
 @media (max-width: 560px) { .wedc-stack { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 .wedc-help { margin: 8px 0 12px; font-size: 16px; line-height: 1.45; color: var(--c-muted); }
 .wedc-field > .wedc-help { margin: 6px 0 0; }
+.wedc-help.wedc-nomail { margin: 12px 0 0; }
 .wedc-strong { color: #2f2a24; }
 .wedc-mid { max-width: 36em; margin: 14px auto; text-align: center; text-wrap: balance; }
 .wedc-err { margin: 8px 0 0; font-weight: 600; font-size: 16px; color: #9b1c1c; }

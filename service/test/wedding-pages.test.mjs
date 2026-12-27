@@ -104,6 +104,8 @@ try {
   check('the guest list link', new RegExp('/shared/guests\\.html#e=' + ID + '&k=' + ID + '&w=wedding$').test(listLink), listLink);
   const mail = await c.getAttribute('.wedc-keep a', 'href');
   check('"Email it to myself" carries the edit link', mail.startsWith('mailto:?') && decodeURIComponent(mail).includes(editLink));
+  check('a hint says what to do when no mail app opens', /no mail app/.test(await c.textContent('.wedc-nomail')));
+  check('on a phone the web-mail buttons stay away (there "Email" opens the mail app)', await c.locator('.wedc-webmail').count() === 0);
   check('the guest link holds neither the edit key nor the host key', !guestLink.includes(/k=(.+)$/.exec(editLink)[1]) && !guestLink.includes(/k=([^&]+)/.exec(listLink)[1]));
   check('the form fits the phone', await noSideways(c));
   const stored = (await call(svc.url, 'GET', '/api/site/' + /w=(.+)$/.exec(guestLink)[1])).body;
