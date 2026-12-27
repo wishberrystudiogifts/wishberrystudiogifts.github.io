@@ -61,7 +61,7 @@ window.WBDesign = (function () {
     var y = window.scrollY || 0, H = window.innerHeight, r = document.getElementById('wed-rsvp'), end = r ? r.getBoundingClientRect().top + y : document.body.scrollHeight - H, k = cl(y / Math.max(H, end - H * .35));
     var first = state === 'sealed' ? 0 : .27; Sky.aim = y < 4 ? first : first + (1 - first) * io(k * .9 + .1 * k);
     Sky.dimAim = Sky.lit && Sky.lit.show ? 1 : state === 'sealed' ? 1 : y < H * .6 ? .62 : k >= .995 ? 1 : .8;
-    var f = document.querySelector('.wed-foot'); if (f && f.getBoundingClientRect().top < H * .5) Sky.dimAim = 1;
+    var f = document.querySelector('.wed-foot'); if (f && f.getBoundingClientRect().top < H * .5) { Sky.dimAim = 1; if (window.WBSound) WBSound.ending(); }
   }
   function covered() {                                // a sheet of paper hides the whole screen: nothing to draw
     if (window.innerWidth > 640 || window.scrollY < 10) return false; var H = window.innerHeight;
