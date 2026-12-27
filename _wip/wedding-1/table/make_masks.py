@@ -20,4 +20,4 @@ back=np.minimum(back,im)
 for i,(x,y,q) in enumerate(FL): x0,y0=round(x)-w//2,round(y)-foot; sheet[i*h:(i+1)*h]=back[y0:y0+h,x0:x0+w]
 cv2.imwrite('art/plamenovi.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,101]); cv2.imwrite('/tmp/back.png',cv2.resize(back[720:920,440:660],None,fx=4,fy=4,interpolation=cv2.INTER_CUBIC))
 json.dump({"sceneW":W,"sceneH":H,"w":w,"h":h,"below":b,"flames":[dict(x=x,y=y,height=q) for x,y,q in FL],"bulbs":[[21.8,223.4],[131.4,264.9],[243.2,295.8],[355.8,318],[477.5,330.7],[603.4,333.9],[733.6,321.7],[862.8,296.7],[984.6,263.6],[1104.7,222.1]],
- "windows":[[919.2,549.7,12,17],[1093.5,566,11,11]],"dark_window":[896,543.5,7,12],"light":[556,1125,400,560,230],"horizon":505,"camera":[560,1010],"meadow":[620,1060]},open('scena-u.json','w'),indent=1)
+ "windows":[[919.2,549.7,12,17],[1093.5,566,11,11]],"dark_window":[896,543.5,7,12],"light":[556,1125,400,560,230],"arch":[430,860],"horizon":505,"camera":[560,1010],"meadow":[610,900]},open('scena-u.json','w'),indent=1)

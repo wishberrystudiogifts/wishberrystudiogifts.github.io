@@ -6,6 +6,12 @@
 Isto vazi i za slike (z_image: blokovi modela, tekst qwen, VAE), jer se napajanje gasi posle ~45 s pune graficke. Ako je postavljen WAN_PRIGUSENJE (YouTube skripta ima svoju zastitu), ovaj dodatak se sam iskljuci.
 Uklanjanje: obrisati ovaj folder i ponovo pokrenuti ComfyUI."""
 import os, time, logging, threading, collections, ctypes as C
+def _zapis(t):
+    try:
+        import folder_paths
+        with open(os.path.join(folder_paths.get_output_directory(), "wedding1", "dijagnostika.txt"), "a") as f: f.write(time.strftime("%H:%M:%S ") + t + "\n")
+    except Exception as e: logging.warning("wishberry zapis: %r" % (e,))
+
 class WishberryOslobodi:
     """Izbaci tekstualni model iz memorije graficke pre crtanja (inace 7 GB ostaje i velika slika radi 3-4 puta sporije)."""
     @classmethod
@@ -13,9 +19,14 @@ class WishberryOslobodi:
     RETURN_TYPES = ("CONDITIONING",); FUNCTION = "go"; CATEGORY = "wishberry"
     def go(self, conditioning):
         import comfy.model_management as mm
-        mm.unload_all_models(); mm.soft_empty_cache(); return (conditioning,)
+        import torch
+        pre = torch.cuda.mem_get_info()[0] / 2**30; mm.unload_all_models(); mm.soft_empty_cache()
+        wan = conditioning[0][0].shape[-1] == 4096                         # umt5 = Wan: posle spajanja sa LoRA model zauzme mnogo vise od 13,6 GB, pa se deo drzi u obicnoj memoriji
+        if hasattr(mm, "EXTRA_RESERVED_VRAM"): mm.EXTRA_RESERVED_VRAM = int((9.5 if wan else 1.0) * 2**30)
+        S["dij"] = 0; _zapis("oslobodjeno: pre %.1f GB, posle %.1f GB slobodno, wan=%s" % (pre, torch.cuda.mem_get_info()[0] / 2**30, wan)); return (conditioning,)
 NODE_CLASS_MAPPINGS = {"WishberryOslobodi": WishberryOslobodi}
-FAKTOR, FAKTOR_SLIKE, KOMAD, GRANICA, VRUCE, HLADNO = 0.9, 1.8, 8192, 200.0, 97, 80   # 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
+FAKTOR, FAKTOR_SLIKE, GRANICA, VRUCE, HLADNO = 1.0, 1.8, 230.0, 97, 80   # GRANICA 230 W (65 % kartice): Nikola 27. dec 12:44 dozvolio +15 % (bila 200 W = 56 %); temperatura se NE popusta. 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
+CILJ = 0.86 * GRANICA                                                    # prosek ka kome se pauze same podesavaju
 S = {"ok": False, "stani": "", "vruca": 0, "radi": 0.0, "blok": 0, "rad": 0.0, "pauza": 0.0, "k": 1.15, "hladi": False, "mem": 0.0}
 _unutra = [0.0]
 
@@ -53,11 +64,11 @@ def _cuvar():
         if wan:
             with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("%s,%d,%.0f,%d,%d,%d,%d,%d,%.0f,%.0f,%.2f,%.1f\n" % (time.strftime("%H:%M:%S"), w, avg, ivica, vruca, mhz, pct, S["blok"], S["rad"], S["pauza"], S["k"], S["mem"]))
         novih = S["blok"] - blok0; blok0 = S["blok"]                    # pauze se podesavaju samo dok se stvarno crta (ne dok se model ucitava)
-        if novih > 0 and S["blok"] - pocetak > 12: S["k"] = min(2.5, max(0.65, S["k"] * (1 + (0.25 if avg > 172 else 0.06) * (avg - 172) / 172)))
+        if novih > 0 and S["blok"] - pocetak > 12: S["k"] = min(2.5, max(S.get("minK", 0.65), S["k"] * (1 + (0.25 if avg > CILJ else 0.06) * (avg - CILJ) / CILJ)))
         elif time.time() - S["radi"] > 5: S["k"] = 1.15; pocetak = S["blok"]
-        S["hladi"] = avg > 185 or (S["hladi"] and avg > 130)             # blizu granice: stani dok prosek ne padne
+        S["hladi"] = avg > 0.925 * GRANICA or (S["hladi"] and avg > 0.65 * GRANICA)             # blizu granice: stani dok prosek ne padne
         if wan and len(p3) == 6 and avg > GRANICA:
-            preko += 1; S["stani"] = "prosek %.0f W" % avg if avg > 215 or preko > 3 else ""
+            preko += 1; S["stani"] = "prosek %.0f W" % avg if avg > 1.075 * GRANICA or preko > 3 else ""
             if preko > 8:
                 with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("GASENJE ComfyUI: %.0f W\n" % avg)
                 os._exit(1)
@@ -75,6 +86,7 @@ def _pauza(rad, wan=False, faktor=FAKTOR):
         t = time.time()
         while S["vruca"] > HLADNO and time.time() - t < 60: time.sleep(0.5)
         p += time.time() - t; S["pauza"] += time.time() - t
+    mm.throw_exception_if_processing_interrupted()                        # dugme za prekid radi odmah, ne tek posle celog koraka
     if S["stani"] or (wan and not S["ok"]):
         r, S["stani"] = S["stani"] or "senzor ne radi", ""; logging.error("wishberry zastita: posao prekinut, " + r); raise mm.InterruptProcessingException()
     return p
@@ -85,25 +97,40 @@ def _omotaj(torch, cls):
     def forward(self, *a, **k):
         if not any(t.is_cuda for t in list(a) + list(k.values()) if torch.is_tensor(t)): return orig(self, *a, **k)
         if wan and S["mem"] >= 0: S["mem"] = torch.cuda.memory_reserved() / 2**30; torch.cuda.empty_cache()   # bez gomilanja memorije (YouTube: PYTORCH_NO_HIP_MEMORY_CACHING): inace Windows seli podatke u obican RAM i blok traje 50-80 s
+        S["minK"] = 0.8 if wan else 0.65; S["k"] = max(S["k"], S["minK"])   # stedljiva paznja trosi do 380 W u naletu: na 0,65 prosek je bio 228 W i cuvar je prekinuo posao (27. dec 12:33)
+        if wan and S.setdefault("dij", 0) < 3 and S.get("zap") != S["blok"]: S["zap"] = S["blok"]; _zapis("pocetak Wan bloka: slobodno %.1f GB" % (torch.cuda.mem_get_info()[0] / 2**30))
         S["radi"] = time.time(); torch.cuda.synchronize(); t0 = time.perf_counter(); u0 = _unutra[0]
         r = orig(self, *a, **k); torch.cuda.synchronize(); dt = time.perf_counter() - t0
         _unutra[0] += _pauza(dt - (_unutra[0] - u0), wan, faktor); S["blok"] += 1
         return r
     forward._prigusen = True; cls.forward = forward
 
+def _stedljivo(torch, q, k, v, heads, pauza, tabela=5e8):
+    """Paznja u malim komadima (tabela do 0,5 GB). AMD na Windowsu racuna celu tabelu odjednom: za 20.280 tokena > 30 GB,
+    to se preliva u obican RAM i blok traje 50 s umesto oko 2 s (izmereno 27. dec: slobodno 0,0 GB)."""
+    R = lambda t: t.reshape(t.shape[0], t.shape[1], heads, -1).transpose(1, 2)
+    b, n, c = q.shape; Q, K, V = R(q), R(k).float(), R(v).float(); kom = max(32, int(tabela / (4 * heads * K.shape[2] * b))); out = torch.empty((b, n, c), dtype=v.dtype, device=v.device); t0 = time.perf_counter()
+    for i in range(0, n, kom):
+        o = torch.nn.functional.scaled_dot_product_attention(Q[:, :, i:i + kom].float(), K, V); out[:, i:i + kom] = o.transpose(1, 2).reshape(b, -1, c).to(v.dtype); del o
+        if (i // kom) % 3 == 2: t0 = pauza(t0)
+    pauza(t0); return out
+
 def _paznja(torch, wm):
     from comfy.ldm.modules.attention import AttentionTensorContainer as Kont
     orig = wm.optimized_attention
-    def att(q, k, v, *a, **kw):
-        qt = q.peek() if isinstance(q, Kont) else q
-        KOM = max(256, min(KOMAD, int(1.8e9 / (80 * max(1, qt.shape[1])))))   # tabela paznje po komadu do 1,8 GB: veca ne staje u memoriju (52 s po bloku) i greje cip na 110 C
-        if qt.dim() != 3 or qt.shape[1] <= KOM or kw.get("skip_reshape") or not qt.is_cuda: return orig(q, k, v, *a, **kw)
-        kt = k.take() if isinstance(k, Kont) else k; vt = v.take() if isinstance(v, Kont) else v
-        if isinstance(q, Kont): q.take()
-        out = []; torch.cuda.empty_cache()
-        for i in range(0, qt.shape[1], KOM):
-            torch.cuda.synchronize(); t0 = time.perf_counter(); out.append(orig(qt[:, i:i + KOM], kt, vt, *a, **kw)); torch.cuda.synchronize(); _unutra[0] += _pauza(time.perf_counter() - t0)
-        return torch.cat(out, dim=1)
+    def pauza(t0):
+        torch.cuda.synchronize(); _unutra[0] += _pauza(time.perf_counter() - t0); return time.perf_counter()
+    def att(q, k, v, heads=None, *a, **kw):
+        g = lambda t: t.peek() if isinstance(t, Kont) else t
+        qt, kt, vt = g(q), g(k), g(v)
+        if heads is None or qt.dim() != 3 or kt.shape[1] < 4000 or qt.shape[1] < 4000 or not qt.is_cuda or a or kw.get("mask") is not None or kw.get("skip_reshape") or kw.get("skip_output_reshape"): return orig(q, k, v, *(() if heads is None else (heads,)), *a, **kw)
+        for t in (q, k, v):
+            if isinstance(t, Kont): t.take()
+        u0, t0 = _unutra[0], time.perf_counter(); out = _stedljivo(torch, qt, kt, vt, heads, pauza)
+        if S.setdefault("dij", 0) < 3:
+            S["dij"] += 1
+            _zapis("stedljiva paznja %s: ukupno %.2f s, od toga pauza %.2f s, slobodno %.1f GB" % (tuple(qt.shape), time.perf_counter() - t0, _unutra[0] - u0, torch.cuda.mem_get_info()[0] / 2**30))
+        return out
     wm.optimized_attention = att
 
 if os.name == "nt" and "WAN_PRIGUSENJE" not in os.environ:

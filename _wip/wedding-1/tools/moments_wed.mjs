@@ -8,7 +8,7 @@ const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   await sleep(900);
-  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 700 ? 2 : 1, isMobile: W < 700, hasTouch: W < 700 });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 700 ? 2 : 1, isMobile: W < 700, hasTouch: W < 700 });
   const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/${Q}`); await p.waitForSelector('.wed-tap'); await sleep(1200);
   if (process.env.CLEAN) await p.addStyleTag({ content: '.wed-demo{display:none!important}' + (process.env.CLEAN === '2' ? '.wed-tap{display:none!important}' : '') });   // as a guest sees a real page

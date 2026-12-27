@@ -2,7 +2,7 @@
 Everything is built from our own generated photos (src/) and the computed marbled paper; no text is baked in except the preview initials (seal-SL)."""
 import cv2, numpy as np
 from PIL import Image
-rng=np.random.default_rng(12); W,H,F=1400,1000,620            # envelope; F = flap height
+rng=np.random.default_rng(12); W,H,F=1400,1000,520            # envelope; F = flap height
 G=lambda a,s: cv2.GaussianBlur(a.astype(np.float32),(0,0),s)
 def save(a,n,q=92): Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save('art/'+n+'.webp',quality=q,method=6)
 # 1. scene retouch: only the five specks
@@ -36,8 +36,8 @@ for x in (rr,W-rr-1):
     for y in (rr,H-rr-1): cv2.circle(body,(x,y),rr,255,-1,cv2.LINE_AA)
 body=body.astype(np.float32)/255
 # 3. flap outline (closed, pointing down): slightly curved sides, soft tip, torn edge
-half=[(0,0),(26,26),(300,268),(560,500),(640,566),(700,588)]; right=[(W-x,y) for x,y in half[::-1]]
-edge=curve(half)+curve(right)[1:]; tornF=deckle(edge,1.5,3); flap=mask([(0,-6)]+tornF+[(W,-6)],F); inner=G(flap,3.2)
+th=np.linspace(0,np.pi/2,14); half=[(700-700*np.cos(t)**.92,500*np.sin(t)**.86) for t in th]; half[0]=(0,0); half[-1]=(700,500); right=[(W-x,y) for x,y in half[::-1]]   # one round arch, like the rose arch of the scene
+edge=curve(half)+curve(right)[1:]; tornF=deckle(edge,1.7,3); flap=mask([(0,-6)]+tornF+[(W,-6)],F); inner=G(flap,3.2)
 rim=np.clip((flap-np.clip((G(flap,2.6)-.62)/.3,0,1)),0,1)            # exposed lighter core along the torn edge
 fib=np.clip(.75+G(rng.standard_normal((F,W)),1.2)*1.3,.35,1.2); rim=np.clip(rim*fib,0,1)
 yy,xx=np.mgrid[0:F,0:W].astype(np.float32)
@@ -46,8 +46,8 @@ fold=np.exp(-(yy/9)**2)*.10; c=c*(1+fold[...,None]); save(rgba(c,flap),'env-flap
 # 4. flap from inside, opened up (mirrored): marbled liner inset, terracotta margin
 fi=flap[::-1]; m2=cv2.cvtColor(cv2.imread('/tmp/marble.ppm'),cv2.COLOR_BGR2RGB).astype(np.float32)*det[...,None]**.7
 d_in=cv2.distanceTransform((cv2.copyMakeBorder(flap,40,1,1,1,cv2.BORDER_REPLICATE)>.5).astype(np.uint8),cv2.DIST_L2,5)[40:-1,1:-1]
-lin=np.clip((d_in-44)/1.6+.5,0,1)[::-1]; inn=paper(F,W,700,400,col=(186,102,70))
-sl=np.clip(G(lin,4)-lin,0,1)*.45; c=inn*(1-sl[...,None]); c=c*(1-lin[...,None])+m2[60:60+F,60:60+W]*lin[...,None]
+lin=np.minimum(np.clip((d_in-44)/1.6+.5,0,1),np.clip((np.minimum(xx,W-1-xx)-44)/1.6+.5,0,1))[::-1]; inn=paper(F,W,700,400,col=(186,102,70))
+sl=np.clip(G(lin,4)-lin,0,1)*.45; c=inn*(1-sl[...,None]); c=c*(1-lin[...,None])+m2[40:40+F,60:60+W]*lin[...,None]
 hl=np.clip(lin-np.roll(lin,(2,2),(0,1)),0,1); c=c+hl[...,None]*26; ri=rim[::-1]; c=c*(1-ri[...,None]*.8)+np.array([226,168,138])*ri[...,None]*.8; c=c*(1-.16*np.exp(-((F-yy)/60)**2))[...,None]; save(rgba(c,fi),'env-flapin')
 # 5. inside back (seen behind the card)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); li=np.clip(np.minimum(xx,W-xx)/1.6-26,0,1); m3=cv2.resize(m2,(W,int(W/1.5)))[:H]; m3=np.vstack([m3,m3[::-1]])[:H]
@@ -73,18 +73,19 @@ b=np.zeros((1,65)); f=np.zeros((1,65)); cv2.grabCut(s,g,None,b,f,6,cv2.GC_INIT_W
 ct,_=cv2.findContours(fg,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); k=max(ct,key=cv2.contourArea)[:,0].astype(np.float32); n=len(k); ker=np.hanning(41)/np.hanning(41).sum()
 k=np.stack([np.convolve(np.pad(k[:,i],40,'wrap'),ker,'same')[40:-40] for i in (0,1)],1); ctr=k.mean(0); k=ctr+(k-ctr)*.99; sm=mask(k,*s.shape[:2]); print('seal contour',n,'centre',ctr)
 x0,y0=k.min(0).astype(int)-6; x1,y1=k.max(0).astype(int)+6; seal=cv2.cvtColor(s,cv2.COLOR_BGR2RGB).astype(np.float32)[y0:y1,x0:x1]; sa=sm[y0:y1,x0:x1]
-seal=np.clip(seal*np.array([1.0,.975,.93]),0,255); save(rgba(seal,sa),'seal',95); sh,sw=sa.shape; print('seal size',sw,sh)
+lum=seal.mean(2,keepdims=True); face=np.median(lum[(np.hypot(*(np.mgrid[0:y1-y0,0:x1-x0]-np.array([518-y0,530-x0])[:,None,None]))<120)]); tl=np.clip(lum/face,0,1.35)[...,0]
+tone=np.stack([np.interp(tl,[0,.55,.8,1,1.12,1.35],v) for v in ([176,190,212,228,243,252],[158,174,200,217,234,246],[126,146,174,194,215,232])],2); seal=.8*tone+.2*np.clip(seal*(228/face),0,255); save(rgba(seal,sa),'seal',95); sh,sw=sa.shape; print('seal size',sw,sh)
 
 # 8. preview initials pressed into the wax (on the page they are live text)
 from fontTools.ttLib import TTFont
 from PIL import ImageDraw, ImageFont
 f=TTFont('../../../product/wedding-tuscany-1-2026-12-26/fonts/della-respira-latin-400-normal.woff2'); f.flavor=None; f.save('/tmp/dr.ttf')
-cx,cy=int(530-x0),int(518-y0); im=Image.new('L',(sw,sh),0); ImageDraw.Draw(im).text((cx,cy),'S\u00b7L',font=ImageFont.truetype('/tmp/dr.ttf',190),fill=255,anchor='mm')
-h=G(np.asarray(im),2.4)/255; e=np.clip((np.roll(h,(-4,-3),(0,1))-h),-1,1); q=seal*(1-.17*h)[...,None]; q=q-np.clip(-e,0,1)[...,None]*0+np.clip(np.roll(h,(5,4),(0,1))-h,0,1)[...,None]*30-np.clip(h-np.roll(h,(6,5),(0,1)),0,1)[...,None]*np.array([78,92,104]); save(rgba(q,sa),'seal-SL',95)
+cx,cy=int(530-x0),int(518-y0); im=Image.new('L',(sw,sh),0); ImageDraw.Draw(im).text((cx,cy),'S\u00b7L',font=ImageFont.truetype('/tmp/dr.ttf',245),fill=255,anchor='mm')
+h=G(np.asarray(im),2.4)/255; e=np.clip((np.roll(h,(-4,-3),(0,1))-h),-1,1); q=seal*(1-.22*h)[...,None]; q=q-np.clip(-e,0,1)[...,None]*0+np.clip(np.roll(h,(5,4),(0,1))-h,0,1)[...,None]*30-np.clip(h-np.roll(h,(6,5),(0,1)),0,1)[...,None]*np.array([92,104,112]); save(rgba(q,sa),'seal-SL',95)
 # 9. closed envelope, flat, for the table (own soft shadows included)
 fl=cv2.cvtColor(cv2.imread('art/env-flap.webp',-1),cv2.COLOR_BGRA2RGBA).astype(np.float32); fa=np.zeros((H,W),np.float32); fa[:F]=fl[...,3]/255; fc=np.zeros((H,W,3),np.float32); fc[:F]=fl[...,:3]
 bk=cv2.cvtColor(cv2.imread('art/env-back.webp',-1),cv2.COLOR_BGRA2RGBA).astype(np.float32); c=bk[...,:3]*(1-pal[...,None])+pocket*pal[...,None]
 c=drop(c,fa,3,0,2,.6); c=drop(c,fa,16,0,8,.42); c=c*(1-fa[...,None])+fc*fa[...,None]
 for name in ('seal','seal-SL'):
-    z=cv2.cvtColor(cv2.imread('art/'+name+'.webp',-1),cv2.COLOR_BGRA2RGBA); sz=300; z=cv2.resize(z,(sz,int(sz*sh/sw)),interpolation=cv2.INTER_AREA).astype(np.float32); X,Y=700-sz//2,558-z.shape[0]//2+20
-    a=np.zeros((H,W),np.float32); a[Y:Y+z.shape[0],X:X+sz]=z[...,3]/255; o=drop(drop(c,a,4,3,5,.6),a,16,6,12,.4); zc=np.zeros((H,W,3),np.float32); zc[Y:Y+z.shape[0],X:X+sz]=z[...,:3]; o=o*(1-a[...,None])+zc*a[...,None]; save(rgba(o,body),'closed'+name[4:],94)
+    z=cv2.cvtColor(cv2.imread('art/'+name+'.webp',-1),cv2.COLOR_BGRA2RGBA); sz=310; z=cv2.resize(z,(sz,int(sz*sh/sw)),interpolation=cv2.INTER_AREA).astype(np.float32); X,Y=700-sz//2,500-z.shape[0]//2+14
+    a=np.zeros((H,W),np.float32); a[Y:Y+z.shape[0],X:X+sz]=z[...,3]/255; o=drop(drop(c,a,3,2,3,.55),a,9,6,6,.42); zc=np.zeros((H,W,3),np.float32); zc[Y:Y+z.shape[0],X:X+sz]=z[...,:3]; o=o*(1-a[...,None])+zc*a[...,None]; save(rgba(o,body),'closed'+name[4:],94)

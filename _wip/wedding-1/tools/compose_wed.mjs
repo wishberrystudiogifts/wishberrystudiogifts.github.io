@@ -1,0 +1,18 @@
+// Puts the filmed screen into a phone with Serbian captions (for Nikola) and the sound. NODE_PATH=/opt/npm-tools/node_modules node compose_wed.mjs FRAMES SOUND.wav OUT.mp4
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import path from 'node:path'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const here = path.dirname(new URL(import.meta.url).pathname), F = 'file://' + path.join(here, '../../../product/wedding-tuscany-1-2026-12-26/fonts/'), [, , fr, snd, out] = process.argv, ev = JSON.parse(fs.readFileSync(fr + '/events.json')), fps = String(ev.fps);
+const C = [[0, ev.tap, 'Koverta čeka na mestu gosta'], [ev.tap, 7.7, 'Dodir: pečat pukne, pismo izlazi'], [7.7, 10.5, 'Pozivnica sa imenima para'], [10.5, 21.4, 'Dok gost čita, pada noć'], [21.4, ev.send, 'Gost potvrdi dolazak'], [ev.send, 28.6, 'Sijalice se pale za njega'], [28.6, ev.end, 'Kraj: mesto za stolom ga čeka']];
+const X = 157, Y = 236, W = 766, H = 1658, R = 78, k = W / 390;
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+const html = (n, t) => `<style>@font-face{font-family:C;src:url(${F}cardo-latin-400-normal.woff2);unicode-range:U+20-FF}@font-face{font-family:C;src:url(${F}cardo-latin-ext-400-normal.woff2);unicode-range:U+100-24F}
+body{margin:0;width:1080px;height:1920px;position:relative;overflow:hidden;font-family:C,serif;color:#2f2a24}
+.h{position:absolute;left:${X}px;top:${Y}px;width:${W}px;height:${H}px;border-radius:${R}px;box-shadow:0 0 0 14px #17181a,0 0 0 17px #4a4b4d,0 0 0 2000px #efe6d8}
+.c{position:absolute;left:0;right:0;top:0;height:${Y - 14}px;display:flex;gap:24px;align-items:center;justify-content:center;font-size:54px;letter-spacing:-.2px;white-space:nowrap}
+.n{flex:none;width:74px;height:74px;border-radius:50%;background:#b0603f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:42px}</style><div class="h"></div><div class="c"><span class="n">${n}</span>${t}</div>`;
+await p.goto('file://' + here + '/compose_wed.mjs');
+for (let i = 0; i < C.length; i++) { await p.setContent(html(i + 1, C[i][2])); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path: `/tmp/cap${i}.png`, omitBackground: true }); }
+await p.setViewportSize({ width: 120, height: 120 }); await p.setContent('<body style="margin:0"><div style="width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.42);border:5px solid rgba(255,255,255,.95);box-sizing:border-box;box-shadow:0 0 26px rgba(0,0,0,.45)"></div>'); await p.screenshot({ path: '/tmp/tap.png', omitBackground: true }); await b.close();
+let g = `color=#efe6d8:s=1080x1920:r=${fps}[bg];[0:v]scale=${W}:${H}:flags=lanczos[v];[bg][v]overlay=${X}:${Y}:shortest=1[a0]`, n = 0;
+ev.taps.forEach(([a, z, x, y]) => { g += `;[${C.length + 1}:v]copy[t${n}];[a${n}][t${n}]overlay=${Math.round(X + x * k - 60)}:${Math.round(Y + y * k - 60)}:enable='between(t,${a},${z})'[a${n + 1}]`; n++; });
+C.forEach(([a, z], i) => { g += `;[a${n}][${i + 1}:v]overlay=0:0:enable='gte(t,${a})*lt(t,${z})'[a${n + 1}]`; n++; });
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', fps, '-i', fr + '/%04d.jpg', ...C.flatMap((_, i) => ['-i', `/tmp/cap${i}.png`]), '-i', '/tmp/tap.png', '-i', snd, '-filter_complex', g, '-map', `[a${n}]`, '-map', `${C.length + 2}:a`, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out]);

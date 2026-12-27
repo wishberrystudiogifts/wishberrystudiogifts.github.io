@@ -16,6 +16,8 @@
        open()                          plays the opening; a Promise that ends when the card stands still
        instant()                       the finished state at once (returning guests, reduced motion, the couple's preview)
        fonts: ['16px "Family"', …]     loaded before the first draw
+       replied(yes, before)            optional: the guest has just replied (before = false; may return a Promise, the page waits for it), or had
+                                       replied on an earlier visit (before = true: show the state at once)
        sample(level)                   { date: 'YYYY-MM-DD', data: {…} } - the sample wedding of the demo
        samplePhoto: 'assets/…'         optional: the address of a photo of the sample couple; the demo shows a photo only when it is given
        stamps: { days: 'assets/…' }    optional: a small picture (72 x 88) at the top of a section's panel
@@ -182,7 +184,7 @@
       if (seen) { callDesign('instant'); showOpened(false); }
     });
   }
-  function callDesign(fn) { try { return WBDesign[fn](); } catch (e) { if (window.console) console.error(e); return null; } }
+  function callDesign(fn, a, b) { try { return WBDesign[fn] ? WBDesign[fn](a, b) : null; } catch (e) { if (window.console) console.error(e); return null; } }
 
   function build() {
     clear(document.body).className = 'wed-body wed-level' + G.level + (G.mode === 'preview' ? ' wed-preview' : '');
@@ -358,6 +360,7 @@
       var mine = G.mode === 'site' ? readJson('wb.rsvp.' + G.event) : null;
       if (mine && typeof mine.yes === 'boolean') {
         G.mineEl = el('p', 'wed-mine', 'Your answer so far: ' + (mine.yes ? 'coming' + (mine.n > 1 ? ', ' + mine.n + ' people' : '') : 'can’t make it') + '. You can change it below.', p);
+        callDesign('replied', mine.yes, true);
       } else G.mineEl = null;
       var holder = el('div', 'wed-reply', null, p);
       var url = listingUrl(G.key) || shopUrl(), sham = G.mode !== 'site';
@@ -370,7 +373,8 @@
           var mb = holder.querySelector('.wbr-mbtext'); if (mb) mb.textContent = 'Planning your own? Wishberry Studio made this.';
           var t = holder.querySelector('.wbr-done .wbr-text');
           if (t && how === 'demo') t.textContent = 'This is a demo — nothing was sent. On your own page you see every reply on a private guest list.';
-          goTo('wed-rsvp');
+          var go = function () { goTo('wed-rsvp'); };
+          Promise.race([Promise.resolve(callDesign('replied', !!(a && a.yes), false)), new Promise(function (ok) { setTimeout(ok, 6000); })]).then(go, go);
         }
       });
       var pv = holder.querySelector('.wbr-privacy');   // shared/rsvp.js speaks of "the host" and "the party"

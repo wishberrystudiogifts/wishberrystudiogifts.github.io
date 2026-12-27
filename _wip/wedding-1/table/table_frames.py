@@ -13,3 +13,5 @@ def lay(scene,env,quad=QUAD,k=.86,lift=0):
 if __name__=='__main__':
     sc=cv2.imread('art/scena-u.png'); env=cv2.imread('art/closed-SL.webp',-1); on=lay(sc,env); cv2.imwrite(sys.argv[1]+'/scena-u-koverta.png',on)
     for n,i in (('dostava-prvi',sc),('dostava-poslednji',on)): cv2.imwrite(f'{sys.argv[1]}/{n}.png',cv2.resize(i[:1996],(960,1664),interpolation=cv2.INTER_AREA))
+    # only the near end of the table is filmed (the rest stays the photo): 1152x664 from y=1262 -> 832x480, sharper than filming the whole picture
+    for n,i in (('ruka-prvi',sc),('ruka-poslednji',on)): cv2.imwrite(f'{sys.argv[1]}/{n}.png',cv2.resize(i[1262:1926],(832,480),interpolation=cv2.INTER_AREA))

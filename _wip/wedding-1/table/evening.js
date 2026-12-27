@@ -3,9 +3,9 @@
    WBEvening.start(canvas, {photo, mask, sheet, spec}) -> draw(t, {n, zoom, bulbs, flame}). Masks and spec: make_masks.py */
 window.WBEvening = (function () {
   'use strict';
-  var TAU = Math.PI * 2, FR = 3, gl, U = {}, S, fire, fx, light, box, texF, NF;
+  var vw = 0, vh = 0, TAU = Math.PI * 2, FR = 3, gl, U = {}, S, fire, fx, light, box, texF, NF;
   var VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}';
-  function FS(S) { var v2 = function (a) { return 'vec2(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ')'; }, Lt = S.light, dw = S.dark_window; return `precision highp float; varying vec2 v; uniform sampler2D P,F,M; uniform vec2 SZ; uniform vec4 B; uniform float t,n,zoom,gust; uniform vec3 fl[NF]; uniform float lum[NF]; uniform vec3 bu[10]; uniform vec4 ff[14];
+  function FS(S) { var v2 = function (a) { return 'vec2(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ')'; }, Lt = S.light, dw = S.dark_window; return `precision highp float; varying vec2 v; uniform sampler2D P,F,M; uniform vec2 SZ; uniform vec4 B; uniform float t,n,zoom,gust,dim; uniform vec3 fl[NF]; uniform float lum[NF]; uniform vec3 bu[NB]; uniform vec4 ff[14];
   float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
   float bump(vec2 p,vec2 c,float r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
@@ -15,28 +15,30 @@ window.WBEvening = (function () {
     vec3 o=texture2D(P,(p+w*4.6*m.g*(.5+.9*gust))/SZ).rgb; float L=dot(o,vec3(.3,.59,.11)); vec3 lin=o*o;
     float sky=m.b, hor=exp(-pow((p.y-${S.horizon.toFixed(1)})/130.,2.));                         // night: cool and dark, the last glow stays low in the sky
     vec3 cool=mix(vec3(.050,.066,.115),vec3(.036,.058,.150),sky)+vec3(.16,.066,.050)*hor*sky;
-    vec3 col=mix(lin,mix(vec3(L*L),lin,.62)*cool*1.25,n);
+    float mid=4.*n*(1.-n)*sky; vec3 dusk=lin*mix(vec3(.62,.62,.98),vec3(1.20,.98,.72),clamp(hor*1.15,0.,1.));      // half-way the sky goes through lilac and peach, never grey
+    vec3 col=mix(lin,mix(vec3(L*L),lin,.62)*cool*1.25,n); col=mix(col,dusk*mix(1.,.62,n),mid*.80);
     vec2 d=(p-vec2(${Lt[0].toFixed(1)},${Lt[1].toFixed(1)}))/vec2(${Lt[2].toFixed(1)},p.y>${Lt[1].toFixed(1)}?${Lt[3].toFixed(1)}:${Lt[4].toFixed(1)}); float dd=dot(d,d), all=0., near=0., air=0., wide=0.;
     for(int i=0;i<NF;i++){ all+=lum[i]; near+=lum[i]*bump(p,fl[i].xy+vec2(0.,26.),70.); air+=lum[i]*bump(p,fl[i].xy,38.); wide+=lum[i]*bump(p,fl[i].xy,150.); }
     all/=float(NF); float lit=all*(1./(1.+2.6*dd+2.4*dd*dd)); vec3 warm=vec3(1.,.50,.20);
-    col+=lin*warm*m.r*(lit*1.75+near*.42)*(.08+.92*n);                                          // candle light on linen, wood, flowers, glass
-    col+=lin*warm*m.g*(1.-m.r)*all*exp(-pow((p.y-860.)/210.,2.))*.35*n;                         // and on the feet of the arch
-    col+=vec3(1.,.42,.13)*(air*.045+wide*.009)*(.25+.75*n);
+    col+=lin*warm*m.r*(lit*1.75+near*.42)*n;                                          // candle light on linen, wood, flowers, glass
+    col+=lin*warm*m.g*(1.-m.r)*all*exp(-pow((p.y-FEET)/210.,2.))*.35*n;                         // and on the feet of the arch
+    col+=vec3(1.,.42,.13)*(air*.045+wide*.009)*n;
+    col*=dim;                                                                                  // while the letter is read; the bulbs and the flames stay as they are
     // the bulbs: glass, halo, and their light on the arch, the chairs and the table
-    float ba=0.; for(int i=0;i<10;i++){ ba+=bu[i].z*.1; vec2 q=p-bu[i].xy; float r2=dot(q,q); if(r2<14400.){ float core=smoothstep(12.,6.,length(q*vec2(1.,.82))), b=bu[i].z; col=mix(col,lin*mix(vec3(.30,.25,.20)*(1.-.75*n),vec3(1.15,1.,.82),min(b,1.)),core); 
+    float ba=0.; for(int i=0;i<NB;i++){ ba+=bu[i].z/float(NB); vec2 q=p-bu[i].xy; float r2=dot(q,q); if(r2<14400.){ float core=smoothstep(12.,6.,length(q*vec2(1.,.82))), b=bu[i].z; col=mix(col,lin*mix(vec3(.30,.25,.20)*(1.-.75*n),vec3(1.15,1.,.82),min(b,1.)),core); 
       col+=vec3(1.,.52,.19)*b*(exp(-r2/90.)*.55+exp(-r2/520.)*.16+exp(-r2/3000.)*.040)*(.35+.65*n); } }
-    float up=0.; for(int i=0;i<10;i++) up+=bu[i].z*bump(p,vec2(bu[i].x,430.),150.); 
-    col+=lin*vec3(1.,.62,.32)*ba*n*(m.g*(1.-m.r)*(up*.34+.10)+ .085*(1.-m.b)*exp(-pow((p.y-900.)/520.,2.)));
+    float up=0.; for(int i=0;i<NB;i++) up+=bu[i].z*bump(p,vec2(bu[i].x,ARCHY),150.); 
+    col+=lin*vec3(1.,.62,.32)*ba*n*(m.g*(1.-m.r)*(up*.34+.10)+ .085*(1.-m.b)*exp(-pow((p.y-FEET-40.)/520.,2.)));
     ${S.windows.map(function (w, i) { return `{ float e=1.-smoothstep(.75,1.15,length((p-${v2(w)})/${v2([w[2], w[3]])})), g=.95+.05*sin(t*1.3+${i}.); col=mix(col,lin*vec3(1.45,1.15,.8)*g,e*n*smoothstep(.12,.30,o.r-o.b)); col+=vec3(1.,.45,.13)*bump(p,${v2(w)},32.)*.10*n*g; }`; }).join('\n    ')}
     { vec2 q=abs(p-${v2(dw)})/${v2([dw[2], dw[3]])}; float e=(1.-smoothstep(.7,1.2,max(q.x,q.y)))*smoothstep(.35,.75,n); col=mix(col,vec3(.85,.42,.12),e*.85); col+=vec3(1.,.45,.13)*bump(p,${v2(dw)},22.)*.07*smoothstep(.35,.75,n); }
     if(m.b>.02){ vec2 g=floor(p/26.), r=vec2(h1(g+3.1),h1(g+8.7)), q=p-(g+.15+.7*r)*26.; float s=h1(g+1.7);   // stars
-      col+=vec3(.8,.88,1.)*step(.80,s)*exp(-dot(q,q)/(.6+1.6*fract(s*91.)))*(.55+.45*sin(t*(1.+3.*r.x)+s*40.))*(.25+.75*fract(s*57.))*smoothstep(.45,1.,n)*(1.-smoothstep(200.,470.,p.y))*m.b; }
+      col+=vec3(.8,.88,1.)*step(.80,s)*exp(-dot(q,q)/(.6+1.6*fract(s*91.)))*(.55+.45*sin(t*(1.+3.*r.x)+s*40.))*(.25+.75*fract(s*57.))*smoothstep(.45,1.,n)*(1.-smoothstep(STARS*.4,STARS,p.y))*m.b; }
     for(int i=0;i<14;i++){ vec2 q=p-ff[i].xy; float r2=dot(q,q); if(r2<3600.){ float z=ff[i].z; col+=(vec3(1.,.92,.45)*exp(-r2/(13.*z*z))*1.2+vec3(.70,.72,.16)*exp(-r2/(290.*z*z))*.13)*ff[i].w; } }
     vec2 f=(p-B.xy)/B.zw; if(f.x>0.&&f.y>0.&&f.x<1.&&f.y<1.){ vec3 a=texture2D(F,f).rgb; col+=a*a; }
-    col*=1.-(.12+.42*n)*smoothstep(.34,.80,length((v-.5)*vec2(1.,.9)));
+    col*=1.-.54*n*smoothstep(.34,.80,length((v-.5)*vec2(1.,.9)));
     col=col/(1.+max(0.,max(col.r,max(col.g,col.b))-1.)); col=sqrt(max(col,0.));
     col+=(h1(v*SZ+fract(t)*61.)-.5)*.014; gl_FragColor=vec4(col,1.);                             // film grain, hides banding in the dark
-  }`.replace(/NF/g, S.flames.length); }
+  }`.replace(/NF/g, S.flames.length).replace(/NB/g, S.bulbs.length).replace(/ARCHY/g, S.arch[0].toFixed(1)).replace(/FEET/g, S.arch[1].toFixed(1)).replace(/STARS/g, (S.horizon - 35).toFixed(1)); }
   function load(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); }
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function wave(t, seed, l) { for (var s = 0, i = 0; i < l.length; i++) s += l[i][1] * Math.sin(TAU * l[i][0] * t + seed * (i * 1.7 + 2.3) + i); return s; }
@@ -55,13 +57,12 @@ window.WBEvening = (function () {
     var xs = S.flames.map(function (f) { return f.x; }), ys = S.flames.map(function (f) { return f.y; });
     box = [Math.floor(Math.min.apply(0, xs)) - 60, Math.floor(Math.min.apply(0, ys)) - 80]; box.push(Math.ceil(Math.max.apply(0, xs)) + 60 - box[0], Math.ceil(Math.max.apply(0, ys)) + 12 - box[1]);
     fire = canvas(box[2] * FR, box[3] * FR); fx = fire.getContext('2d');
-    gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, alpha: false });
-    var pr = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(S)]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(pr, o); });
+    gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: !!o.keep, powerPreference: 'low-power', alpha: false });
+    if (!gl) throw Error('no webgl'); var pr = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(S)]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(pr, o); });
     gl.linkProgram(pr); gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-    ['P', 'F', 'SZ', 'B', 't', 'n', 'zoom', 'gust', 'fl', 'lum', 'M', 'bu', 'ff'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    ['P', 'F', 'SZ', 'B', 't', 'n', 'zoom', 'gust', 'fl', 'lum', 'M', 'bu', 'ff', 'dim'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     tex(0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, base); texF = tex(1); tex(2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, mk); gl.uniform1i(U.M, 2);
-    gl.uniform1i(U.P, 0); gl.uniform1i(U.F, 1); gl.uniform2f(U.SZ, S.sceneW, S.sceneH); gl.uniform4f.apply(gl, [U.B].concat(box)); gl.viewport(0, 0, cv.width, cv.height);
-    return draw;
+    gl.uniform1i(U.P, 0); gl.uniform1i(U.F, 1); gl.uniform2f(U.SZ, S.sceneW, S.sceneH); gl.uniform4f.apply(gl, [U.B].concat(box)); return function (t, q) { if (gl.drawingBufferWidth !== vw || gl.drawingBufferHeight !== vh) { vw = gl.drawingBufferWidth; vh = gl.drawingBufferHeight; gl.viewport(0, 0, vw, vh); } draw(t, q); };
   }
   function draw(t, o) {
     var H = S.h - S.below, fl = [], lu = [], bs = [], fs = [], n = o.n, boost = o.flame || 1, G = Math.pow(.5 + .5 * wave(t, 4, [[.11, .65], [.23, .35]]), 2);
@@ -78,11 +79,12 @@ window.WBEvening = (function () {
       fl.push(f.x + lean * .4, f.y - up * .5, 0); lu.push(lum);
     });
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texF); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fire);
-    gl.uniform1f(U.t, t); gl.uniform1f(U.n, o.n); gl.uniform1f(U.zoom, o.zoom || 1); gl.uniform1f(U.gust, G); gl.uniform3fv(U.fl, fl); gl.uniform1fv(U.lum, lu); 
+    gl.uniform1f(U.t, t); gl.uniform1f(U.n, o.n); gl.uniform1f(U.dim, o.dim === undefined ? 1 : o.dim); gl.uniform1f(U.zoom, o.zoom || 1); gl.uniform1f(U.gust, G); gl.uniform3fv(U.fl, fl); gl.uniform1fv(U.lum, lu); 
     S.bulbs.forEach(function (b, i) { bs.push(b[0], b[1], (o.bulbs ? o.bulbs[i] : 1) * (1 + .03 * wave(t, i * 2.1, [[.31, .6], [.77, .4]]))); });
     for (var i = 0; i < 14; i++) {                                        // fireflies over the lawn and beside the table
       var h = function (k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }, a = h(1), b = h(2), e = h(3), q = Math.max(0, Math.min(1, (n - .30 - .4 * a) / .25));
-      fs.push(60 + 1030 * a + 55 * Math.sin(t * (.25 + .3 * b) + i) + 22 * Math.sin(t * .9 + i * 2), S.meadow[0] + (S.meadow[1] - S.meadow[0]) * b + 34 * Math.sin(t * (.33 + .25 * e) + i * 1.7) + 12 * Math.sin(t * 1.1 + i), .8 + .9 * b, Math.pow(Math.max(0, Math.sin(t * (.75 + .5 * e) + i * 2.4)), 2.2) * q * q * (3 - 2 * q));
+      var col = i % 7, side = i % 2 ? 1 : -1;                               // one per place over the lawn, left and right of the table, never in a heap
+      fs.push(S.camera[0] + side * S.sceneW * (.13 + (col + .5) / 7 * .35) + 34 * Math.sin(t * (.25 + .3 * b) + i) + 14 * Math.sin(t * .9 + i * 2), S.meadow[0] + (S.meadow[1] - S.meadow[0]) * ((i * 5 + 2) % 14 + .5) / 14 + 22 * Math.sin(t * (.33 + .25 * e) + i * 1.7) + 9 * Math.sin(t * 1.1 + i), .7 + .8 * b, Math.pow(Math.max(0, Math.sin(t * (.6 + .4 * e) + i * 2.4)), 2.2) * q * q * (3 - 2 * q));
     }
     gl.uniform3fv(U.bu, bs); gl.uniform4fv(U.ff, fs); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

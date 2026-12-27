@@ -1,48 +1,126 @@
-/* "A Letter from Tuscany" — design 1 of the wedding websites. The engine is shared/wedding.js; its head comment describes this interface.
-   THE ART (27 Dec 2026): a terracotta handmade envelope with a torn arch flap lies on the linen of the wedding table, in the table's own
-   perspective; an ivory wax seal carries the couple's initials (a relief drawn from real text); after the tap the envelope is lifted to
-   the reader, the arch opens on a painted Tuscan view, the letter comes out FOLDED and unfolds. Every movement is a function of time
-   (frame) and uses transform / opacity only. Layers: assets/, built by _wip/wedding-1/tools/build_envelope_wed.py and build_card_wed.py.
-   STILL TO COME (see the project document): the camera's arrival from the hills, the living evening and fireflies, the postcard face of
-   the save the date. */
+/* "A Seat at the Long Table" — design 1 of the wedding websites (art direction 27 Dec 2026: _wip/wedding-1/fable/, IZBOR-2.md).
+   The engine is shared/wedding.js; its head comment describes this interface. What the guest sees:
+   a long wedding table after sunset, with one empty place. A waiter's gloved hand lays a terracotta envelope there (assets/hand.mp4; without
+   the film the envelope simply lies there). A tap breaks the ivory seal, the arched flap opens on marbled paper, the letter comes out folded
+   and unfolds. Day turns into night while the guest reads; "Joyfully accept" lights the bulbs over the arch one by one.
+   One picture lies behind the whole page (evening.js draws it live: flames, breeze, dusk, stars, bulbs). Sound: sound.js, only after the tap.
+   Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var stage = null, E = {}, t0 = null, raf = 0, state = 'sealed', OPEN = 4.7, WIDE = '(min-aspect-ratio: 9 / 10)';
-  /* where the envelope lies, in parts of the scene picture; its width there; the tilt of the table; how close the camera stands */
-  var LIE = { u: { x: .365, y: .765, w: .285, rx: 62, rz: -5, zoom: 1.2, k: 1152 / 2048 }, s: { x: .40, y: .775, w: .17, rx: 66, rz: -4, zoom: 1.1, k: 1728 / 1296 } };
+  var HAND = '';                                     // 'assets/hand.mp4' once the film of the hand is approved; '' = the envelope already lies there
+  var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.0, CRACK = .3, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
+  /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
+  var LIE = { u: [[375, 1581], [715, 1569], [739, 1741], [363, 1755]], s: [[742, 958], [1014, 948], [1052, 1047], [712, 1059]] };
+  var FILM = { u: [0, 1262, 1152, 664] };            // the part of the upright picture that the film of the hand covers
   function el(tag, cls, text, parent) { var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function cl(x, a, b) { return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
   function io(x) { x = cl(x); return x * x * (3 - 2 * x); }
   function mix(a, b, k) { return a + (b - a) * k; }
+  function calm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
-  /* the initials on the wax: a relief computed from the letters themselves (light from the far end of the table, a touch from the right) */
-  function seal(cv, text) {
-    var N = 240, c = document.createElement('canvas'); c.width = c.height = N; var x = c.getContext('2d');
-    var size = text.length > 3 ? 50 : 62;
-    x.font = size + 'px "Della Respira", "Cardo", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
-    var m = x.measureText(text), room = 104; if (m.width > room) { size = size * room / m.width; x.font = size + 'px "Della Respira", "Cardo", Georgia, serif'; }
+  /* ---------- the evening behind the whole page ---------- */
+  var Sky = { box: null, pic: null, cv: null, draw: null, kind: '', n: 0, aim: 0, dim: 1, dimAim: 1, lit: null, bulbs: 0, last: 0, on: false };
+  function skyKind() { return window.matchMedia && matchMedia(WIDE).matches ? 's' : 'u'; }
+  function skyMount() {
+    root = stage.closest('.wed') || document.body;
+    if (!Sky.box) {
+      Sky.box = document.createElement('div'); Sky.box.className = 't-sky'; Sky.box.setAttribute('aria-hidden', 'true'); Sky.pic = el('div', 't-scene', '', Sky.box);
+      window.addEventListener('scroll', function () { aim(); if (calm()) skyFrame(1); }, { passive: true });
+      window.addEventListener('resize', function () { if (Sky.kind !== skyKind()) skyLoad(); place(); if (calm()) skyFrame(1); });
+      requestAnimationFrame(loop);
+    }
+    root.insertBefore(Sky.box, root.firstChild); place();
+    if (Sky.kind !== skyKind()) skyLoad();
+  }
+  function skyLoad() {
+    var k = Sky.kind = skyKind(), spec = (window.WBScenes || {})[k], f = k === 's' ? '-wide' : ''; Sky.draw = null;
+    if (Sky.cv) { Sky.cv.remove(); Sky.cv = null; }
+    Sky.pic.className = 't-scene t-' + k;
+    if (!spec || !window.WBEvening) return;
+    var cv = document.createElement('canvas'), big = Math.min(1, Math.max(.6, (window.devicePixelRatio || 1) * Math.max(window.innerHeight, window.innerWidth) / 2048));   // never sharper than the screen can show
+    cv.width = Math.round(spec.sceneW * big); cv.height = Math.round(spec.sceneH * big);
+    WBEvening.start(cv, { photo: 'assets/scene' + f + '.webp', mask: 'assets/scene' + f + '-mask.webp', sheet: 'assets/flames' + f + '.webp', spec: spec }).then(function (draw) {
+      if (Sky.kind !== k) return;
+      Sky.cv = cv; Sky.draw = draw; Sky.count = spec.bulbs.length; skyFrame(1); cv.className = 't-cv'; Sky.pic.insertBefore(cv, Sky.pic.firstChild);
+      cv.addEventListener('webglcontextlost', function () { Sky.draw = null; cv.remove(); });
+    }).catch(function (e) { if (window.console) console.warn('still picture:', e && e.message); });
+  }
+  /* scene pixels -> pixels of the screen. The picture covers the screen; the envelope's column stays in the middle where it can */
+  function geo() {
+    var W = Sky.box ? Sky.box.clientWidth : stage.clientWidth, H = Sky.box ? Sky.box.clientHeight : stage.clientHeight, k = skyKind(), sw = k === 's' ? 2048 : 1152, sh = k === 's' ? 1152 : 2048, z = Math.max(W / sw, H / sh), q = LIE[k];
+    var cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4;
+    return { W: W, H: H, k: k, z: z, x: cl(W / 2 - cx * z, W - sw * z, 0), y: cl(H - sh * z, H - sh * z, 0) * (k === 's' ? 1 : .5), sw: sw, sh: sh };   // upright: evenly cut above and below; wide: the table stays, the sky is cut
+  }
+  function place() {
+    if (!Sky.pic || !stage) return; var g = geo();
+    root.style.setProperty('--t-off', g.k === 's' ? (g.x + 880 * g.z - g.W / 2).toFixed(0) + 'px' : '0px');
+    Sky.pic.style.cssText = 'left:' + g.x.toFixed(1) + 'px;top:' + g.y.toFixed(1) + 'px;width:' + (g.sw * g.z).toFixed(1) + 'px;height:' + (g.sh * g.z).toFixed(1) + 'px;';
+  }
+  /* how much night: a first step with the letter, then with the reading; full night where the guest replies */
+  function aim() {
+    var y = window.scrollY || 0, H = window.innerHeight, r = document.getElementById('wed-rsvp'), end = r ? r.getBoundingClientRect().top + y : document.body.scrollHeight - H, k = cl(y / Math.max(H, end - H * .35));
+    var first = state === 'sealed' ? 0 : .27; Sky.aim = y < 4 ? first : first + (1 - first) * io(k * .9 + .1 * k);
+    Sky.dimAim = Sky.lit && Sky.lit.show ? 1 : state === 'sealed' ? 1 : y < H * .6 ? .62 : k >= .995 ? 1 : .8;
+    var f = document.querySelector('.wed-foot'); if (f && f.getBoundingClientRect().top < H * .5) Sky.dimAim = 1;
+  }
+  function covered() {                                // a sheet of paper hides the whole screen: nothing to draw
+    if (window.innerWidth > 640 || window.scrollY < 10) return false; var H = window.innerHeight;
+    return Array.prototype.some.call(root.querySelectorAll('.wed-panel'), function (p) { var r = p.getBoundingClientRect(); return r.top < 0 && r.bottom > H; }) && window.innerWidth <= 380;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden || calm() || now - Sky.last < 31 || !stage || !stage.isConnected) return;
+    var dt = Math.min(.1, (now - Sky.last) / 1000); Sky.last = now; aim(); if (covered()) return; skyFrame(1 - Math.exp(-dt * 1.7));
+  }
+  function skyFrame(k) {
+    if (calm()) aim();
+    Sky.n += (Sky.aim - Sky.n) * k; Sky.dim += (Sky.dimAim - Sky.dim) * Math.min(1, k * 2.2);
+    var t = calm() ? 3 : performance.now() / 1000 % 3600, L = Sky.lit, b = [], fl = 1, i;
+    if (!Sky.draw) { Sky.pic.style.filter = 'brightness(' + ((1 - .62 * Sky.n) * Sky.dim).toFixed(3) + ')'; return; }
+    Sky.pic.style.filter = '';
+    for (i = 0; i < Sky.count; i++) {                 // the bulbs: 30 % until the guest says yes; then one by one, each a moment brighter
+      if (!L || !L.yes) { b.push(.30); continue; }
+      var q = (performance.now() - L.t) / 1000 - i * .9 / Sky.count; b.push(L.now || calm() ? 1 : q < 0 ? .3 : q < .12 ? .3 + .9 * q / .12 : 1 + .2 * Math.exp(-(q - .12) * 5));
+    }
+    if (L && L.yes && !L.now) fl = 1 + .15 * cl(1 - Math.abs((performance.now() - L.t) / 1000 - 1.2) / .8);
+    Sky.draw(t, { n: Sky.n, dim: Sky.dim, bulbs: b, flame: fl });
+  }
+
+  /* ---------- letters pressed into wax or paper: a relief computed from the letters themselves (light from the far end of the table) ---------- */
+  function relief(cv, text, paper) {
+    var N = 240, c = document.createElement('canvas'); c.width = c.height = N; var x = c.getContext('2d', { willReadFrequently: true });
+    var size = text.length > 3 ? 76 : 98, fam = 'px "Della Respira", "Cardo", Georgia, serif'; if (paper) size *= .74;
+    x.font = size + fam; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = x.strokeStyle = '#fff';
+    var m = x.measureText(text), room = paper ? 128 : 158; if (m.width > room) { size = size * room / m.width; x.font = size + fam; }
     x.fillText(text, N / 2, N / 2 + size * .345);
+    if (paper) { x.lineWidth = 3.2; x.beginPath(); x.arc(N / 2, N / 2, 96, 0, 7); x.stroke(); x.lineWidth = 1.6; x.beginPath(); x.arc(N / 2, N / 2, 87, 0, 7); x.stroke(); }
     var d = x.getImageData(0, 0, N, N).data, h = new Float32Array(N * N), b = new Float32Array(N * N), i, j, p, r;
     for (i = 0; i < N * N; i++) h[i] = d[i * 4 + 3] / 255;
-    for (r = 0; r < 2; r++) {                                              // two small box blurs: the shoulders of raised letters
+    for (r = 0; r < 2; r++) {
       for (j = 0; j < N; j++) for (i = 1; i < N - 1; i++) { p = j * N + i; b[p] = (h[p - 1] + h[p] + h[p + 1]) / 3; }
       for (j = 1; j < N - 1; j++) for (i = 0; i < N; i++) { p = j * N + i; h[p] = (b[p - N] + b[p] + b[p + N]) / 3; }
     }
-    cv.width = cv.height = N; var o = cv.getContext('2d'), out = o.createImageData(N, N), q = out.data;
+    cv.width = cv.height = N; var o = cv.getContext('2d'), out = o.createImageData(N, N), q = out.data, up = paper ? 1 : -1;   // raised on the paper, sunk into the wax
     for (j = 1; j < N - 1; j++) for (i = 1; i < N - 1; i++) {
-      p = j * N + i; var gx = (h[p + 1] - h[p - 1]), gy = (h[p + N] - h[p - N]), lit = (-.24 * gx + .72 * gy) * 3.4, top = h[p];
-      var a = lit > 0 ? Math.min(1, lit) * .85 : Math.min(1, -lit) * .62, k = p * 4;
-      if (lit > 0) { q[k] = 255; q[k + 1] = 251; q[k + 2] = 240; } else { q[k] = 122; q[k + 1] = 92; q[k + 2] = 62; }
-      if (top > .5 && a < .16) { q[k] = 252; q[k + 1] = 246; q[k + 2] = 232; a = .16 * top; }     // the flat top of a letter is a breath lighter
+      p = j * N + i; var lit = up * (.45 * (h[p + 1] - h[p - 1]) + .72 * (h[p + N] - h[p - N])) * -3.2, a = Math.min(1, Math.abs(lit)) * (lit < 0 ? (paper ? .95 : .8) : (paper ? .40 : .62)), k = p * 4;
+      if (lit < 0) { q[k] = 255; q[k + 1] = 253; q[k + 2] = 246; } else { q[k] = 112; q[k + 1] = 92; q[k + 2] = 68; }
+      if (!paper && h[p] > .5 && a < .24) { q[k] = 136; q[k + 1] = 116; q[k + 2] = 90; a = .24 * h[p]; }   // the bottom of a sunk letter is darker
       q[k + 3] = a * 255;
     }
     o.putImageData(out, 0, 0);
   }
+  function stampInto(parent, cls, paper) {
+    var cv = el('canvas', cls, '', parent); cv.setAttribute('aria-hidden', 'true'); var ini = (V.initials || []).filter(Boolean).join('\u00b7');
+    try { relief(cv, ini, paper); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (cv.isConnected) relief(cv, ini, paper); }); } catch (e) {}
+    return cv;
+  }
+  function mono(f) { stampInto(f, 't-mono', true); }
 
   /* the face of the letter (live text on the painted paper). The fold runs between the names and the rest. */
   function face(parent, v, level, copy) {
     var f = el('div', 't-face', '', parent), c = el('div', 't-in', '', f), top = el('div', 't-top', '', c), bot = el('div', 't-bot', '', c);
     if (copy) f.setAttribute('aria-hidden', 'true');
+    mono(f, v);
     if (level === 1) el('p', 't-cap', 'Save the date', top);
     var ns = el('div', 't-names', '', top), names = [el('p', 't-name', v.n1, ns)];
     el('p', 't-and', 'and', ns); names.push(el('p', 't-name', v.n2, ns));
@@ -60,72 +138,92 @@ window.WBDesign = (function () {
   }
 
   function mount(stageEl, v, level) {
-    cancelAnimationFrame(raf); raf = 0; t0 = null; state = 'sealed';
-    stage = stageEl; stage.textContent = '';
-    E = { scene: el('div', 't-scene', '', stage), dim: el('div', 't-dim', '', stage), sh: el('div', 't-esh', '', stage) };
+    cancelAnimationFrame(raf); raf = 0; t0 = null; state = 'sealed'; V = v; LV = level;
+    stage = stageEl; stage.textContent = ''; skyMount(); Sky.lit = Sky.lit && Sky.lit.keep ? Sky.lit : null; Sky.n = 0; Sky.dim = 1;
+    E = { film: null, sh: el('div', 't-esh', '', stage) };
     E.b = el('div', 't-eg t-eb', '', stage); el('i', 't-back', '', E.b); E.fi = el('i', 't-flapin', '', E.b);
     E.c = el('div', 't-card', '', stage);
-    var f2 = face(el('div', 't-half t-h2', '', E.c), v, level, true); E.flip = el('div', 't-flip', '', E.c);
+    var f2 = face(el('div', 't-half t-h2', '', E.c), v, level, true); E.flip = el('div', 't-flip', '', E.c); stampInto(E.flip, 't-mono t-monoback', true);
     E.h1 = el('div', 't-half t-h1', '', E.c); var f1 = face(E.h1, v, level, false);
     E.f = el('div', 't-eg t-ef', '', stage); el('i', 't-pocket', '', E.f); E.fl = el('i', 't-flap', '', E.f);
-    var s = el('span', 't-seal', '', E.fl), cv = el('canvas', '', '', s), ini = (v.initials || []).filter(Boolean).join('\u00b7');
-    cv.setAttribute('aria-hidden', 'true');
-    try { seal(cv, ini); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (cv.isConnected) seal(cv, ini); }); } catch (e) {}
+    E.s1 = el('span', 't-seal t-s1', '', E.fl); stampInto(E.s1, '', false); E.s2 = el('span', 't-seal t-s2', '', E.f); stampInto(E.s2, '', false);
     fit(f1); fit(f2);
     if (!mount.wired) { mount.wired = true; window.addEventListener('resize', function () { if (stage && !raf) frame(); }); }
-    frame();
+    if (HAND && FILM[skyKind()] && !calm() && !(navigator.connection && navigator.connection.saveData) && !mount.quiet) film();
+    frame(); aim(); if (calm()) skyFrame(1);
+    if (window.WBSound) WBSound.button(root);
   }
 
-  function geo() {
-    var W = stage.clientWidth, H = stage.clientHeight, L = window.matchMedia && matchMedia(WIDE).matches ? LIE.s : LIE.u, sh = Math.max(H, W / L.k);
-    return { W: W, H: H, L: L, sh: sh, sw: sh * L.k };
-  }
-  /* the camera: zoom z, with the envelope's place kept at the height fy of the screen as far as the picture allows */
-  function cam(g, z, fy) {
-    var mx = Math.max(0, (g.sw * z - g.W) / 2), my = Math.max(0, (g.sh * z - g.H) / 2);
-    return { z: z, tx: cl(-(g.L.x - .5) * g.sw * z, -mx, mx), ty: cl((fy - .5) * g.H - (g.L.y - .5) * g.sh * z, -my, my) };
+  /* ---------- the waiter's hand: a short silent film over the near end of the table; its first and last picture are the page itself ---------- */
+  function film() {
+    var v = document.createElement('video'), r = FILM[skyKind()], g = geo(), done = false; v.className = 't-film'; v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.preload = 'auto'; v.src = HAND;
+    v.style.cssText = 'left:' + (g.x + r[0] * g.z) + 'px;top:' + (g.y + r[1] * g.z) + 'px;width:' + r[2] * g.z + 'px;height:' + r[3] * g.z + 'px;';
+    E.film = { v: v, end: end }; E.b.classList.add('t-wait'); E.f.classList.add('t-wait'); E.sh.classList.add('t-wait'); stage.appendChild(v);
+    var guard = setTimeout(end, 1800);                // does not start in time (battery saver, slow line): the envelope is simply there
+    v.addEventListener('playing', function () { clearTimeout(guard); v.classList.add('t-on'); guard = setTimeout(end, 9000); }); v.addEventListener('ended', end); v.addEventListener('error', end);
+    var p = v.play(); if (p && p.catch) p.catch(end);
+    function end() {
+      if (done) return; done = true; clearTimeout(guard); [E.b, E.f, E.sh].forEach(function (e) { e.classList.remove('t-wait'); });
+      setTimeout(function () { v.classList.remove('t-on'); }, 60); setTimeout(function () { v.remove(); }, 600); E.film = null;
+    }
   }
 
+  /* the matrix that carries the flat envelope (EW x EH) to four corners on the screen */
+  function carry(q) {
+    var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1], sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, a = x1 - x2, b = x3 - x2, c = y1 - y2, d = y3 - y2, D = a * d - b * c, g = (sx * d - b * sy) / D, h = (a * sy - sx * c) / D;
+    var m = [(x1 - x0 + g * x1) / EW, (y1 - y0 + g * y1) / EW, 0, g / EW, (x3 - x0 + h * x3) / EH, (y3 - y0 + h * y3) / EH, 0, h / EH, 0, 0, 1, 0, x0, y0, 0, 1];
+    return 'matrix3d(' + m.map(function (v) { return Math.abs(v) < 1e-7 ? 0 : +v.toFixed(8); }).join(',') + ')';
+  }
   function frame() {
-    raf = 0; if (!stage || !E.scene) return;
-    var t = state === 'sealed' ? -1 : state === 'done' ? 99 : (performance.now() - t0) / 1000;
-    var g = geo(), L = g.L, W = g.W, H = g.H;
-    var c = cam(g, mix(L.zoom, 1, io((t - .15) / 3.0)), mix(.60, .5, io(t / 3.0)));
-    E.scene.style.transform = 'translate(-50%,-50%) translate(' + c.tx.toFixed(1) + 'px,' + c.ty.toFixed(1) + 'px) scale(' + c.z.toFixed(4) + ')';
-    E.dim.style.opacity = io((t - .1) / 1.6).toFixed(3);
+    raf = 0; if (!stage || !E.b) return;
+    var T = state === 'sealed' ? -1 : state === 'done' ? 99 : (performance.now() - t0) / 1000, t = T - CRACK, g = geo(), W = stage.clientWidth, H = stage.clientHeight;
+    // the seal breaks: a sharp little jump, then the two halves stay where they are
+    var br = T < 0 ? 0 : 1 - Math.pow(1 - cl(T / .16), 3);
+    E.s1.style.transform = 'translate(' + (-.8 * br).toFixed(2) + 'px,' + (-1.5 * br).toFixed(2) + 'px) rotate(' + (-1.5 * br).toFixed(2) + 'deg)'; E.s2.style.transform = 'translate(' + (1.2 * br).toFixed(2) + 'px,' + (2.1 * br).toFixed(2) + 'px) rotate(' + (1.8 * br).toFixed(2) + 'deg)';
     // the envelope: lies on the linen -> is lifted to the reader -> opens -> sinks away behind the letter
-    var k = io(t / 1.05), gone = io((t - 2.75) / 1.0), u = Math.min(W * .84, H * .50) / 430;
-    var lx = c.tx + (L.x - .5) * g.sw * c.z, ly = c.ty + (L.y - .5) * g.sh * c.z, ls = g.sw * c.z * L.w / 430;
-    var ex = mix(lx, 0, k), ey0 = mix(ly, H * .04, k), ey = ey0 + gone * H * .8, es = mix(ls, u, k), rx = mix(L.rx, 0, k), rz = mix(L.rz, 0, k);
-    var T = 'translate(' + ex.toFixed(1) + 'px,' + ey.toFixed(1) + 'px) scale(' + es.toFixed(4) + ') perspective(1300px) rotateX(' + rx.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
-    var vis = t < 3.9 ? 'visible' : 'hidden', op = (1 - io((t - 3.2) / .6)).toFixed(3), lum = 'brightness(' + mix(.80, 1, k).toFixed(3) + ') saturate(' + mix(.88, 1, k).toFixed(3) + ')';
-    E.b.style.transform = E.f.style.transform = T; E.b.style.filter = E.f.style.filter = lum; E.b.style.opacity = E.f.style.opacity = op; E.b.style.visibility = E.f.style.visibility = vis;
-    E.sh.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) scale(' + (ls * mix(1, .95, k)).toFixed(4) + ') perspective(1300px) rotateX(' + L.rx + 'deg) rotateZ(' + L.rz + 'deg) translate(-5px,11px)';   // light comes from the far end: the shadow falls toward the reader
-    E.sh.style.opacity = (.8 * (1 - io(t / .8))).toFixed(3);
-    // the arch flap turns over its fold (drawn flat: it narrows to the fold, then its painted inside rises above the envelope)
+    var k = io(t / 1.05), gone = io((t - 2.75) / 1.0), u = Math.min(W * .84, H * .50) / EW, ey0 = H / 2 + H * .06, ey = ey0 + gone * H * .8;
+    var to = [[W / 2 - EW / 2 * u, ey - EH / 2 * u], [W / 2 + EW / 2 * u, ey - EH / 2 * u], [W / 2 + EW / 2 * u, ey + EH / 2 * u], [W / 2 - EW / 2 * u, ey + EH / 2 * u]];
+    var lie = LIE[g.k].map(function (p) { return [g.x + p[0] * g.z, g.y + p[1] * g.z]; }), kn = io(k * 1.12), kf = io(k * .92 + .08 * k);     // the far edge rises first, like something picked up by its top
+    var q = [0, 1, 2, 3].map(function (i) { var kk = i < 2 ? kn : kf; return [mix(lie[i][0], to[i][0], kk), mix(lie[i][1], to[i][1], kk)]; }), M = carry(q);
+    var vis = t < 3.9 ? 'visible' : 'hidden', op = (1 - io((t - 3.2) / .6)).toFixed(3), lum = 'brightness(' + mix(.89, 1, k).toFixed(3) + ')';
+    E.b.style.transform = E.f.style.transform = M; E.b.style.filter = E.f.style.filter = lum; E.b.style.opacity = E.f.style.opacity = op; E.b.style.visibility = E.f.style.visibility = vis;
+    E.sh.style.transform = carry(lie.map(function (p, i) { return [p[0] + 3 * g.z + (i % 3 ? 1 : -1) * 8 * k, p[1] + 7 * g.z + 10 * k]; })); E.sh.style.opacity = (.62 * (1 - io(t / .8))).toFixed(3); E.sh.style.filter = 'blur(' + (3 + 9 * k).toFixed(1) + 'px)';
+    // the arched flap turns over its fold (drawn flat: it narrows to the fold, then its marbled inside rises above the envelope)
     var a = io((t - .95) / .85) * Math.PI, cs = Math.cos(a);
-    E.fl.style.transform = 'scaleY(' + Math.max(cs, .0001).toFixed(4) + ')'; E.fl.style.visibility = cs > 0 ? 'inherit' : 'hidden'; E.fl.style.filter = 'brightness(' + (1 - .22 * (1 - Math.abs(cs))).toFixed(3) + ')';
+    E.fl.style.transform = 'scaleY(' + Math.max(cs, .0001).toFixed(4) + ')'; E.fl.style.visibility = cs > 0 ? 'inherit' : 'hidden'; E.fl.style.filter = 'brightness(' + (1 - .22 * (1 - Math.abs(cs))).toFixed(3) + ') drop-shadow(0 ' + (1.4 + 9 * (1 - cs)).toFixed(1) + 'px ' + (1.6 + 7 * (1 - cs)).toFixed(1) + 'px rgba(58,18,6,.55))';
     E.fi.style.transform = 'scaleY(' + Math.max(-cs, .0001).toFixed(4) + ')'; E.fi.style.visibility = cs <= 0 ? 'inherit' : 'hidden'; E.fi.style.filter = 'brightness(' + (1 - .26 * (1 - Math.abs(cs))).toFixed(3) + ')';
     // the letter: folded in the pocket -> slides out -> comes to its place -> unfolds
     var under = parseFloat(stage.style.getPropertyValue('--wed-under')) || 0, top = parseFloat(stage.style.getPropertyValue('--wed-top')) || 16;
-    var ch = Math.min(H - under - top - 18, W * .88 * 1.4, 620), finY = top + (H - under - top - ch) / 2 + ch / 2 - H / 2;
+    var ch = Math.min(H - under - top - 18, W * .88 * 1.4, 620), finY = top + (H - under - top - ch) / 2 + ch / 2;
     var out = io((t - 1.7) / 1.05), up = io((t - 2.6) / 1.2), inS = 392 * u * 1.4 / ch;
-    var cy = mix(ey0 + (5 - out * 292) * es - ch / 4 * inS, finY, up), sc = mix(inS, 1, up);
+    var cy = mix(ey0 + (5 - out * 288) * u - ch / 4 * inS, finY, up), sc = mix(inS, 1, up);
     E.c.style.transform = 'translate(0px,' + (cy - finY).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
     E.c.style.visibility = t > 1.4 ? 'visible' : 'hidden'; E.c.style.zIndex = t > 2.72 ? 4 : 2;
     var o1 = io((t - 3.3) / .55), o2 = io((t - 3.85) / .65), c1 = Math.cos(o1 * Math.PI / 2), s2 = Math.sin(o2 * Math.PI / 2);
     E.flip.style.transform = 'scaleY(' + Math.max(c1, .0001).toFixed(4) + ')'; E.flip.style.visibility = o1 < 1 ? 'inherit' : 'hidden'; E.flip.style.filter = 'brightness(' + (.985 - .16 * o1).toFixed(3) + ')';
     E.h1.style.transform = 'scaleY(' + Math.max(s2, .0001).toFixed(4) + ')'; E.h1.style.visibility = o1 >= 1 ? 'inherit' : 'hidden'; E.h1.style.filter = o2 < 1 ? 'brightness(' + (.86 + .14 * o2).toFixed(3) + ')' : '';
-    if (state === 'opening') { if (t < OPEN) raf = requestAnimationFrame(frame); else { state = 'done'; frame(); if (E.ok) { E.ok(); E.ok = null; } } }
+    if (state === 'opening') { if (T < OPEN) raf = requestAnimationFrame(frame); else { state = 'done'; frame(); if (E.ok) { E.ok(); E.ok = null; } } }
   }
   function open() {
     if (state !== 'sealed') return Promise.resolve();
-    state = 'opening'; t0 = performance.now();
+    if (E.film) E.film.end();
+    state = 'opening'; t0 = performance.now(); if (window.WBSound) WBSound.opening(CRACK); aim();
     return new Promise(function (ok) { E.ok = ok; raf = requestAnimationFrame(frame); setTimeout(function () { if (E.ok) { state = 'done'; frame(); E.ok && E.ok(); E.ok = null; } }, OPEN * 1000 + 600); });   // the timer: a tab in the background gets no frames
   }
-  function instant() { cancelAnimationFrame(raf); raf = 0; state = 'done'; if (E.ok) { E.ok(); E.ok = null; } frame(); }
+  function instant() { if (E.film) E.film.end(); cancelAnimationFrame(raf); raf = 0; state = 'done'; if (E.ok) { E.ok(); E.ok = null; } frame(); aim(); Sky.n = Sky.aim; Sky.dim = Sky.dimAim; if (calm()) skyFrame(1); }
   /* for films and pictures of single moments (tools only): WBDesign.at(seconds after the tap, or -1 = sealed) */
   function at(sec) { cancelAnimationFrame(raf); raf = 0; if (sec < 0) state = 'sealed'; else { state = 'opening'; t0 = performance.now() - sec * 1000; } var s = state; frame(); cancelAnimationFrame(raf); raf = 0; state = s === 'opening' && sec >= OPEN ? 'done' : s; }
+
+  /* the guest has replied. The papers step aside for a moment, the lights come on over the arch, then the papers return.
+     before = an answer from an earlier visit (the lights are simply on). Ends when the page may move again. */
+  function replied(yes, before) {
+    if (before) { Sky.lit = yes ? { yes: true, now: true, keep: true } : null; return Promise.resolve(); }
+    var line = root.querySelector('.t-line') || el('p', 't-line', '', root), was = Sky.lit && Sky.lit.yes; line.textContent = yes ? 'The lights are on for you.' : 'We’ll save you a story.';
+    Sky.lit = yes ? { yes: true, t: performance.now() + (was ? 0 : 750), show: true, keep: true, now: was } : { yes: false, show: true };
+    if (window.WBSound) WBSound.reply(yes && !was, Sky.count || 10, .75);
+    root.classList.add('t-aside'); aim();
+    return new Promise(function (ok) { setTimeout(function () { root.classList.remove('t-aside'); if (Sky.lit) Sky.lit.show = false; setTimeout(function () { line.remove(); }, 900); ok(); }, yes ? (calm() ? 1800 : 3900) : 2400); });
+  }
 
   function sample(level) {
     // 12 June 2027; once its "reply by" day (1 April) is over, the second Saturday of the next June
@@ -155,6 +253,6 @@ window.WBDesign = (function () {
     return { date: day(0), data: d };
   }
 
-  return { mount: mount, open: open, instant: instant, at: at, sample: sample, stamps: {},
+  return { mount: mount, open: open, instant: instant, at: at, replied: replied, sample: sample, stamps: {}, sky: Sky,
     fonts: ['20px "Della Respira"', '18px "Cardo"', 'italic 18px "Cardo"', '30px "Corinthia"'] };
 })();
