@@ -787,7 +787,7 @@
         paintBar();
         if (r.status === 200) { E.site = b.site; E.edit = b.edit; return conflict('Your page was already made on another device in the meantime.'); }   // made: false
         if (r.status === 409 && b.error === 'changed_meanwhile') return conflict('Someone else with your edit link saved a change in the meantime.');
-        if (r.status === 400 && b.error === 'bad_date') return bad('wedc-date', 'Please choose a date within the next two years.');
+        if (r.status === 400 && b.error === 'bad_date') return bad('wedc-date', 'Please choose a date within the next three years.');
         if (r.status === 400 && b.error === 'too_long') return fail('That is a little too much text for one page. Please shorten a few of the longer parts and save again.');
         if (r.status === 429) return fail('That was a lot of saves in a short time. Please wait a few minutes and save again — nothing you typed is lost.');
         if (r.status === 410) return fail('Your personal link has expired. Message us on Etsy with your order number.');

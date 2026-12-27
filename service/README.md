@@ -479,7 +479,8 @@ preko API-ja prima .mp4 kao fajl za kupca.
 ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje isti. Kôd: `src/site.js`.
 
 1. Kupac otvori product link → `POST /api/site {hash, date, data}` → `{site, edit, event, key}`. Jedna kupovina = jedan sajt.
-   Datum je obavezan (po njemu se sve briše). Ponovni poziv vraća isti sajt i ništa ne pregazi.
+   Datum je obavezan (po njemu se sve briše) i sme biti najviše 1100 dana unapred (`SITE_DAYS_AHEAD` u `src/rsvp.js`; ostali proizvodi: 730).
+   Ponovni poziv vraća isti sajt i ništa ne pregazi.
 2. Gosti: `GET /api/site/<site>` → tekst, datum, `event` za spisak odgovora (odeljak 15). Bez ključa za izmenu i bez ključa domaćina.
 3. Par menja: `POST /api/site/mine {site, edit}` otvara, `POST /api/site/save {site, edit, v, date, data}` čuva. Radi i kad
    product link istekne (30 dana). `v` = verzija sa kojom je otvoreno; ako je drugo od njih sačuvalo u međuvremenu → 409, ništa se ne gazi.

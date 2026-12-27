@@ -73,12 +73,16 @@ export function cleanText(v, max) {
   return s;
 }
 
+/** How far ahead a date may be. A save the date goes out early, so a wedding ("site": true) may be about three years away. */
+export const DAYS_AHEAD = 730, SITE_DAYS_AHEAD = 1100;
+const daysAhead = (cfg, product) => ((productOf(cfg, product) || {}).site === true ? SITE_DAYS_AHEAD : DAYS_AHEAD);
+
 /** "2027-03-14" -> that day at 12:00 UTC (ms); anything else, or a date too far away, -> null. */
-export function partyDate(v, now) {
+export function partyDate(v, now, maxDays = DAYS_AHEAD) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   const t = Date.parse(v + 'T12:00:00Z');
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== v) return null;
-  if (t < now - 7 * DAY || t > now + 730 * DAY) return null;
+  if (t < now - 7 * DAY || t > now + maxDays * DAY) return null;
   return t;
 }
 
@@ -118,7 +122,7 @@ export async function makeEvent(env, input) {
 
   const key = await getHashKey(env);
   const eventId = await eventIdFor(key, hash);
-  const date = input.date === undefined || input.date === null || input.date === '' ? undefined : partyDate(input.date, now);
+  const date = input.date === undefined || input.date === null || input.date === '' ? undefined : partyDate(input.date, now, daysAhead(cfg, link.product));
   if (date === null) return { http: 400, body: { ok: false, error: 'bad_date' } };
 
   // a date that is given replaces the old one; "no date" leaves the old one as it is

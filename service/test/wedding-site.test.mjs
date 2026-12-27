@@ -13,7 +13,7 @@ const OVERRIDES = {
   products: { 't-wed': { name: 't', rsvp: true, site: true }, 't-wed-short': { name: 't', rsvp: true, site: true, ttlHours: 0.0012 }, 't-full': { name: 't', rsvp: true, site: true, siteLevel: 2 }, 't-card': { name: 't', rsvp: true } },
   rsvp: { maxRepliesPerVisitorHour: 0, maxEventCallsPerVisitorHour: 0, maxListReadsPerVisitorHour: 0 },
   sites: { maxSavesPerVisitorHour: 0, maxReadsPerVisitorHour: 0 },
-  mock: { orders: { 3100000001: order('t-wed'), 3100000002: order('t-wed'), 3100000003: order('t-card'), 3100000004: order('t-wed-short'), 3100000005: order('t-wed'), 3100000006: order('t-wed'), 3100000007: order('t-full'), 3100000008: order('t-full'), 3100000009: order('t-wed'), 3100000010: order('t-full') } },
+  mock: { orders: { 3100000001: order('t-wed'), 3100000002: order('t-wed'), 3100000003: order('t-card'), 3100000004: order('t-wed-short'), 3100000005: order('t-wed'), 3100000006: order('t-wed'), 3100000007: order('t-full'), 3100000008: order('t-full'), 3100000009: order('t-wed'), 3100000010: order('t-full'), 3100000011: order('t-wed') } },
 };
 const DATA = {
   names: 'Elena & Marco', story: 'We met in line for coffee.\n\nHe paid.', showStory: true,
@@ -48,6 +48,16 @@ try {
   check('another purchase gets another site', B.site !== A.site && B.edit !== A.edit);
   check('a product without "site": true -> 409 site_off', (await post('/api/site', { hash: await opened('3100000003', 't-card'), date: day(50) })).body.error === 'site_off');
   check('an unknown product link -> 404', (await post('/api/site', { hash: 'A'.repeat(22), date: day(50) })).status === 404);
+
+  const far = await opened('3100000011', 't-wed'), farDate = async (n) => (await post('/api/site', { hash: far, date: day(n), data: {} })).body;
+  check('a wedding more than 1100 days ahead -> 400 bad_date', (await farDate(1102)).error === 'bad_date' && (await post('/api/event', { hash: far, date: day(1102) })).body.error === 'bad_date');
+  const FAR = await farDate(1095);
+  check('a wedding three years ahead can have its save the date', FAR.made === true && FAR.date === day(1095), FAR);
+  check('...its guest list takes the same date', (await post('/api/event', { hash: far, date: day(1095) })).status === 200);
+  const move = async (n) => (await post('/api/site/save', { site: FAR.site, edit: FAR.edit, date: day(n), data: {} })).body;
+  check('...and it can be moved, within the same limit', (await move(800)).date === day(800) && (await move(1099)).date === day(1099) && (await move(1102)).error === 'bad_date');
+  const hc = await opened('3100000003', 't-card'), party = async (n) => (await post('/api/event', { hash: hc, date: day(n) }));
+  check('every other product keeps its two years', (await party(729)).status === 200 && (await party(732)).body.error === 'bad_date');
 
   section('what a guest gets');
   const g = await get('/api/site/' + A.site);

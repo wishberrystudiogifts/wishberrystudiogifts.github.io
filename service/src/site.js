@@ -21,7 +21,7 @@ import { tables, getHashKey, counterBump } from './db.js';
 import { hmac, b64url, ipKey } from './crypto.js';
 import { settings, productOf } from './settings.js';
 import { visitorOf, HASH_RE } from './links.js';
-import { ID_RE, rsvpSettings, eventIdFor, hostKeyFor, partyDate } from './rsvp.js';
+import { ID_RE, rsvpSettings, eventIdFor, hostKeyFor, partyDate, SITE_DAYS_AHEAD } from './rsvp.js';
 
 const HOUR = 3600000;
 const KEY_RE = /^[a-z][A-Za-z0-9]{0,29}$/;
@@ -169,7 +169,7 @@ export async function makeSite(env, input) {
   const known = () => env.DB.prepare(`SELECT site_id FROM ${t.sites} WHERE site_id = ?1 OR joined = ?1`).bind(siteId).first();
   const have = await known();
   if (!have) {
-    const date = partyDate(input.date, now);
+    const date = partyDate(input.date, now, SITE_DAYS_AHEAD);
     if (date === null) return bad('bad_date'); // a wedding site needs its date: it decides when everything is deleted
     const p = prepare(input.data === undefined ? {} : input.data, S);
     if (p.error) return p.error;
@@ -235,7 +235,7 @@ export async function saveSite(env, input) {
   const row = me.row;
 
   // the same day is always accepted (also after the wedding: photos, a thank-you); a new day must be a real one
-  const date = input.date === undefined || input.date === isoDay(row.party_at) ? row.party_at : partyDate(input.date, now);
+  const date = input.date === undefined || input.date === isoDay(row.party_at) ? row.party_at : partyDate(input.date, now, SITE_DAYS_AHEAD);
   if (date === null) return bad('bad_date');
   const p = prepare(input.data, S);
   if (p.error) return p.error;
