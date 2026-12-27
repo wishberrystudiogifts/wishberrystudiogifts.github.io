@@ -31,7 +31,7 @@ const NAMES = { create: 'nacrt sa tekstom', image: 'slika', video: 'video', file
 function view(id, d, s, more) {
   const list = steps(d), next = list[s.step || 0] || '';
   const [kind, n] = next.split(' ');
-  return { id, draft: d, listing: s.listing, done: !!s.done, note: s.note, at: s.step || 0, of: list.length, next: next ? NAMES[kind] + (n ? ' ' + n : '') : '', ...more };
+  return { id, draft: d, listing: s.listing, done: !!s.done, note: s.note, category: s.category, at: s.step || 0, of: list.length, next: next ? NAMES[kind] + (n ? ' ' + n : '') : '', ...more };
 }
 
 export async function draftList(env) {
@@ -73,7 +73,7 @@ export async function draftStep(env, id) {
     return view(id, d, { ...clean, ...(r.keep || {}) }, { error: r.error, detail: r.detail });
   }
   const next = { ...clean, ...(r.keep || {}), step: clean.step + 1 };
-  if (next.step >= steps(d).length) { next.done = Date.now(); await logEvent(env, 'draft_ready', id + ' listing ' + next.listing); }
+  if (next.step >= steps(d).length) { next.done = Date.now(); await logEvent(env, 'draft_ready', id + ' listing ' + next.listing + ' category ' + next.category + (next.note ? ' note ' + next.note : '')); }
   await save(next);
   return view(id, d, next, { moved: true });
 }
@@ -113,7 +113,7 @@ async function create(env, d, s, save) {
   await save({ ...s, tried: true, busy: Date.now() });
   const form = {
     quantity: 999, title: plain(d.title).trim(), description: plain(d.description), price: Number(d.price).toFixed(2), type: 'download',
-    who_made: l.who_made, when_made: l.when_made, is_supply: String(!!l.is_supply), taxonomy_id: l.taxonomy_id, tags: d.tags.join(','),
+    who_made: l.who_made, when_made: l.when_made, is_supply: String(!!l.is_supply), taxonomy_id: d.taxonomy_id || l.taxonomy_id, tags: d.tags.join(','),
     should_auto_renew: String(!!l.should_auto_renew),
   };
   if (l.shop_section_id) form.shop_section_id = l.shop_section_id;
@@ -166,13 +166,21 @@ const RUN = {
     if (rows(have).some((x) => x.filename === f.name)) return {};
     return upload(env, d, s, f, 'file', 'files', { name: f.name, rank: n });
   },
-  /** Occasion, orientation, colours... as on the listing "like"; attributes = { "Holiday": "Valentine's Day", "Occasion": null } changes or drops some. */
+  /** Occasion, orientation, colours... as on the listing "like"; attributes = { "Holiday": "Valentine's Day", "Occasion": null } changes or drops some.
+   *  A draft in ANOTHER category than "like" (taxonomy_id in the spec) copies nothing: the attributes belong to a category. */
   async attributes(env, d, s) {
-    const from = await etsy(env, 'GET', (shop) => '/shops/' + shop + '/listings/' + d.like + '/properties');
-    const no = refused(from);
+    let copy = true;
+    if (d.taxonomy_id) {
+      const like = await etsy(env, 'GET', () => '/listings/' + d.like);
+      const no = refused(like);
+      if (no) return no;
+      copy = Number(like.json.taxonomy_id) === d.taxonomy_id;
+    }
+    const from = copy ? await etsy(env, 'GET', (shop) => '/shops/' + shop + '/listings/' + d.like + '/properties') : null;
+    const no = copy && refused(from);
     if (no) return no;
     const change = d.attributes || {}, todo = [], missed = [];
-    for (const p of rows(from)) if (!(p.property_name in change)) todo.push({ id: p.property_id, name: p.property_name, value_ids: p.value_ids || [], values: p.values || [], scale_id: p.scale_id });
+    if (copy) for (const p of rows(from)) if (!(p.property_name in change)) todo.push({ id: p.property_id, name: p.property_name, value_ids: p.value_ids || [], values: p.values || [], scale_id: p.scale_id });
     const wanted = Object.keys(change).filter((k) => change[k] !== null);
     if (wanted.length) {
       const me = await etsy(env, 'GET', () => '/listings/' + s.listing);
@@ -208,6 +216,10 @@ const RUN = {
     if (files !== d.files.length) off.push('files ' + files + '/' + d.files.length);
     const p = r.json.price;
     if (p && p.divisor && Math.abs(p.amount / p.divisor - Number(d.price)) > 0.001) off.push('price');
-    return off.length ? { error: 'not_as_planned', detail: off.join(', ') } : {};
+    if (off.length) return { error: 'not_as_planned', detail: off.join(', ') };
+    // the category as Etsy has it; a different one is the owner's to change on Etsy (the text and the files are fine)
+    const category = r.json.taxonomy_id || null;
+    const other = d.taxonomy_id && Number(category) !== d.taxonomy_id ? 'kategorija na Etsy-ju je ' + (category || 'nepoznata') + ', a u planu je ' + d.taxonomy_id : '';
+    return { keep: { category, ...(other ? { note: [s.note, other].filter(Boolean).join('; ') } : {}) } };
   },
 };

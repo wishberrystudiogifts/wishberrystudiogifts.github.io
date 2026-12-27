@@ -51,6 +51,7 @@ export function draftMistakes(d) {
   const out = [];
   if (!d || typeof d !== 'object') return ['not an object'];
   if (!Number.isInteger(d.like) || d.like <= 0) out.push('like must be the number of our listing whose category, section and settings are used');
+  if (d.taxonomy_id !== undefined && (!Number.isInteger(d.taxonomy_id) || d.taxonomy_id <= 0)) out.push('taxonomy_id must be the number of an Etsy category (leave it out to use the category of "like")');
   const t = plain(d.title).trim();
   if (!t || [...t].length > TITLE_MAX || TITLE_BAD.test(t) || [...'%:&+'].some((c) => count(t, c) > 1)) out.push('the title breaks an Etsy rule (1-' + TITLE_MAX + ' characters, each of % : & + once)');
   if (!/\bAI\b/.test(d.description || '')) out.push('the description must say that AI tools were used (Etsy rule)');
