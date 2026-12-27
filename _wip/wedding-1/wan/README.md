@@ -23,3 +23,10 @@ Brzina posle toga: ~12–13 s po bloku, 832×480 × 49 kadrova ≈ 35 min. Grani
 Merenja: `output\wedding1\snaga.csv` (vati, vruća tačka, blokovi) i `dijagnostika.txt` (slobodna memorija).
 Poslovi: `stills.py` (slike), `messenger.py` (cela scena 480×832 — prespor i ruka sitna, NE koristiti), ruka: `ruka-49b.json` / `ruka-81b.json` u `Documents\Etsy cestitke\17-…\3-izvor\fable1` (isečak stola 832×480, prvi + poslednji kadar iz `table/table_frames.py`).
 Pokretanje: Ctrl+O u ComfyUI prozoru + Run (traži ceo ekran). Restart posle svake izmene dodatka: Home → „…“ uz ComfyUI → Restart.
+
+
+## Ruka konobara — šta je na kraju radilo (27. dec 13:42–14:57)
+- Posao `ruka-49d.json`, dodatak verzija 21: 160 blokova ≈ 64 min (21–25 s po bloku), prosek 130–135 W, vruća tačka najviše 99 °C, računar se NIJE ugasio. Koraci sačuvani u 13:58, 14:13, 14:30, 14:48.
+- **Slika (VAE) je pala odmah posle uzorkovanja: `ZeroDivisionError` u `slice_attention` (slobodna memorija = 0, Wan model još u grafičkoj).** Ništa nije izgubljeno jer je korak 4 bio na disku. Rešenje: osloboditi memoriju (`POST /free` sa `unload_models` i `free_memory`), pa pustiti `ruka-49d-samo-slika.json` (LoadLatent → VAEDecodeTiled → video + PNG kadrovi) — 1 minut. Sledeći put odmah praviti dva posla: uzorkovanje, pa slika.
+- ComfyUI se javlja na `http://localhost:8188` (ne 8000); ugrađeni pregledač aplikacije ga otvara, pa se istorija grešaka (`/history`) čita odatle, i posao u API obliku može da se pusti preko `/prompt` kad ekran nije dostupan (odobrenje za ekran je isteklo posle ~1,5 h, a Nikola je bio odsutan). `LoadLatent` prima `ime.latent [output]`, pa fajl ne mora da se seli u `input`.
+- Od Wan kadrova do klipa za stranicu: `_wip/wedding-1/table/hand_clip.py` (pozadina iz prave slike stranice, pečat bez slova, boja koverte kao živa, meko izranjanje na gornjoj ivici).

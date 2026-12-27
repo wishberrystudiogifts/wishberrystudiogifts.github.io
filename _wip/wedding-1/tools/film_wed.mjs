@@ -1,26 +1,30 @@
 // Films the real demo page as a guest goes through it, frame by frame on a stopped clock (every movement is exact, however slow the machine).
-//   NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/film_wed.mjs OUTDIR [FPS]     -> OUTDIR/0000.jpg…, OUTDIR/events.json (taps, times)
-import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import { spawn } from 'node:child_process'; import fs from 'node:fs';
-const OUT = process.argv[2], FPS = +process.argv[3] || 24, END = 35, PORT = 8910 + Math.floor(Math.random() * 50), sleep = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
-const TAP = 2.6, FILL = 22.3, SEND = 23.8, srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { stdio: 'ignore' }); await sleep(900);
+//   NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/film_wed.mjs OUTDIR [FPS] [LEAD]     -> OUTDIR/0000.jpg…, OUTDIR/events.json (taps, times)
+//   LEAD: seconds added at the start for the film of the waiter's hand (3.6 when design.js has HAND set; 0 = the envelope already lies there)
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import fs from 'node:fs'; import { serve } from './serve.mjs';
+const OUT = process.argv[2], FPS = +process.argv[3] || 24, LEAD = +process.argv[4] || 0, END = 35 + LEAD, PORT = 8910 + Math.floor(Math.random() * 50), sleep = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
+const TAP = 2.6 + LEAD, FILL = 22.3 + LEAD, SEND = 23.8 + LEAD, HAND0 = .45, srv = await serve(PORT);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 try {
+  await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.classList.contains('t-film')) window.__hand = this; return o.call(this); }; });
   await p.clock.install({ time: new Date('2026-12-27T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-27T17:00:01'));
   await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/`);
   for (let i = 0; i < 150; i++) { await p.clock.runFor(100); if (await p.evaluate(() => !!(window.WBDesign && WBDesign.sky && WBDesign.sky.draw && document.querySelector('.wed-tap')))) break; await sleep(100); }
   await p.addStyleTag({ content: '.wed-demo{display:none!important}.t-demo .t-snd{top:10px!important}' });   // as a real guest sees it
+  const hand = LEAD ? await p.evaluate(() => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected) return r(0); const go = () => { v.pause(); v.currentTime = 0; r(v.duration); }; v.classList.contains('t-on') ? go() : v.addEventListener('playing', go, { once: true }); setTimeout(() => r(0), 6000); })) : 0; if (LEAD) console.log('hand film', hand, 's');
   await p.evaluate(() => document.fonts.ready); for (let i = 0; i < 10; i++) { await p.clock.runFor(100); await sleep(30); }
   const top = sel => p.evaluate(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top + scrollY - 40 : null; }, sel);
   const mid = f => p.evaluate(f).then(r => r && [r.x + r.width / 2, r.y + r.height / 2]);
-  const ease = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, ev = { fps: FPS, end: END, tap: TAP, send: SEND, taps: [] };
+  const ease = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, ev = { fps: FPS, end: END, tap: TAP, send: SEND, lead: LEAD, taps: [] };
   ev.taps.push([TAP - .55, TAP + .1, ...(await mid(() => document.querySelector('.t-ef').getBoundingClientRect().toJSON()))]);
   let tapped = false, filled = 0, st = null, cur = 0, k = 0; const N = Math.round(END * FPS);
   for (let f = 0; f < N; f++) {
     const t = f / FPS;
+    if (hand && t >= HAND0) await p.evaluate(([u, d]) => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected || v.__over) return r(); if (u >= d) { v.__over = 1; v.dispatchEvent(new Event('ended')); return r(); } v.addEventListener('seeked', () => r(), { once: true }); v.currentTime = u; }), [t - HAND0, hand]).then(() => sleep(60));   // the page's clock is stopped: no timers or animation frames in here
     if (!tapped && t >= TAP) { tapped = true; await p.evaluate(() => document.querySelector('.wed-open').click()); }
-    if (t >= 10.4 && !st) st = [0, await top('#wed-countdown'), await top('#wed-days'), await top('#wed-travel'), await top('#wed-rsvp'), 0];
-    if (st) { const T = [[10.5, 13.6], [14.6, 16.0], [17.2, 18.6], [19.6, 21.4], [28.6, 31.2]]; if (t >= 28.5 && !st[5]) st[5] = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let y = 0; T.forEach(([a, z], i) => { if (st[i + 1]) y += (st[i + 1] - st[i]) * ease((t - a) / (z - a)); }); cur = y; }
+    if (t >= 10.4 + LEAD && !st) st = [0, await top('#wed-countdown'), await top('#wed-days'), await top('#wed-travel'), await top('#wed-rsvp'), 0];
+    if (st) { const T = [[10.5, 13.6], [14.6, 16.0], [17.2, 18.6], [19.6, 21.4], [28.6, 31.2]].map(x => [x[0] + LEAD, x[1] + LEAD]); if (t >= 28.5 + LEAD && !st[5]) st[5] = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let y = 0; T.forEach(([a, z], i) => { if (st[i + 1]) y += (st[i + 1] - st[i]) * ease((t - a) / (z - a)); }); cur = y; }
     if (!filled && t >= FILL - .6) { filled = 1; ev.taps.push([FILL - .5, FILL + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /accept/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }
     if (filled === 1 && t >= FILL) { filled = 2; await p.evaluate(() => { const q = document.querySelector('#wed-rsvp'), i = q.querySelector('input'); i.value = 'Emma Wright'; i.dispatchEvent(new Event('input', { bubbles: true })); [...q.querySelectorAll('button')].find(e => /accept/i.test(e.textContent)).click(); }); }
     if (filled === 2 && t >= SEND - .6) { filled = 3; ev.taps.push([SEND - .5, SEND + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /send/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }

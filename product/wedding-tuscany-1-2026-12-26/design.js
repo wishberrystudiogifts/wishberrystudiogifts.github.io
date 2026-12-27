@@ -7,7 +7,7 @@
    Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var HAND = '';                                     // 'assets/hand.mp4' once the film of the hand is approved; '' = the envelope already lies there
+  var HAND = 'assets/hand.mp4';                                   // 'assets/hand.mp4' once the film of the hand is approved; '' = the envelope already lies there
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.0, CRACK = .3, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
   var LIE = { u: [[375, 1581], [715, 1569], [739, 1741], [363, 1755]], s: [[742, 958], [1014, 948], [1052, 1047], [712, 1059]] };
@@ -163,12 +163,12 @@ window.WBDesign = (function () {
   function film() {
     var v = document.createElement('video'), r = FILM[skyKind()], g = geo(), done = false; v.className = 't-film'; v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.preload = 'auto'; v.src = HAND;
     v.style.cssText = 'left:' + (g.x + r[0] * g.z) + 'px;top:' + (g.y + r[1] * g.z) + 'px;width:' + r[2] * g.z + 'px;height:' + r[3] * g.z + 'px;';
-    E.film = { v: v, end: end }; E.b.classList.add('t-wait'); E.f.classList.add('t-wait'); E.sh.classList.add('t-wait'); stage.appendChild(v);
+    E.film = { v: v, end: end }; root.classList.add('t-filming'); E.b.classList.add('t-wait'); E.f.classList.add('t-wait'); E.sh.classList.add('t-wait'); stage.appendChild(v);
     var guard = setTimeout(end, 1800);                // does not start in time (battery saver, slow line): the envelope is simply there
     v.addEventListener('playing', function () { clearTimeout(guard); v.classList.add('t-on'); guard = setTimeout(end, 9000); }); v.addEventListener('ended', end); v.addEventListener('error', end);
     var p = v.play(); if (p && p.catch) p.catch(end);
     function end() {
-      if (done) return; done = true; clearTimeout(guard); [E.b, E.f, E.sh].forEach(function (e) { e.classList.remove('t-wait'); });
+      if (done) return; done = true; clearTimeout(guard); root.classList.remove('t-filming'); [E.b, E.f, E.sh].forEach(function (e) { e.classList.remove('t-wait'); });
       setTimeout(function () { v.classList.remove('t-on'); }, 60); setTimeout(function () { v.remove(); }, 600); E.film = null;
     }
   }

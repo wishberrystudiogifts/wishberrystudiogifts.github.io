@@ -1,0 +1,239 @@
+{
+ "2": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderBypassModelOnly",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "6": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 5.0
+  }
+ },
+ "7": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "8": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "7",
+    0
+   ],
+   "text": "Static locked-off camera on a tripod, high angle close shot of the near end of a long rustic wooden wedding table at dusk, covered by a pale linen runner; a silver fork lies on the left, a silver knife on the right, empty linen between them. A waiter's right hand in a clean white cotton glove, with a white shirt cuff and a black tailcoat sleeve, reaches in from the right edge of the frame, low above the knife, holding a flat terracotta envelope with an ivory wax seal by its right short edge. The gloved hand calmly lowers the envelope flat onto the empty linen between the fork and the knife, presses it lightly with the fingertips, lets go, and the arm withdraws smoothly back out of the frame to the right. The envelope stays perfectly still where it was placed. The fork, the knife, the plates and the linen never move. Realistic natural human motion, soft even dusk light, cinematic, fine linen texture."
+  }
+ },
+ "9": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "7",
+    0
+   ],
+   "text": "bare skin, extra fingers, deformed hand, two hands, face, body, camera movement, zoom, shaking, envelope changing colour or shape, text, flicker, morphing, moving plates, moving cutlery, blur, low quality"
+  }
+ },
+ "10": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "11": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wedding1/ruka-prvi.png [output]"
+  }
+ },
+ "13": {
+  "class_type": "WanFirstLastFrameToVideo",
+  "inputs": {
+   "positive": [
+    "8",
+    0
+   ],
+   "negative": [
+    "9",
+    0
+   ],
+   "vae": [
+    "10",
+    0
+   ],
+   "width": 832,
+   "height": 480,
+   "length": 49,
+   "batch_size": 1,
+   "start_image": [
+    "11",
+    0
+   ],
+   "end_image": [
+    "21",
+    0
+   ]
+  }
+ },
+ "16": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "34",
+    0
+   ],
+   "vae": [
+    "10",
+    0
+   ],
+   "tile_size": 256,
+   "overlap": 64,
+   "temporal_size": 64,
+   "temporal_overlap": 8
+  }
+ },
+ "17": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "16",
+    0
+   ],
+   "fps": 16.0
+  }
+ },
+ "18": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "17",
+    0
+   ],
+   "filename_prefix": "wedding1/ruka-49d",
+   "format": "mp4",
+   "codec": "h264"
+  }
+ },
+ "21": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wedding1/ruka-poslednji.png [output]"
+  }
+ },
+ "23": {
+  "class_type": "WishberryOslobodi",
+  "inputs": {
+   "conditioning": [
+    "13",
+    0
+   ]
+  }
+ },
+ "40": {
+  "class_type": "LoadLatent",
+  "inputs": {
+   "latent": "wedding1/ruka-d-k2_00001_.latent [output]"
+  }
+ },
+ "33": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "add_noise": "disable",
+   "noise_seed": 270711,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "40",
+    0
+   ],
+   "start_at_step": 2,
+   "end_at_step": 3,
+   "return_with_leftover_noise": "enable"
+  }
+ },
+ "53": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "33",
+    0
+   ],
+   "filename_prefix": "wedding1/ruka-d-k3"
+  }
+ },
+ "34": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "add_noise": "disable",
+   "noise_seed": 270711,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "33",
+    0
+   ],
+   "start_at_step": 3,
+   "end_at_step": 10000,
+   "return_with_leftover_noise": "disable"
+  }
+ },
+ "54": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "34",
+    0
+   ],
+   "filename_prefix": "wedding1/ruka-d-k4"
+  }
+ }
+}

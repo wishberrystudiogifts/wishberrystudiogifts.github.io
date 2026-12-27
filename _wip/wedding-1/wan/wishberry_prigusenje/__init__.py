@@ -25,7 +25,7 @@ class WishberryOslobodi:
         if hasattr(mm, "EXTRA_RESERVED_VRAM"): mm.EXTRA_RESERVED_VRAM = int((9.5 if wan else 1.0) * 2**30)
         S["dij"] = 0; _zapis("oslobodjeno: pre %.1f GB, posle %.1f GB slobodno, wan=%s" % (pre, torch.cuda.mem_get_info()[0] / 2**30, wan)); return (conditioning,)
 NODE_CLASS_MAPPINGS = {"WishberryOslobodi": WishberryOslobodi}
-FAKTOR, FAKTOR_SLIKE, GRANICA, VRUCE, HLADNO = 1.5, 1.8, 200.0, 95, 78   # GRANICA 200 W: sa 230 W (Nikola 12:44, +15 %) racunar se UGASIO 27. dec 13:18 posle 28 min -> vraceno i spusteno (Nikola 13:20: 'nastavi sa nesto nizim opterecenjem'). 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
+FAKTOR, FAKTOR_SLIKE, GRANICA, VRUCE, HLADNO = 2.0, 1.8, 200.0, 95, 78   # GRANICA 200 W: sa 230 W (Nikola 12:44, +15 %) racunar se UGASIO 27. dec 13:18 posle 28 min -> vraceno i spusteno (Nikola 13:20: 'nastavi sa nesto nizim opterecenjem'). 27. dec: slike sa 0,6 = 203 W prosek i 257 W trenutno -> prekid; zato 1,5
 CILJ = 0.72 * GRANICA                                                    # 144 W                                                    # prosek ka kome se pauze same podesavaju
 S = {"ok": False, "stani": "", "vruca": 0, "radi": 0.0, "blok": 0, "rad": 0.0, "pauza": 0.0, "k": 1.15, "hladi": False, "mem": 0.0}
 _unutra = [0.0]
@@ -64,11 +64,11 @@ def _cuvar():
         if wan:
             with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("%s,%d,%.0f,%d,%d,%d,%d,%d,%.0f,%.0f,%.2f,%.1f\n" % (time.strftime("%H:%M:%S"), w, avg, ivica, vruca, mhz, pct, S["blok"], S["rad"], S["pauza"], S["k"], S["mem"]))
         novih = S["blok"] - blok0; blok0 = S["blok"]                    # pauze se podesavaju samo dok se stvarno crta (ne dok se model ucitava)
-        if novih > 0 and S["blok"] - pocetak > 12: S["k"] = min(2.5, max(S.get("minK", 0.65), S["k"] * (1 + (0.25 if avg > CILJ else 0.06) * (avg - CILJ) / CILJ)))
+        if novih > 0 and S["blok"] - pocetak > 2: S["k"] = min(2.5, max(S.get("minK", 0.65), S["k"] * (1 + (0.25 if avg > CILJ else 0.06) * (avg - CILJ) / CILJ)))
         elif time.time() - S["radi"] > 5: S["k"] = 1.15; pocetak = S["blok"]
-        S["hladi"] = avg > 0.925 * GRANICA or (S["hladi"] and avg > 0.65 * GRANICA)             # blizu granice: stani dok prosek ne padne
+        S["hladi"] = avg > 0.85 * GRANICA or (S["hladi"] and avg > 0.6 * GRANICA)                # v21: vec na 170 W stani dok prosek ne padne ispod 120 W (pauza umesto prekida: cuvar je 13:26 i 13:38 prekinuo posao na 222-226 W)
         if wan and len(p3) == 6 and avg > GRANICA:
-            preko += 1; S["stani"] = "prosek %.0f W" % avg if avg > 1.075 * GRANICA or preko > 3 else ""
+            preko += 1; S["hladi"] = True; S["stani"] = "prosek %.0f W" % avg if preko > 5 else ""     # prekid tek ako pauza ne pomaze: 3 s neprekidno preko granice
             if preko > 8:
                 with open(os.path.join(d, "snaga.csv"), "a") as f: f.write("GASENJE ComfyUI: %.0f W\n" % avg)
                 os._exit(1)
@@ -97,7 +97,7 @@ def _takt(torch, kraj=False):
     """Zove se posle svakog sloja i svakog komada paznje u Wan bloku: kad se skupi RAFAL rada, pauza srazmerna tom radu."""
     if TAKT["t"] is None: return
     torch.cuda.synchronize(); TAKT["acc"] += time.perf_counter() - TAKT["t"]
-    if TAKT["acc"] >= RAFAL or (kraj and TAKT["acc"] > 0): _unutra[0] += _pauza(TAKT["acc"], True, FAKTOR); TAKT["acc"] = 0.0
+    if TAKT["acc"] >= RAFAL or S["hladi"] or (kraj and TAKT["acc"] > 0): _unutra[0] += _pauza(TAKT["acc"], True, FAKTOR); TAKT["acc"] = 0.0
     TAKT["t"] = time.perf_counter()
 
 KOMAD = 2.8e7                                                           # v20: veliki sloj (20.280 tokena x 13.824) radio je 0,5-1,5 s u komadu = naleti 330-370 W i cuvar je prekinuo posao u 13:26:57

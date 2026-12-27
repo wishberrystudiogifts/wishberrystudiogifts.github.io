@@ -29,6 +29,7 @@
 .t-film { position: absolute; z-index: 0; object-fit: fill; opacity: 0; transition: opacity .3s; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
 .t-film.t-on { opacity: 1; }
 .t-wait { opacity: 0 !important; }
+.t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 
 /* ---------- the envelope: 430 x 307 units, in two groups (behind and in front of the letter) that always move together ---------- */
 .t-eg, .t-esh { position: absolute; left: 0; top: 0; width: 430px; height: 307px; transform-origin: 0 0; will-change: transform; }
