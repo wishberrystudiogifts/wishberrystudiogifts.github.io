@@ -1,0 +1,4 @@
+# Živo veče (27. dec 2026) — pozadina celog svadbenog sajta, iz JEDNE fotografije
+`living.js` (WebGL, bez videa): `draw(t, {n, zoom})`, n = koliko je pala noć (0–1). Sveće osvetljavaju sto, prozori vile, zvezde, svici, lišće, kamera. Koristi `../candles/out/flames.webp` i spec scene.
+Gde ide na proizvodu: prvi ekran (iza koverte) → noć pada dok se koverta otvara i dok se skroluje → vidi se između odeljaka → cela scena sa imenima na kraju. Film: `../demo/` (`film.mjs`, `compose.mjs`); koverta i postava u demou su PRIVREMENE (60th prefarbana u terakotu, pečat slonovača sa S·L).
+Za novu scenu prepraviti u shaderu: položaj prozora, granicu stola, grmlje, sredinu kamere. Pre ugradnje: rezervna mirna slika kad nema WebGL-a, „reduce motion“, pauza kad stranica nije vidljiva, širok ekran (scene-wide), merenje brzine na pravom telefonu — NIJE urađeno.
