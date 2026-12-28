@@ -45,5 +45,5 @@ window.WBSound = (function () {
     });
     root.appendChild(b); show();
   }
-  return { opening: opening, reply: reply, ending: ending, button: button };
+  return { wake: ctx, opening: opening, reply: reply, ending: ending, button: button };
 })();

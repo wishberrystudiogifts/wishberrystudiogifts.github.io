@@ -31,7 +31,7 @@
 .t-film.t-on { opacity: 1; } .t-film.t-off { opacity: 0; transition: opacity .3s; }
 .t-handsrc { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .t-wait { opacity: 0 !important; }
-.t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
+.t-filming:not(.t-ask) .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 
 /* ---------- the envelope: 430 x 307 units, in two groups (behind and in front of the letter) that always move together ---------- */
 .t-eg, .t-esh { position: absolute; left: 0; top: 0; width: 430px; height: 307px; transform-origin: 0 0; will-change: transform; }

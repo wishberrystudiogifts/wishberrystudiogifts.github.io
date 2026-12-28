@@ -43,7 +43,7 @@ On your personal page you make:
 • The envelope, the wax seal, the table and the flowers are part of the animation your guests see on screen — there is no physical envelope, and the props in the photos are not included.
 • Music plays only after a guest taps; one button mutes it.
 • One price for your whole guest list — no subscription, no fees per guest.
-• The waiter's hand is a short film that plays each time the opening is played. If a phone is in battery saver, has reduced motion on, or the connection is very slow, the envelope may simply be lying on the table already; everything else works the same.
+• The waiter's hand is a short film that plays each time the opening is played. On a phone in battery saver, one tap brings the hand in. On a device with reduced motion switched on, the envelope is already lying on the table; everything else works the same.
 • After a guest replies, one small line, "Made by Wishberry Studio", with a link to our Etsy shop shows under their reply — one tick in your form switches it off.
 • Sofia and Luca are a sample: the names, the details and the couple in the photo are made up for this listing. Your own words and photo go in their place.
 • Downloads work in a web browser, not in the Etsy app

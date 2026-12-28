@@ -106,3 +106,9 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - Obrada: `table/hand_layer.py` i `hand_layer_wide.py` → SLOJ (gore boja, dole providnost): samo ruka, koverta i senka, nikad sto iz snimka. Unutar obrisa providnost je uvek 1. Rukav je produžen do ivice slike; ulaz i izlaz su isti čvrst izrez koji se pomera.
 - Stranica: `film()` u `design.js` crta sloj preko žive scene (WebGL); `WBDesign.arrived()` → „Watch the opening again“ čeka ruku pa otvara (`shared/wedding.js`). Bez snimka (štednja baterije, spora veza, „reduce motion“): koverta već leži.
 - Film za listing: `GUEST=1 film_wed.mjs OUT 24 3.6`; `listing_images.py` ima `LEAD = 3.6`; `v1 '0.3,3.95,1;5.6,12.6,1;14.1,17.3,1'` (13,9 s), `v2 '14.6,25.0,2.1;25.0,27.6,1;27.6,32.2,1;32.2,36.8,2'`.
+
+## 28. dec, 13:35-14:15 - sloj ruke 3 i prazan sto na početku
+- `table/hand_layer3.py u|s OUTDIR` zamenjuje `hand_layer.py` i `hand_layer_wide.py`. Film ima TRI slike jednu ispod druge: boja, punoća, senka (pola veličine, levo). Koverta u ruci je naša oštra koverta položena u uglove iz filma; obris ruke je zaglađen; senka se računa. Pokretati jedno po jedno (memorija).
+- Crtanje je u `highp`: sa `mediump` telefon nema dovoljno preciznosti za sliku visoku 2400 tačaka i pravi nazubljene ivice.
+- Sto je prazan dok ruka ne donese kovertu: spor internet čeka; telefon koji ne pušta film sam pokazuje „Tap to open“, dodir dovodi ruku; rani dodir ubrzava ruku; okrenut ekran pušta drugi film; kartica u pozadini čeka. Koverta leži sama samo ako filma nema ili su animacije isključene.
+- Provera: `node tools/start_check.mjs OUT` (9 stavki).

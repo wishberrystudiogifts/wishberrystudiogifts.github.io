@@ -26,24 +26,24 @@ window.WBDesign = (function () {
     if (!Sky.box) {
       Sky.box = document.createElement('div'); Sky.box.className = 't-sky'; Sky.box.setAttribute('aria-hidden', 'true'); Sky.pic = el('div', 't-scene', '', Sky.box); Sky.soft = document.createElement('canvas'); Sky.soft.className = 't-soft'; Sky.sx = Sky.soft.getContext('2d');
       window.addEventListener('scroll', function () { aim(); if (calm()) skyFrame(1); }, { passive: true });
-      window.addEventListener('resize', function () { if (Sky.kind !== skyKind()) skyLoad(); place(); if (E.film) { if (E.film.kind !== skyKind()) E.film.end(); else E.film.lay(); } if (calm()) skyFrame(1); });
+      window.addEventListener('resize', function () { if (Sky.kind !== skyKind()) skyLoad(); place(); if (E.film) { if (E.film.kind !== skyKind()) E.film.swap(); else E.film.lay(); } if (calm()) skyFrame(1); });
       requestAnimationFrame(loop);
     }
     root.insertBefore(Sky.box, root.firstChild); place();
     if (Sky.kind !== skyKind()) skyLoad();
   }
   function skyLoad() {
-    var k = Sky.kind = skyKind(), spec = (window.WBScenes || {})[k], f = k === 's' ? '-wide' : ''; Sky.draw = null;
+    var k = Sky.kind = skyKind(), spec = (window.WBScenes || {})[k], f = k === 's' ? '-wide' : ''; Sky.draw = null; Sky.failed = false;
     if (Sky.cv) { Sky.cv.remove(); Sky.cv = null; }
     Sky.pic.className = 't-scene t-' + k;
-    if (!spec || !window.WBEvening) return;
+    if (!spec || !window.WBEvening) { Sky.failed = true; return; }
     var cv = document.createElement('canvas'), big = Math.min(1, Math.max(.6, (window.devicePixelRatio || 1) * Math.max(window.innerHeight, window.innerWidth) / 2048));   // never sharper than the screen can show
     cv.width = Math.round(spec.sceneW * big); cv.height = Math.round(spec.sceneH * big);
     WBEvening.start(cv, { photo: 'assets/scene' + f + '.webp', mask: 'assets/scene' + f + '-mask.webp', sheet: 'assets/flames' + f + '.webp', spec: spec }).then(function (draw) {
       if (Sky.kind !== k) return;
       Sky.cv = cv; Sky.draw = draw; Sky.count = spec.bulbs.length; Sky.soft.width = k === 's' ? 384 : 216; Sky.soft.height = k === 's' ? 216 : 384; skyFrame(1); cv.className = 't-cv'; Sky.pic.insertBefore(cv, Sky.pic.firstChild); Sky.pic.appendChild(Sky.soft);
       cv.addEventListener('webglcontextlost', function () { Sky.draw = null; cv.remove(); });
-    }).catch(function (e) { if (window.console) console.warn('still picture:', e && e.message); });
+    }).catch(function (e) { if (window.console) console.warn('still picture:', e && e.message); if (Sky.kind === k) Sky.failed = true; });
   }
   /* scene pixels -> pixels of the screen. The picture covers the screen; the envelope's column stays in the middle where it can */
   function geo() {
@@ -147,6 +147,7 @@ window.WBDesign = (function () {
   }
 
   function mount(stageEl, v, level) {
+    if (E.film) E.film.drop();
     cancelAnimationFrame(raf); raf = 0; t0 = null; state = 'sealed'; V = v; LV = level;
     stage = stageEl; stage.textContent = ''; skyMount(); Sky.lit = Sky.lit && Sky.lit.keep ? Sky.lit : null; Sky.n = 0; Sky.dim = 1;
     E = { film: null, sw: el('div', 't-esh t-esw', '', stage), sh: el('div', 't-esh', '', stage) };
@@ -158,16 +159,18 @@ window.WBDesign = (function () {
     E.s = el('span', 't-seal', '', E.fl); stampInto(E.s, '', false);      // one whole seal, on the flap
     fit(f1); fit(f2);
     if (!mount.wired) { mount.wired = true; window.addEventListener('resize', function () { if (stage && !raf) frame(); }); }
-    if (HAND && !calm() && !/[?&]preview=1/.test(location.search) && !(navigator.connection && navigator.connection.saveData)) film();
+    if (HAND && !calm() && !/[?&]preview=1/.test(location.search)) film();
     frame(); aim(); if (calm()) skyFrame(1);
     if (window.WBSound) WBSound.button(root);
   }
 
   /* ---------- the waiter's hand lays the envelope at the guest's place: every time the opening is played ----------
      A silent film of the hand, the envelope and their shadow ALONE (assets/hand*.mp4: three pictures one under another: colour, solidity, shadow at half size; _wip/wedding-1/table/hand_layer3.py),
-     drawn over the living scene: nothing of a film's own table is ever on the page. Its last picture is the page's own envelope. No film (battery saver, slow line): the envelope simply lies there. */
+     drawn over the living scene: nothing of a film's own table is ever on the page. Its last picture is the page's own envelope.
+     The table is EMPTY until the hand comes, however long that takes. A slow line: it waits. A phone that starts no film by itself (battery saver): 'Tap to open' brings the hand, then the envelope opens.
+     A tap before the envelope lies: the hand hurries, then it opens. Only a film that cannot be had at all leaves the envelope simply lying there. */
   function film() {
-    var k = skyKind(), F = FILM[k], c = document.createElement('canvas'), gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), done = false, on = false, guard, ok, ended = new Promise(function (r) { ok = r; });
+    var k = skyKind(), F = FILM[k], c = document.createElement('canvas'), gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), done = false, on = false, asked = false, guard, ok, ended = new Promise(function (r) { ok = r; });
     if (!F || !gl) return;
     var v = document.createElement('video'); v.className = 't-handsrc'; v.muted = v.defaultMuted = v.playsInline = true; ['playsinline', 'muted', 'webkit-playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = F.src;
     c.className = 't-film'; c.width = F.box[2]; c.height = F.box[3]; gl.viewport(0, 0, c.width, c.height); c.setAttribute('aria-hidden', 'true');
@@ -180,17 +183,25 @@ window.WBDesign = (function () {
     function draw() { if (v.readyState < 2) return; try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); c.classList.add('t-on'); } catch (e) { end(); } }
     function tick() { if (done) return; if (on) draw(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); }
     function lay() { var g = geo(); c.style.cssText = 'left:' + (g.x + F.box[0] * g.z) + 'px;top:' + (g.y + F.box[1] * g.z) + 'px;width:' + F.box[2] * g.z + 'px;height:' + F.box[3] * g.z + 'px;'; }
+    function tidy() { done = true; clearTimeout(guard); document.removeEventListener('visibilitychange', seen); if (E.film === me) E.film = null; setTimeout(function () { c.remove(); v.pause(); v.remove(); v.removeAttribute('src'); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 700); }
     function end() {
-      if (done) return; done = true; clearTimeout(guard); root.classList.remove('t-filming'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.remove('t-wait'); });
-      setTimeout(function () { c.classList.add('t-off'); }, 60); setTimeout(function () { c.remove(); v.remove(); v.removeAttribute('src'); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 700); if (E.film === me) E.film = null; ok();
+      if (done) return; root.classList.remove('t-filming', 't-ask'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.remove('t-wait'); });
+      setTimeout(function () { c.classList.add('t-off'); }, 60); tidy(); ok();
     }
-    var me = E.film = { v: v, end: end, lay: lay, ended: ended, kind: k }; root.classList.add('t-filming'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.add('t-wait'); });
-    lay(); stage.appendChild(v); stage.appendChild(c); guard = setTimeout(end, 6000);
+    function swap() { if (done) return; c.style.display = 'none'; tidy(); root.classList.remove('t-ask'); film(); if (E.film) E.film.ended.then(ok); else ok(); if (asked && E.film) E.film.hurry(); }   // the screen was turned: the other film, from its start
+    function start() {
+      var p = v.play(); if (p && p.catch) p.catch(function (e) { if (done || on) return; if (asked && e && e.name !== 'AbortError') end(); else root.classList.add('t-ask'); });
+    }
+    function hurry() { asked = true; if (window.WBSound && WBSound.wake) WBSound.wake(); root.classList.remove('t-ask'); v.playbackRate = 1.5; if (!on) { start(); clearTimeout(guard); guard = setTimeout(end, 3500); } }   // called from the guest's own tap, so any phone may play
+    function seen() { if (done) return; if (document.hidden) { clearTimeout(guard); if (on) v.pause(); } else if (on) { guard = setTimeout(end, 9000); start(); } }
+    var me = E.film = { v: v, end: end, lay: lay, swap: swap, drop: tidy, hurry: hurry, ended: ended, kind: k }; root.classList.add('t-filming'); root.classList.remove('t-ask'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.add('t-wait'); });
+    lay(); stage.appendChild(v); stage.appendChild(c); document.addEventListener('visibilitychange', seen);
     v.addEventListener('seeked', draw); v.addEventListener('ended', end); v.addEventListener('error', end);
-    v.addEventListener('playing', function () { if (on) return; on = true; clearTimeout(guard); guard = setTimeout(end, 9000); v.classList.add('t-on'); tick(); });
-    var tries = 0; (function go() {                    // the table first, then the hand
-      if (done) return; if ((!Sky.draw || v.readyState < 3) && tries++ < 45) return void setTimeout(go, 100);
-      var p = v.play(); if (p && p.catch) p.catch(end);
+    v.addEventListener('playing', function () { if (on) return; on = true; clearTimeout(guard); guard = setTimeout(end, 9000); root.classList.remove('t-ask'); v.classList.add('t-on'); tick(); });
+    var tries = 0; (function go() {                    // the table first, then the hand; never in a tab nobody looks at
+      if (done || on || asked) return; if (document.hidden) return void setTimeout(go, 200);
+      if (tries++ < 120 && (!(Sky.draw || Sky.failed) || v.readyState < (tries < 30 ? 4 : 3) && tries < 60)) return void setTimeout(go, 100);
+      start(); setTimeout(function () { if (!done && !on) root.classList.add('t-ask'); }, 5000);
     })();
   }
   /* resolves when the envelope lies at its place (at once when no film runs) */
@@ -235,7 +246,7 @@ window.WBDesign = (function () {
   }
   function open() {
     if (state !== 'sealed') return Promise.resolve();
-    if (E.film) E.film.end();
+    if (E.film) { var f = E.film; f.hurry(); return f.ended.then(open); }      // the hand first, always
     state = 'opening'; t0 = performance.now(); if (window.WBSound) WBSound.opening(CRACK); aim();
     return new Promise(function (ok) { E.ok = ok; raf = requestAnimationFrame(frame); setTimeout(function () { if (E.ok) { state = 'done'; frame(); E.ok && E.ok(); E.ok = null; } }, OPEN * 1000 + 600); });   // the timer: a tab in the background gets no frames
   }
