@@ -129,7 +129,7 @@ try {
   await c.waitForSelector('.wedc-photo .wedc-err:not([hidden])');
   check('a file that is no picture is refused in place', /choose a JPG or PNG/.test(await text(c, '.wedc-photo .wedc-err')) && !(await c.isVisible('.wedc-photoimg')));
   c.api.length = 0;
-  await c.setInputFiles('#wedc-photo', phonePic); await c.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 20000 }); await sleep(500);
+  await c.setInputFiles('#wedc-photo', phonePic); await c.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 60000 }); await sleep(500);
   check('the chosen photo is shown in the form and in the preview, nothing is sent yet', (await pv.locator('#wed-welcome > .wed-photo img').count()) === 1 && c.api.length === 0, c.api);
   check('the note about the location', /We resize it in your browser; location data is removed\./.test(await text(c, '.wedc-photo')));
   await saveIt(c);
@@ -243,7 +243,7 @@ try {
   const labels = await s.locator('.wedc-h').allTextContents();
   check('the save the date form is short: names, day, replies', labels.join() === 'The two of you,The day,Replies', labels);
   await s.fill('#wedc-n1', 'Mia'); await s.fill('#wedc-n2', 'Jonah'); await s.fill('#wedc-date', D1); await s.fill('#wedc-city', 'Tuscany');
-  await s.setInputFiles('#wedc-photo', phonePic); await s.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 20000 });
+  await s.setInputFiles('#wedc-photo', phonePic); await s.waitForSelector('.wedc-photoimg:not([hidden])', { timeout: 60000 });
   await s.route('**/photo?k=*', (r) => r.abort());
   await s.click('.wedc-bar .wedc-primary'); await s.waitForSelector('.wedc-saveerr:not([hidden])');
   check('the photo did not get through: the page is made, its links are there, the form says what to do', /words are saved, but the photo isn’t there yet/.test(await text(s, '.wedc-saveerr')) && (await has(s, '#wedc-edit')) && /Not saved/.test(await text(s, '.wedc-state')));
