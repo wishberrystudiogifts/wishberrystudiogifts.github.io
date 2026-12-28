@@ -41,27 +41,23 @@ def envelope(cr, tn):
 def shadow(e, a, h):                                # h: 1 = high above the table, 0 = lying
     lo = lambda x: cv2.resize(x, (OW // 4, OH // 4), interpolation=cv2.INTER_AREA); sh = lambda x, dx, dy: cv2.warpAffine(x, np.float32([[1, 0, dx], [0, 1, dy]]), (x.shape[1], x.shape[0]), borderMode=cv2.BORDER_REPLICATE); z = C['kk'] ** .5 / 4 * 1.2; e_, a_ = lo(e), lo(a)
     s1 = B(sh(e_, 0, (7 + 46 * h) * z), (8 + 26 * h) * z) * (.50 - .30 * h); s2 = B(sh(e_, 0, 3 * z), 3.2 * z) * .42 * max(0, 1 - 4 * h); s3 = B(sh(a_, -6 * z, (22 + 40 * h) * z), (16 + 20 * h) * z) * (.34 - .14 * h); return 1 - (1 - s1) * (1 - s2) * (1 - s3)
-def follow(g, d, cr):                               # wide screen: that envelope's right side slants more; the grip follows the slant of ITS side, the rest of the arm stays
+def follow(g, d, cr):                               # wide screen: that envelope lies flatter and its right side slants more, so the arm is seen flatter with it: fingers keep their places along the paper's side (28 Dec, evening: before, a cut finger stood above the corner)
     if KIND == 'u': return g, d
-    e = lambda a, b, y: a[0] + (b[0] - a[0]) * np.clip((y - a[1]) / (b[1] - a[1]), -.1, 1.1); inv = lambda o: (o - AO) / sc + AU; Q_ = np.float32([inv(v) for v in quadO(cr)]); yy, xx = np.mgrid[0:EH, 0:EW].astype(np.float32); x0 = e(cr[1], cr[2], yy); dx = e(Q_[1], Q_[2], yy) - x0 - 3; w = 1 - sm(xx, x0 + 14, x0 + 190); mx = (xx - dx * w).astype(np.float32); return cv2.remap(g, mx, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), cv2.remap(d, mx, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-if KIND == 's':                                      # that envelope lies flatter, so its far edge is lower: the finger above it is carried on down to that edge
-    inv = lambda o: (o - AO) / sc + AU
-    for n in range(nA, len(seq)):
-        f = seq[n]; Q_ = np.float32([inv(v) for v in quadO(q[n])]); x = np.arange(W).astype(np.float32); ln = lambda a_, b_: a_[1] + (b_[1] - a_[1]) * (x - a_[0]) / (b_[0] - a_[0]); yf, yw = ln(q[n][0], q[n][1]), ln(Q_[0], Q_[1]); m0 = f['a'].copy(); c = f['c'].copy()
-        for X in range(int(q[n][0][0]), int(q[n][1][0]) + 6):
-            t0, t1 = int(yf[X]) - 5, int(yw[X]) + 2; r_ = m0[max(0, t0 - 8):t0, X]
-            if t1 > t0 and r_.mean() > .7: y_ = np.arange(t0, t1); m0[t0:t1, X] = 1; c[t0:t1, X] = c[t0 - 2, X] * (1 - .34 * ((y_ - t0) / max(1, t1 - t0))[:, None] ** 1.3)
-        if (m0 != f['a']).sum() < 40: continue
-        w_ = B(m0.astype(np.float32), 5); sm_c = B(c * m0[..., None], 5) / np.maximum(w_, 1e-3)[..., None]; m1 = cv2.morphologyEx(np.pad(m0, 30), cv2.MORPH_CLOSE, K(27))[30:-30, 30:-30]; yy_ = np.arange(H)[:, None]; above = (yy_ < yw[None] + 2) & (np.arange(W)[None] < q[n][1][0] + 26); m1 = np.where(above, m1, f['a']); tip = cv2.morphologyEx(m1, cv2.MORPH_OPEN, K(21)); m1 = np.where(above, tip, m1).astype(np.uint8)        # one full, round fingertip
-        z = (m1 > 0) & (f['a'] == 0); c = np.where((m0 > 0)[..., None], c, sm_c); f['c'] = np.where(z[..., None], B(c, 2.2), f['c']); f['a'] = m1
+    inv = lambda o: (o - AO) / sc + AU; Q_ = [inv(v) for v in quadO(cr)]; yy, xx = np.mgrid[0:EH, 0:EW].astype(np.float32); t = (yy - Q_[1][1]) / (Q_[2][1] - Q_[1][1]); my = cr[1][1] + t * (cr[2][1] - cr[1][1]); t = np.clip(t, -.1, 1.1); x0 = cr[1][0] + t * (cr[2][0] - cr[1][0]); dx = Q_[1][0] + t * (Q_[2][0] - Q_[1][0]) - x0 - 3; w = 1 - sm(xx, x0 + 14, x0 + 190); mx = (xx - dx * w).astype(np.float32); return tuple(cv2.remap(z, mx, my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for z in (g, d))
 touch = np.array([float((cv2.dilate(f['a'], K(7)) & f['F']['terra']).sum()) for f in seq]); holds = touch > .35 * np.median(touch[:nA]); free = next((n for n in range(nA, len(seq)) if not holds[n:].any()), len(seq)); print('fingers leave the paper at', free, 'of', len(seq))
+def over(n):                                        # how far the hand stands above the paper's far edge, over the paper (output pixels); and how much of it lies on the paper
+    g_, d_ = follow(*whole(seq[n]), q[n]); d = cv2.warpAffine(d_, MAP, (OW, OH), borderMode=cv2.BORDER_CONSTANT, borderValue=-50); Q_ = quadO(q[n]); yy, xx = np.mgrid[0:OH, 0:OW]; top = Q_[0][1] + (Q_[1][1] - Q_[0][1]) * (xx - Q_[0][0]) / (Q_[1][0] - Q_[0][0]); m = (d > .5) & (xx > Q_[0][0]) & (xx < Q_[1][0] + 4 * sc); e_ = np.zeros((OH, OW), np.uint8); cv2.fillPoly(e_, [np.int32(Q_)], 1); e_ = cv2.erode(e_, K(9)) > 0
+    return float((top - yy)[m].max()) if m.any() else -99., int(((d > .5) & e_).sum())
 quads = []; nf = 0
-def put(ga, sd, cr, h, shift=(0, 0), hold=True):
+if os.environ.get('MEASURE'):
+    for n in range(0, len(seq), 1 if KIND == 's' else 3): print(n, 'free' if n >= free else '', *over(n))
+    sys.exit()
+def put(ga, sd, cr, h, shift=(0, 0), hold=True, low=0., under=0.):      # low: the opened hand sinks this much; under: 1 = the whole hand is behind the paper, nothing of it lies on it
     global nf
-    M = MAP.copy(); M[:, 2] += sc * np.float32(shift); cr = cr + np.float32(shift) if h is not None and shift_env else cr
+    M = MAP.copy(); M[:, 2] += sc * np.float32(shift); M[1, 2] += low; cr = cr + np.float32(shift) if h is not None and shift_env else cr
     g = cv2.warpAffine(ga, M, (OW, OH), flags=cv2.INTER_LINEAR if sc == 1 else cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE); d = cv2.warpAffine(sd, M, (OW, OH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-50) * sc; g = np.clip(cv2.addWeighted(g, 1.18, B(g, 1.4), -.18, 0), 0, 255); aa = np.clip(d * .85 - .25, 0, 1)
-    tn = 1 + .13 * h; ec, ea, qo = envelope(cr, tn); con = np.clip(.62 * B(cv2.warpAffine(aa, np.float32([[1, 0, -2], [0, 1, 7 * sc]]), (OW, OH), borderMode=cv2.BORDER_REPLICATE), 6 * sc), 0, .5); ec = ec * (1 - con)[..., None]
-    al = aa + ea * (1 - aa); col = g * aa[..., None] + ec * (1 - aa)[..., None]; s = shadow(ea, aa, h)
+    tn = 1 + .13 * h; ec, ea, qo = envelope(cr, tn); con = np.clip(.62 * B(cv2.warpAffine(aa, np.float32([[1, 0, -2], [0, 1, 7 * sc]]), (OW, OH), borderMode=cv2.BORDER_REPLICATE), 6 * sc), 0, .5); ec = ec * (1 - con * (1 - under))[..., None]
+    al = aa + ea * (1 - aa); col = g * aa[..., None] + ec * (1 - aa)[..., None] if under < .5 else ec + g * (aa * (1 - ea))[..., None]; s = shadow(ea, aa, h)
     near = cv2.dilate((aa > .5).astype(np.uint8), K(13)) & cv2.dilate((ea > .5).astype(np.uint8), K(13)); shut = cv2.morphologyEx(np.pad((al > .5).astype(np.uint8), 12, mode='edge'), cv2.MORPH_CLOSE, K(9))[12:-12, 12:-12] & near & hold      # no slit between the paper and the fingers that hold it: the hand goes on under the paper, in its shade
     fill = np.maximum(B(shut.astype(np.float32), .7), 0) * (near > 0) * (1 - al); fill = np.where(shut > 0, 1 - al, fill * .5); col = col + (g * .66) * fill[..., None]; al = np.clip(al + fill, 0, 1)
     solid = (al > .97).astype(np.float32); o = np.where(solid[..., None] > 0, col, 0); done = solid > 0; c2 = col.copy()                       # colours go on past the outline (halved colour resolution of video cannot darken an edge)
@@ -72,14 +68,15 @@ hgt = lambda n: float(np.clip(1 - n / max(land, 1), 0, 1)) ** 1.2; T = lambda im
 ax = np.float32([1, .23 if KIND == 'u' else .11]); ax /= np.hypot(*ax)
 # in: while the film already lowers the envelope, the whole arm comes along its own line from the right and slows down: one movement
 far = (W + 30 - q[0][:, 0].min()) / ax[0] if KIND == 'u' else ((2048 - X0) - quadO(q[0])[:, 0].min() + 20) / sc / ax[0]; N = C['nin']; shift_env = True; come = lambda m: ax * far * float(max(0, 1 - (m + 1) / N)) ** 2.2; print('in: way', round(far), 'pictures', N)
+SINK = dict(u=34., s=22.)[KIND]; low = lambda n: SINK * float(sm(n, 35., 42.)); und = lambda n: float(sm(n, 37.2, 37.8))      # the opened hand sinks as it lets go, so no finger rises over the paper's far edge
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); prev = None; yy, xx = np.mgrid[0:EH, 0:EW].astype(np.float32)
 for n, f in enumerate(seq):
     g, d = follow(*T(f), q[n])
     if prev is not None:
-        fl = dis.calc(*[np.clip(np.where(d_ > 0, g_ @ np.float32([.114, .587, .299]), 128), 0, 255).astype(np.uint8) for g_, d_ in (prev, (g, d))], None); w = lambda z, h: cv2.remap(z, xx - h * fl[..., 0], yy - h * fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); put((w(prev[0], .5) + w(g, -.5)) / 2, (w(prev[1], .5) + w(d, -.5)) / 2, (q[n - 1] + q[n]) / 2, hgt(n - .5), come(2 * n - 1), n < free)
-    put(g, d, q[n], hgt(n), come(2 * n), n < free); prev = (g, d)
+        fl = dis.calc(*[np.clip(np.where(d_ > 0, g_ @ np.float32([.114, .587, .299]), 128), 0, 255).astype(np.uint8) for g_, d_ in (prev, (g, d))], None); w = lambda z, h: cv2.remap(z, xx - h * fl[..., 0], yy - h * fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); put((w(prev[0], .5) + w(g, -.5)) / 2, (w(prev[1], .5) + w(d, -.5)) / 2, (q[n - 1] + q[n]) / 2, hgt(n - .5), come(2 * n - 1), n < min(free, 38), low(n - .5), und(n - .5))
+    put(g, d, q[n], hgt(n), come(2 * n), n < min(free, 38), low(n), und(n)); prev = (g, d)
 v1 = cen(seq[-1]) - cen(seq[-2]); v1 = v1 / 2; N = C['nout']; shift_env = False; far = (W + 40 - np.nonzero(seq[-1]['a'].any(0))[0][0]) if KIND == 'u' else (OW - AO[0]) / sc + AU[0] - np.nonzero(seq[-1]['a'].any(0))[0][0] + 20; di = np.float32([1, np.clip(v1[1] / max(v1[0], 1), .1, .42)]); v1 = np.clip(v1[0], 3, far / N * .9); print('out: speed', round(float(v1), 1), 'way', round(float(far)))
-for n in range(1, N + 1): s = v1 * n + (far - v1 * N) * (n / N) ** 2; put(g, d, LIE, .25 * min(1, n / 6), di * s, False)
-for _ in range(4): put(g, d, LIE, 0., di * (far + 400), False)
+for n in range(1, N + 1): s = v1 * n + (far - v1 * N) * (n / N) ** 2; put(g, d, LIE, .25 * min(1, n / 6), di * s, False, SINK, 1.)
+for _ in range(4): put(g, d, LIE, 0., di * (far + 400), False, SINK, 1.)
 json.dump(quads, open(out + '/' + C['name'].replace('.mp4', '.json'), 'w'), separators=(',', ':')); print('box', C['box'], 'pictures', nf, 's', nf / 32)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '32', '-i', out + '/f/%03d.png', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '17', '-preset', 'medium', '-g', '16', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out + '/' + C['name']], check=True); print(os.path.getsize(out + '/' + C['name']) // 1024, 'KB')

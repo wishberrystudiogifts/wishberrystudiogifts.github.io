@@ -125,3 +125,10 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - Stranica: `film()` u `design.js`. Odsečen film nestaje odmah; samo prirodni kraj se pretapa u kovertu sa stranice. Promeni `?v=` filma kad se film promeni.
 - Provera: `tools/start_check.mjs OUT`, `tools/hand_look.mjs OUT "sekunde" u s`.
 - Film za listing: `GUEST=1 film_wed.mjs OUT 24 3.9`, `LEAD = 3.9`; `v1 '0.3,3.88,1;5.9,12.9,1;14.4,17.6,1'` (13,8 s), `v2 '14.9,25.3,2.1;25.3,27.9,1;27.9,32.5,1;32.5,37.1,2'` (14,5 s).
+
+## 28. dec, 17:05-18:00 - RUKA: PRSTI IZNAD KOVERTE (Nikola: „gornji prsti na ruci iznad koverte nestaju i stvaraju se“)
+- Tri uzroka: (1) beli vrh noža uz rukavicu izgledao je kao prst; (2) pri puštanju kažiprst je izlazio iznad gornje ivice koverte; (3) na širokom ekranu koverta leži položenije od ruke, pa je iznad ugla virio odsečen prst.
+- `table/clear_place.py` sklanja viljušku i nož sa gostovog mesta (`art/scena-u.png`, `art/scena-s.png`). Pribor se tu ne vraća.
+- `hand_film.py`: otvorena ruka tone (`SINK`) i cela je ispod papira (`under`); na širokom ekranu ruka se poleže koliko i koverta (`follow`). `MEASURE=1 python3 hand_film.py ...` ispisuje koliko šta prelazi gornju ivicu (posle `SINK` mora biti ispod nule, osim palca).
+- Pregled pre slanja: SVI kadrovi jedan za drugim u veličini gosta, na telefonu I na širokom ekranu; tek onda uvećano i merenje.
+- Promenjeni su i `preview.jpg` i slike 2-8 i 10 listinga (isti čist sto).

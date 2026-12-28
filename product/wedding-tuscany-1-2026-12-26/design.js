@@ -7,7 +7,7 @@
    Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var FILM = { u: { src: 'assets/hand.mp4?v=20261228i', box: [320, 1290, 832, 752] }, s: { src: 'assets/hand-wide.mp4?v=20261228i', box: [640, 704, 1408, 448] } };   // the hand's films and their place on the scene picture (x, y, width, height)
+  var FILM = { u: { src: 'assets/hand.mp4?v=20261228l', box: [320, 1290, 832, 752] }, s: { src: 'assets/hand-wide.mp4?v=20261228l', box: [640, 704, 1408, 448] } };   // the hand's films and their place on the scene picture (x, y, width, height)
   var HAND = true;                                                // the waiter's hand brings the envelope (false = the envelope already lies there)
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.1, CRACK = .1, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
@@ -39,7 +39,7 @@ window.WBDesign = (function () {
     if (!spec || !window.WBEvening) { Sky.failed = true; return; }
     var cv = document.createElement('canvas'), big = Math.min(1, Math.max(.6, (window.devicePixelRatio || 1) * Math.max(window.innerHeight, window.innerWidth) / 2048));   // never sharper than the screen can show
     cv.width = Math.round(spec.sceneW * big); cv.height = Math.round(spec.sceneH * big);
-    WBEvening.start(cv, { photo: 'assets/scene' + f + '.webp', mask: 'assets/scene' + f + '-mask.webp', sheet: 'assets/flames' + f + '.webp', spec: spec }).then(function (draw) {
+    WBEvening.start(cv, { photo: 'assets/scene' + f + '.webp?v=20261228l', mask: 'assets/scene' + f + '-mask.webp', sheet: 'assets/flames' + f + '.webp', spec: spec }).then(function (draw) {
       if (Sky.kind !== k) return;
       Sky.cv = cv; Sky.draw = draw; Sky.count = spec.bulbs.length; Sky.soft.width = k === 's' ? 384 : 216; Sky.soft.height = k === 's' ? 216 : 384; skyFrame(1); cv.className = 't-cv'; Sky.pic.insertBefore(cv, Sky.pic.firstChild); Sky.pic.appendChild(Sky.soft);
       cv.addEventListener('webglcontextlost', function () { Sky.draw = null; cv.remove(); });

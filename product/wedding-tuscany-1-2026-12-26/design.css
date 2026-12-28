@@ -22,7 +22,7 @@
 .wed-body { background: #232a3a; }
 .t-sky { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; background: #3a3f4d; }
 .t-scene { position: absolute; background: center / 100% 100% no-repeat; }
-.t-u { background-image: url(assets/scene.webp); } .t-s { background-image: url(assets/scene-wide.webp); }
+.t-u { background-image: url(assets/scene.webp?v=20261228l); } .t-s { background-image: url(assets/scene-wide.webp?v=20261228l); }
 .t-cv, .t-soft { position: absolute; inset: 0; width: 100%; height: 100%; }
 .t-soft { opacity: 0; filter: blur(5px); transform: scale(1.02); }
 .wed-stage { container-type: size; background: none; }

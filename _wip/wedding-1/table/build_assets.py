@@ -5,7 +5,7 @@ def w(src,dst,width=None,q=80,aq=None):
     im=cv2.imread(src,cv2.IMREAD_UNCHANGED)
     if width: im=cv2.resize(im,(width,round(im.shape[0]*width/im.shape[1])),interpolation=cv2.INTER_AREA)
     cv2.imwrite(A+dst,im,[cv2.IMWRITE_WEBP_QUALITY,q]); print(dst,os.path.getsize(A+dst)//1024,'KB',im.shape[1::-1])
-w('art/scena-u.png','scene.webp',q=82); w('src/scena-s-270512_00001_.png','scene-wide.webp',q=80)
+w('art/scena-u.png','scene.webp',q=82); w('art/scena-s.png','scene-wide.webp',q=84)
 for n in ('scena-u-maska','scena-s-maska','plamenovi','plamenovi-s'): shutil.copy('art/'+n+'.webp',A+{'scena-u-maska':'scene-mask','scena-s-maska':'scene-wide-mask','plamenovi':'flames','plamenovi-s':'flames-wide'}[n]+'.webp')
 for n,q in (('env-back',62),('env-flap',78),('env-flapin',74),('env-pocket',78)): w('art/'+n+'.webp',n+'.webp',1080,q)
 import numpy as np
