@@ -16,9 +16,9 @@ try {
   await c.goto(P + DIR + ENTRY + '?new=1'); await c.waitForSelector('#wb-order'); await c.screenshot({ path: OUT + '/1-gate.png' });
   ok('gate speaks of a website, not of printing', await c.evaluate(() => { const t = document.querySelector('#wb-gate').innerText; return /one link to all your guests/.test(t) && !/print it/.test(t) && !/files are yours/.test(t); }));
   ok('gate button is olive', await c.evaluate(() => getComputedStyle(document.querySelector('#wb-gate .wb-primary')).backgroundColor === 'rgb(76, 84, 54)'));
-  await c.fill('#wb-order', ORDER); await c.click('#wb-gate button[type=submit]'); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1');
+  await c.fill('#wb-order', ORDER); await c.click('#wb-gate button[type=submit]'); await c.waitForSelector('#wedc-n1');
   await c.evaluate(({ s, k }) => { const x = JSON.parse(JSON.stringify(s.data)); x.days = x.days.map((y, i) => ({ ...y, rows: x.plan.filter((r) => r.d === i) })); delete x.plan; x.off = {}; localStorage.setItem('wedDraft-' + k, JSON.stringify({ v: null, date: s.date, d: x })); }, { s: sample, k: KEY });
-  await c.reload(); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('.wedc-mode'); await sleep(1800);
+  await c.reload(); await c.waitForSelector('.wedc-mode'); await sleep(1800);
   const lvl = () => c.frameLocator('.wedc-phone iframe').locator('body').getAttribute('class');
   ok('starts as the whole website', /wed-level2/.test(await lvl())); await c.screenshot({ path: OUT + '/2-form-website.png' }); await c.evaluate(() => scrollTo(0, (document.querySelector('.wb-status') || {}).offsetHeight || 0)); await sleep(300); await c.screenshot({ path: OUT + '/2b-form-website.png' }); await c.evaluate(() => scrollTo(0, 0));   // 2b: for the listing picture — without the bar about the SETUP page's 30 days, which a shopper reads as the website's life
   await c.click('.wedc-modebtn >> nth=0'); await sleep(2500); ok('preview turns into the save the date', /wed-level1/.test(await lvl())); await c.screenshot({ path: OUT + '/3-form-std.png' });

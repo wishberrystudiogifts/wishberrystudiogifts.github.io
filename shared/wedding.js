@@ -373,7 +373,7 @@
         madeBy: offs.madeBy ? undefined : { url: url },
         onDone: function (a, how) {
           if (G.mineEl) G.mineEl.hidden = true;
-          var mb = holder.querySelector('.wbr-mbtext'); if (mb) mb.textContent = 'Planning your own? Wishberry Studio made this.';
+          var mb = holder.querySelector('.wbr-mbtext'), ml = holder.querySelector('.wbr-mblink'); if (mb) mb.remove(); if (ml) { ml.textContent = 'Made by Wishberry Studio'; ml.parentNode.classList.add('wed-madeby'); }   // 28 Dec 2026: one quiet line, never an advert on somebody's wedding
           var t = holder.querySelector('.wbr-done .wbr-text');
           if (t && how === 'demo') t.textContent = 'This is a demo — nothing was sent. On your own page you see every reply on a private guest list.';
           var go = function () { goTo('wed-rsvp'); };
@@ -531,7 +531,7 @@
         if (!product(b.product)) return message('This page isn’t ready yet', ['Something on our side is not set up for this page. Please message us on Etsy and we will fix it — we reply within 24 hours.']);
         take(b); return form('');
       }
-      if (E.hash && r.status === 400 && b.error === 'bad_date') return levelOf(E.product) === 2 ? askFirst() : fresh();   // no site yet
+      if (E.hash && r.status === 400 && b.error === 'bad_date') return fresh();   // no site yet
       if (r.status === 404) return message('We can’t open this page', ['The link may be incomplete, or your page has already closed — it closes ' + KEEP() + ' days after the wedding.', 'Need help? Message us on Etsy — we reply within 24 hours.']);
       if (r.status === 410 && b.error === 'closed') return message('This wedding page has closed', ['A wedding page and its guest list are deleted ' + KEEP() + ' days after the wedding.', 'Need help? Message us on Etsy — we reply within 24 hours.']);
       if (r.status === 410) return message('Your personal link has expired', ['Your wedding page itself keeps working: open it with the edit link you saved.', 'Lost the edit link? Message us on Etsy with your order number.']);
@@ -559,10 +559,11 @@
       form('');
     }
 
-    /* ---------- "Already sent a save the date with us?" - asked before anything is made ---------- */
+    /* ---------- a save the date bought earlier: behind one quiet link in the form (28 Dec 2026; before, every buyer had to pass this question) ---------- */
     function askFirst() {
+      window.scrollTo(0, 0);
       clear(root);
-      head('Your wedding website', 'One question before we start');
+      head('Your wedding website', 'Continue from your save the date');
       var box = el('section', 'wedc-step wedc-ask', null, root);
       el('h2', 'wedc-h', 'Already sent a save the date with us?', box);
       el('p', 'wedc-help', 'Then keep the same link: your guests’ save the date turns into the whole website, and every reply you already have stays.', box);
@@ -586,8 +587,7 @@
             : 'We couldn’t reach our service just now. Please try again in a minute.');
         });
       });
-      var or = el('div', 'wedc-or', 'or', root); or.setAttribute('aria-hidden', 'true');
-      btn('wedc-btn wedc-wide', 'No — start our website', root, fresh);
+      btn('wedc-btn wedc-wide', '← Back to the form', root, function () { form(''); });
       el('p', 'wedc-help wedc-mid', 'Once you save a new website, it can’t be joined to an earlier save the date.', root);
       function fail(t) { err.textContent = t; err.hidden = false; }
     }
@@ -638,6 +638,7 @@
         var mb2 = btn('wedc-btn wedc-modebtn', 'The whole website', mrow, function () { delete d.off.site; paintMode(); changed(); });
         mb1.type = mb2.type = 'button'; paintMode();
       }
+      if (L2 && !E.site) { var old = el('p', 'wedc-help wedc-old', 'Did you buy a save the date from us before? ', col), go0 = btn('wedc-link', 'Keep its link', old, askFirst); go0.type = 'button'; }
 
       g = group('The two of you', 'top', true);
       two(g, function (a) { field(a, d, 'n1', 'First name', { max: 40, ph: 'Sofia', req: true }); }, function (a) { field(a, d, 'n2', 'Second name', { max: 40, ph: 'Luca', req: true }); });

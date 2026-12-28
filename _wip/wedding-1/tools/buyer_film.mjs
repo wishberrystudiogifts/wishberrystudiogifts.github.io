@@ -20,13 +20,13 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await ctx.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
   const c = await ctx.newPage(); c.on('pageerror', (e) => console.log('ERR', e.message));
   cap('Kupac otvori link iz Etsy fajla'); await c.goto(P + DIR + 'personalize-w9tk.html?new=1'); await c.waitForSelector('#wb-order'); await snap(c, 2.4, 500);
-  cap('Upiše broj svoje porudžbine'); await type(c, '#wb-order', '1000000955'); await snap(c, .5); await tap(c, '#wb-gate button[type=submit]'); await c.waitForSelector('.wedc-ask'); await snap(c, .4, 400);
-  cap('Nov sajt ili nastavak Save the Date'); await snap(c, 2.6); await tap(c, c.getByText('No — start our website')); await c.waitForSelector('#wedc-n1'); await snap(c, 1.6, 1600);
+  cap('Upiše broj svoje porudžbine'); await type(c, '#wb-order', '1000000955'); await snap(c, .5); await tap(c, '#wb-gate button[type=submit]'); await c.waitForSelector('#wedc-n1'); await snap(c, .4, 400);
+  await c.waitForSelector('#wedc-n1'); await snap(c, 1.6, 1600);
   cap('Upisuje imena: pregled se menja uživo'); await glide(c, await topOf(c, '#wedc-n1', 560), 10); await type(c, '#wedc-n1', 'Sofia'); await type(c, '#wedc-n2', 'Luca'); await snap(c, 1.2, 500);
   cap('Datum, vreme i mesto'); await glide(c, await topOf(c, '#wedc-date', 520), 10); await c.fill('#wedc-date', '2027-06-12'); await snap(c, .5, 300); await c.fill('#wedc-time', '17:00'); await snap(c, .5, 300); await type(c, '#wedc-city', 'Castellina in Chianti, Tuscany', 3); await type(c, '#wedc-venue', 'Villa Le Fontanelle', 3); await snap(c, .6, 400); await glide(c, 0, 14); await snap(c, 2.2, 600);
   // the rest of the sample wedding goes in the way the page itself keeps a draft (off camera), as walk_wed.mjs does
   await c.evaluate(({ s }) => { const x = JSON.parse(JSON.stringify(s.data)); x.days = x.days.map((y, i) => ({ ...y, rows: x.plan.filter((r) => r.d === i) })); delete x.plan; x.off = {}; localStorage.setItem('wedDraft-wedding-site-1', JSON.stringify({ v: null, date: s.date, d: x })); }, { s: sample });
-  await c.reload(); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1'); await sleep(1800); await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; }));
+  await c.reload(); await c.waitForSelector('#wedc-n1'); await sleep(1800); await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; }));
   cap('Raspored, put, dress code, pokloni'); await c.evaluate((y) => scrollTo(0, y), await topOf(c, '.wedc-step:nth-of-type(3)')); await snap(c, 1.4, 300); await glide(c, await topOf(c, '.wedc-step:nth-of-type(5)'), 44); await snap(c, 1.0); await glide(c, await topOf(c, '.wedc-step:nth-of-type(7)', 300), 30); await snap(c, 1.2);
   cap('Preview: stranica kako je vidi gost'); await tap(c, '.wedc-see'); await snap(c, 3.2, 1600); await tap(c, '.wedc-back'); await snap(c, .4, 400);
   cap('„Make our page“ i sajt je gotov'); await tap(c, '.wedc-bar .wedc-primary'); await c.waitForSelector('#wedc-guest'); await snap(c, 3.4, 900);

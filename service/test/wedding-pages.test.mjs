@@ -60,10 +60,13 @@ try {
   section('the couple makes the website by filling in the form');
   const c = await phone();
   await enter(c, 'personalize-w9tk.html', '1000000953');
-  await c.waitForSelector('.wedc-ask', { timeout: 15000 });
-  check('first question: "Already sent a save the date with us?"', /Already sent a save the date with us\?/.test(await text(c, '.wedc-ask')));
-  await c.click('text=No — start our website');
-  await c.waitForSelector('#wedc-n1');
+  await c.waitForSelector('#wedc-n1', { timeout: 15000 });
+  check('after the order number comes the form itself, no question in between', !(await has(c, '.wedc-ask')) && /buy a save the date from us before/.test(await text(c, '.wedc-old')));
+  await c.fill('#wedc-n1', 'Typed'); await c.click('text=Keep its link'); await c.waitForSelector('.wedc-ask');
+  check('the quiet link asks for the earlier edit link', /Already sent a save the date with us\?/.test(await text(c, '.wedc-ask')));
+  await c.click('.wedc-wide'); await c.waitForSelector('#wedc-n1');
+  check('...and the way back keeps what was typed', (await c.inputValue('#wedc-n1')) === 'Typed');
+  await c.fill('#wedc-n1', '');
   await c.click('.wedc-bar .wedc-primary');
   check('without names nothing is made, the form says what is missing', /write a name/.test(await text(c, '#wedc-n1-err')) && !(await has(c, '#wedc-guest')));
   await c.fill('#wedc-n1', 'Sofia'); await c.fill('#wedc-n2', '<b>Luca</b>');
@@ -168,7 +171,7 @@ try {
   check('the privacy line speaks of the couple and the wedding', /Only Sofia & <b>Luca<\/b> see your reply\. It is deleted 60 days after the wedding\./.test(await text(g, '.wbr-privacy')), await text(g, '.wbr-privacy'));
   await reply(g, 'Emma', 'Fish, no nuts'); await sleep(900);
   const done = await g.evaluate(() => { const t = document.querySelector('.wbr-done .wbr-title').getBoundingClientRect(), m = document.querySelector('.wbr-madeby').getBoundingClientRect(); return { top: t.top, m: m.top, t: document.querySelector('.wbr-done').textContent }; });
-  check('their own answer first and in sight, then the quiet line', /^See you there, Emma!/.test(done.t) && done.top > 0 && done.top < 844 && done.m > done.top && /Planning your own\? Wishberry Studio made this\./.test(done.t), done);
+  check('their own answer first and in sight, then the quiet line', /^See you there, Emma!/.test(done.t) && done.top > 0 && done.top < 844 && done.m > done.top && /Made by Wishberry Studio/.test(done.t) && !/Etsy/.test(done.t), done);
   const l1 = (await call(svc.url, 'POST', '/api/guests', { event: /e=([^&]+)/.exec(listLink)[1], key: /k=([^&]+)/.exec(listLink)[1] })).body;
   check('the reply is on the guest list', l1.totals.people === 1 && l1.replies[0].wish === 'Fish, no nuts', l1);
   const h = await phone(); await h.goto(listLink); await h.waitForSelector('.wbr-totals');
@@ -259,7 +262,7 @@ try {
   await reply(sg, 'Noah');
 
   const u = await phone();
-  await enter(u, 'personalize-w9tk.html', '1000000955'); await u.waitForSelector('.wedc-ask', { timeout: 15000 });
+  await enter(u, 'personalize-w9tk.html', '1000000955'); await u.waitForSelector('#wedc-n1', { timeout: 15000 }); await u.click('text=Keep its link'); await u.waitForSelector('.wedc-ask');
   await u.fill('#wedc-paste', sLink); await u.click('text=Use the same link');
   check('the guest link is not taken for the edit link', /link for your guests/.test(await text(u, '.wedc-ask .wedc-err')));
   await u.fill('#wedc-paste', editLink); await u.click('text=Use the same link'); await u.waitForFunction(() => /already a whole/.test(document.querySelector('.wedc-ask .wedc-err').textContent));

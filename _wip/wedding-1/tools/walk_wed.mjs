@@ -74,12 +74,12 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
     // the couple makes the website
     const c = await page('couple');
     await enter(c, 'personalize-w9tk.html', '1000000954');
-    await c.waitForSelector('.wedc-ask'); await shot(c, 'couple-first-question');
-    await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1');
+    await c.waitForSelector('#wedc-n1'); await shot(c, 'couple-first-question');
+    await c.waitForSelector('#wedc-n1');
     const s = sample(2), d = s.data;
     // the sample wedding goes in the way the page itself keeps a draft; the typing is tested in service/test/wedding-pages.test.mjs
     await c.evaluate(({ s }) => { const x = JSON.parse(JSON.stringify(s.data)); x.days = x.days.map((y, i) => ({ ...y, rows: x.plan.filter((r) => r.d === i) })); delete x.plan; x.off = {}; localStorage.setItem('wedDraft-wedding-site-1', JSON.stringify({ v: null, date: s.date, d: x })); }, { s });
-    await c.reload(); await c.waitForSelector('.wedc-ask'); await c.click('text=No — start our website'); await c.waitForSelector('#wedc-n1'); await sleep(1800);
+    await c.reload(); await c.waitForSelector('#wedc-n1'); await sleep(1800);
     await shot(c, 'couple-top');
     await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; }));
     await top(c, '.wedc-step:nth-of-type(3)'); await shot(c, 'couple-weekend');

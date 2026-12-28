@@ -18,12 +18,20 @@ def side(vertical, first):
         for y in range(int(y0 + .2 * (y1 - y0)), int(y1 - .2 * (y1 - y0)), 4):
             r = np.nonzero(m[y])[0]; pts.append((r[0] if first else r[-1], y))
     else:
-        for x in range(int(x0 + .25 * (x1 - x0)), int(x1 - .25 * (x1 - x0)), 4):
+        lo, hi = (.13, .87) if first else (.25, .75)      # the top: also beside a wide camera notch
+        for x in range(int(x0 + lo * (x1 - x0)), int(x0 + hi * (x1 - x0)), 4):
             c = np.nonzero(m[:, x])[0]
             if not first or True: pts.append((x, c[0] if first else c[-1]))
     pts = np.asarray(pts, np.float32)
     if not vertical and first:                       # the island: keep only the points on the true top edge
-        med = np.median(pts[:, 1]); pts = pts[np.abs(pts[:, 1] - med) < 6]
+        P = pts; best = None                          # the line through the HIGHEST run of points (a notch or island only ever cuts downwards)
+        for i in range(0, len(P), 2):
+            for j in range(i + 4, len(P), 2):
+                k = (P[j, 1] - P[i, 1]) / (P[j, 0] - P[i, 0])
+                if abs(k) > .3: continue
+                r = P[:, 1] - (P[i, 1] + k * (P[:, 0] - P[i, 0])); n = (np.abs(r) < 1.6).sum() - 3 * (r < -2.5).sum()
+                if best is None or n > best[0]: best = (n, np.abs(r) < 1.6)
+        pts = P[best[1]]
     vx, vy, px, py = cv2.fitLine(pts, cv2.DIST_HUBER, 0, .01, .01).ravel(); return np.array([px, py]), np.array([vx, vy])
 def meet(a, b):
     (p, d), (q, e) = a, b; A = np.array([d, -e]).T; t = np.linalg.solve(A, q - p); return p + d * t[0]

@@ -11,14 +11,15 @@ if (GUEST) {   // a real wedding page of the sample couple, made the way a buyer
   svc = await startService({ port: 8863, vars: { VERIFIER: 'mock', STAGE: 'film-wed' } });
   const w = {}; new Function('window', fs.readFileSync('product/wedding-tuscany-1-2026-12-26/design.js', 'utf8'))(w); const sm = w.WBDesign.sample(2);
   const h = (await call(svc.url, 'POST', '/api/activate', { order: '1000000953', product: 'wedding-site-1' })).body.links[0].hash; await call(svc.url, 'POST', '/api/open/' + h, null);
-  site = (await call(svc.url, 'POST', '/api/site', { hash: h, date: sm.date, data: sm.data })).body.site; if (!site) throw new Error('no site'); console.log('guest page #w=' + site);
+  site = (await call(svc.url, 'POST', '/api/site', { hash: h, date: sm.date, data: sm.data })).body.site; if (!site) throw new Error('no site');
+  const made = (await call(svc.url, 'POST', '/api/site', { hash: h, date: sm.date, data: sm.data })).body, up = await fetch(svc.url + '/api/site/' + site + '/photo?k=' + made.edit, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: fs.readFileSync('_wip/wedding-1/src/par-za-sajt.jpg') }); if (up.status !== 200) throw new Error('photo ' + up.status + ' ' + await up.text()); console.log('guest page #w=' + site);
 }
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 try {
   if (GUEST) await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
   await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.classList.contains('t-film')) window.__hand = this; return o.call(this); }; });
-  await p.clock.install({ time: new Date('2026-12-27T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-27T17:00:01'));
+  await p.clock.install({ time: new Date('2026-12-28T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-28T17:00:01'));
   await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/` + (GUEST ? '#w=' + site : ''));
   for (let i = 0; i < 150; i++) { await p.clock.runFor(100); if (await p.evaluate(() => !!(window.WBDesign && WBDesign.sky && WBDesign.sky.draw && document.querySelector('.wed-tap')))) break; await sleep(100); }
   await p.addStyleTag({ content: '.wed-demo{display:none!important}.t-demo .t-snd{top:10px!important}' });   // as a real guest sees it
@@ -33,8 +34,8 @@ try {
     const t = f / FPS;
     if (hand && t >= HAND0) await p.evaluate(([u, d]) => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected || v.__over) return r(); if (u >= d) { v.__over = 1; v.dispatchEvent(new Event('ended')); return r(); } v.addEventListener('seeked', () => r(), { once: true }); v.currentTime = u; }), [t - HAND0, hand]).then(() => sleep(60));   // the page's clock is stopped: no timers or animation frames in here
     if (!tapped && t >= TAP) { tapped = true; await p.evaluate(() => document.querySelector('.wed-open').click()); }
-    if (t >= 10.4 + LEAD && !st) st = [0, await top('#wed-countdown'), await top('#wed-days'), await top('#wed-travel'), await top('#wed-rsvp'), 0];
-    if (st) { const T = [[10.5, 13.6], [14.6, 16.0], [17.2, 18.6], [19.6, 21.4], [28.6, 31.2]].map(x => [x[0] + LEAD, x[1] + LEAD]); if (t >= 28.5 + LEAD && !st[5]) st[5] = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let y = 0; T.forEach(([a, z], i) => { if (st[i + 1]) y += (st[i + 1] - st[i]) * ease((t - a) / (z - a)); }); cur = y; }
+    if (t >= 10.4 + LEAD && !st) st = [0, await top('#wed-welcome'), await top('#wed-countdown'), await top('#wed-days'), await top('#wed-travel'), await top('#wed-rsvp'), 0];
+    if (st) { const T = [[10.5, 12.0], [13.9, 15.1], [15.9, 17.1], [17.9, 19.1], [19.9, 21.4], [28.6, 31.2]].map(x => [x[0] + LEAD, x[1] + LEAD]); if (t >= 28.5 + LEAD && !st[6]) st[6] = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let y = 0; T.forEach(([a, z], i) => { if (st[i + 1]) y += (st[i + 1] - st[i]) * ease((t - a) / (z - a)); }); cur = y; }
     if (!filled && t >= FILL - .6) { filled = 1; ev.taps.push([FILL - .5, FILL + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /accept/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }
     if (filled === 1 && t >= FILL) { filled = 2; await p.evaluate(() => { const q = document.querySelector('#wed-rsvp'), i = q.querySelector('input'); i.value = 'Emma Wright'; i.dispatchEvent(new Event('input', { bubbles: true })); [...q.querySelectorAll('button')].find(e => /accept/i.test(e.textContent)).click(); }); }
     if (filled === 2 && t >= SEND - .6) { filled = 3; ev.taps.push([SEND - .5, SEND + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /send/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }
