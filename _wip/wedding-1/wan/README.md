@@ -31,9 +31,14 @@ Pokretanje: Ctrl+O u ComfyUI prozoru + Run (traži ceo ekran). Restart posle sva
 - ComfyUI se javlja na `http://localhost:8188` (ne 8000); ugrađeni pregledač aplikacije ga otvara, pa se istorija grešaka (`/history`) čita odatle, i posao u API obliku može da se pusti preko `/prompt` kad ekran nije dostupan (odobrenje za ekran je isteklo posle ~1,5 h, a Nikola je bio odsutan). `LoadLatent` prima `ime.latent [output]`, pa fajl ne mora da se seli u `input`.
 - Od Wan kadrova do klipa za stranicu: `_wip/wedding-1/table/hand_clip.py` (pozadina iz prave slike stranice, pečat bez slova, boja koverte kao živa, meko izranjanje na gornjoj ivici).
 
-## Ruka pred zelenim zidom — pripremljeno 28. dec (film još NIJE napravljen)
+## Ruka pred zelenim zidom — pripremljeno 28. dec (film je napravljen istog dana, vidi poslednji odeljak)
 - Zašto zeleno: bela rukavica na svetlom lanu ne može pouzdano da se iseče (proba 28. dec na ključnim slikama `table/ruka5/`: isnet uzme i dasku i nož, a rukavicu ostavi polu-providnu — tačno greške koje su odbijene). Pred ravnim zelenim zidom isecanje je čisto (razlika od poznate boje + isnet), senke računa stranica.
 - Ključne slike 832×608, 1:1 sa uspravnom scenom (isečak x=320, y=1290): `table/ruka6/` (`tools/hand_keys_green.mjs`): 0-prazno, 1b-u-ruci, 1-spustena, 2-koverta.
 - Poslovi: `make_hand_jobs.py` → `poslovi/zelena-A.json` (prazno → spuštena, 49 kadrova), `zelena-B.json` (spuštena → sama koverta, 33 kadra), i `-slika.json` za svaki (posle `POST /free`). Slike prvo u ComfyUI `input` kao `ruka6-0-prazno.png`, `ruka6-1-spustena.png`, `ruka6-2-koverta.png`. Procena: A ≈ 85–100 min, B ≈ 55–65 min (25.688 i 17.784 tokena prema 20.280 u `ruka-49d`).
 - NE puštati dok je na računaru otvorena igra (28. dec 14:45 bio je otvoren WoW): grafička deli memoriju i vate, čuvar meri ukupnu snagu.
 - Brži put: HF Space `mcp-tools/wan-2-2-first-last-frame` sa istim slikama i tekstovima iz `make_hand_jobs.py` (28. dec dnevna ZeroGPU kvota potrošena).
+
+## Zeleni zid: kako je film na kraju napravljen (28. dec, 15:15-16:30)
+- Dva modela (high i low noise) zajedno ne staju u 24 GB za 49 kadrova. Zato zasebni poslovi, sa `/free` između: pokret na 480x352 u 4 koraka, uvećanje (lanczos) i VAE encode, pa samo low-noise model, koraci 6-8 od 8, na 832x608.
+- Prvi i poslednji kadar moraju da se slože po strani: ruka koja u prvom kadru ne stoji sa desne strane dolazi odozdo (proba A).
+- Računar se koristi samo kad Nikola kaže da je slobodan; 200 W se ne diže.

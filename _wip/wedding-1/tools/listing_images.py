@@ -10,7 +10,7 @@ F = lambda n, s: ImageFont.truetype(os.path.join(FD, n), s)
 TITLE, SUB, BODY, SCRIPT = lambda s: F('della-respira-latin-400-normal.ttf', s), lambda s: F('cardo-latin-400-italic.ttf', s), lambda s: F('cardo-latin-400-normal.ttf', s), lambda s: F('corinthia-latin-400-normal.ttf', s)
 W, H, IVORY, DEEP, TERRA, MUTED = 2700, 2025, (243, 236, 223), (47, 53, 36), (150, 74, 42), (98, 89, 76)
 ONLY = [x for x in os.environ.get('ONLY', '').split(',') if x]; want = lambda n: not ONLY or n in ONLY
-LEAD = 3.6      # seconds of the waiter's hand at the start of the film (film_wed.mjs OUT 24 3.6)
+LEAD = 3.9      # seconds of the waiter's hand at the start of the film (film_wed.mjs OUT 24 3.6)
 film = lambda t: Image.open('%s/%04d.jpg' % (FILM, round((t + LEAD) * 24))).convert('RGB')
 walk = lambda n: Image.open(os.path.join(WALK, n + '.png')).convert('RGB'); sw = lambda n: Image.open(os.path.join(SW, n + '.png')).convert('RGB')
 def phone(shot, h):
@@ -33,7 +33,7 @@ def save(im, n): im.save(os.path.join(OUT, n), quality=92); im.resize((900, 675)
 
 if os.environ.get('PATCH05'):   # the middle phone shows the guest's reply card (it covers the lights): the label says what is seen
     im = Image.open(os.path.join(OUT, '05-rsvp.jpg')).convert('RGB'); d = ImageDraw.Draw(im); d.rectangle((1020, 1840, 1680, 1930), fill=IVORY); d.text((W / 2, 430 + 1380 + round(1380 * .016) * 2 + 70), 'Guests see their reply', font=BODY(64), fill=MUTED, anchor='mm'); save(im, '05-rsvp.jpg'); print('05 patched'); sys.exit()
-if want('02'): im, d = canvas('An envelope arrives at their seat', 'one tap, and it opens like a real letter'); row(im, [film(-1.55), film(3.75), film(5.35), film(9.6)], ['Laid at their place', 'Sealed with your initials', 'Your letter slides out', 'Your names, date, place'], top=500, h=1180, gap=78); save(im, '02-opens.jpg')
+if want('02'): im, d = canvas('An envelope arrives at their seat', 'one tap, and it opens like a real letter'); row(im, [film(-1.95), film(3.75), film(5.35), film(9.6)], ['Laid at their place', 'Sealed with your initials', 'Your letter slides out', 'Your names, date, place'], top=500, h=1180, gap=78); save(im, '02-opens.jpg')
 if want('03'): im, d = canvas('Night falls as they read', 'and when a guest says yes, the lights come on for them'); row(im, [film(15.6), film(22.6), film(26.1)], ['Evening moves with the page', 'RSVP right on the page', 'The lights are on for you']); save(im, '03-night.jpg')
 if want('04'): im, d = canvas('Everything your guests need, on one link'); row(im, [film(13.2), walk('11-guest-days'), walk('12-guest-venue'), walk('13-guest-travel')], ['Your photo, your words', 'The weekend', 'Venue and map', 'Getting there'], top=420, h=1150, gap=80); save(im, '04-details.jpg')
 if want('05'): im, d = canvas('Replies gather themselves', 'guests answer on the page — you open one private list'); row(im, [walk('16-guest-rsvp-form'), walk('17-guest-reply-done'), walk('19-guest-list')], ['Head count and a note', 'Guests see their reply', 'Your private guest list'], top=420, h=1320); d.text((W / 2, 1962), 'the small “made by” note under a reply is yours to switch off — one tick in your form', font=SUB(46), fill=MUTED, anchor='mm'); save(im, '05-rsvp.jpg')

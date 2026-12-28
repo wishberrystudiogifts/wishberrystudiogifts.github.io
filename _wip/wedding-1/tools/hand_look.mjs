@@ -1,0 +1,11 @@
+// Pictures of the page with the hand's film stopped at given moments: node hand_look.mjs OUT "0.3,0.8,1.5" [u|s|k ...]      (u 390 x 844, k 390 x 664, s 1440 x 810)
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/npm-tools/node_modules/x.js')('playwright'); import { serve } from './serve.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const OUT = path.resolve(process.argv[2]), T = process.argv[3].split(',').map(Number), W = process.argv.slice(4); process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../..')); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const srv = await serve(8971), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+for (const [n, w, h, d] of [['u', 390, 844, 2], ['k', 390, 664, 2], ['s', 1440, 810, 1]].filter(x => !W.length || W.includes(x[0]))) {
+  const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d })).newPage(); p.on('pageerror', e => console.log(n, 'ERR', e.message));
+  await p.goto('http://127.0.0.1:8971/product/wedding-tuscany-1-2026-12-26/'); await p.waitForSelector('.t-handsrc.t-on', { timeout: 20000, state: 'attached' }).catch(() => console.log(n, 'no film')); await p.evaluate(() => document.querySelector('.t-handsrc').pause()); await new Promise(r => setTimeout(r, 500));
+  for (const t of T) { await p.evaluate(t => new Promise(r => { const v = document.querySelector('.t-handsrc'); if (!v) return r(); v.addEventListener('seeked', () => setTimeout(r, 120), { once: true }); v.currentTime = Math.min(t, v.duration - .04); }), t); await p.screenshot({ path: `${OUT}/${n}${t.toFixed(2)}.png` }); }
+  await p.evaluate(() => { const v = document.querySelector('.t-handsrc'); if (v) v.play(); }); await p.waitForFunction(() => !document.querySelector('.t-filming'), null, { timeout: 15000 }); await new Promise(r => setTimeout(r, 900)); await p.screenshot({ path: `${OUT}/${n}9.png` });
+}
+await b.close(); srv.kill();

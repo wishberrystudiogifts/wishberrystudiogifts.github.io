@@ -1,6 +1,6 @@
 // Films the real demo page as a guest goes through it, frame by frame on a stopped clock (every movement is exact, however slow the machine).
 //   NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/film_wed.mjs OUTDIR [FPS] [LEAD]     -> OUTDIR/0000.jpg…, OUTDIR/events.json (taps, times)
-//   LEAD: seconds added at the start for the waiter's hand (3.6 when design.js has HAND set; 0 = the envelope already lies there)
+//   LEAD: seconds added at the start for the film of the waiter's hand (3.6 when design.js has HAND set; 0 = the envelope already lies there)
 //   GUEST=1 …film_wed.mjs OUTDIR 24 0    films a REAL guest's page (#w=<site>, a local service, the reply is really sent) — the listing pictures and videos
 //                                        are made from this one: the demo shows "Make it yours on Etsy" and "This is a demo", which a couple's guests never see
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import fs from 'node:fs'; import { serve } from './serve.mjs'; import { startService, call } from '../../../service/test/helpers.mjs';
@@ -18,22 +18,21 @@ const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 try {
   if (GUEST) await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
+  await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const r = o.call(this); if (this.classList.contains('t-handsrc')) { window.__hand = this; r.then(() => { this.pause(); this.currentTime = 0; }); } return r; }; });
   await p.clock.install({ time: new Date('2026-12-28T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-28T17:00:01'));
   await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/` + (GUEST ? '#w=' + site : ''));
   for (let i = 0; i < 150; i++) { await p.clock.runFor(100); if (await p.evaluate(() => !!(window.WBDesign && WBDesign.sky && WBDesign.sky.draw && document.querySelector('.wed-tap')))) break; await sleep(100); }
   await p.addStyleTag({ content: '.wed-demo{display:none!important}.t-demo .t-snd{top:10px!important}' });   // as a real guest sees it
-  let hand = 0; if (LEAD) { for (let i = 0; i < 80 && !hand; i++) { hand = await p.evaluate(() => WBDesign.arr(0)); if (!hand) { await p.clock.runFor(40); await sleep(60); } } console.log('hand', hand, 's'); }      // held at its first moment; the film moves it on
+  const hand = LEAD ? await p.evaluate(() => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected) return r(0); const go = () => { v.pause(); v.currentTime = 0; r(v.duration); }; v.classList.contains('t-on') ? go() : v.addEventListener('playing', go, { once: true }); setTimeout(() => r(0), 6000); })) : 0; if (LEAD) console.log('hand film', hand, 's');
   await p.evaluate(() => document.fonts.ready); for (let i = 0; i < 10; i++) { await p.clock.runFor(100); await sleep(30); }
   const top = sel => p.evaluate(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top + scrollY - 40 : null; }, sel);
   const mid = f => p.evaluate(f).then(r => r && [r.x + r.width / 2, r.y + r.height / 2]);
   const ease = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, ev = { fps: FPS, end: END, tap: TAP, send: SEND, lead: LEAD, taps: [] };
-  if (hand) await p.evaluate(h => WBDesign.arr(h - .01), hand);
   ev.taps.push([TAP - .55, TAP + .1, ...(await mid(() => document.querySelector('.t-ef').getBoundingClientRect().toJSON()))]);
-  if (hand) await p.evaluate(() => WBDesign.arr(0));
   let tapped = false, filled = 0, st = null, cur = 0, k = 0; const N = Math.round(END * FPS);
   for (let f = 0; f < N; f++) {
     const t = f / FPS;
-    if (hand && t >= HAND0 && !tapped) await p.evaluate(u => WBDesign.arr(u), t - HAND0);
+    if (hand && t >= HAND0) await p.evaluate(([u, d]) => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected || v.__over) return r(); if (u >= d) { v.__over = 1; v.dispatchEvent(new Event('ended')); return r(); } v.addEventListener('seeked', () => r(), { once: true }); v.currentTime = u; }), [t - HAND0, hand]).then(() => sleep(60));   // the page's clock is stopped: no timers or animation frames in here
     if (!tapped && t >= TAP) { tapped = true; await p.evaluate(() => document.querySelector('.wed-open').click()); }
     if (t >= 10.4 + LEAD && !st) st = [0, await top('#wed-welcome'), await top('#wed-countdown'), await top('#wed-days'), await top('#wed-travel'), await top('#wed-rsvp'), 0];
     if (st) { const T = [[10.5, 12.0], [13.9, 15.1], [15.9, 17.1], [17.9, 19.1], [19.9, 21.4], [28.6, 31.2]].map(x => [x[0] + LEAD, x[1] + LEAD]); if (t >= 28.5 + LEAD && !st[6]) st[6] = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight); let y = 0; T.forEach(([a, z], i) => { if (st[i + 1]) y += (st[i + 1] - st[i]) * ease((t - a) / (z - a)); }); cur = y; }

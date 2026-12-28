@@ -117,3 +117,11 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - Film ruke je izbačen (480 tačaka, tuđi komadići na rukavici, boja kao lan: delovalo je providno). `table/make_hand.py OUT` pravi `hand-back` (cela ruka i rukav), `hand-thumb` (palac ispred koverte), `hand-shade` (senka palca) i `hand-shadow` (senka ruke) iz `ruka4/ruka-281411.webp` (Z-Image-Turbo, seme 281411) i `ruka4/obris.png` (izrez isnet-general-use). Skriveni deo kažiprsta je dorađen u kodu.
 - Pokret je u `design.js` (`bring`, `carried`): stranica nosi SVOJU kovertu sa inicijalima; ruka ulazi sa desne strane gosta, na telefonu i na računaru. `WBDesign.arr(sekunde)` je samo za alate.
 - Provera `tools/start_check.mjs`. Film za listing ide po starom postupku; `film_wed.mjs` vodi ruku preko `arr`.
+
+## 28. dec, 15:15-17:00 - RUKA JE OPET FILM, ALI PRED ZELENIM ZIDOM (zamenjuje fotografiju iznad: delovala je kao drška, bez pokreta)
+- Snimci sa Nikolinog računara (Wan 2.2, prvi i poslednji kadar, 832x608, 49 kadrova): `table/ruka6/dolazak-puna-C.mp4` (seme 281603, od `1c-iznad.png` do `1-spustena.png`) i `pusta-puna-B.mp4` (seme 281602, od `1-spustena.png` do `2-koverta.png`). Postupak: `wan/README.md`, poslednji odeljak.
+- Sklapanje: `python3 table/hand_film.py u|s DIR_C DIR_B 4 18 OUT` (kadrovi kao PNG). Naša koverta je položena u uglove iz filma, prorez između prstiju i papira je zatvoren, na računaru je dovršen kažiprst. Tri slike jedna ispod druge: boja, punoća, senka. Uz film ide json sa mestom pečata, da inicijali putuju sa kovertom.
+- `table/check_solid.py DIR H` meri rupe u svakoj slici. Jedine su u slikama 87-89, kada prsti puštaju papir (pravi razmak).
+- Stranica: `film()` u `design.js`. Odsečen film nestaje odmah; samo prirodni kraj se pretapa u kovertu sa stranice. Promeni `?v=` filma kad se film promeni.
+- Provera: `tools/start_check.mjs OUT`, `tools/hand_look.mjs OUT "sekunde" u s`.
+- Film za listing: `GUEST=1 film_wed.mjs OUT 24 3.9`, `LEAD = 3.9`; `v1 '0.3,3.88,1;5.9,12.9,1;14.4,17.6,1'` (13,8 s), `v2 '14.9,25.3,2.1;25.3,27.9,1;27.9,32.5,1;32.5,37.1,2'` (14,5 s).
