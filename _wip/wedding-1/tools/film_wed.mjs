@@ -1,15 +1,25 @@
 // Films the real demo page as a guest goes through it, frame by frame on a stopped clock (every movement is exact, however slow the machine).
 //   NODE_PATH=/opt/npm-tools/node_modules node _wip/wedding-1/tools/film_wed.mjs OUTDIR [FPS] [LEAD]     -> OUTDIR/0000.jpg…, OUTDIR/events.json (taps, times)
 //   LEAD: seconds added at the start for the film of the waiter's hand (3.6 when design.js has HAND set; 0 = the envelope already lies there)
-import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import fs from 'node:fs'; import { serve } from './serve.mjs';
+//   GUEST=1 …film_wed.mjs OUTDIR 24 0    films a REAL guest's page (#w=<site>, a local service, the reply is really sent) — the listing pictures and videos
+//                                        are made from this one: the demo shows "Make it yours on Etsy" and "This is a demo", which a couple's guests never see
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import fs from 'node:fs'; import { serve } from './serve.mjs'; import { startService, call } from '../../../service/test/helpers.mjs';
 const OUT = process.argv[2], FPS = +process.argv[3] || 24, LEAD = +process.argv[4] || 0, END = 35 + LEAD, PORT = 8910 + Math.floor(Math.random() * 50), sleep = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
-const TAP = 2.6 + LEAD, FILL = 22.3 + LEAD, SEND = 23.8 + LEAD, HAND0 = .45, srv = await serve(PORT);
+const TAP = 2.6 + LEAD, FILL = 22.3 + LEAD, SEND = 23.8 + LEAD, HAND0 = .45, srv = await serve(PORT), GUEST = !!process.env.GUEST;
+let svc = null, site = '';
+if (GUEST) {   // a real wedding page of the sample couple, made the way a buyer makes it
+  svc = await startService({ port: 8863, vars: { VERIFIER: 'mock', STAGE: 'film-wed' } });
+  const w = {}; new Function('window', fs.readFileSync('product/wedding-tuscany-1-2026-12-26/design.js', 'utf8'))(w); const sm = w.WBDesign.sample(2);
+  const h = (await call(svc.url, 'POST', '/api/activate', { order: '1000000953', product: 'wedding-site-1' })).body.links[0].hash; await call(svc.url, 'POST', '/api/open/' + h, null);
+  site = (await call(svc.url, 'POST', '/api/site', { hash: h, date: sm.date, data: sm.data })).body.site; if (!site) throw new Error('no site'); console.log('guest page #w=' + site);
+}
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 try {
+  if (GUEST) await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
   await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.classList.contains('t-film')) window.__hand = this; return o.call(this); }; });
   await p.clock.install({ time: new Date('2026-12-27T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-27T17:00:01'));
-  await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/`);
+  await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/` + (GUEST ? '#w=' + site : ''));
   for (let i = 0; i < 150; i++) { await p.clock.runFor(100); if (await p.evaluate(() => !!(window.WBDesign && WBDesign.sky && WBDesign.sky.draw && document.querySelector('.wed-tap')))) break; await sleep(100); }
   await p.addStyleTag({ content: '.wed-demo{display:none!important}.t-demo .t-snd{top:10px!important}' });   // as a real guest sees it
   const hand = LEAD ? await p.evaluate(() => new Promise(r => { const v = window.__hand; if (!v || !v.isConnected) return r(0); const go = () => { v.pause(); v.currentTime = 0; r(v.duration); }; v.classList.contains('t-on') ? go() : v.addEventListener('playing', go, { once: true }); setTimeout(() => r(0), 6000); })) : 0; if (LEAD) console.log('hand film', hand, 's');
@@ -28,10 +38,10 @@ try {
     if (!filled && t >= FILL - .6) { filled = 1; ev.taps.push([FILL - .5, FILL + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /accept/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }
     if (filled === 1 && t >= FILL) { filled = 2; await p.evaluate(() => { const q = document.querySelector('#wed-rsvp'), i = q.querySelector('input'); i.value = 'Emma Wright'; i.dispatchEvent(new Event('input', { bubbles: true })); [...q.querySelectorAll('button')].find(e => /accept/i.test(e.textContent)).click(); }); }
     if (filled === 2 && t >= SEND - .6) { filled = 3; ev.taps.push([SEND - .5, SEND + .1, ...(await mid(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /send/i.test(e.textContent)).getBoundingClientRect().toJSON()))]); }
-    if (filled === 3 && t >= SEND) { filled = 4; await p.evaluate(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /send/i.test(e.textContent)).click()); for (let i = 0; i < 12; i++) { await sleep(60); await p.clock.runFor(1); } }
+    if (filled === 3 && t >= SEND) { filled = 4; await p.evaluate(() => [...document.querySelectorAll('#wed-rsvp button')].find(e => /send/i.test(e.textContent)).click()); for (let i = 0; i < (GUEST ? 40 : 12); i++) { await sleep(60); await p.clock.runFor(1); } }
     await p.evaluate(([y, dt]) => { scrollTo(0, y); document.getAnimations().forEach(a => { try { if (a.playState !== 'paused') { a.pause(); a.__t = 0; } a.__t = (a.__t || 0) + dt; a.currentTime = a.__t; if (a.__t >= a.effect.getComputedTiming().endTime) a.finish(); } catch (e) {} }); }, [cur, 1000 / FPS]);
     await p.screenshot({ path: `${OUT}/${String(k++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 92 });
     await p.clock.runFor(Math.round((f + 1) * 1000 / FPS) - Math.round(f * 1000 / FPS));
   }
   fs.writeFileSync(`${OUT}/events.json`, JSON.stringify(ev)); console.log(k, 'frames', JSON.stringify(ev.taps));
-} finally { await b.close(); srv.kill(); }
+} finally { await b.close(); srv.kill(); if (svc) await svc.stop(); }

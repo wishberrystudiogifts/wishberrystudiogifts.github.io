@@ -1,6 +1,6 @@
-A wedding website your guests open like a real invitation: a waiter sets a terracotta envelope at their seat, they break the wax seal, and your day unfolds — with RSVP built in. Type your details into one short form and send one link. No Canva, no app, no account. Nothing will be shipped.
+A wedding website your guests open like a real invitation: a terracotta envelope waits at their seat, they break the wax seal, and your day unfolds — with RSVP built in. Type your details into one short form and send one link. No Canva, no app, no account. Nothing will be shipped.
 
-It does not arrive like an ordinary link. Your guests find themselves at a long table in Tuscany just after sunset: an arch of white roses, string lights, linen, candles, and one place set for them. A waiter's gloved hand sets down a terracotta envelope, sealed in ivory wax pressed with your initials. One tap: the seal breaks, the arched flap opens on a Florentine marbled lining, and a letter slides out and unfolds — your names, your date, your place.
+It does not arrive like an ordinary link. Your guests find themselves at a long table in Tuscany just after sunset: an arch of white roses, string lights, linen, candles, and one place set for them. On it lies a terracotta envelope, sealed in ivory wax pressed with your initials. One tap: the seal breaks, the arched flap opens on a Florentine marbled lining, and a letter slides out and unfolds — your names, your date, your place.
 
 Below the invitation is your whole wedding website, in the same calm style: a welcome note, a countdown, the weekend schedule day by day, the venue with a map button, travel and places to stay, dress code, questions and answers, gifts, and RSVP. Every part is optional — switch off what you don't need. As guests scroll, evening falls over the table; when someone taps "Joyfully accept", the string lights come on one by one and the page tells them: "The lights are on for you."
 
@@ -36,7 +36,6 @@ On your personal page you make:
 • The scene, the envelope, the animation and the music were designed by us with the help of AI tools, then edited and finished in our studio.
 • One design, exactly as shown in the photos: the scene, colors, fonts and layout can't be changed. The words, the initials on the seal and one optional photo are yours.
 • The buttons and headings of the page are in English (RSVP, Add to calendar, The weekend…); your own text can be in any language written in Latin letters.
-• The waiter's hand appears on phones held upright; on wide screens the envelope is already waiting at the seat. If a phone is in battery-saving mode, the envelope is simply there.
 • The envelope, the wax seal, the table and the flowers are part of the animation your guests see on screen — there is no physical envelope, and the props in the photos are not included.
 • Music plays only after a guest taps, and never on a silenced phone; one button mutes it.
 • One price for your whole guest list — no subscription, no fees per guest.
