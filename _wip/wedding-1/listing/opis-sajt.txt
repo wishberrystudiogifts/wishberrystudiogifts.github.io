@@ -1,10 +1,12 @@
 A wedding website your guests open like a real invitation: a terracotta envelope waits at their seat, they break the wax seal, and your day unfolds — with RSVP built in. Type your details into one short form and send one link. No Canva, no app, no account. Nothing will be shipped.
 
+One finished design, ready in minutes: you change the words, the initials on the seal and one photo — not the colors, the fonts or the scene.
+
 It does not arrive like an ordinary link. Your guests find themselves at a long table in Tuscany just after sunset: an arch of white roses, string lights, linen, candles, and one place set for them. On it lies a terracotta envelope, sealed in ivory wax pressed with your initials. One tap: the seal breaks, the arched flap opens on a Florentine marbled lining, and a letter slides out and unfolds — your names, your date, your place.
 
-Below the invitation is your whole wedding website, in the same calm style: a welcome note, a countdown, the weekend schedule day by day, the venue with a map button, travel and places to stay, dress code, questions and answers, gifts, and RSVP. Every part is optional — switch off what you don't need. As guests scroll, evening falls over the table; when someone taps "Joyfully accept", the string lights come on one by one and the page tells them: "The lights are on for you."
+Below the invitation is your whole wedding website, in the same calm style: a welcome note, your story, a countdown, the weekend schedule day by day, the venue with a map button, travel and places to stay, dress code, questions and answers, gifts, and RSVP. Every part is optional — switch off what you don't need. As guests scroll, evening falls over the table; when someone taps "Joyfully accept", the string lights come on one by one and the page tells them: "The lights are on for you."
 
-Guests reply right on the page: coming or not, how many, and a note for meal choice or allergies. Every reply lands on your private guest list by itself: who is coming, the head count, what they wrote — ready to copy for your venue. You never type a guest's name.
+Guests reply right on the page: coming or not, how many, and a note for meals or allergies. Every reply adds itself up on one private guest list — who is coming, the head count, what they wrote — ready to copy for your venue. No Google Form, no spreadsheet, and you never type a guest's name.
 
 Not ready for the whole website yet? One switch in your form turns it into a Save the Date: names, date, place, a countdown and "Will you be there?". When you are ready, switch on the whole website — your guests keep the same link, and the replies you already have stay.
 
@@ -18,7 +20,7 @@ On your personal page you make:
 • Save the Date mode on the same link
 • RSVP and a private guest list (up to 300 replies; each reply can be for up to 10 people)
 • One photo of the two of you, if you like
-• A private edit link, so you can change anything later
+• A private edit link, so you can change your words, your details and your photo later
 
 ► HOW IT WORKS
 1. Download your file from Etsy (open etsy.com in a web browser, not the Etsy app → You → Purchases → Download files)
@@ -26,8 +28,10 @@ On your personal page you make:
 3. Fill in your details — you see your page as you type — tap "Make our page" and send the link to your guests
 
 ► YOUR PAGE — GOOD TO KNOW
-• Your setup page opens with your Etsy order number and stays open for 30 days after you first open it (up to 300 openings). When you make your page you get a private edit link: keep it — it is your key to change the page any time after that.
+• Your setup page opens with your Etsy order number and stays open for 30 days after you first open it (up to 300 openings). When you make your page you get a private edit link: it is your key to change the page any time after that. We don't keep a copy and can't send it again, so email it to yourself straight away (there is a button for that).
 • Changed the venue or the schedule? Edit, save, and your guests see it right away. Their link never changes.
+• Everyone gets the same link, and each guest chooses how many are coming (up to 10). You can't set a limit per guest, but you can remove a reply from your list.
+• Your guest link is on our studio's web address (wishberrystudiogifts.github.io/…), not a custom domain.
 • Your wedding date can be up to 3 years ahead. Your page and your guest list stay online until 60 days after the wedding; then they are deleted.
 • The guest list opens only with your private guest list link, so keep that link to yourself.
 • Need help or more time? Message us with your order number.
@@ -37,9 +41,9 @@ On your personal page you make:
 • One design, exactly as shown in the photos: the scene, colors, fonts and layout can't be changed. The words, the initials on the seal and one optional photo are yours.
 • The buttons and headings of the page are in English (RSVP, Add to calendar, The weekend…); your own text can be in any language written in Latin letters.
 • The envelope, the wax seal, the table and the flowers are part of the animation your guests see on screen — there is no physical envelope, and the props in the photos are not included.
-• Music plays only after a guest taps, and never on a silenced phone; one button mutes it.
+• Music plays only after a guest taps; one button mutes it.
 • One price for your whole guest list — no subscription, no fees per guest.
-• After a guest replies, a small "made by Wishberry Studio" note shows under the page — one tick in your form switches it off.
+• After a guest replies, a small "Wishberry Studio made this" note with a link to our Etsy shop shows under their reply — one tick in your form switches it off.
 • Downloads work in a web browser, not in the Etsy app
 • This is a digital product — no physical item will be shipped
 

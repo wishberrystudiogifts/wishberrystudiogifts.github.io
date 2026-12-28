@@ -100,6 +100,12 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
     await top(g, '#wed-rsvp'); await shot(g, 'guest-rsvp-form');
     await g.click('.wbr-send'); await g.waitForSelector('.wbr-done:visible'); await sleep(800); await shot(g, 'guest-reply-done');
     await shot(g, 'guest-whole-page', true);
+    // more guests answer, so the picture of the guest list shows a list (28 Dec 2026: with one reply it proved little) — each in a browser of their own
+    for (const [nm, yes, k, wish] of [['Olivia & James Carter', 1, 2, 'No shellfish for James, please'], ['Noah Bennett', 1, 1, ''], ['Ava Thompson', 0, 0, 'So sorry to miss it — we’ll be at my sister’s graduation'], ['Liam & Grace Sullivan', 1, 2, ''], ['Mia Rossi', 1, 3, 'Two adults and one little one (high chair?)'], ['Ethan Clarke', 1, 1, 'Gluten-free'], ['Charlotte Hughes', 0, 0, '']]) {
+      const q = await page('guest+'); await q.goto(link); await q.waitForSelector('.wed-tap'); await q.click('.wed-open'); await q.waitForSelector('.wed-opened'); await top(q, '#wed-rsvp');
+      await q.fill('.wbr-form input', nm); await q.click(yes ? '.wbr-yes' : '.wbr-no'); for (let i = 1; i < k; i++) await q.click('.wbr-step >> nth=1'); if (wish) await q.fill('.wbr-wish', wish);
+      await q.click('.wbr-send'); await q.waitForSelector('.wbr-done:visible'); await q.context().close();
+    }
     const h = await page('host'); await h.goto(host); await h.waitForSelector('.wbr-totals'); n++; await live(h, true); await h.screenshot({ path: path.join(OUT, String(n) + '-guest-list.png') }); names.push(n + '-guest-list.png');
 
     // the save the date

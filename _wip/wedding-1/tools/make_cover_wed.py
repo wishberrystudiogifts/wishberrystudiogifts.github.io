@@ -35,12 +35,17 @@ big = cv2.resize(ph, (W * K, H * K), interpolation=cv2.INTER_CUBIC)
 Mx = cv2.getPerspectiveTransform(np.float32([[0, 0], [sw, 0], [sw, sh], [0, sh]]), quad * K)
 warp = cv2.warpPerspective(sc, Mx, (W * K, H * K), flags=cv2.INTER_AREA)
 md = cv2.dilate(m, np.ones((5, 5), np.uint8))                       # the grey-white rim of the blank screen belongs to the screen
-mk = cv2.resize(cv2.GaussianBlur(md.astype(np.float32), (0, 0), 1.0), (W * K, H * K), interpolation=cv2.INTER_CUBIC)
-mk = np.clip((mk - .5) * 4 + .5, 0, 1)[..., None]
+# 28 Dec 2026 (fresh eye: "jagged stair-steps along the top bezel, the round corners and the camera cutout"): the edge is cut at 3x from a
+# smoothed mask, not at 1x and blown up — a threshold of the enlarged, blurred mask follows the curve instead of the photo's pixels
+mk = cv2.GaussianBlur(cv2.resize(cv2.GaussianBlur(md.astype(np.float32), (0, 0), 1.6), (W * K, H * K), interpolation=cv2.INTER_CUBIC), (0, 0), K * .9)
+mk = cv2.GaussianBlur(np.clip((mk - .5) * 9 + .5, 0, 1), (0, 0), K * .45)[..., None]
 lum = cv2.resize(cv2.GaussianBlur(g, (0, 0), 25), (W * K, H * K))[..., None] / 255.     # the photo's own light on the glass
 yy = np.linspace(0, 1, H * K, dtype=np.float32)[:, None, None]
-scr = warp * (.90 + .10 * lum) * np.array([1.0, .985, .96], np.float32) + 6
-glare = np.clip(1 - np.abs((np.linspace(0, 1, W * K, dtype=np.float32)[None, :, None] * .6 + yy * .8) - .52) / .10, 0, 1) * 9    # one soft band of sky on the glass
+warp = cv2.GaussianBlur(warp, (0, 0), K * .42)        # a screen in a photograph is never sharper than the phone around it
+xx = np.linspace(0, 1, W * K, dtype=np.float32)[None, :, None]
+scr = warp * (.88 + .12 * lum) * np.array([1.0, .985, .96], np.float32) + 7
+scr = scr + np.clip((xx - .30) * 2.2, 0, 1) * np.array([7, 4, 0], np.float32)       # the candles stand to the right: a little of their warmth on the glass
+glare = np.clip(1 - np.abs((np.linspace(0, 1, W * K, dtype=np.float32)[None, :, None] * .6 + yy * .8) - .52) / .13, 0, 1) * 13    # one soft band of sky on the glass
 scr = scr + glare
 res = big * (1 - mk) + scr * mk
 res = cv2.GaussianBlur(res, (0, 0), .7)
