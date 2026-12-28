@@ -107,12 +107,12 @@
       "listingIds": []
     },
     "wedding-site-1": {
-      "_note": "Wedding website 'A Letter from Tuscany' (26 Dec 2026): level 2. A couple who already has the save the date upgrades the same site. Fill listingIds right after the listing is published.",
+      "_note": "Wedding website 'A Letter from Tuscany' (26 Dec 2026): level 2. A couple who already has the save the date upgrades the same site. Listing 4650542390 published 28 Dec 2026.",
       "name": "Wedding website - A Letter from Tuscany",
       "rsvp": true,
       "site": true,
       "siteLevel": 2,
-      "listingIds": []
+      "listingIds": [4650542390]
     },
     "lab-wedding-1": {"_note": "TEST COPY of the wedding website (27 Dec 2026), for trying the buyer's whole path on the live service. lab:true = only a test order opens it (mock.ranges 1000002000-1000002099), never a real one.", "name": "LAB - Wedding website (test copy, not for sale)", "lab": true, "rsvp": true, "site": true, "siteLevel": 2, "listingIds": []},
     "lab-party-1": {
