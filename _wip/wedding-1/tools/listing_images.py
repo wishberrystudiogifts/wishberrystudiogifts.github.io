@@ -48,11 +48,12 @@ if want('09'):
       'Your weekend schedule, venue and map, travel, dress code, Q&A and gifts',
       'One photo of the two of you (optional) and a calendar button for guests',
       'Soft original music that starts when a guest taps — with a mute button',
-      'Edit as often as you like; the page stays online until 60 days after the wedding']
-    y = 400
+      'Edit as often as you like; the page stays online until 60 days after the wedding',
+      'One payment: no subscription and no fee per guest']
+    y = 390
     for t in items:
-        d.ellipse((330, y + 22, 358, y + 50), fill=TERRA); d.text((410, y), t, font=BODY(62), fill=DEEP); y += 172
-    d.text((W / 2, 1880), 'One finished design: your words, your initials, your photo. A digital product — nothing is shipped.', font=SUB(54), fill=MUTED, anchor='mm'); save(im, '09-what-you-get.jpg')
+        d.ellipse((330, y + 22, 358, y + 50), fill=TERRA); d.text((410, y), t, font=BODY(62), fill=DEEP); y += 158
+    d.text((W / 2, 1900), 'One finished design: your words, your initials, your photo. A digital product — nothing is shipped.', font=SUB(54), fill=MUTED, anchor='mm'); save(im, '09-what-you-get.jpg')
 # the last picture: the night, full frame
 if want('10'):
     n = film(34.2); s = n.resize((round(H * 780 / 1688) * 1, H), Image.LANCZOS); im = Image.new('RGB', (W, H), (18, 20, 34)); bg = n.resize((W, round(W * 1688 / 780)), Image.LANCZOS).crop((0, 1500, W, 1500 + H)).filter(ImageFilter.GaussianBlur(40)); im.paste(bg, (0, 0)); p = phone(n, 1700); im.paste(p, ((W - p.width) // 2, 160), p); save(im, '10-ending.jpg')
