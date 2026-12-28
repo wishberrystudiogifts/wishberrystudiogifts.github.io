@@ -1,0 +1,302 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "3": {
+  "class_type": "LoraLoaderBypassModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderBypassModelOnly",
+  "inputs": {
+   "model": [
+    "2",
+    0
+   ],
+   "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "3",
+    0
+   ],
+   "shift": 5.0
+  }
+ },
+ "6": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 5.0
+  }
+ },
+ "7": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "8": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "7",
+    0
+   ],
+   "text": "Green screen studio footage, static locked-off camera, flat evenly lit green background that never changes. A waiter's right arm in a black jacket sleeve with a white shirt cuff and a clean white cotton glove has just laid a terracotta envelope with a round cream wax seal down and still holds its right edge. The thumb lifts off the envelope, the fingers open and slide out from under its edge, the wrist turns a little, and the arm draws back calmly to the right until it has left the frame. The envelope lies completely still the whole time and never moves. At the end only the envelope is left."
+  }
+ },
+ "9": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "7",
+    0
+   ],
+   "text": "bare skin, extra fingers, fused fingers, deformed hand, two hands, second arm, face, body, camera movement, zoom, shaking, envelope bending, envelope changing colour or shape, text, letters, flicker, morphing, table, objects in the background, shadows on the background, blur, low quality, still picture"
+  }
+ },
+ "10": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "11": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ruka6-1-spustena.png"
+  }
+ },
+ "13": {
+  "class_type": "WanFirstLastFrameToVideo",
+  "inputs": {
+   "positive": [
+    "8",
+    0
+   ],
+   "negative": [
+    "9",
+    0
+   ],
+   "vae": [
+    "10",
+    0
+   ],
+   "width": 832,
+   "height": 608,
+   "length": 33,
+   "batch_size": 1,
+   "start_image": [
+    "11",
+    0
+   ],
+   "end_image": [
+    "21",
+    0
+   ]
+  }
+ },
+ "21": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ruka6-2-koverta.png"
+  }
+ },
+ "23": {
+  "class_type": "WishberryOslobodi",
+  "inputs": {
+   "conditioning": [
+    "13",
+    0
+   ]
+  }
+ },
+ "31": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "add_noise": "enable",
+   "noise_seed": 281602,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "13",
+    2
+   ],
+   "start_at_step": 0,
+   "end_at_step": 1,
+   "return_with_leftover_noise": "enable"
+  }
+ },
+ "51": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "31",
+    0
+   ],
+   "filename_prefix": "wedding1/zelena-B-k1"
+  }
+ },
+ "32": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "add_noise": "disable",
+   "noise_seed": 281602,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "31",
+    0
+   ],
+   "start_at_step": 1,
+   "end_at_step": 2,
+   "return_with_leftover_noise": "enable"
+  }
+ },
+ "52": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "32",
+    0
+   ],
+   "filename_prefix": "wedding1/zelena-B-k2"
+  }
+ },
+ "33": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "add_noise": "disable",
+   "noise_seed": 281602,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "32",
+    0
+   ],
+   "start_at_step": 2,
+   "end_at_step": 3,
+   "return_with_leftover_noise": "enable"
+  }
+ },
+ "53": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "33",
+    0
+   ],
+   "filename_prefix": "wedding1/zelena-B-k3"
+  }
+ },
+ "34": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "add_noise": "disable",
+   "noise_seed": 281602,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "13",
+    1
+   ],
+   "latent_image": [
+    "33",
+    0
+   ],
+   "start_at_step": 3,
+   "end_at_step": 10000,
+   "return_with_leftover_noise": "disable"
+  }
+ },
+ "54": {
+  "class_type": "SaveLatent",
+  "inputs": {
+   "samples": [
+    "34",
+    0
+   ],
+   "filename_prefix": "wedding1/zelena-B-k4"
+  }
+ }
+}
