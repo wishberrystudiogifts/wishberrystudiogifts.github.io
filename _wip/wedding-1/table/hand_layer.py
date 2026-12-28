@@ -33,13 +33,15 @@ def cut(g):                                        # -> alpha of the solid thing
     for q in cs:
         if cv2.contourArea(q) > 700: cv2.drawContours(s, [q], -1, 1, -1)
     t = cv2.morphologyEx(((terra | wax) & (s > 0)).astype(np.uint8), cv2.MORPH_OPEN, K(5)); cs, _ = cv2.findContours(t, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    if cs and cv2.contourArea(max(cs, key=cv2.contourArea)) > 9000:              # the envelope is four straight edges, never the nibbled outline of a cut-out
-        h = cv2.convexHull(max(cs, key=cv2.contourArea)); q = h
-        for f in np.linspace(.01, .09, 33):
-            q = cv2.approxPolyDP(h, f * cv2.arcLength(h, True), True)
-            if len(q) <= 4: break
-        if len(q) == 4 and cv2.contourArea(q) > .90 * cv2.contourArea(h):
-            e4 = np.zeros((S, S), np.uint8); cv2.fillPoly(e4, [q], 1); rim_ = cv2.dilate(e4, K(17)); arm = cv2.morphologyEx(((glove | black) & (s > 0)).astype(np.uint8), cv2.MORPH_OPEN, K(7)); s = np.where((rim_ > 0) & (cv2.dilate(arm, K(3)) == 0), e4, s | e4).astype(np.uint8)
+    if cs and cv2.contourArea(max(cs, key=cv2.contourArea)) > 9000:              # the envelope has straight edges, never the nibbled outline of a cut-out
+        h = cv2.convexHull(max(cs, key=cv2.contourArea)); q = cv2.approxPolyDP(h, 1.6, True)
+        if cv2.contourArea(h) > 9000:
+            e4 = np.zeros((S, S), np.uint8); cv2.fillPoly(e4, [q], 1); ys, xs_ = np.nonzero(e4); ax, bx, ay, by = xs_.min(), xs_.max(), ys.min(), ys.max(); w_, h_ = bx - ax, by - ay      # the two lower corners: where the straight sides meet
+            cx = np.arange(int(ax + .2 * w_), int(ax + .8 * w_)); cy = np.arange(int(ay + .40 * h_), int(ay + .80 * h_)); bo = np.polyfit(cx, [np.nonzero(e4[:, x])[0].max() for x in cx], 1); le = np.polyfit(cy, [np.nonzero(e4[y])[0].min() for y in cy], 1); ri = np.polyfit(cy, [np.nonzero(e4[y])[0].max() for y in cy], 1)
+            co = lambda l: (lambda y: (l[0] * y + l[1], y))((bo[0] * l[1] + bo[1]) / (1 - bo[0] * l[0])); ym = ay + .5 * h_; cv2.fillPoly(e4, [np.round(np.array([(le[0] * ym + le[1], ym), co(le), co(ri), (ri[0] * ym + ri[1], ym)])).astype(np.int32)], 1);
+            ct_ = np.arange(int(ax + .08 * w_), int(ax + .50 * w_)); to = np.polyfit(ct_, [np.nonzero(e4[:, x])[0].min() for x in ct_], 1); ct2 = lambda l: (lambda y: (l[0] * y + l[1], y))((to[0] * l[1] + to[1]) / (1 - to[0] * l[0])); T1, T2 = ct2(le), ct2(ri)      # and the upper ones (the right one lies in the shade of the fingers)
+            if abs(T1[1] - ay) < 26 and abs(T2[1] - ay) < 26 and T2[0] < bx + 16: cv2.fillPoly(e4, [np.round(np.array([(le[0] * ym + le[1], ym), T1, T2, (ri[0] * ym + ri[1], ym)])).astype(np.int32)], 1)
+            rim_ = cv2.dilate(e4, K(17)); arm = cv2.morphologyEx(((glove | black) & (s > 0)).astype(np.uint8), cv2.MORPH_OPEN, K(7)); s = np.where((rim_ > 0) & (cv2.dilate(arm, K(3)) == 0), e4, s | e4).astype(np.uint8)
     return s.astype(np.float32)
 def cloth(g, m):                                   # the sleeve is black cloth, not a hole: a little sky on its upper side and a weave
     k = ((g.max(2) < 46) & (m > 0)).astype(np.float32); k = cv2.morphologyEx(k, cv2.MORPH_CLOSE, K(9)); b = B(k, 9); gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3) / 8
@@ -61,7 +63,12 @@ def whole(i):
     g, m, _ = E3[i]; g, m = g.copy(), m.copy(); W2 = S + 420; g = np.pad(g, ((0, 0), (0, 420), (0, 0))); m = np.pad(m, ((0, 0), (0, 420))); k, x0 = line[min(max(i, good[0]), good[-1])]; k = min(k, -.8)
     sl = m[P:, S - 3] * (g[P:, S - 3].max(1) < 45); r = np.nonzero(sl)[0]; low = P + (r.max() if len(r) else 60)                                      # lower edge of the sleeve at the film's right side
     poly = np.array([(x0 - 1, P + 2), (x0 + (-P) * k, 0), (W2, 0), (W2, low + 420 / k * .9), (S - 2, low), (S - 2, P + 2)], np.float32); t = np.zeros((P + S, W2), np.uint8); cv2.fillPoly(t, [np.round(poly * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
-    t = (t > 0) & (m == 0); dark = np.median(g[P:P + 30][(m[P:P + 30] > 0) & (g[P:P + 30].max(2) < 40)], 0) if ((m[P:P + 30] > 0) & (g[P:P + 30].max(2) < 40)).any() else np.array([6, 5, 5]); g[t] = dark; m[t] = 1; return cloth(g, m), m
+    t = (t > 0) & (m == 0); dark = np.median(g[P:P + 30][(m[P:P + 30] > 0) & (g[P:P + 30].max(2) < 40)], 0) if ((m[P:P + 30] > 0) & (g[P:P + 30].max(2) < 40)).any() else np.array([6, 5, 5]); g[t] = dark; m[t] = 1; return bleed(cloth(g, m), m), m
+def bleed(g, m):
+    c = cv2.erode((m > .5).astype(np.uint8), K(5)).astype(np.float32); o = g.copy(); done = c > 0
+    for q in (2.2, 5, 12):
+        w = B(c, q); f = B(g * c[..., None], q) / np.maximum(w, 1e-4)[..., None]; t = ~done & (w > .02); o[t] = f[t]; done |= t
+    return o
 def soft(m): return np.clip((B(m, 1.1) - .32) / .5, 0, 1)                                                # rim pulled in by half a pixel: no table colour on it
 def shadow(i):                                     # how much darker the table is next to the things: a ratio, never the film's own table
     g, m = G[i], M[i]; r = B(G[i].mean(2) * (1 - m), 5) / np.maximum(B(A.mean(2) * (1 - m), 5), 1); near = B(cv2.dilate(m, K(41)), 9); s = np.clip(1 - r - .025, 0, .6) * near; s[B(1 - m, 5) < .06] = 0

@@ -27,8 +27,9 @@
 .t-soft { opacity: 0; filter: blur(5px); transform: scale(1.02); }
 .wed-stage { container-type: size; background: none; }
 .wed-arrival, .wed-rest { position: relative; z-index: 1; }
-.t-film { position: absolute; z-index: 0; object-fit: fill; opacity: 0; transition: opacity .3s; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
-.t-film.t-on { opacity: 1; }
+.t-film { position: absolute; z-index: 5; opacity: 0; pointer-events: none; }
+.t-film.t-on { opacity: 1; } .t-film.t-off { opacity: 0; transition: opacity .3s; }
+.t-handsrc { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .t-wait { opacity: 0 !important; }
 .t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 

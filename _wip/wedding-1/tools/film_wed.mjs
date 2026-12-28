@@ -18,7 +18,7 @@ const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
 try {
   if (GUEST) await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
-  await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (this.classList.contains('t-film')) window.__hand = this; return o.call(this); }; });
+  await p.addInitScript(() => { const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const r = o.call(this); if (this.classList.contains('t-handsrc')) { window.__hand = this; r.then(() => { this.pause(); this.currentTime = 0; }); } return r; }; });
   await p.clock.install({ time: new Date('2026-12-28T17:00:00') }); await p.clock.pauseAt(new Date('2026-12-28T17:00:01'));
   await p.goto(`http://127.0.0.1:${PORT}/product/wedding-tuscany-1-2026-12-26/` + (GUEST ? '#w=' + site : ''));
   for (let i = 0; i < 150; i++) { await p.clock.runFor(100); if (await p.evaluate(() => !!(window.WBDesign && WBDesign.sky && WBDesign.sky.draw && document.querySelector('.wed-tap')))) break; await sleep(100); }

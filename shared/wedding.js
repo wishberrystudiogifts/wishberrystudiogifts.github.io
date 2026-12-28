@@ -14,6 +14,7 @@
                                        the "when / where + buttons" sheet that covers the bottom of the stage once the envelope is open,
                                        --wed-top = the height kept free at the top. The settled card belongs between the two.
        open()                          plays the opening; a Promise that ends when the card stands still
+       arrived()                       optional: a promise, resolved when the envelope lies in its place (a design whose arrival is a film)
        instant()                       the finished state at once (returning guests, reduced motion, the couple's preview)
        fonts: ['16px "Family"', …]     loaded before the first draw
        replied(yes, before)            optional: the guest has just replied (before = false; may return a Promise, the page waits for it), or had
@@ -241,7 +242,7 @@
     window.scrollTo(0, 0);
     G.root.classList.remove('wed-opened', 'wed-opening'); G.opened = false; G.opening = false; G.openB.hidden = false;
     mountDesign();
-    setTimeout(open, reduced() ? 0 : 700);
+    Promise.resolve(callDesign('arrived')).then(function () { setTimeout(open, reduced() ? 0 : 700); });   // the envelope is brought again, then it opens
   }
 
   function outLink(a, url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }

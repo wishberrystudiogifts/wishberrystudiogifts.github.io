@@ -1,17 +1,17 @@
 /* "A Seat at the Long Table" — design 1 of the wedding websites (art direction 27 Dec 2026: _wip/wedding-1/fable/, IZBOR-2.md).
    The engine is shared/wedding.js; its head comment describes this interface. What the guest sees:
-   a long wedding table after sunset, with one empty place. A waiter's gloved hand lays a terracotta envelope there (assets/hand.mp4; without
+   a long wedding table after sunset, with one empty place. A waiter's gloved hand lays a terracotta envelope there (assets/hand*.mp4; without
    the film the envelope simply lies there). A tap lifts it to the reader (the evening behind goes soft, like behind something held close), the wax
    lets go in one piece and turns over with the arched flap, the letter comes out folded and unfolds. Day turns into night while the guest reads; "Joyfully accept" lights the bulbs over the arch one by one.
    One picture lies behind the whole page (evening.js draws it live: flames, breeze, dusk, stars, bulbs). Sound: sound.js, only after the tap.
    Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var HAND = '';                                                  // OFF since 27 Dec 2026 20:50: Nikola saw the first film on his phone — the hand see-through and cut, the envelope out of thin air. Back only with a film checked in motion ('assets/hand.mp4'); '' = the envelope already lies there
+  var HAND = true;                                                // the waiter's hand brings the envelope (false = the envelope already lies there)
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.1, CRACK = .1, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
   var LIE = { u: [[375, 1581], [715, 1569], [739, 1741], [363, 1755]], s: [[742, 958], [1014, 948], [1052, 1047], [712, 1059]] };
-  var FILM = { u: [0, 1262, 1152, 664] };            // the part of the upright picture that the film of the hand covers
+  var FILM = { u: { src: 'assets/hand.mp4?v=20261228', box: [256, 853, 896, 960] }, s: { src: 'assets/hand-wide.mp4?v=20261228', box: [480, 512, 832, 640] } };   // the hand's films and the part of the picture they cover
   function el(tag, cls, text, parent) { var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function cl(x, a, b) { return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
   function io(x) { x = cl(x); return x * x * (3 - 2 * x); }
@@ -26,7 +26,7 @@ window.WBDesign = (function () {
     if (!Sky.box) {
       Sky.box = document.createElement('div'); Sky.box.className = 't-sky'; Sky.box.setAttribute('aria-hidden', 'true'); Sky.pic = el('div', 't-scene', '', Sky.box); Sky.soft = document.createElement('canvas'); Sky.soft.className = 't-soft'; Sky.sx = Sky.soft.getContext('2d');
       window.addEventListener('scroll', function () { aim(); if (calm()) skyFrame(1); }, { passive: true });
-      window.addEventListener('resize', function () { if (Sky.kind !== skyKind()) skyLoad(); place(); if (calm()) skyFrame(1); });
+      window.addEventListener('resize', function () { if (Sky.kind !== skyKind()) skyLoad(); place(); if (E.film) { if (E.film.kind !== skyKind()) E.film.end(); else E.film.lay(); } if (calm()) skyFrame(1); });
       requestAnimationFrame(loop);
     }
     root.insertBefore(Sky.box, root.firstChild); place();
@@ -158,24 +158,43 @@ window.WBDesign = (function () {
     E.s = el('span', 't-seal', '', E.fl); stampInto(E.s, '', false);      // one whole seal, on the flap
     fit(f1); fit(f2);
     if (!mount.wired) { mount.wired = true; window.addEventListener('resize', function () { if (stage && !raf) frame(); }); }
-    if (HAND && FILM[skyKind()] && !calm() && !(navigator.connection && navigator.connection.saveData) && !mount.quiet) film();
+    if (HAND && !calm() && !/[?&]preview=1/.test(location.search) && !(navigator.connection && navigator.connection.saveData)) film();
     frame(); aim(); if (calm()) skyFrame(1);
     if (window.WBSound) WBSound.button(root);
   }
 
-  /* ---------- the waiter's hand: a short silent film over the near end of the table; its first and last picture are the page itself ---------- */
+  /* ---------- the waiter's hand lays the envelope at the guest's place: every time the opening is played ----------
+     A silent film of the hand, the envelope and their shadow ALONE (assets/hand*.mp4: colour above, alpha below; _wip/wedding-1/table/hand_layer*.py),
+     drawn over the living scene: nothing of a film's own table is ever on the page. Its last picture is the page's own envelope. No film (battery saver, slow line): the envelope simply lies there. */
   function film() {
-    var v = document.createElement('video'), r = FILM[skyKind()], g = geo(), done = false; v.className = 't-film'; v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.preload = 'auto'; v.src = HAND;
-    v.style.cssText = 'left:' + (g.x + r[0] * g.z) + 'px;top:' + (g.y + r[1] * g.z) + 'px;width:' + r[2] * g.z + 'px;height:' + r[3] * g.z + 'px;';
-    E.film = { v: v, end: end }; root.classList.add('t-filming'); E.b.classList.add('t-wait'); E.f.classList.add('t-wait'); E.sh.classList.add('t-wait'); stage.appendChild(v);
-    var guard = setTimeout(end, 1800);                // does not start in time (battery saver, slow line): the envelope is simply there
-    v.addEventListener('playing', function () { clearTimeout(guard); v.classList.add('t-on'); guard = setTimeout(end, 9000); }); v.addEventListener('ended', end); v.addEventListener('error', end);
-    var p = v.play(); if (p && p.catch) p.catch(end);
+    var k = skyKind(), F = FILM[k], c = document.createElement('canvas'), gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), done = false, on = false, guard, ok, ended = new Promise(function (r) { ok = r; });
+    if (!F || !gl) return;
+    var v = document.createElement('video'); v.className = 't-handsrc'; v.muted = v.defaultMuted = v.playsInline = true; ['playsinline', 'muted', 'webkit-playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = F.src;
+    c.className = 't-film'; c.width = F.box[2]; c.height = F.box[3]; gl.viewport(0, 0, c.width, c.height); c.setAttribute('aria-hidden', 'true');
+    var P = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'],
+     [gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 p;uniform sampler2D T;void main(){float y=clamp(p.y,.002,.998)*.5;float a=clamp((texture2D(T,vec2(p.x,y+.5)).g-.016)/.968,0.,1.);gl_FragColor=vec4(min(texture2D(T,vec2(p.x,y)).rgb,vec3(a)),a);}']].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(P, h); });
+    gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+    function draw() { if (v.readyState < 2) return; try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); c.classList.add('t-on'); } catch (e) { end(); } }
+    function tick() { if (done) return; if (on) draw(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); }
+    function lay() { var g = geo(); c.style.cssText = 'left:' + (g.x + F.box[0] * g.z) + 'px;top:' + (g.y + F.box[1] * g.z) + 'px;width:' + F.box[2] * g.z + 'px;height:' + F.box[3] * g.z + 'px;'; }
     function end() {
-      if (done) return; done = true; clearTimeout(guard); root.classList.remove('t-filming'); [E.b, E.f, E.sh].forEach(function (e) { e.classList.remove('t-wait'); });
-      setTimeout(function () { v.classList.remove('t-on'); }, 60); setTimeout(function () { v.remove(); }, 600); E.film = null;
+      if (done) return; done = true; clearTimeout(guard); root.classList.remove('t-filming'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.remove('t-wait'); });
+      setTimeout(function () { c.classList.add('t-off'); }, 60); setTimeout(function () { c.remove(); v.remove(); v.removeAttribute('src'); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 700); if (E.film === me) E.film = null; ok();
     }
+    var me = E.film = { v: v, end: end, lay: lay, ended: ended, kind: k }; root.classList.add('t-filming'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.add('t-wait'); });
+    lay(); stage.appendChild(v); stage.appendChild(c); guard = setTimeout(end, 6000);
+    v.addEventListener('seeked', draw); v.addEventListener('ended', end); v.addEventListener('error', end);
+    v.addEventListener('playing', function () { if (on) return; on = true; clearTimeout(guard); guard = setTimeout(end, 9000); v.classList.add('t-on'); tick(); });
+    var tries = 0; (function go() {                    // the table first, then the hand
+      if (done) return; if ((!Sky.draw || v.readyState < 3) && tries++ < 45) return void setTimeout(go, 100);
+      var p = v.play(); if (p && p.catch) p.catch(end);
+    })();
   }
+  /* resolves when the envelope lies at its place (at once when no film runs) */
+  function arrived() { return E.film ? E.film.ended : Promise.resolve(); }
 
   /* the matrix that carries the flat envelope (EW x EH) to four corners on the screen */
   function carry(q) {
@@ -222,7 +241,7 @@ window.WBDesign = (function () {
   }
   function instant() { if (E.film) E.film.end(); cancelAnimationFrame(raf); raf = 0; state = 'done'; if (E.ok) { E.ok(); E.ok = null; } frame(); aim(); Sky.n = Sky.aim; Sky.dim = Sky.dimAim; if (calm()) skyFrame(1); }
   /* for films and pictures of single moments (tools only): WBDesign.at(seconds after the tap, or -1 = sealed) */
-  function at(sec) { cancelAnimationFrame(raf); raf = 0; if (sec < 0) state = 'sealed'; else { state = 'opening'; t0 = performance.now() - sec * 1000; } var s = state; frame(); cancelAnimationFrame(raf); raf = 0; state = s === 'opening' && sec >= OPEN ? 'done' : s; }
+  function at(sec) { if (E.film) E.film.end(); cancelAnimationFrame(raf); raf = 0; if (sec < 0) state = 'sealed'; else { state = 'opening'; t0 = performance.now() - sec * 1000; } var s = state; frame(); cancelAnimationFrame(raf); raf = 0; state = s === 'opening' && sec >= OPEN ? 'done' : s; }
 
   /* the guest has replied. The papers step aside for a moment, the lights come on over the arch, then the papers return.
      before = an answer from an earlier visit (the lights are simply on). Ends when the page may move again. */
@@ -263,6 +282,6 @@ window.WBDesign = (function () {
     return { date: day(0), data: d };
   }
 
-  return { mount: mount, open: open, instant: instant, at: at, replied: replied, sample: sample, samplePhoto: 'assets/couple.webp', stamps: {}, sky: Sky,
+  return { mount: mount, arrived: arrived, open: open, instant: instant, at: at, replied: replied, sample: sample, samplePhoto: 'assets/couple.webp', stamps: {}, sky: Sky,
     fonts: ['20px "Della Respira"', '18px "Cardo"', 'italic 18px "Cardo"', '30px "Corinthia"'] };
 })();
