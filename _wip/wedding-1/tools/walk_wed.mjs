@@ -98,7 +98,7 @@ edit, save the date   ${Q}edit.html#s=${a.site}&k=${a.edit}`);
     for (const k of ['days', 'venue', 'travel', 'faq', 'gifts']) { await top(g, '#wed-' + k); await shot(g, 'guest-' + k); }
     await top(g, '#wed-rsvp'); await g.fill('.wbr-form input', 'Emma Wright'); await g.click('.wbr-yes'); await g.click('.wbr-step >> nth=1'); await g.fill('.wbr-wish', 'One vegetarian, and two seats on the shuttle please!');
     await top(g, '#wed-rsvp'); await shot(g, 'guest-rsvp-form');
-    await g.click('.wbr-send'); await g.waitForSelector('.wbr-done:visible'); await sleep(800); await shot(g, 'guest-reply-done');
+    await g.click('.wbr-send'); await g.waitForSelector('.wbr-done:visible'); await sleep(800); await g.waitForFunction(() => !document.querySelector('.t-aside')); await sleep(1500); await shot(g, 'guest-reply-done');
     await shot(g, 'guest-whole-page', true);
     // more guests answer, so the picture of the guest list shows a list (28 Dec 2026: with one reply it proved little) — each in a browser of their own
     for (const [nm, yes, k, wish] of [['Olivia & James Carter', 1, 2, 'No shellfish for James, please'], ['Noah Bennett', 1, 1, ''], ['Ava Thompson', 0, 0, 'So sorry to miss it — we’ll be at my sister’s graduation'], ['Liam & Grace Sullivan', 1, 2, ''], ['Mia Rossi', 1, 3, 'Two adults and one little one (high chair?)'], ['Ethan Clarke', 1, 1, 'Gluten-free'], ['Charlotte Hughes', 0, 0, '']]) {
