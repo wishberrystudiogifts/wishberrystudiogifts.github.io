@@ -131,7 +131,7 @@ window.WB_CONFIG = {
       name: 'Wedding website \u201cA Letter from Tuscany\u201d',
       kind: 'invitation',
       siteLevel: 2,
-      listingUrl: '',
+      listingUrl: 'https://wishberrystudiogifts.etsy.com/listing/4650542390',
       allowBare: true
     },
     // TEST COPY of the wedding website (27 Dec 2026): the same pages in their own folder; opens ONLY with a test order number
