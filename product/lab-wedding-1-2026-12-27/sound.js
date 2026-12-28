@@ -21,9 +21,9 @@ window.WBSound = (function () {
   /* the tap on the envelope: the wax, the paper, then the evening and, with the letter, the serenade */
   function opening(crack) {
     if (!on || !ctx()) return; var t = A.currentTime + .02;
-    hiss(t, .05, 3200, 2200, .5, .7); tone(t, 90, .09, .4, 60);
-    hiss(t + crack + .95, .38, 1500, 5000, .11); hiss(t + crack + 1.7, .7, 1200, 3800, .09); hiss(t + crack + 3.3, .3, 2200, 4200, .06); hiss(t + crack + 3.85, .35, 1800, 4600, .06);
-    evening(); play('bell', t + .5, .16); if (song) { try { song.s.stop(); } catch (e) {} } songEnd = t + crack + 1.9 + 44; again = false; play('serenade', t + crack + 1.9, .24).then(function (x) { song = x; });
+    hiss(t + .05, .45, 900, 2400, .05); var w = t + crack + 1.24; hiss(w, .05, 3200, 2200, .42, .7); tone(w, 90, .09, .34, 60);      // picked up; then the wax lets go
+    hiss(t + crack + 1.34, .42, 1500, 5000, .11); hiss(t + crack + 2.1, .7, 1200, 3800, .09); hiss(t + crack + 3.7, .3, 2200, 4200, .06); hiss(t + crack + 4.25, .35, 1800, 4600, .06);
+    evening(); play('bell', t + .5, .16); if (song) { try { song.s.stop(); } catch (e) {} } songEnd = t + crack + 2.3 + 44; again = false; play('serenade', t + crack + 2.3, .24).then(function (x) { song = x; });
   }
   /* one soft glass tone for every bulb that comes on, and two glasses that meet */
   function reply(lights, count, wait) {
@@ -45,5 +45,5 @@ window.WBSound = (function () {
     });
     root.appendChild(b); show();
   }
-  return { opening: opening, reply: reply, ending: ending, button: button };
+  return { wake: ctx, opening: opening, reply: reply, ending: ending, button: button };
 })();

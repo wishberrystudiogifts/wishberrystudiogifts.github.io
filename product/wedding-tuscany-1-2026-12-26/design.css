@@ -22,29 +22,35 @@
 .wed-body { background: #232a3a; }
 .t-sky { position: fixed; z-index: 0; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; background: #3a3f4d; }
 .t-scene { position: absolute; background: center / 100% 100% no-repeat; }
-.t-u { background-image: url(assets/scene.webp); } .t-s { background-image: url(assets/scene-wide.webp); }
-.t-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-u { background-image: url(assets/scene.webp?v=20261228l); } .t-s { background-image: url(assets/scene-wide.webp?v=20261228l); }
+.t-cv, .t-soft { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-soft { opacity: 0; filter: blur(5px); transform: scale(1.02); }
 .wed-stage { container-type: size; background: none; }
 .wed-arrival, .wed-rest { position: relative; z-index: 1; }
-.t-film { position: absolute; z-index: 0; object-fit: fill; opacity: 0; transition: opacity .3s; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
-.t-film.t-on { opacity: 1; }
+.t-film { position: absolute; z-index: 5; opacity: 0; pointer-events: none; }
+.t-film.t-on { opacity: 1; } .t-film.t-off { opacity: 0; transition: opacity .3s; }
+.t-handsrc { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.t-ini { z-index: 6; opacity: 0; pointer-events: none; filter: brightness(.86) saturate(.86); } .t-ini.t-on { opacity: 1; } .t-ini .t-seal { background: none; }
 .t-wait { opacity: 0 !important; }
-.t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
+.t-filming:not(.t-ask) .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 
 /* ---------- the envelope: 430 x 307 units, in two groups (behind and in front of the letter) that always move together ---------- */
 .t-eg, .t-esh { position: absolute; left: 0; top: 0; width: 430px; height: 307px; transform-origin: 0 0; will-change: transform; }
 .t-eg i { position: absolute; left: 0; top: 0; width: 430px; height: 307px; background: center / 100% 100% no-repeat; }
 .t-eb { z-index: 1; } .t-ef { z-index: 3; }
-.t-esh { z-index: 0; border-radius: 5px; background: rgba(24, 14, 10, .9); }
+.t-esh { z-index: 0; border-radius: 9px; background: rgba(26, 17, 14, .95); filter: blur(7px); }
+.t-esw { filter: blur(26px); }
+.t-eg .t-held { left: 10px; top: 20px; width: 410px; height: 280px; border-radius: 12px; background: none; box-shadow: 0 24px 46px 4px rgba(20, 11, 7, .62), 0 7px 14px rgba(20, 11, 7, .40); }
+.t-eg .t-thick { left: 1px; width: 428px; height: 306px; border-radius: 7px; background: linear-gradient(#a35233 60%, #6a321d); }
 .t-eg .t-back { background-image: url(assets/env-back.webp); }
 .t-eg .t-pocket { background-image: url(assets/env-pocket.webp); }
 .t-eg .t-flap { height: 159.7px; background-image: url(assets/env-flap.webp); transform-origin: 50% 0; }
-.t-eg .t-flapin { top: -159px; height: 159.7px; background-image: url(assets/env-flapin.webp); transform-origin: 50% 100%; visibility: hidden; }
+.t-fi { position: absolute; left: 0; top: -157.6px; width: 430px; height: 159.7px; transform-origin: 50% 100%; visibility: hidden; }
+.t-eg .t-flapin { height: 159.7px; background-image: url(assets/env-flapin.webp); }
 .t-seal { position: absolute; left: 160.7px; top: 109.3px; width: 107.3px; height: 97.1px; background: url(assets/env-seal.webp) center / 100% 100% no-repeat; }
 .t-seal canvas { position: absolute; left: 22.6%; top: 19.1%; width: 62%; height: auto; aspect-ratio: 1; }
-/* the seal is two halves from the start; the break runs along the edge of the flap */
-.t-s1 { clip-path: polygon(-5% -5%, 105% -5%, 105.0% 47.5%, 92.1% 46.0%, 83.9% 43.5%, 83.7% 44.6%, 73.3% 43.3%, 70.8% 44.3%, 68.6% 42.7%, 67.6% 44.9%, 64.8% 44.1%, 64.7% 44.4%, 63.6% 43.7%, 62.0% 46.0%, 54.0% 46.7%, 53.9% 46.7%, 47.2% 47.3%, 45.6% 46.7%, 41.9% 47.3%, 39.4% 44.7%, 35.5% 46.2%, 30.9% 47.7%, 22.9% 47.3%, 21.4% 46.2%, 14.3% 49.0%, 12.9% 49.9%, 8.1% 49.9%, 3.7% 51.0%, 3.2% 49.6%, -5.0% 49.4%); }
-.t-s2 { clip-path: polygon(-5% 105%, 105% 105%, 105.0% 47.5%, 92.1% 46.0%, 83.9% 43.5%, 83.7% 44.6%, 73.3% 43.3%, 70.8% 44.3%, 68.6% 42.7%, 67.6% 44.9%, 64.8% 44.1%, 64.7% 44.4%, 63.6% 43.7%, 62.0% 46.0%, 54.0% 46.7%, 53.9% 46.7%, 47.2% 47.3%, 45.6% 46.7%, 41.9% 47.3%, 39.4% 44.7%, 35.5% 46.2%, 30.9% 47.7%, 22.9% 47.3%, 21.4% 46.2%, 14.3% 49.0%, 12.9% 49.9%, 8.1% 49.9%, 3.7% 51.0%, 3.2% 49.6%, -5.0% 49.4%); }
+/* the back of the wax, past the tip of the open flap (28 Dec 2026: the seal stays in one piece and turns over with the flap) */
+.t-sealback { position: absolute; z-index: -1; left: 160.7px; top: -46.7px; width: 107.3px; height: 97.1px; background: url(assets/env-sealback.webp) center / 100% 100% no-repeat; }
 
 /* ---------- the letter: always 5 x 7, between the free top and the sheet with the buttons; it leaves the envelope folded in half ---------- */
 .t-card { --ch: min(100cqh - var(--wed-under, 0px) - var(--wed-top, 16px) - 18px, 88cqw * 1.4, 620px); position: absolute; z-index: 2; left: 50%; top: calc(var(--wed-top, 16px) + (100cqh - var(--wed-under, 0px) - var(--wed-top, 16px) - var(--ch)) / 2); height: var(--ch); width: calc(var(--ch) / 1.4); margin-left: calc(var(--ch) / -2.8); color: #2f2a24; visibility: hidden; container-type: size; will-change: transform; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .42)); }
@@ -52,7 +58,12 @@
 .t-h1 { top: 0; transform-origin: 50% 100%; } .t-h2 { top: 50%; }
 .t-face { position: absolute; left: 0; top: 0; width: 100%; height: 200%; background: url(assets/card-paper.webp) center / 100% 100% no-repeat; }
 .t-h2 .t-face { top: -100%; }
-.t-flip { position: absolute; left: 0; top: 50%; width: 100%; height: 50%; transform-origin: 50% 0; background: url(assets/card-paper.webp) center bottom / 100% 200% no-repeat; }   /* the back of the upper half, folded down over the lower one: only the pressed monogram */
+.t-flip { position: absolute; left: 0; top: 50%; width: 100%; height: 49.1%; border-radius: .8cqw .8cqw 0 0; transform-origin: 50% 0; background: url(assets/card-paper.webp) center bottom / 100% 200% no-repeat; }   /* the back of the upper half, folded down over the lower one: only the pressed monogram */
+/* the fold of the letter: a rounded edge while it is folded, a crease that keeps its light and shade once it is open */
+.t-flip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; -webkit-mask: url(assets/card-paper.webp) center bottom / 100% 200% no-repeat; mask: url(assets/card-paper.webp) center bottom / 100% 200% no-repeat; background: linear-gradient(rgba(255, 255, 255, .85), rgba(255, 255, 255, .25) .7%, rgba(118, 92, 58, .20) 2.4%, rgba(118, 92, 58, .07) 6%, transparent 12%); }
+.t-h1::after, .t-h2::after { content: ''; position: absolute; left: 1.2%; right: 1.2%; height: 11%; pointer-events: none; }
+.t-h1::after { bottom: 0; background: linear-gradient(transparent, rgba(112, 86, 54, .035) 55%, rgba(112, 86, 54, .10) 95%, rgba(96, 70, 42, .26)); }
+.t-h2::after { top: 0; background: linear-gradient(rgba(255, 255, 255, .62), rgba(255, 255, 255, .22) 9%, rgba(255, 255, 255, .0) 55%); }
 .t-in { position: absolute; left: 9cqw; right: 9cqw; top: 26%; bottom: 7.5%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
 .t-in > div { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .t-top { height: 36.1%; justify-content: flex-end; padding-bottom: 2.2cqw; box-sizing: border-box; } .t-bot { height: 63.9%; justify-content: flex-start; padding-top: 4.2cqw; box-sizing: border-box; }

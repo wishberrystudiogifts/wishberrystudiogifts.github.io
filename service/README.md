@@ -495,7 +495,7 @@ ranije i podaci se menjaju, zato ovde tekst čuva servis, a link za goste ostaje
 7. **Save the Date → ceo sajt, isti link:** `POST /api/site/upgrade {hash, site, edit}`; `hash` = product link DRUGE kupovine
    (otvoren i važeći), `site` + `edit` = postojeći sajt para. Proizvod druge kupovine mora imati veći `siteLevel` (Save the Date 1,
    sajt 2). Ostaju link za goste, link za izmenu, tekst i odgovori. Jedna kupovina vredi jednom: ili za svoj sajt ili za jednu nadogradnju.
-   Stranica kupca zato PRVO pita „Already sent a save the date with us? Paste your edit link“, pa tek onda pravi nov sajt.
+   Od 28. dec 2026 kupac posle broja porudžbine dolazi PRAVO na obrazac (Nikola: „deluje dosta naporno“); nadogradnja je iza tihog reda „Did you buy a save the date from us before? Keep its link“ i važi samo dok sajt nije sačuvan.
 
 **Nov proizvod:** `"site": true`, `"rsvp": true` i `"siteLevel"` u `config.json`. `shared/terms.html`
 („What we keep“) i odeljak 8 su dopunjeni 26. dec: za ovaj proizvod tekst stranice STIŽE do servisa i čuva se do 60 dana posle svadbe.
