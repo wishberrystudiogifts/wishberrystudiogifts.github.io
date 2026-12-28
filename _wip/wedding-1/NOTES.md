@@ -112,3 +112,8 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - Crtanje je u `highp`: sa `mediump` telefon nema dovoljno preciznosti za sliku visoku 2400 tačaka i pravi nazubljene ivice.
 - Sto je prazan dok ruka ne donese kovertu: spor internet čeka; telefon koji ne pušta film sam pokazuje „Tap to open“, dodir dovodi ruku; rani dodir ubrzava ruku; okrenut ekran pušta drugi film; kartica u pozadini čeka. Koverta leži sama samo ako filma nema ili su animacije isključene.
 - Provera: `node tools/start_check.mjs OUT` (9 stavki).
+
+## 28. dec, 14:10-15:00 - RUKA JE FOTOGRAFIJA, NE FILM (zamenjuje sve slojeve filma iznad)
+- Film ruke je izbačen (480 tačaka, tuđi komadići na rukavici, boja kao lan: delovalo je providno). `table/make_hand.py OUT` pravi `hand-back` (cela ruka i rukav), `hand-thumb` (palac ispred koverte), `hand-shade` (senka palca) i `hand-shadow` (senka ruke) iz `ruka4/ruka-281411.webp` (Z-Image-Turbo, seme 281411) i `ruka4/obris.png` (izrez isnet-general-use). Skriveni deo kažiprsta je dorađen u kodu.
+- Pokret je u `design.js` (`bring`, `carried`): stranica nosi SVOJU kovertu sa inicijalima; ruka ulazi sa desne strane gosta, na telefonu i na računaru. `WBDesign.arr(sekunde)` je samo za alate.
+- Provera `tools/start_check.mjs`. Film za listing ide po starom postupku; `film_wed.mjs` vodi ruku preko `arr`.

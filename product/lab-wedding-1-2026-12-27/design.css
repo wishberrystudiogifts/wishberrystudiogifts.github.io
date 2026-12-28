@@ -27,11 +27,11 @@
 .t-soft { opacity: 0; filter: blur(5px); transform: scale(1.02); }
 .wed-stage { container-type: size; background: none; }
 .wed-arrival, .wed-rest { position: relative; z-index: 1; }
-.t-film { position: absolute; z-index: 5; opacity: 0; pointer-events: none; }
-.t-film.t-on { opacity: 1; } .t-film.t-off { opacity: 0; transition: opacity .3s; }
-.t-handsrc { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.t-hand { position: absolute; left: 0; top: 0; width: 3058px; height: 580px; max-width: none; transform-origin: 0 0; will-change: transform; pointer-events: none; transform: translateX(-9999px); }
+.t-hand-shadow { z-index: 0; width: 3218px; height: 900px; opacity: .6; } .t-hand-back { z-index: 0; }
+.t-hand-shade, .t-hand-thumb { z-index: 5; width: 240px; }
 .t-wait { opacity: 0 !important; }
-.t-filming:not(.t-ask) .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
+.t-filming .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 
 /* ---------- the envelope: 430 x 307 units, in two groups (behind and in front of the letter) that always move together ---------- */
 .t-eg, .t-esh { position: absolute; left: 0; top: 0; width: 430px; height: 307px; transform-origin: 0 0; will-change: transform; }
