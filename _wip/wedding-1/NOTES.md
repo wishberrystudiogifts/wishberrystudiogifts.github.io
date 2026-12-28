@@ -132,3 +132,9 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - `hand_film.py`: otvorena ruka tone (`SINK`) i cela je ispod papira (`under`); na širokom ekranu ruka se poleže koliko i koverta (`follow`). `MEASURE=1 python3 hand_film.py ...` ispisuje koliko šta prelazi gornju ivicu (posle `SINK` mora biti ispod nule, osim palca).
 - Pregled pre slanja: SVI kadrovi jedan za drugim u veličini gosta, na telefonu I na širokom ekranu; tek onda uvećano i merenje.
 - Promenjeni su i `preview.jpg` i slike 2-8 i 10 listinga (isti čist sto).
+
+## 28. dec, 22:00-23:00 - TREPTAJ I TANJENJE RUKE (poslednja dorada ruke; dalje se ne dira bez nove reči)
+- Treptaj desno od koverte: u `hand_film.py` je petlja povlačenja ruke slala visinu .25 i za kovertu, pa je njena senka u poslednja 4 kadra skočila za 131 nivo. Sada je visina 0.
+- Prelaz film -> stranica: senka se predaje postepeno (`uS` u šejderu, 600 ms), pa se papir pretopi. Provera: razlika susednih kadrova filma stranice oko koverte (srednja <= 1,7; ranije 3,8).
+- Tanjenje na širokom ekranu: `follow()` je spljoštavao ruku zajedno sa kovertom. Sada ruka ima jednu veličinu od početka do kraja.
+- Uzorni `giftsUrl` izbačen; opis: „a place kept for them at the table“.

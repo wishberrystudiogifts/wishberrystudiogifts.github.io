@@ -7,7 +7,7 @@
    Every movement of the opening is a function of time (frame). Layers: assets/, built by _wip/wedding-1/table/. */
 window.WBDesign = (function () {
   'use strict';
-  var FILM = { u: { src: 'assets/hand.mp4?v=20261228l', box: [320, 1290, 832, 752] }, s: { src: 'assets/hand-wide.mp4?v=20261228l', box: [640, 704, 1408, 448] } };   // the hand's films and their place on the scene picture (x, y, width, height)
+  var FILM = { u: { src: 'assets/hand.mp4?v=20261228m', box: [320, 1290, 832, 752] }, s: { src: 'assets/hand-wide.mp4?v=20261228m', box: [640, 704, 1408, 448] } };   // the hand's films and their place on the scene picture (x, y, width, height)
   var HAND = true;                                                // the waiter's hand brings the envelope (false = the envelope already lies there)
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.1, CRACK = .1, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
@@ -176,9 +176,10 @@ window.WBDesign = (function () {
     c.className = 't-film'; c.width = F.box[2]; c.height = F.box[3]; gl.viewport(0, 0, c.width, c.height); c.setAttribute('aria-hidden', 'true');
     var P = gl.createProgram();
     [[gl.VERTEX_SHADER, 'precision highp float;attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'],
-     [gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 p;uniform sampler2D T;void main(){float y=clamp(p.y,H0,H1)*.4;vec3 k=texture2D(T,vec2(p.x,y)).rgb;float a=clamp((texture2D(T,vec2(p.x,y+.4)).g-.016)/.968,0.,1.);float s=clamp((texture2D(T,vec2(clamp(p.x,W0,W1)*.5,.8+clamp(p.y,.004,.996)*.2)).g-.016)/.968,0.,1.);gl_FragColor=vec4(k*a,a+(1.-a)*s);}'.replace('H0', '.0015').replace('H1', '.9985').replace('W0', '.004').replace('W1', '.996')]].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(P, h); });
+     [gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 p;uniform sampler2D T;uniform float S;void main(){float y=clamp(p.y,H0,H1)*.4;vec3 k=texture2D(T,vec2(p.x,y)).rgb;float a=clamp((texture2D(T,vec2(p.x,y+.4)).g-.016)/.968,0.,1.);float s=clamp((texture2D(T,vec2(clamp(p.x,W0,W1)*.5,.8+clamp(p.y,.004,.996)*.2)).g-.016)/.968,0.,1.);gl_FragColor=vec4(k*a,a+(1.-a)*s*S);}'.replace('H0', '.0015').replace('H1', '.9985').replace('W0', '.004').replace('W1', '.996')]].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(P, h); });
     gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
+    var uS = gl.getUniformLocation(P, 'S'); gl.uniform1f(uS, 1);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
     function draw() { if (v.readyState < 2) return; try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); c.classList.add('t-on'); } catch (e) { end(); } }
     // the couple's initials ride on the seal while the envelope is carried: the film has bare wax, its corners for every picture are in the .json next to it
@@ -187,10 +188,17 @@ window.WBDesign = (function () {
     function letters(at) { if (!Q || done) return; var q = Q[Math.max(0, Math.min(Q.length - 1, Math.floor(at * 32 + .02)))], g = geo(); ini.style.transform = carry(q.map(function (p) { return [g.x + p[0] * g.z, g.y + p[1] * g.z]; })); ini.classList.add('t-on'); }
     function tick(now, m) { if (done) return; if (on) { if (v.currentTime !== seenAt) { seenAt = v.currentTime; clearTimeout(guard); guard = setTimeout(end, 6000); } draw(); letters(m && m.mediaTime !== undefined ? m.mediaTime : v.currentTime); } if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); }
     function lay() { var g = geo(); c.style.cssText = 'left:' + (g.x + F.box[0] * g.z) + 'px;top:' + (g.y + F.box[1] * g.z) + 'px;width:' + F.box[2] * g.z + 'px;height:' + F.box[3] * g.z + 'px;'; }
-    function tidy(slow) { done = true; if (slow === true) setTimeout(function () { ini.remove(); }, 380); else ini.remove(); clearTimeout(guard); document.removeEventListener('visibilitychange', seen); if (E.film === me) E.film = null; setTimeout(function () { c.remove(); v.pause(); v.remove(); v.removeAttribute('src'); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 700); }
+    function tidy(slow) { done = true; if (slow === true) setTimeout(function () { ini.remove(); }, 1000); else ini.remove(); clearTimeout(guard); document.removeEventListener('visibilitychange', seen); if (E.film === me) E.film = null; setTimeout(function () { c.remove(); v.pause(); v.remove(); v.removeAttribute('src'); var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, 1200); }
     function end(ev) {                                 // the film's own end melts into the page's envelope; a film cut short is gone at once: the hand never fades
       if (done) return; root.classList.remove('t-filming', 't-ask'); [E.b, E.f, E.sh, E.sw].forEach(function (e) { e.classList.remove('t-wait'); });
-      var own = !!ev && ev.type === 'ended'; if (own) { c.classList.add('t-off'); [E.sh, E.sw].forEach(function (e) { e.classList.add('t-come'); setTimeout(function () { e.classList.remove('t-come'); }, 340); }); } else c.style.display = 'none'; tidy(own); ok();
+      var own = !!ev && ev.type === 'ended'; tidy(own);
+      var sh = E.sh, sw = E.sw, o1 = +sh.style.opacity || 0, o2 = +sw.style.opacity || 0, t1 = performance.now();
+      function hand() {                                // the shadow passes from the film to the page little by little, its depth stays the same all the while; then the film's paper melts into the page's
+        if (state !== 'sealed' || !stage || !sh.isConnected) { c.style.display = 'none'; return; }
+        var n = Math.min(1, (performance.now() - t1) / 600); sh.style.opacity = (o1 * n).toFixed(3); sw.style.opacity = (o2 * n).toFixed(3); gl.uniform1f(uS, (1 - n) / (1 - .45 * n)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (n < 1) requestAnimationFrame(hand); else c.classList.add('t-off');
+      }
+      if (own) hand(); else c.style.display = 'none'; ok();
     }
     function swap() { if (done) return; c.style.display = 'none'; tidy(); root.classList.remove('t-ask'); film(); if (E.film) E.film.ended.then(ok); else ok(); if (asked && E.film) E.film.hurry(); }   // the screen was turned: the other film, from its start
     function start() {
@@ -293,7 +301,7 @@ window.WBDesign = (function () {
       { q: 'Are children welcome?', a: 'Very much. There will be a small table, crayons and early pasta.' },
       { q: 'What if it rains?', a: 'June is usually dry. If not, we move into the old cellar, which is just as lovely.' },
       { q: 'Do I need a car?', a: 'It’s a beautiful drive, but no — the shuttle covers Saturday, and taxis run from Castellina.' }];
-    d.gifts = 'Your presence is our present. If you’d like to give something more, you can add to our honeymoon fund.'; d.giftsUrl = 'https://www.example.com/honeymoon';
+    d.gifts = 'Your presence is our present. If you’d like to give something more, you can add to our honeymoon fund.';
     return { date: day(0), data: d };
   }
 

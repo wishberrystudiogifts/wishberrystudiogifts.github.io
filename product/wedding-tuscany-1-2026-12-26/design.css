@@ -31,7 +31,6 @@
 .t-film.t-on { opacity: 1; } .t-film.t-off { opacity: 0; transition: opacity .3s; }
 .t-handsrc { position: absolute; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .t-ini { z-index: 6; opacity: 0; pointer-events: none; filter: brightness(.86) saturate(.86); } .t-ini.t-on { opacity: 1; } .t-ini .t-seal { background: none; }
-@keyframes t-come { from { opacity: 0; } } .t-come { animation: t-come .3s linear; }      /* the page's own shadow takes over from the film's */
 .t-wait { opacity: 0 !important; }
 .t-filming:not(.t-ask) .wed-tap { opacity: 0; }                 /* 'Tap to open' waits until the envelope has been set down */
 
