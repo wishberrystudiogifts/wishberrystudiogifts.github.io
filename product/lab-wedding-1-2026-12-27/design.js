@@ -11,7 +11,7 @@ window.WBDesign = (function () {
   var stage = null, root = null, E = {}, V = null, LV = 2, t0 = null, raf = 0, state = 'sealed', OPEN = 5.1, CRACK = .1, EW = 430, EH = 307, FH = 160, WIDE = '(min-aspect-ratio: 9 / 10)';
   /* the four corners of the lying envelope in the pixels of the scene picture (upright, wide) */
   var LIE = { u: [[375, 1581], [715, 1569], [739, 1741], [363, 1755]], s: [[742, 958], [1014, 948], [1052, 1047], [712, 1059]] };
-  var FILM = { u: { src: 'assets/hand.mp4?v=20261228', box: [256, 853, 896, 960] }, s: { src: 'assets/hand-wide.mp4?v=20261228', box: [480, 512, 832, 640] } };   // the hand's films and the part of the picture they cover
+  var FILM = { u: { src: 'assets/hand.mp4?v=20261228b', box: [256, 853, 896, 960] }, s: { src: 'assets/hand-wide.mp4?v=20261228b', box: [480, 512, 832, 640] } };   // the hand's films and the part of the picture they cover
   function el(tag, cls, text, parent) { var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function cl(x, a, b) { return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
   function io(x) { x = cl(x); return x * x * (3 - 2 * x); }
@@ -164,7 +164,7 @@ window.WBDesign = (function () {
   }
 
   /* ---------- the waiter's hand lays the envelope at the guest's place: every time the opening is played ----------
-     A silent film of the hand, the envelope and their shadow ALONE (assets/hand*.mp4: colour above, alpha below; _wip/wedding-1/table/hand_layer*.py),
+     A silent film of the hand, the envelope and their shadow ALONE (assets/hand*.mp4: three pictures one under another: colour, solidity, shadow at half size; _wip/wedding-1/table/hand_layer3.py),
      drawn over the living scene: nothing of a film's own table is ever on the page. Its last picture is the page's own envelope. No film (battery saver, slow line): the envelope simply lies there. */
   function film() {
     var k = skyKind(), F = FILM[k], c = document.createElement('canvas'), gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }), done = false, on = false, guard, ok, ended = new Promise(function (r) { ok = r; });
@@ -172,8 +172,8 @@ window.WBDesign = (function () {
     var v = document.createElement('video'); v.className = 't-handsrc'; v.muted = v.defaultMuted = v.playsInline = true; ['playsinline', 'muted', 'webkit-playsinline'].forEach(function (a) { v.setAttribute(a, ''); }); v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true; v.preload = 'auto'; v.src = F.src;
     c.className = 't-film'; c.width = F.box[2]; c.height = F.box[3]; gl.viewport(0, 0, c.width, c.height); c.setAttribute('aria-hidden', 'true');
     var P = gl.createProgram();
-    [[gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'],
-     [gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 p;uniform sampler2D T;void main(){float y=clamp(p.y,.002,.998)*.5;float a=clamp((texture2D(T,vec2(p.x,y+.5)).g-.016)/.968,0.,1.);gl_FragColor=vec4(min(texture2D(T,vec2(p.x,y)).rgb,vec3(a)),a);}']].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(P, h); });
+    [[gl.VERTEX_SHADER, 'precision highp float;attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'],
+     [gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 p;uniform sampler2D T;void main(){float y=clamp(p.y,H0,H1)*.4;vec3 k=texture2D(T,vec2(p.x,y)).rgb;float a=clamp((texture2D(T,vec2(p.x,y+.4)).g-.016)/.968,0.,1.);float s=clamp((texture2D(T,vec2(clamp(p.x,W0,W1)*.5,.8+clamp(p.y,.004,.996)*.2)).g-.016)/.968,0.,1.);gl_FragColor=vec4(k*a,a+(1.-a)*s);}'.replace('H0', '.0015').replace('H1', '.9985').replace('W0', '.004').replace('W1', '.996')]].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(P, h); });
     gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });

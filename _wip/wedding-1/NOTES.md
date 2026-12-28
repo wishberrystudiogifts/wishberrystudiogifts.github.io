@@ -100,3 +100,9 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - **Par na fotografiji:** izmišljen (HF Z-Image, seme 281201, `src/T-par-281201.webp`) → `assets/couple.webp` (proba, `samplePhoto`) i `src/par-za-sajt.jpg` (film ga stvarno pošalje servisu). U opisu piše da su Sofia i Luca i par izmišljeni.
 - **Naslovna:** foto seme 281211 → `tools/env_on_table.py FOTO OUT` (naša koverta na sto) → `make_cover_wed.py … 330,130,1660,1127.5`.
 - **Film:** redosled skrola je sada par → odbrojavanje → vikend → put → RSVP; `GUEST=1 film_wed.mjs OUT 24 0`. Videi: `v1 '1.3,10.4,1;10.4,13.8,1'`, `v2` isto kao pre.
+
+## RUKA KONOBARA — 28. dec 2026, ~13:45 (Nikola: „JA ZELIM DA SE VIDI RUKA“, „svaki put kada kupac pokrene animaciju“) — zamenjuje sve ranije o ruci
+- Snimci: HF Space `mcp-tools/wan-2-2-first-last-frame`, 3 s, 49 kadrova; prvi i poslednji kadar iz same stranice (`tools/hand_frames.mjs OUT X Y W H [wide]`). Telefon: `ruka3/` seme 281301 (896×896 od 256,1152). Računar: `ruka3s/` seme 281311 (832×640 od 480,512; ruka odozdo, jer je donja ivica i ivica slike).
+- Obrada: `table/hand_layer.py` i `hand_layer_wide.py` → SLOJ (gore boja, dole providnost): samo ruka, koverta i senka, nikad sto iz snimka. Unutar obrisa providnost je uvek 1. Rukav je produžen do ivice slike; ulaz i izlaz su isti čvrst izrez koji se pomera.
+- Stranica: `film()` u `design.js` crta sloj preko žive scene (WebGL); `WBDesign.arrived()` → „Watch the opening again“ čeka ruku pa otvara (`shared/wedding.js`). Bez snimka (štednja baterije, spora veza, „reduce motion“): koverta već leži.
+- Film za listing: `GUEST=1 film_wed.mjs OUT 24 3.6`; `listing_images.py` ima `LEAD = 3.6`; `v1 '0.3,3.95,1;5.6,12.6,1;14.1,17.3,1'` (13,9 s), `v2 '14.6,25.0,2.1;25.0,27.6,1;27.6,32.2,1;32.2,36.8,2'`.
