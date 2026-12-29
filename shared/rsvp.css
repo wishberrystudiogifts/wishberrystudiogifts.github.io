@@ -96,3 +96,29 @@
 /* host page with &w=secret */
 .wbr-swornsum { margin: 14px 0 0 !important; padding: 10px 14px; background: #fff; border: 2px solid #EADFCB; border-radius: 12px; font-size: 17px; font-weight: 700; color: #1F3326; }
 .wbr-swornbadge { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 7px; border: 2px solid var(--wbr-stamp, #9B1C1C); border-radius: 4px; color: var(--wbr-stamp, #9B1C1C); font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3; }
+
+/* The reply form in a box over the card (29 Dec 2026; invitations with WBRsvp.form({ inBox: true }) and #controls.rsvpopen while the
+   form is open). On a phone the form gets the whole window: #controls reaches from the top to the bottom of the screen and the box
+   shrinks to fit between them, so no screen height is written here (vh differs from what is seen when the browser's bars show).
+   The other buttons are hidden but keep their place, because the card is laid out above them (placeControls in invite.js).
+   A wide window with room keeps the buttons under the box, as before. The colours stay the product's own (.rsvpform). */
+#controls.rsvpopen { top: max(10px, env(safe-area-inset-top)); justify-content: flex-end; pointer-events: none; }
+#controls.rsvpopen .choice { min-height: 0; pointer-events: auto; }
+#controls.rsvpopen .choice > .cbtn { flex: none; }
+#controls.rsvpopen .choice .rsvpform { flex: 0 1 auto; min-height: 0; padding-bottom: 0; overscroll-behavior: contain; scroll-padding-bottom: 88px; }   /* 88px: a focused field stops above the bar */
+#controls.rsvpopen .rsvpform > .wbr-form, #controls.rsvpopen .rsvpform > .wbr-done { padding-bottom: 10px; }   /* the box's own bottom padding would let the fields show under the bar */
+#controls.rsvpopen .crows { flex: none; pointer-events: auto; }
+#controls.rsvpopen:not(.wide) .choice .rsvpform { max-height: none; }
+#controls.rsvpopen:not(.wide) .crows { position: absolute; left: 10px; right: 10px; bottom: 0; visibility: hidden; }
+@media (max-height: 600px) {   /* a phone on its side, or a window made short by a keyboard */
+  #controls.rsvpopen.wide .choice .rsvpform { max-height: none; }
+  #controls.rsvpopen.wide .crows { position: absolute; left: 10px; right: 10px; bottom: 0; visibility: hidden; }
+}
+/* "Send my reply" and the error line above it stay at the bottom of the box while the fields scroll behind them. The button's own
+   background is the box's colour (handed down by inherit), so nothing shows through; the coloured button is drawn in ::before. */
+#controls.rsvpopen .rsvpform > .wbr-form { background: inherit; }
+#controls.rsvpopen .wbr-send { position: sticky; bottom: 0; z-index: 1; min-height: 78px; margin: 8px 0 0; padding: 10px 12px; border-radius: 0; background: inherit; box-shadow: none; opacity: 1; outline: none; }
+#controls.rsvpopen .wbr-send::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 10px; bottom: 10px; border-radius: 14px; background: var(--_accent); box-shadow: 0 8px 20px color-mix(in srgb, var(--_accent) 28%, transparent); }
+#controls.rsvpopen .wbr-send:disabled::before { opacity: .7; }
+#controls.rsvpopen .wbr-send:focus-visible::before { outline: 3px solid var(--_ink); outline-offset: 2px; }
+#controls.rsvpopen .wbr-err { position: sticky; bottom: 78px; z-index: 1; margin: 8px 0 -8px; padding: 10px 0 0; background: inherit; text-align: center; }

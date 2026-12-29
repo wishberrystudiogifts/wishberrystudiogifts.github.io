@@ -221,7 +221,6 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .wwhen .w3{margin-top:3px;color:#60162a;text-wrap:balance;overflow-wrap:anywhere}
 #controls.wide .wwhen{flex:0 0 100%;width:auto;max-width:560px}
 @media (max-height:700px){.wwhen{padding:5px 10px;margin:0}.wwhen .w2,.wwhen .w3{margin-top:0}}
-#controls:not(.wide) .choice .rsvpform{max-height:min(70vh,calc(100vh - 350px));min-height:0}   /* the box, Close and the buttons fit a short phone (390 x 664) */
 
 /* ---------- the public demo's mark (the page's bare address): a small pill at the top ---------- */
 #demotag{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,250,247,.96);border:1px solid rgba(200,34,50,.45);box-shadow:0 4px 12px rgba(96,22,42,.18);font:600 14px/1 'Figtree','Segoe UI',Arial,sans-serif;color:#7a1024;text-decoration:none}

@@ -600,14 +600,17 @@
   }
 
   var choiceEl = null;
+  // 29 Dec 2026: while the reply form is open it has the whole window and the other buttons wait (shared/rsvp.css, .rsvpopen)
+  function formOpen(on) { if (ctl) ctl.classList.toggle('rsvpopen', on); }
   function closeChoice() {
     if (choiceEl) { choiceEl.innerHTML = ''; choiceEl.hidden = true; }
+    formOpen(false);
     if (ctl && ctl.classList.contains('chopen')) { ctl.classList.remove('chopen'); if (state.opened) scaleStage(); }   // the when/where block is back: keep the card above it
   }
   function choiceOpen() { choiceEl.hidden = false; if (ctl) ctl.classList.add('chopen'); }
   function showChoice(title, items) {
     if (!choiceEl) return;
-    choiceEl.innerHTML = '';
+    choiceEl.innerHTML = ''; formOpen(false);
     var h = el('div', 'chtitle', null, choiceEl); h.textContent = title;
     var row = el('div', 'crow', null, choiceEl);
     items.forEach(function (it) {
@@ -627,10 +630,10 @@
   function rsvp(yes) {
     var d = state.data;
     if ((d.ev || state.demo) && window.WBRsvp) {
-      choiceEl.innerHTML = ''; choiceOpen();
+      choiceEl.innerHTML = ''; choiceOpen(); formOpen(true);
       var holder = el('div', 'rsvpform', null, choiceEl);
       // the one thing guests are asked (q, the host's choice on the buyer page) and the buyer's optional "made by" note (mb)
-      var o = { event: d.ev, demo: state.demo, preset: yes, host: d.r || '', date: d.d || '', yesText: 'Count me in', noText: 'Can\u2019t make it',
+      var o = { inBox: true, event: d.ev, demo: state.demo, preset: yes, host: d.r || '', date: d.d || '', yesText: 'Count me in', noText: 'Can\u2019t make it',
         madeBy: madeByOn(d) && listingUrl() ? { url: listingUrl() } : undefined,
         fallback: function (a) { messageReply(a.yes); } };
       if (d.q === 'b') { o.words = 'bring'; o.wishLabel = 'What are you bringing? (optional)'; o.wishPlaceholder = 'Prosecco, dessert, my best playlist\u2026'; }
@@ -667,7 +670,7 @@
   }
   function buildControls(d) {
     if (!ctl) return;
-    ctl.innerHTML = '';
+    ctl.innerHTML = ''; formOpen(false);
     choiceEl = el('div', 'choice', null, ctl); choiceEl.hidden = true;
     var rows = el('div', 'crows', null, ctl);
     whenWhere(d, rows);

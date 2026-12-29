@@ -473,10 +473,12 @@
   }
 
   var choiceEl = null;
-  function closeChoice() { if (choiceEl) { choiceEl.innerHTML = ''; choiceEl.hidden = true; } }
+  // 29 Dec 2026: while the reply form is open it has the whole window and the other buttons wait (shared/rsvp.css, .rsvpopen)
+  function formOpen(on) { if (ctl) ctl.classList.toggle('rsvpopen', on); }
+  function closeChoice() { if (choiceEl) { choiceEl.innerHTML = ''; choiceEl.hidden = true; } formOpen(false); }
   function showChoice(title, items) {
     if (!choiceEl) return;
-    choiceEl.innerHTML = '';
+    choiceEl.innerHTML = ''; formOpen(false);
     var h = el('div', 'chtitle', null, choiceEl); h.textContent = title;
     var row = el('div', 'crow', null, choiceEl);
     items.forEach(function (it) {
@@ -494,10 +496,10 @@
   function rsvp(yes) {
     var d = state.data;
     if (d.ev && window.WBRsvp) {
-      choiceEl.innerHTML = ''; choiceEl.hidden = false;
+      choiceEl.innerHTML = ''; choiceEl.hidden = false; formOpen(true);
       var holder = el('div', 'rsvpform', null, choiceEl);
       // 40th: the message is a SONG REQUEST for the party playlist (the host's list collects them)
-      WBRsvp.form(holder, { event: d.ev, preset: yes, host: d.r || '', who: d.t, wishLabel: 'Add a song to the playlist (optional)',
+      WBRsvp.form(holder, { inBox: true, event: d.ev, preset: yes, host: d.r || '', who: d.t, wishLabel: 'Add a song to the playlist (optional)',
         wishPlaceholder: 'Song \u2014 artist, or a birthday wish',
         fallback: function (a) { messageReply(a.yes); } });
       var x = el('button', 'cbtn ghost', null, choiceEl); x.type = 'button'; x.textContent = 'Close'; x.addEventListener('click', closeChoice);
@@ -528,7 +530,7 @@
   }
   function buildControls(d) {
     if (!ctl) return;
-    ctl.innerHTML = '';
+    ctl.innerHTML = ''; formOpen(false);
     choiceEl = el('div', 'choice', null, ctl); choiceEl.hidden = true;
     var rows = el('div', 'crows', null, ctl);
     var kind = contactKind(d.c);

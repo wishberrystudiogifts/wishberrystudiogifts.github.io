@@ -215,7 +215,6 @@ body.inside-view #stage,body.inside-view .backdrop,body.inside-view #controls{di
 .wwhen .w3{margin-top:3px;color:#e8dcc0;text-wrap:balance;overflow-wrap:anywhere}
 #controls.wide .wwhen{flex:0 0 100%;width:auto;max-width:560px}
 @media (max-height:700px){.wwhen{padding:5px 10px;margin:0}.wwhen .w2,.wwhen .w3{margin-top:0}}
-#controls:not(.wide) .choice .rsvpform{max-height:min(70vh,calc(100vh - 350px));min-height:0}   /* the box, Close and the buttons fit a short phone (390 x 664) */
 .choice .rsvpform{--wbr-stamp:#b0261e;--wbr-stamp-font:'Stardos Stencil','Cutive Mono',monospace}
 
 /* ---------- face-only preview ---------- */

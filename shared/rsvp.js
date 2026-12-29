@@ -47,6 +47,10 @@
         guest who tapped "Can't make it" (a guest who is not coming is not asked what she is bringing: "A note for Emma").
         On the host page the words 'bring' and 'drink' gather only the answers of guests who COME (yesOnly); the words of a
         guest who can't come stand in her own row, as a note. Other words (memory, song, decade, secret) are as before.
+      29 Dec 2026 (the seven invitations whose form opens in a box over the card), opt-in - without it nothing changes:
+        inBox: true - what the guest typed is kept in this page's memory (not in the browser's storage), so "Close" and
+          opening the form again does not lose it. The answer the guest tapped last wins, also when it is the button that
+          opens the form again. (How the box fits the screen: shared/rsvp.css, #controls.rsvpopen.)
       22 Dec 2026 (Galentine's; the public demo of a product = its bare address with sample details), opt-in - without it
       nothing changes:
         demo: true - the same form WITHOUT a guest list: no event id is needed, nothing is read from or written to this
@@ -61,7 +65,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9_-]{22}$/;
   var KEEP_DAYS = 60; // must equal "keepDaysAfterParty" in service/config.json (tools/check-consistency.mjs compares them)
-  var R = { version: '2026-12-27a', keepDays: KEEP_DAYS };
+  var R = { version: '2026-12-29a', keepDays: KEEP_DAYS };
 
   function store(k, v) {
     try {
@@ -163,6 +167,7 @@
   };
 
   /* ---------- 2) guest page: the reply form ---------- */
+  var drafts = {};   // inBox: event id -> what the guest has typed and not sent yet; gone when the page is left
   R.form = function (container, o) {
     o = o || {};
     var demo = o.demo === true;   // 22 Dec 2026: the public demo - the same form, nothing stored, nothing sent
@@ -179,6 +184,8 @@
     if (bySecret) { var ps = splitSworn(mine.wish); prev = { tag: '', text: ps.text }; state.sworn = ps.sworn; }
     var secretOut = bySecret && typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date) && localDay() >= o.date;
     var secretWho = String(o.who || '').trim().split(/\s+/)[0] || 'them';
+    var draft = o.inBox ? drafts[o.event] : null;
+    if (draft) { state.yes = draft.yes; state.n = Math.min(draft.n, max); state.tag = draft.tag; }
     if (typeof o.preset === 'boolean') state.yes = o.preset; // the guest already tapped "I'll be there" / "Can't make it"
 
     while (container.firstChild) container.removeChild(container.firstChild);
@@ -190,7 +197,7 @@
     var name = el('input', 'wbr-input', null, box);
     name.type = 'text'; name.maxLength = 60; name.autocomplete = 'name'; name.id = 'wbr-name-' + o.event.slice(0, 6);
     nameLab.setAttribute('for', name.id);
-    name.value = mine.name || '';
+    name.value = draft ? draft.name : mine.name || '';
 
     var choice = el('div', 'wbr-choice', null, box);
     choice.setAttribute('role', 'group'); choice.setAttribute('aria-label', 'Your answer');
@@ -223,7 +230,7 @@
       wish.maxLength = byDecade ? DECADE_ROOM : bySecret ? SECRET_ROOM : WISH_MAX; wish.rows = 3; wish.id = 'wbr-wish-' + o.event.slice(0, 6);
       if (o.wishPlaceholder) wish.placeholder = String(o.wishPlaceholder);
       wl.setAttribute('for', wish.id);
-      wish.value = prev.text;
+      wish.value = draft ? draft.wish : prev.text;
       wishCount = el('p', 'wbr-small wbr-right', '', box);
     }
     var err = el('p', 'wbr-err', null, box); err.hidden = true; err.setAttribute('role', 'alert');
@@ -251,6 +258,11 @@
     plus.addEventListener('click', function () { if (state.n < max) state.n++; paint(); });
     if (wish) wish.addEventListener('input', paint);
     paint();
+    function keep() { drafts[o.event] = { name: name.value, yes: state.yes, n: state.n, tag: state.tag, wish: wish ? wish.value : '' }; }
+    if (o.inBox) {
+      box.addEventListener('input', keep);
+      box.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('.wbr-pick, .wbr-step, .wbr-dec')) keep(); });
+    }
 
     function fail(t) { err.textContent = t; err.hidden = false; send.disabled = false; send.textContent = 'Send my reply'; }
     function answer() {
@@ -260,6 +272,7 @@
       return { name: name.value.trim(), yes: state.yes, n: state.yes ? state.n : 0, wish: w };
     }
     function showDone(a, how) {
+      if (how !== 'message') delete drafts[o.event];   // sent; a message is only prepared - the guest may still come back to the form
       box.hidden = true; done.hidden = false;
       while (done.firstChild) done.removeChild(done.firstChild);
       if (bySecret) secretTop(a, how);
@@ -337,7 +350,7 @@
       });
     });
     // words 'secret': a guest who already replied on this phone sees the thank-you screen (and the badge) at once
-    if (bySecret && typeof mine.yes === 'boolean' && mine.name && (typeof o.preset !== 'boolean' || o.preset === mine.yes)) {
+    if (!draft && bySecret && typeof mine.yes === 'boolean' && mine.name && (typeof o.preset !== 'boolean' || o.preset === mine.yes)) {
       showDone({ name: mine.name, yes: mine.yes, n: mine.yes ? mine.n : 0, wish: mine.wish || '' }, 'list');
     }
     return { element: box };
