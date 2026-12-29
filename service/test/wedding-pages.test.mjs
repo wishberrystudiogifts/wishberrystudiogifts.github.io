@@ -23,7 +23,7 @@ async function phone(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: opts.h || 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: opts.reduce ? 'reduce' : 'no-preference', acceptDownloads: true });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await ctx.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
-  if (opts.listing) await ctx.route(/\/shared\/config\.js/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()) + "\nWB_CONFIG.products['wedding-site-1'].listingUrl = '" + opts.listing + "';" }); });
+  if (opts.listing !== undefined) await ctx.route(/\/shared\/config\.js/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()) + "\nWB_CONFIG.products['wedding-site-1'].listingUrl = '" + opts.listing + "';" }); });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
   p.api = []; p.on('request', (r) => { if (r.url().startsWith(svc.url)) p.api.push(r.method() + ' ' + r.url().slice(svc.url.length)); });
@@ -253,7 +253,11 @@ try {
   const sLink = await s.inputValue('#wedc-guest'), sEdit = await s.inputValue('#wedc-edit'), sList = await s.getAttribute('#wedc-guests', 'href');
   check('the quiet box with the way to the website listing', (await s.getAttribute('.wedc-up a', 'href')) === 'https://example.com/listing/1');
   const plain = await phone(); await plain.goto(sEdit); await plain.waitForSelector('#wedc-guest');
-  check('...not there while that listing is not published', !(await has(plain, '.wedc-up')));
+  // 29 Dec 2026: the website listing is published now, so a plain page follows shared/config.js; "not published" is its own case below
+  const realUp = await plain.evaluate(() => (WB_CONFIG.products['wedding-site-1'] || {}).listingUrl || '');
+  check('...on a plain page the box leads to the address in shared/config.js (no box while that address is empty)', realUp ? (await plain.getAttribute('.wedc-up a', 'href')) === realUp : !(await has(plain, '.wedc-up')), realUp);
+  const unpub = await phone({ listing: '' }); await unpub.goto(sEdit); await unpub.waitForSelector('#wedc-guest');
+  check('...not there while that listing is not published', !(await has(unpub, '.wedc-up')));
   const sg = await phone(); await openEnvelope(sg, sLink);
   check('the card says SAVE THE DATE; below only the days, the soft reply and "Formal invitation to follow"', /save the date/i.test(await text(sg, '.wed-stage')) && (await sg.locator('.wed-panel').evaluateAll((a) => a.map((x) => x.id).join())) === 'wed-countdown,wed-rsvp' && /Formal invitation to follow/.test(await text(sg, '.wed-rest')));
   check('the photo stands under the countdown', await sg.evaluate(() => document.querySelector('#wed-countdown').nextSibling === document.querySelector('.wed-photo')));
