@@ -96,3 +96,13 @@ In the "after" table Send's rectangle includes 10 px of solid backing above and 
 - surprise-40 360x640 -> 360: title 39, name 111/165 seen, Send 195/273 seen, box scrolled 0
 - galentines 390x664 -> 364: title 39, name 111/165 seen, Send 199/277 seen, box scrolled 0
 - galentines 360x640 -> 360: title 39, name 111/165 seen, Send 195/273 seen, box scrolled 0
+
+## 29 Dec 2026, after the fix: the wedding pages test
+`service/test/wedding-pages.test.mjs` failed on untouched `main` (cb3ecaa) on "...not there while that listing is not published":
+cb3ecaa filled `listingUrl` of `wedding-site-1` in `shared/config.js`, so a plain page now rightly shows the box that leads to the
+website listing. The test now checks both cases: a plain page follows `shared/config.js` (box with that address, or no box while
+the address is empty), and a page with the address emptied (`phone({ listing: '' })`) has no box. Nothing in the product changed.
+
+Suite on this branch, 29 Dec: every step passes (steps 1-15 in one `run-all` run; the new phone test 233/0, the wedding pages 93/0 and
+the card recipe 11/0 run one by one, because one `run-all` run is now longer than the 10 minute limit of the tool it was run from).
+Not tested: a real phone, iOS Safari, a real on-screen keyboard.
