@@ -46,15 +46,15 @@ def thumbs(im, name):
 
 ENV, LETTER = film(3.75), film(9.6)
 with_status(LETTER).save(os.path.join(OUT, 'cover-screen-std.png'))
-PH = 1500; pe, pl = phone(ENV, PH), phone(LETTER, PH); GAP = 96; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 408
+PH = 1500; pe, pl = phone(ENV, PH), phone(LETTER, PH); GAP = 96; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 408; BX = X0 - 130
 
-# A — ivory paper, the product named in one line
+# A — ivory paper: the two moments, large (picture 2 of the listing since the fresh eye of 30 Dec; the badges are gone, one bold line says what it is)
+PH = 1500; pe, pl = phone(film(4.9), PH), phone(LETTER, PH); GAP = 150; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 440
 im = Image.new('RGB', (W, H), IVORY); d = ImageDraw.Draw(im)
-d.text((W / 2, 150), 'SAVE THE DATE', font=TITLE(190), fill=DEEP, anchor='mm')
-d.text((W / 2, 302), 'an animated wedding page — it opens like a real letter', font=SUB(70), fill=TERRA, anchor='mm')
+d.text((W / 2, 150), 'It opens like a real letter', font=TITLE(150), fill=DEEP, anchor='mm'); d.line((W / 2 - 70, 262, W / 2 + 70, 262), fill=TERRA, width=4)
+d.text((W / 2, 336), 'one finished design — your names, your date, your initials on the seal', font=SUB(64), fill=TERRA, anchor='mm')
 place(im, pe, X0, Y0); place(im, pl, X0 + pe.width + GAP, Y0)
-BX = X0 - 130
-badge(im, BX, 760, ['NO', 'CANVA']); badge(im, BX, 1090, ['GUESTS', 'REPLY'], fill=OLIVE); badge(im, BX, 1420, ['ONE', 'LINK']); badge(im, W - BX, 760, ['YOUR', 'INITIALS'], fill=OLIVE); badge(im, W - BX, 1090, ['COUNT', 'DOWN']); badge(im, W - BX, 1420, ['SOFT', 'MUSIC'], fill=OLIVE)
+d.text((X0 - 60, 1100), 'one tap', font=SUB(76), fill=MUTED, anchor='rm'); d.text((X0 + pe.width + GAP + pl.width + 60, 1100), 'your day', font=SUB(76), fill=MUTED, anchor='lm')
 thumbs(im, 'A')
 
 # B — the evening of the page itself behind the phones

@@ -23,19 +23,19 @@
  "images": [
   {
    "path": "_wip/wedding-1/listing-std/slike/01-naslovna.jpg",
-   "alt": "Two phone screens under the words Save the Date: a terracotta envelope sealed with an ivory wax seal with the initials S and L, and the opened save the date with the names Sofia and Luca, the date and the place. Badges: No Canva, Guests reply, One link, Your initials, Countdown, Soft music"
+   "alt": "A hand holding a phone on a Tuscan terrace at dusk with string lights and a long wedding table. On the screen an ivory save the date letter with the names Sofia and Luca, Saturday June 12 2027, and the buttons Will you be there and Add to calendar. Words: Save the Date, animated website plus guest replies. A round inset shows a terracotta envelope opening on a marbled lining"
   },
   {
-   "path": "_wip/wedding-1/listing-std/slike/02-in-hand.jpg",
-   "alt": "A hand holding a phone on a Tuscan terrace at dusk with string lights and a long wedding table. On the screen an ivory save the date letter with the names Sofia and Luca, Saturday June 12 2027, and the buttons Will you be there and Add to calendar. A round inset shows the terracotta envelope with its wax seal"
+   "path": "_wip/wedding-1/listing-std/slike/02-opens-like-a-letter.jpg",
+   "alt": "Two phone screens: a terracotta envelope with its arched flap open on a marbled lining and a letter inside, and the opened save the date with the names Sofia and Luca, the date and the place. Text: It opens like a real letter. One finished design, your names, your date, your initials on the seal"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/03-opens.jpg",
-   "alt": "Four phone screens: a waiter's gloved hand laying a terracotta envelope on a long wedding table in Tuscany, the envelope sealed in ivory wax with initials, the letter sliding out, and the save the date with names, date and place"
+   "alt": "Four phone screens: a waiter's gloved hand laying a terracotta envelope on a long wedding table in Tuscany, the envelope sealed in ivory wax with initials, the envelope open on its marbled lining, and the save the date with names, date and place"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/04-countdown.jpg",
-   "alt": "Three phone screens of the save the date page: the letter with an Add to calendar button, a countdown showing 164 days to go, and a photo of the couple above the question Will you be able to come"
+   "alt": "Two phone screens of the save the date page: the letter with an Add to calendar button, and a countdown showing 164 days to go above a photo of the couple"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/05-replies.jpg",
@@ -47,7 +47,7 @@
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/07-easy.jpg",
-   "alt": "Three phone screens of the form the couple fills in: a live preview of the save the date, simple fields for names, a line under the names and a photo, and the finished page with one guest link and share buttons. Text: No Canva. No account. Ready in minutes."
+   "alt": "Three phone screens of the form the couple fills in: a live preview of the save the date, simple fields for names, a line under the names and a photo, and a preview of the page before it is sent. Text: No Canva. No account. Ready in minutes."
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/08-send.jpg",

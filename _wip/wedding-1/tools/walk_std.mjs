@@ -18,13 +18,14 @@ try {
   const c = await page('couple'); await c.goto(P + DIR + 'personalize-d6sv.html?new=1'); await sleep(900); await shot(c, 's0-order-number');
   await c.fill('#wb-order', '1000000951'); await c.click('#wb-gate button[type=submit]'); await c.waitForSelector('#wedc-n1'); await shot(c, 's1-form-empty');
   // typed and chosen the way a buyer does it
-  await c.fill('#wedc-n1', s.data.n1); await c.fill('#wedc-n2', s.data.n2); await c.fill('#wedc-intro', s.data.intro); await sleep(1200); await shot(c, 's2a-form-names'); await c.setInputFiles('#wedc-photo', path.join(REPO, '_wip/wedding-1/src/par-za-sajt.jpg')); await sleep(1500);
-  await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; })); await c.fill('#wedc-date', s.date); await c.fill('#wedc-city', s.data.city); await c.fill('#wedc-venue', s.data.venue); await sleep(1800);
+  await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; })); await c.fill('#wedc-date', s.date); await c.fill('#wedc-city', s.data.city); await c.fill('#wedc-venue', s.data.venue);
+  await c.fill('#wedc-n1', s.data.n1); await c.fill('#wedc-n2', s.data.n2); await c.fill('#wedc-intro', s.data.intro); await sleep(1500); await c.evaluate(() => scrollTo(0, 0)); await shot(c, 's2a-form-names');
+  await c.setInputFiles('#wedc-photo', path.join(REPO, '_wip/wedding-1/src/par-za-sajt.jpg')); await sleep(1800);
   await c.evaluate(() => scrollTo(0, 0)); await shot(c, 's2-form-top');
   await c.evaluate(() => document.querySelectorAll('.wedc-step').forEach((x) => { x.open = true; })); await top(c, '.wedc-step'); await shot(c, 's3-form-fields'); await shot(c, 's3-form-full', true);
   await c.click('.wedc-see'); await shot(c, 's4-preview'); await c.click('.wedc-back');
   await c.click('.wedc-bar .wedc-primary'); await c.waitForSelector('#wedc-guest'); await sleep(900); await shot(c, 's5-links'); await top(c, '.wedc-keep'); await shot(c, 's6-edit-link'); await shot(c, 's6-links-full', true);
-  await c.evaluate(() => { const e = [...document.querySelectorAll('h2,h3,h4,p,strong')].find((x) => /whole wedding website/i.test(x.textContent)); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - 150); }); await shot(c, 's6b-upgrade');
+  await c.evaluate(() => { const e = [...document.querySelectorAll('h2,h3,h4,p,strong')].find((x) => /whole wedding website/i.test(x.textContent)); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - 60); }); await shot(c, 's6b-upgrade');
   const link = await c.inputValue('#wedc-guest'), host = await c.getAttribute('#wedc-guests', 'href');
   const edit = await c.evaluate(() => { const i = [...document.querySelectorAll('input')].find((e) => /edit\.html#/.test(e.value)); return i ? i.value : ''; }), site = (link.match(/#w=([\w-]+)/) || [])[1], key = (edit.match(/[&#]k=([\w-]+)/) || [])[1];
   console.log('texts on the links page:', JSON.stringify(await c.evaluate(() => [...document.querySelectorAll('h2,h3,.wedc-keep h3,button,a')].map((e) => e.textContent.trim()).filter((t) => t && t.length < 70))));
