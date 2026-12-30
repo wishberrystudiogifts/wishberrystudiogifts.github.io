@@ -49,7 +49,7 @@ with_status(LETTER).save(os.path.join(OUT, 'cover-screen-std.png'))
 PH = 1500; pe, pl = phone(ENV, PH), phone(LETTER, PH); GAP = 96; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 408; BX = X0 - 130
 
 # A — ivory paper: the two moments, large (picture 2 of the listing since the fresh eye of 30 Dec; the badges are gone, one bold line says what it is)
-PH = 1500; pe, pl = phone(film(4.9), PH), phone(LETTER, PH); GAP = 150; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 440
+PH = 1500; pe, pl = phone(ENV, PH), phone(LETTER, PH); GAP = 150; X0 = (W - pe.width - pl.width - GAP) // 2; Y0 = 440
 im = Image.new('RGB', (W, H), IVORY); d = ImageDraw.Draw(im)
 d.text((W / 2, 150), 'It opens like a real letter', font=TITLE(150), fill=DEEP, anchor='mm'); d.line((W / 2 - 70, 262, W / 2 + 70, 262), fill=TERRA, width=4)
 d.text((W / 2, 336), 'one finished design — your names, your date, your initials on the seal', font=SUB(64), fill=TERRA, anchor='mm')

@@ -14,7 +14,8 @@ LEAD = 3.9
 film = lambda t: Image.open('%s/%04d.jpg' % (FILM, round((t + LEAD) * 24))).convert('RGB')
 walk = lambda n: Image.open(os.path.join(WALK, n + '.png')).convert('RGB').crop((0, 0, 780, 1688)); site = lambda n: Image.open(os.path.join(SITE, n + '.png')).convert('RGB').crop((0, 0, 780, 1688))
 def framed(shot):      # as on a phone: the status bar above the page and the home bar's room below, so nothing of the page sits in the round corners
-    w, h = shot.size; im = Image.new('RGB', (w, h + 96 + 60)); im.paste(shot.crop((0, 0, w, 3)).resize((w, 96)), (0, 0)); im.paste(shot, (0, 96)); im.paste(Image.new('RGB', (w, 60), shot.getpixel((5, h - 4))), (0, h + 96)); d = ImageDraw.Draw(im)   # below: one plain colour (stretched rows smeared any text that touched the edge)
+    w, h = shot.size; im = Image.new('RGB', (w, h + 96 + 60)); im.paste(Image.new('RGB', (w, 96), shot.getpixel((5, 2))), (0, 0)) if max(shot.getpixel((5, 2))) > 225 else im.paste(shot.crop((0, 0, w, 3)).resize((w, 96)), (0, 0));   # a light page: one plain colour above (stretched rows smeared a coloured border)
+    im.paste(shot, (0, 96)); im.paste(Image.new('RGB', (w, 60), shot.getpixel((5, h - 4))), (0, h + 96)); d = ImageDraw.Draw(im)   # below: one plain colour (stretched rows smeared any text that touched the edge)
     lum = sum(im.getpixel((80, 40))) / 3; ink = (255, 255, 255) if lum < 150 else (30, 30, 30); sans = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 34)
     d.text((70, 50), '9:41', font=sans, fill=ink, anchor='lm')
     for i in range(4): d.rounded_rectangle((592 + i * 11, 62 - 5 * i - 6, 598 + i * 11, 64), 2, fill=ink)
@@ -39,8 +40,8 @@ def row(im, shots, labels=None, top=430, h=1380, gap=110, size=64):
         x += p.width + gap
 def save(im, n): im.save(os.path.join(OUT, n), quality=92); im.resize((900, 675), Image.LANCZOS).save(os.path.join(OUT, n.replace('.jpg', '-900.jpg')), quality=85)
 
-if want('03'): im, d = canvas('An envelope arrives at their seat', 'one tap, and it opens like a real letter'); row(im, [film(-1.95), film(3.75), film(4.9), film(9.6)], ['Laid at their place', 'Sealed with your initials', 'One tap opens it', 'Your names, date, place'], top=480, h=1200, gap=110, size=58); save(im, '03-opens.jpg')
-if want('04'): im, d = canvas('Counting the days with you', 'a countdown, your photo, and one tap puts the date in their calendar'); row(im, [film(9.6), film(12.0)], ['One tap: the date is in their calendar', 'Days to go, and your photo if you like'], gap=420); save(im, '04-countdown.jpg')
+if want('03'): im, d = canvas('An envelope arrives at their seat', 'one tap, and it opens like a real letter'); row(im, [film(-1.95), film(3.75), film(5.8), film(9.6)], ['Laid at their place', 'Sealed with your initials', 'Your letter slides out', 'Your names, date, place'], top=480, h=1200, gap=110, size=58); save(im, '03-opens.jpg')
+if want('04'): im, d = canvas('Counting the days with you', 'a countdown, your photo, and one tap puts the date in their calendar'); row(im, [film(9.6), film(12.0)], ['Straight into their calendar', 'Days to go, and your photo'], gap=420); save(im, '04-countdown.jpg')
 if want('05'): im, d = canvas('Find out early who can come', 'guests answer on the page — every reply lands on one private list'); row(im, [walk('s7-reply-form'), walk('s8-reply-done'), walk('s9-guest-list')], ['A quick early answer', 'Guests see their reply', 'Your private guest list']); save(im, '05-replies.jpg')
 if want('06'): im, d = canvas('Evening falls as they read', 'and when a guest hopes to come, the lights come on for them'); row(im, [film(14.2), film(21.2), film(27.8)], ['Dusk moves with the page', 'The lights are on for you', 'A seat is waiting for you']); save(im, '06-night.jpg')
 if want('07'): im, d = canvas('No Canva. No account. Ready in minutes.', 'type your names and your date — your page changes as you type'); row(im, [walk('s2a-form-names'), walk('s3-form-fields'), walk('s4-preview')], ['A live preview as you type', 'Names, a line, a photo', 'Look before you send']); save(im, '07-easy.jpg')

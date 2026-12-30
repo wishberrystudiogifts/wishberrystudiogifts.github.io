@@ -16,11 +16,12 @@ def spaced(x, y, t, f, fill, sp):
     for ch in t: d.text((x, y), ch, font=f, fill=fill, anchor='la'); x += d.textlength(ch, font=f) + sp
 spaced(X + 6, 886, 'ANIMATED WEBSITE', TITLE(57), (255, 226, 200, 255), 4); spaced(X + 6, 962, '+ GUEST REPLIES', TITLE(57), (255, 226, 200, 255), 4)
 sh = txt.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, round(v * .8))); im.paste(Image.new('RGB', (W, H), (10, 9, 14)), (0, 0), sh); im.paste(txt, (0, 0), txt)
-# the opened envelope, from the real page (film frame at 4.9 s + 3.9 s lead): arched flap, marbled lining, the letter on its way out
-R = 372; K = 3; env = Image.open('%s/%04d.jpg' % (FILM, round((4.9 + 3.9) * 24))).convert('RGB'); c = env.crop((20, 392, 760, 1132)).resize((2 * R * K, 2 * R * K), Image.LANCZOS)
+# the SEALED envelope, from the real page (film frame at 3.75 s + 3.9 s lead), the wax seal with the couple's initials in the middle
+# (fresh eye 2, 30 Dec: on the opened envelope the back of the seal above the flap read as a blank blob; a sealed envelope reads at once)
+R = 384; K = 3; env = Image.open('%s/%04d.jpg' % (FILM, round((3.75 + 3.9) * 24))).convert('RGB'); c = env.crop((77, 572, 717, 1212)).resize((2 * R * K, 2 * R * K), Image.LANCZOS)
 m = Image.new('L', (2 * R * K, 2 * R * K), 0); ImageDraw.Draw(m).ellipse((0, 0, 2 * R * K - 1, 2 * R * K - 1), fill=255)
 disc = Image.new('RGBA', (2 * (R + 14) * K, 2 * (R + 14) * K), (0, 0, 0, 0)); ImageDraw.Draw(disc).ellipse((0, 0, disc.width - 1, disc.height - 1), fill=IV + (255,)); disc.paste(c, (14 * K, 14 * K), m)
-disc = disc.resize((2 * (R + 14), 2 * (R + 14)), Image.LANCZOS); cx, cy = X + R + 14, 1585
+disc = disc.resize((2 * (R + 14), 2 * (R + 14)), Image.LANCZOS); cx, cy = X + R + 14, 1570
 pad = 160; shd = Image.new('RGBA', (disc.width + 2 * pad, disc.height + 2 * pad), (0, 0, 0, 0)); ImageDraw.Draw(shd).ellipse((pad, pad + 26, pad + disc.width, pad + disc.height + 26), fill=(0, 0, 0, 150)); shd = shd.filter(ImageFilter.GaussianBlur(34))
 im.paste(shd, (cx - disc.width // 2 - pad, cy - disc.height // 2 - pad), shd); im.paste(disc, (cx - disc.width // 2, cy - disc.height // 2), disc)
 im.save(out, quality=93); im.resize((900, 675), Image.LANCZOS).save(out.replace('.jpg', '-900.jpg'), quality=88); im.resize((190, 143), Image.LANCZOS).save(out.replace('.jpg', '-190.jpg'), quality=90)
