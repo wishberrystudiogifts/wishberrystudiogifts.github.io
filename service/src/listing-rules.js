@@ -33,6 +33,14 @@ export function editMistakes(edit) {
   if (edit.approved != null && (typeof edit.approved !== 'string' || edit.approved.trim().length < 8)) out.push('approved must say who approved it and when, or be null');
   const c = edit.change;
   if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length) return [...out, 'change is empty'];
+  if (c.first !== undefined) {
+    // a picture that is already on the listing (found by its alt text) becomes the first one: an entry of its own
+    if (Object.keys(c).length !== 1) return [...out, 'moving a picture to the first place must be an entry of its own'];
+    const v = c.first;
+    if (!v || typeof v !== 'object' || typeof v.alt !== 'string' || !v.alt.trim()) return [...out, 'first needs the alt text of the picture'];
+    if (!v.from || !Number.isInteger(v.from.images) || v.from.images < 2 || v.from.images > COVER_MAX) out.push('first: from.images = how many pictures the listing has now (2 to ' + COVER_MAX + ')');
+    return out;
+  }
   if (c.cover !== undefined) {
     // a new first picture: an entry of its own. The file is read from the repository at one commit and must have the sha256 written here.
     if (Object.keys(c).length !== 1) return [...out, 'a new cover must be an entry of its own'];
@@ -205,5 +213,27 @@ export function coverOff(beforeIds, ids) {
   if (ids.length !== beforeIds.length + 1) out.push('images ' + ids.length + '/' + (beforeIds.length + 1));
   if (beforeIds.includes(ids[0])) out.push('the first picture is an old one');
   if (ids.slice(1).join() !== beforeIds.join()) out.push('the order of the old pictures');
+  return out;
+}
+
+/**
+ * A picture that is already on the listing becomes the first one. rows = getListingImages' results.
+ *   { id, at, ids, after }  ready (the picture is at place `at`, 1-based)  ·  { already: true }  ·  { problem: '…' }
+ */
+export function planFirst(edit, rows) {
+  const want = edit.change.first, list = [...rows].sort((a, b) => a.rank - b.rank), ids = list.map((r) => Number(r.listing_image_id));
+  if (list.length !== want.from.images) return { problem: 'the listing has ' + list.length + ' pictures, the plan expects ' + want.from.images };
+  const hit = list.filter((r) => plain(String(r.alt_text || '')).trim() === want.alt.trim());
+  if (hit.length !== 1) return { problem: hit.length + ' pictures have that alt text, there must be one' };
+  const id = Number(hit[0].listing_image_id), at = ids.indexOf(id) + 1;
+  if (at === 1) return { already: true, now: { images: ids.length, first: id } };
+  return { id, at, ids, now: { images: ids.length, place: at }, after: { images: ids.length, place: 1 } };
+}
+/** After the move: the same pictures, that one first, the others in their old order. [] = as planned. */
+export function firstOff(beforeIds, id, ids) {
+  const out = [];
+  if (ids.length !== beforeIds.length) out.push('images ' + ids.length + '/' + beforeIds.length);
+  if (ids[0] !== id) out.push('that picture is not first');
+  if (ids.filter((x) => x !== id).join() !== beforeIds.filter((x) => x !== id).join()) out.push('the order of the other pictures');
   return out;
 }

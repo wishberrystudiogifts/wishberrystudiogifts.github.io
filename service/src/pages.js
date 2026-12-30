@@ -111,6 +111,7 @@ function editDiff(a, b) {
   const row = (h, x, y) => `<h2>${h}</h2><p><b>Staro:</b> <del>${esc(x)}</del></p><p><b>Novo:</b> <ins>${esc(y)}</ins></p>`;
   let out = '';
   if (b.images !== undefined && a.images !== undefined && a.title === undefined) return row('Slike', a.images + ' slika', b.images + ' slika, nova naslovna je prva');
+  if (a.place !== undefined && b.place === 1) return row('Prva slika', 'slika je sada na mestu ' + a.place + ' od ' + a.images, 'ta slika postaje prva; ostale ostaju istim redom');
   if (b.cover) return row('Naslovna slika', a.images + ' slika, sadašnja naslovna prva', (a.images + 1) + ' slika: nova naslovna prva, sadašnja postaje druga') + `<p><img src="${esc(b.cover)}" alt="" style="max-width:100%;border-radius:8px"></p>`;
   if (a.price !== undefined && b.price !== undefined && a.price !== b.price) out += row('Cena (USD)', Number(a.price).toFixed(2), Number(b.price).toFixed(2));
   if (a.title === undefined || b.title === undefined) return out; // a price change keeps only the price

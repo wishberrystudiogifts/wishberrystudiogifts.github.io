@@ -170,6 +170,13 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
           if (req.method === 'GET') return json(res, 200, { results: l[up[2]].map((x, i) => ({ listing_image_id: x.id, rank: up[2] === 'images' ? i + 1 : Number(x.rank), alt_text: x.alt_text, filename: x.name })) });
           bump('upload');
           const f = await upload(), field = { images: 'image', videos: 'video', files: 'file' }[up[2]];
+          if (up[2] === 'images' && f.listing_image_id && !f.image) {                                   // an existing picture gets a new rank
+            bump('rerank'); const i = l.images.findIndex((x) => String(x.id) === String(f.listing_image_id));
+            if (i < 0) return json(res, 404, { error: 'no such image' });
+            if (state.fail.rerankRefused) return json(res, 400, { error: 'rank is taken' });
+            if (!state.rerankIgnored) { const [it] = l.images.splice(i, 1); l.images.splice(Math.max(0, Number(f.rank) - 1), 0, it); }
+            return json(res, 201, {});
+          }
           if (!f[field]) return json(res, 400, { error: field + ' is missing' });
           if (state.fail.upload > 0) { state.fail.upload--; return json(res, 400, { error: 'file is too large' }); }
           const item = { ...f, id: (state.nextImage = (state.nextImage || 880000) + 1), bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type };

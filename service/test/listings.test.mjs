@@ -1,7 +1,7 @@
 // Changes of our Etsy listings (src/listings.js, src/listing-rules.js) against the local stand-in for the Etsy API.
 //   node service/test/listings.test.mjs
 import { startService, startFakeEtsy, connectShop, call, check, section, summary } from './helpers.mjs';
-import { editMistakes, planEdit, plain, planPrice, priceOff, planCover, coverOff } from '../src/listing-rules.js';
+import { editMistakes, planEdit, plain, planPrice, priceOff, planCover, coverOff, planFirst, firstOff } from '../src/listing-rules.js';
 import { createHash } from 'node:crypto';
 
 const TAGS = ['nye invitation', 'invitation template', "new year's party", 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13'];
@@ -41,6 +41,13 @@ check('a short commit, a path outside the repository, no sha256, no alt, 0 or 20
 check('the plan: 10 pictures as expected -> 11', planCover(ce(10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).after.images === 11 && !!planCover(ce(10), [1, 2, 3]).problem);
 check('after the upload: new first, old ones behind in order; anything else is seen', coverOff([1, 2, 3], [9, 1, 2, 3]).length === 0 && coverOff([1, 2, 3], [1, 2, 3]).length > 0 && coverOff([1, 2, 3], [1, 2, 3, 9]).length > 0 && coverOff([1, 2, 3], [9, 2, 1, 3]).length > 0);
 check('a try whose answer never came is recognised as done', planCover(ce(3), [9, 1, 2, 3], { ids: [1, 2, 3] }).already === true);
+
+const fe = (alt, n) => e({ first: { alt, from: { images: n } } });
+const rows3 = [{ listing_image_id: 1, rank: 1, alt_text: 'old' }, { listing_image_id: 2, rank: 2, alt_text: 'other' }, { listing_image_id: 9, rank: 3, alt_text: 'A woman&#39;s hand' }];
+check('moving a picture to the first place: a good edit; without alt, with 1 picture or with a tag change: refused', editMistakes(fe('x', 3)).length === 0 && [fe('', 3), fe('x', 1), e({ ...fe('x', 3).change, ...tagEdit('a4', 'b') })].every((x) => editMistakes(x).length > 0));
+check('the plan finds the picture by its alt text (Etsy writes the apostrophe as an entity)', planFirst(fe("A woman's hand", 3), rows3).id === 9 && planFirst(fe("A woman's hand", 3), rows3).at === 3);
+check('already first, no such picture, two such pictures, another count: nothing to do or stop', planFirst(fe('old', 3), rows3).already === true && !!planFirst(fe('none', 3), rows3).problem && !!planFirst(fe('old', 3), [...rows3, { listing_image_id: 5, rank: 4, alt_text: 'old' }].slice(0, 4).map((r, i) => i === 1 ? { ...r, alt_text: 'old' } : r).slice(0, 3)).problem && !!planFirst(fe('old', 4), rows3).problem);
+check('after the move: that one first, the others in their old order', firstOff([1, 2, 9], 9, [9, 1, 2]).length === 0 && firstOff([1, 2, 9], 9, [1, 2, 9]).length > 0 && firstOff([1, 2, 9], 9, [9, 2, 1]).length > 0 && firstOff([1, 2, 9], 9, [9, 1]).length > 0);
 
 const pids = { pr: 100021, prMoved: 100022, prRefused: 100023, prSpoil: 100024, prWait: 100025, prSilent: 100026 };
 const ids = { tag: 100001, title: 100002, desc: 100003, moved: 100004, wait: 100005, refused: 100006, silent: 100007, spoil: 100008, draft: 100009, twice: 100010, foreign: 100011, down: 100012, many: 100013 };
@@ -223,7 +230,42 @@ try {
   const sp = await go3('c-spoil');
   check('the new picture landed last, not first: "not as planned" and locked', sp.status === 409 && /nije kao u planu/.test(sp.text) && (await go3('c-spoil')).status === 409 && C.listings[cids.spoil].images.length === 4, sp.text.slice(-300));
   C.coverSpoils = false;
+  // ---- a picture already on the listing becomes the first one (what the spoiled upload above needs)
+  section('a picture already on the listing becomes the first one');
+  const mid = { fix: 100051, same: 100052, refused: 100053, ignored: 100054 };
+  check('reading a listing now gives its pictures in order with their alt texts', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images.map((x) => x.alt).join('|') === 'old|old|old|A hand holds a phone at a girls\u2019 night', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images);
 } finally { await svc3.stop(); await fake3.stop(); }
+
+const fids = { fix: 100051, same: 100052, refused: 100053, ignored: 100054, wait: 100055 };
+const ALT = 'A woman\u2019s hand holds a phone';
+const mv = (k, more) => ({ listing: fids[k], name: 'First ' + k, approved: OK, change: { first: { alt: ALT, from: { images: 4 } } }, ...more });
+const over4 = { products: { 'card-a': { name: 'Card A', listingIds: Object.values(fids) } }, activation: { maxAttemptsPerHour: 500, maxEtsyPerMinute: 1000 }, listingEdits: { 'f-fix': mv('fix'), 'f-same': mv('same'), 'f-refused': mv('refused'), 'f-ignored': mv('ignored'), 'f-wait': mv('wait', { approved: null }) }, listingEditLimits: { perHour: 1000, writesPerDay: 20 } };
+const fake4 = await startFakeEtsy({ port: 8817 });
+const D = fake4.state; D.drafts = true;
+const four = (newAt) => { const a = [0, 1, 2].map((i) => ({ id: 7100 + i, name: 'old-' + (i + 1) + '.jpg', alt_text: 'old ' + (i + 1) })); a.splice(newAt, 0, { id: 7999, name: 'new.jpg', alt_text: ALT }); return a; };
+D.listings = Object.fromEntries(Object.values(fids).map((id) => [id, { ...fresh(), images: four(3), videos: [], files: [], props: {} }]));
+D.listings[fids.same].images = four(0);
+const svc4 = await startService({ port: 8818, vars: { ...fake4.vars, VERIFIER: 'etsy', STAGE: 'test-live', CONFIG_OVERRIDES: over4 } });
+try {
+  const S4 = svc4.url, see4 = (id) => call(S4, 'GET', '/etsy/edits/' + id), go4 = (id) => call(S4, 'POST', '/etsy/edits/' + id), order = (k) => D.listings[fids[k]].images.map((x) => x.id).join();
+  await connectShop(S4);
+  const v = await see4('f-fix');
+  check('the page says where the picture is now and what will happen, and sends nothing', v.status === 200 && /na mestu 4 od 4/.test(v.text) && /postaje prva/.test(v.text) && /Upiši na Etsy/.test(v.text) && !(D.counts.rerank || 0), v.text.slice(-500));
+  check('not approved: nothing sent', (await go4('f-wait')).status === 409 && !(D.counts.rerank || 0));
+  const a = await go4('f-fix');
+  check('moved and confirmed: the new picture first, the old three behind it in order, nothing uploaded', a.status === 200 && /Upisano na Etsy i provereno/.test(a.text) && order('fix') === '7999,7100,7101,7102' && D.counts.rerank === 1, [a.text.slice(-300), order('fix')]);
+  check('a second tap sends nothing more', (await go4('f-fix')).status === 200 && D.counts.rerank === 1);
+  const sm = await go4('f-same');
+  check('already first: nothing is sent', sm.status === 200 && /već stoji/.test(sm.text) && D.counts.rerank === 1, sm.text.slice(-200));
+  D.fail.rerankRefused = true;
+  const rf = await go4('f-refused');
+  check('Etsy refuses the move: the order stays and the page says so', rf.status === 409 && /Etsy je odbio/.test(rf.text) && order('refused') === '7100,7101,7102,7999', rf.text.slice(-300));
+  D.fail.rerankRefused = false; D.rerankIgnored = true;
+  const ig = await go4('f-ignored');
+  check('Etsy says yes but the order is the same: not confirmed, not locked', ig.status === 409 && /nije potvrdio/.test(ig.text) && order('ignored') === '7100,7101,7102,7999', ig.text.slice(-300));
+  D.rerankIgnored = false;
+  check('...and the next tap moves it', (await go4('f-ignored')).status === 200 && order('ignored') === '7999,7100,7101,7102');
+} finally { await svc4.stop(); await fake4.stop(); }
 
 const mock = await startService({ port: 8812, vars: { VERIFIER: 'mock', CONFIG_OVERRIDES: over } });
 try {

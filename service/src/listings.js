@@ -6,7 +6,7 @@
 import { kvGet, kvAdd, kvSwap, counterBump, logEvent } from './db.js';
 import { settings, isMockMode } from './settings.js';
 import { shopRequest, etsyStatus, JsonBody } from './etsy.js';
-import { editMistakes, fieldsOf, planEdit, differences, planPrice, priceOff, planCover, coverOff, imageIds } from './listing-rules.js';
+import { editMistakes, fieldsOf, planEdit, differences, planPrice, priceOff, planCover, coverOff, imageIds, planFirst, firstOff, plain } from './listing-rules.js';
 import { sha256 } from './crypto.js';
 
 const STUCK_MS = 2 * 60 * 1000;
@@ -49,7 +49,7 @@ async function readImages(env, id) {
   const r = await shopRequest(env, 'GET', () => '/listings/' + id + '/images');
   if (r.error) return r;
   if (r.status !== 200 || !r.json || !Array.isArray(r.json.results)) return { error: 'http_' + r.status };
-  return { ids: imageIds(r.json.results) };
+  return { ids: imageIds(r.json.results), rows: r.json.results };
 }
 
 /** The inventory of one listing of ours (price, quantity). { inv } or { error }. */
@@ -72,7 +72,10 @@ export async function showListing(env, id) {
   const r = await readListing(env, id);
   if (r.error) return { http: 503, body: { ok: false, error: r.error } };
   const { state, title, description, tags } = r.listing;
-  return { http: 200, body: state === 'active' ? { ok: true, listing: Number(id), state, title, tags, description } : { ok: true, listing: Number(id), state } };
+  if (state !== 'active') return { http: 200, body: { ok: true, listing: Number(id), state } };
+  const g = await readImages(env, id);   // the pictures in their order: place, Etsy's id and alt text (all of it is on the public listing)
+  const images = g.rows ? [...g.rows].sort((a, b) => a.rank - b.rank).map((x) => ({ rank: x.rank, id: x.listing_image_id, alt: plain(String(x.alt_text || '')) })) : undefined;
+  return { http: 200, body: { ok: true, listing: Number(id), state, title, tags, description, images } };
 }
 
 /** For the list page: no request to Etsy. */
@@ -98,6 +101,12 @@ export async function previewEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return { ...base, error: r.error };
   if (r.listing.state !== 'active') return { ...base, error: 'not_active', detail: r.listing.state };
+  if (edit.change.first) {
+    const g = await readImages(env, edit.listing);
+    if (g.error) return { ...base, error: g.error };
+    const pf = planFirst(edit, g.rows);
+    return { ...base, now: { ...r.listing, images: g.ids.length, place: pf.at }, plan: pf.problem || pf.already ? pf : { after: { ...r.listing, images: g.ids.length, place: 1 }, changed: ['first'] } };
+  }
   if (edit.change.cover) {
     const g = await readImages(env, edit.listing);
     if (g.error) return { ...base, error: g.error };
@@ -142,6 +151,7 @@ export async function applyEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return stop(r.error, null, prev.before);
   if (r.listing.state !== 'active') return stop('not_active', r.listing.state, prev.before);
+  if (edit.change.first) return applyFirst(env, id, edit, prev, save, stop);
   if (edit.change.cover) return applyCover(env, id, edit, prev, save, stop);
   if (edit.change.price) return applyPrice(env, id, edit, prev, save, stop);
   const now = { title: r.listing.title, description: r.listing.description, tags: r.listing.tags };
@@ -262,4 +272,44 @@ async function applyCover(env, id, edit, prev, save, stop) {
   // nothing arrived (the same pictures as before): not a lock, the next tap tries again; anything else has to be looked at
   if (check.ids.join() === g.ids.join()) return stop('not_confirmed', 'the picture is not on the listing', before);
   return stop('not_as_planned', off.join(', ') + ' (state ' + (l.listing ? l.listing.state : 'unknown') + ')', before);
+}
+
+/**
+ * A picture already on the listing becomes the first one (uploadListingImage with listing_image_id and rank 1, no file), once:
+ * read the pictures -> find the one with the given alt text -> note the order -> send its id with rank 1 -> read again:
+ * the same pictures, that one first, the others in their old order. Nothing is uploaded and nothing is deleted.
+ */
+async function applyFirst(env, id, edit, prev, save, stop) {
+  const g = await readImages(env, edit.listing);
+  if (g.error) return stop(g.error, null, prev.before);
+  const plan = planFirst(edit, g.rows);
+  if (plan.problem) return stop('changed_meanwhile', plan.problem, prev.before);
+  if (plan.already) {
+    await save({ state: 'done', before: prev.before, after: plan.now, note: prev.before ? undefined : 'already' });
+    return { id, edit, state: 'done', before: prev.before, written: plan.now, note: prev.before ? undefined : 'already' };
+  }
+  if ((await counterBump(env, 'g:listwrite', Math.floor(Date.now() / 86400000))) > limits(env).writesPerDay) return stop('day_limit', null, prev.before);
+  const before = { ids: plan.ids, images: plan.ids.length, place: plan.at };
+  await save({ state: 'running', before });
+  const form = new FormData(); form.set('listing_image_id', String(plan.id)); form.set('rank', '1');
+  const w = await shopRequest(env, 'POST', (shop) => '/shops/' + shop + '/listings/' + edit.listing + '/images', form);
+  if (!w.error && w.status >= 400 && w.status < 500) return stop('etsy_refused', 'http ' + w.status + ' ' + String((w.json && (w.json.error_description || w.json.error)) || '').slice(0, 160), before);
+  if (w.error && w.error !== 'etsy_down') return stop(w.error, null, before);
+  let check = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(1500);
+    check = await readImages(env, edit.listing);
+    if (check.ids && !firstOff(plan.ids, plan.id, check.ids).length) break;
+  }
+  if (check.error) return stop('not_confirmed', check.error, before);
+  const l = await readListing(env, edit.listing), off = firstOff(plan.ids, plan.id, check.ids);
+  if (!off.length && !l.listing) return stop('not_confirmed', l.error, before);
+  if (!off.length && l.listing.state === 'active') {
+    const after = { images: check.ids.length, place: 1, first: plan.id };
+    await save({ state: 'done', before, after });
+    await logEvent(env, 'listing_edit_done', id + ' first ' + plan.id);
+    return { id, edit, state: 'done', before, written: after };
+  }
+  if (check.ids.join() === plan.ids.join()) return stop('not_confirmed', 'the order of the pictures did not change', before);   // not a lock
+  return stop('not_as_planned', off.join(', ') + ' (state ' + (l.listing ? l.listing.state : 'unknown') + '); now ' + check.ids.join(' '), before);
 }
