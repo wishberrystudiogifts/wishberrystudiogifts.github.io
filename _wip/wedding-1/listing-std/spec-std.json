@@ -23,11 +23,11 @@
  "images": [
   {
    "path": "_wip/wedding-1/listing-std/slike/01-naslovna.jpg",
-   "alt": "Seen from a guest's seat at a long wedding table in Tuscany at dusk: a hand holds a phone showing the save the date page with a countdown of 164 days and a photo of the couple; beside it a waiter's white-gloved hand lays down a terracotta envelope sealed in ivory wax with the initials S and L. Words: Save the Date, animated website plus guest replies"
+   "alt": "From a guest's seat at a wedding table in Tuscany at dusk: a hand holds a phone showing the save the date page with a countdown and the couple's photo; a white-gloved hand lays down a terracotta envelope with an ivory wax seal, initials S and L"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/02-opens-like-a-letter.jpg",
-   "alt": "Two phone screens: a terracotta envelope with its arched flap open on a marbled lining and a letter inside, and the opened save the date with the names Sofia and Luca, the date and the place. Text: It opens like a real letter. One finished design, your names, your date, your initials on the seal"
+   "alt": "Two phone screens: a terracotta envelope sealed in ivory wax with the initials S and L, and the opened save the date with the names Sofia and Luca, the date and the place. Text: It opens like a real letter"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/03-opens.jpg",
@@ -43,7 +43,7 @@
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/06-night.jpg",
-   "alt": "Three phone screens as evening falls over the wedding table: the countdown and the couple's photo at dusk, the table at night with the string lights on and the words The lights are on for you, and the ending with the names and A seat is waiting for you"
+   "alt": "Three phone screens as evening falls: the countdown and the couple's photo at dusk, the table at night with string lights and the words The lights are on for you, and the ending A seat is waiting for you"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/07-easy.jpg",
@@ -51,15 +51,15 @@
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/08-send.jpg",
-   "alt": "Two phone screens: the share buttons Copy guest link, WhatsApp, Text message and Email, and a message thread where the link arrives with a picture of the wedding table and the words We're getting married, Tap to open. Text: One link. Send it any way you like."
+   "alt": "Two phone screens: the share buttons Copy guest link, WhatsApp, Text message and Email, and a message thread where the link arrives with a picture and the words We're getting married. Text: One link. Send it any way you like."
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/09-upgrade.jpg",
-   "alt": "Four phone screens: the save the date, the box on the couple's page Turn this into your whole wedding website, the whole wedding website with RSVP and Directions buttons, and the weekend schedule. Text: Later, your whole wedding website, a separate listing, same link"
+   "alt": "Four phone screens: the save the date, the box Turn this into your whole wedding website on the couple's page, the whole wedding website, and the weekend schedule. Text: Later, your whole wedding website, a separate listing, same link"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/10-what-you-get.jpg",
-   "alt": "A list of what is included: an animated save the date on one link, an envelope sealed in wax with your initials, your names, date and place with a countdown, a calendar button, early replies on a private list, one photo, soft music, editing any time, one payment"
+   "alt": "What is included: an animated save the date on one link, an envelope sealed in wax with your initials, your names, date and place, a countdown, a calendar button, early replies on a private list, one photo, soft music, editing any time"
   },
   {
    "path": "_wip/wedding-1/listing-std/slike/11-ending.jpg",
