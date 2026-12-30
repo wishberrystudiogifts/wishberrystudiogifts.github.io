@@ -976,7 +976,7 @@
 
       var h = el('div', 'wedc-lbox', null, b), hu = WBRsvp.hostUrl(E.event, E.key, 'wedding');
       el('h2', 'wedc-h', 'Your guest list', h);
-      el('p', 'wedc-help', 'Every reply lands here by itself: who is coming, how many, and their note. It is private — anyone with this link can see it.', h);
+      el('p', 'wedc-help', 'Every reply lands here by itself: who is coming, how many, and their note. Keep this link to yourself — anyone who has it can open the list.', h);
       r = el('div', 'wedc-lbtns', null, h);
       var a = outLink(el('a', 'wedc-btn wedc-primary', 'Open the guest list', r), hu); a.id = 'wedc-guests';
       copyB(r, 'Copy guest list link', hu);
