@@ -63,6 +63,23 @@
           }
         }
       }
+    },
+    "2026-12-30-svadbeni-sajt-naslovna": {
+      "listing": 4650542390,
+      "name": "Svadbeni sajt: nova naslovna slika",
+      "why": "Sadašnja naslovna (telefon naslonjen na knjige, buket, koverta) ne kaže šta se kupuje: nema naziva proizvoda, nema ruke koja donosi kovertu ni slike para, a sajt se ne vidi u širini. Nova: laptop i telefon sa pravim stranicama (slika para, pozivnica sa imenima), ruka u beloj rukavici spušta terakota kovertu sa pečatom S·L, natpis „Wedding Website“. Sadašnja naslovna ostaje kao druga slika.",
+      "approved": null,
+      "change": {
+        "cover": {
+          "commit": "108e8708f05eed12546bee4aca9f343317c5f0bb",
+          "path": "_wip/wedding-1/cover2/slike/01-naslovna.jpg",
+          "sha256": "77f830ffe8a424fa13e0ddc38d1a86c0433a953e3d072de3143a57e07821f3da",
+          "alt": "A laptop and a phone on a candlelit Tuscan terrace show a wedding website: the couple's photo and their invitation. A white-gloved hand lays down a terracotta envelope with a wax seal. Text: Wedding Website, animated invitation, RSVP, Save the Date.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
     }
   }
 }
