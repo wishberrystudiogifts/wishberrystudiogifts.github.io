@@ -227,13 +227,17 @@ try {
   const si = await go3('c-silent');
   check('no answer from Etsy, but the picture is there: confirmed by reading, and never sent twice', si.status === 200 && /Upisano na Etsy i provereno/.test(si.text) && (await go3('c-silent')).status === 200 && C.listings[cids.silent].images.length === 4, si.text.slice(-300));
   C.coverSpoils = true;
-  const sp = await go3('c-spoil');
+  const sp = await go3('c-spoil'), upBefore = up();
   check('the new picture landed last, not first: "not as planned" and locked', sp.status === 409 && /nije kao u planu/.test(sp.text) && (await go3('c-spoil')).status === 409 && C.listings[cids.spoil].images.length === 4, sp.text.slice(-300));
   C.coverSpoils = false;
+  // live, 30 Dec: Etsy showed the old order for a while and then the planned one. The held edit, looked at again, is done.
+  const late = C.listings[cids.spoil].images; late.unshift(late.pop());
+  const ok2 = await go3('c-spoil');
+  check('...and when Etsy shows the planned order later, the held edit is confirmed without a second upload', ok2.status === 200 && /Upisano na Etsy i provereno/.test(ok2.text) && C.listings[cids.spoil].images.length === 4 && up() === upBefore, ok2.text.slice(-300));
   // ---- a picture already on the listing becomes the first one (what the spoiled upload above needs)
   section('a picture already on the listing becomes the first one');
   const mid = { fix: 100051, same: 100052, refused: 100053, ignored: 100054 };
-  check('reading a listing now gives its pictures in order with their alt texts', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images.map((x) => x.alt).join('|') === 'old|old|old|A hand holds a phone at a girls\u2019 night', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images);
+  check('reading a listing now gives its pictures in order with their alt texts', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images.map((x) => x.alt).join('|') === 'A hand holds a phone at a girls\u2019 night|old|old|old', (await call(S3, 'GET', '/api/listing/' + cids.spoil)).body.images);
 } finally { await svc3.stop(); await fake3.stop(); }
 
 const fids = { fix: 100051, same: 100052, refused: 100053, ignored: 100054, wait: 100055 };

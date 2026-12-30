@@ -136,6 +136,17 @@ export async function applyEdit(env, id) {
   const prev = await editState(env, id);
   if (prev.state === 'done') return { id, edit, state: 'done', at: prev.at, before: prev.before, written: prev.after, note: prev.note, repeated: true };
   if (prev.state === 'running' && Date.now() - prev.at < STUCK_MS) return { id, edit, error: 'running' };
+  if (prev.hold && edit.change.cover && prev.before && Array.isArray(prev.before.ids)) {
+    // 30 Dec 2026, live: right after the upload Etsy still listed the pictures in the old order, a minute later the new one was first.
+    // A held cover edit is therefore looked at again: if the listing is now exactly as planned, it is done; otherwise it stays held.
+    const g = await readImages(env, edit.listing);
+    if (g.ids && !coverOff(prev.before.ids, g.ids).length) {
+      const after = { images: g.ids.length, first: g.ids[0] };
+      await kvSwap(env, 'edit:' + id, prev.raw, JSON.stringify({ at: Date.now(), state: 'done', before: prev.before, after, note: 'confirmed later' }));
+      await logEvent(env, 'listing_edit_done', id + ' cover ' + g.ids[0] + ' (confirmed later)');
+      return { id, edit, state: 'done', before: prev.before, written: after };
+    }
+  }
   if (prev.hold) return { id, edit, error: 'not_as_planned', detail: prev.note }; // somebody has to look at the listing first
   if (!(await allowed(env))) return { id, edit, error: 'slow_down' };
   let mine = JSON.stringify({ state: 'running', at: Date.now(), before: prev.before });
@@ -255,8 +266,8 @@ async function applyCover(env, id, edit, prev, save, stop) {
   if (w.error && w.error !== 'etsy_down') return stop(w.error, null, before);
 
   let check = null;
-  for (let i = 0; i < 3; i++) {
-    if (i) await sleep(1500);
+  for (let i = 0; i < 6; i++) {
+    if (i) await sleep(2500);
     check = await readImages(env, edit.listing);
     if (check.ids && !coverOff(g.ids, check.ids).length) break;
   }
@@ -296,8 +307,8 @@ async function applyFirst(env, id, edit, prev, save, stop) {
   if (!w.error && w.status >= 400 && w.status < 500) return stop('etsy_refused', 'http ' + w.status + ' ' + String((w.json && (w.json.error_description || w.json.error)) || '').slice(0, 160), before);
   if (w.error && w.error !== 'etsy_down') return stop(w.error, null, before);
   let check = null;
-  for (let i = 0; i < 3; i++) {
-    if (i) await sleep(1500);
+  for (let i = 0; i < 6; i++) {
+    if (i) await sleep(2500);
     check = await readImages(env, edit.listing);
     if (check.ids && !firstOff(plan.ids, plan.id, check.ids).length) break;
   }
