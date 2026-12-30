@@ -6,7 +6,8 @@
 import { kvGet, kvAdd, kvSwap, counterBump, logEvent } from './db.js';
 import { settings, isMockMode } from './settings.js';
 import { shopRequest, etsyStatus, JsonBody } from './etsy.js';
-import { editMistakes, fieldsOf, planEdit, differences, planPrice, priceOff } from './listing-rules.js';
+import { editMistakes, fieldsOf, planEdit, differences, planPrice, priceOff, planCover, coverOff, imageIds } from './listing-rules.js';
+import { sha256 } from './crypto.js';
 
 const STUCK_MS = 2 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +40,16 @@ async function readListing(env, id) {
   if (r.status !== 200 || !r.json || String(r.json.listing_id) !== String(id)) return { error: 'http_' + r.status };
   if (r.json.shop_id && String(r.json.shop_id) !== String(r.shopId)) return { error: 'not_ours' };
   return { listing: { ...fieldsOf(r.json), state: String(r.json.state || '') } };
+}
+
+const RAW = 'https://raw.githubusercontent.com/wishberrystudiogifts/wishberrystudiogifts.github.io/';
+export const coverUrl = (env, c) => (env.DRAFT_FILES_URL || RAW) + c.commit + '/' + c.path;
+/** The pictures of one listing of ours, as ids in the order of their rank. { ids } or { error }. */
+async function readImages(env, id) {
+  const r = await shopRequest(env, 'GET', () => '/listings/' + id + '/images');
+  if (r.error) return r;
+  if (r.status !== 200 || !r.json || !Array.isArray(r.json.results)) return { error: 'http_' + r.status };
+  return { ids: imageIds(r.json.results) };
 }
 
 /** The inventory of one listing of ours (price, quantity). { inv } or { error }. */
@@ -87,6 +98,12 @@ export async function previewEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return { ...base, error: r.error };
   if (r.listing.state !== 'active') return { ...base, error: 'not_active', detail: r.listing.state };
+  if (edit.change.cover) {
+    const g = await readImages(env, edit.listing);
+    if (g.error) return { ...base, error: g.error };
+    const st = await editState(env, id), pc = planCover(edit, g.ids, st.before);
+    return { ...base, now: { ...r.listing, images: g.ids.length }, plan: pc.problem || pc.already ? pc : { after: { ...r.listing, images: pc.after.images, cover: coverUrl(env, edit.change.cover) }, changed: ['cover'] } };
+  }
   if (edit.change.price) {
     const v = await readInventory(env, edit.listing);
     if (v.error) return { ...base, error: v.error };
@@ -125,6 +142,7 @@ export async function applyEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return stop(r.error, null, prev.before);
   if (r.listing.state !== 'active') return stop('not_active', r.listing.state, prev.before);
+  if (edit.change.cover) return applyCover(env, id, edit, prev, save, stop);
   if (edit.change.price) return applyPrice(env, id, edit, prev, save, stop);
   const now = { title: r.listing.title, description: r.listing.description, tags: r.listing.tags };
   const plan = planEdit(edit, now);
@@ -195,4 +213,53 @@ async function applyPrice(env, id, edit, prev, save, stop) {
   await save({ state: 'done', before: plan.now, after: plan.after });
   await logEvent(env, 'listing_edit_done', id + ' price ' + plan.now.price.toFixed(2) + ' -> ' + plan.after.price.toFixed(2));
   return { id, edit, state: 'done', before: plan.now, written: plan.after };
+}
+
+/**
+ * A new first picture (uploadListingImage at rank 1), once: read the pictures -> compare their number with the plan -> note
+ * their ids -> take the file from the repository and compare its sha256 -> send it at rank 1 -> read the pictures again:
+ * one more, the new one first, the old ones behind it in their old order. Nothing is deleted.
+ */
+async function applyCover(env, id, edit, prev, save, stop) {
+  const c = edit.change.cover, g = await readImages(env, edit.listing);
+  if (g.error) return stop(g.error, null, prev.before);
+  const plan = planCover(edit, g.ids, prev.before);
+  if (plan.problem) return stop('changed_meanwhile', plan.problem, prev.before);
+  if (plan.already) {
+    await save({ state: 'done', before: prev.before, after: plan.now, note: prev.before ? undefined : 'already' });
+    return { id, edit, state: 'done', before: prev.before && { images: prev.before.ids.length }, written: plan.now, note: prev.before ? undefined : 'already' };
+  }
+  const res = await fetch(coverUrl(env, c)).catch(() => null);
+  if (!res || !res.ok) return stop('bad_file', c.path + ' http ' + (res ? res.status : 'none'), prev.before);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if ([...await sha256(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('') !== c.sha256) return stop('bad_file', c.path + ' is not the prepared file', prev.before);
+  if ((await counterBump(env, 'g:listwrite', Math.floor(Date.now() / 86400000))) > limits(env).writesPerDay) return stop('day_limit', null, prev.before);
+  const before = { ids: g.ids, images: g.ids.length };
+  await save({ state: 'running', before }); // the old order is kept before anything is sent
+
+  const name = c.path.split('/').pop(), form = new FormData();
+  form.set('image', new File([bytes], name, { type: /\.png$/i.test(name) ? 'image/png' : 'image/jpeg' }));
+  form.set('rank', '1'); form.set('overwrite', 'false'); form.set('alt_text', c.alt);
+  const w = await shopRequest(env, 'POST', (shop) => '/shops/' + shop + '/listings/' + edit.listing + '/images', form);
+  if (!w.error && w.status >= 400 && w.status < 500) return stop('etsy_refused', 'http ' + w.status + ' ' + String((w.json && (w.json.error_description || w.json.error)) || '').slice(0, 160), before);
+  if (w.error && w.error !== 'etsy_down') return stop(w.error, null, before);
+
+  let check = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(1500);
+    check = await readImages(env, edit.listing);
+    if (check.ids && !coverOff(g.ids, check.ids).length) break;
+  }
+  if (check.error) return stop('not_confirmed', check.error, before);
+  const l = await readListing(env, edit.listing), off = coverOff(g.ids, check.ids);
+  if (!off.length && !l.listing) return stop('not_confirmed', l.error, before);
+  if (!off.length && l.listing.state === 'active') {
+    const after = { images: check.ids.length, first: check.ids[0] };
+    await save({ state: 'done', before, after });
+    await logEvent(env, 'listing_edit_done', id + ' cover ' + check.ids[0]);
+    return { id, edit, state: 'done', before, written: after };
+  }
+  // nothing arrived (the same pictures as before): not a lock, the next tap tries again; anything else has to be looked at
+  if (check.ids.join() === g.ids.join()) return stop('not_confirmed', 'the picture is not on the listing', before);
+  return stop('not_as_planned', off.join(', ') + ' (state ' + (l.listing ? l.listing.state : 'unknown') + ')', before);
 }

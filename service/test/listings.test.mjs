@@ -1,7 +1,8 @@
 // Changes of our Etsy listings (src/listings.js, src/listing-rules.js) against the local stand-in for the Etsy API.
 //   node service/test/listings.test.mjs
 import { startService, startFakeEtsy, connectShop, call, check, section, summary } from './helpers.mjs';
-import { editMistakes, planEdit, plain, planPrice, priceOff } from '../src/listing-rules.js';
+import { editMistakes, planEdit, plain, planPrice, priceOff, planCover, coverOff } from '../src/listing-rules.js';
+import { createHash } from 'node:crypto';
 
 const TAGS = ['nye invitation', 'invitation template', "new year's party", 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13'];
 const DESC = 'Ring in the new year & more.\nSecond line, 5" x 7".\n\nThird line.';
@@ -32,6 +33,14 @@ check('the plan sends the new price and the same quantity, without Etsy ids', pp
 check('already at the new price: nothing to write', planPrice(pe(9.9, 6.9), invOf(6.9)).already === true);
 check('another price on Etsy, two products, variations, another currency, a disabled offering: stop', [invOf(8.9), { ...invOf(9.9), products: [...invOf(9.9).products, ...invOf(9.9).products] }, { ...invOf(9.9), price_on_property: [200] }, invOf(9.9, { price: { amount: 990, divisor: 100, currency_code: 'EUR' } }), invOf(9.9, { is_enabled: false })].every((v) => !!planPrice(pe(9.9, 6.9), v).problem));
 check('after the write: a wrong price or a changed quantity is seen', priceOff(pp.after, invOf(6.9)).length === 0 && priceOff(pp.after, invOf(9.9)).join() === 'price' && priceOff(pp.after, invOf(6.9, { quantity: 1 })).join() === 'quantity');
+
+const CM = 'c'.repeat(40), PIC = Buffer.from('a new cover picture, 2700 x 2025'), SHA = createHash('sha256').update(PIC).digest('hex');
+const ce = (n, more) => e({ cover: { commit: CM, path: '_wip/x/01-naslovna.jpg', sha256: SHA, alt: 'A hand holds a phone', from: { images: n }, ...more } });
+check('a new cover on its own is a good edit', editMistakes(ce(10)).length === 0, editMistakes(ce(10)));
+check('a short commit, a path outside the repository, no sha256, no alt, 0 or 20 pictures, or with a tag change: refused', [ce(10, { commit: 'abc' }), ce(10, { path: '../x.jpg' }), ce(10, { path: 'x.gif' }), ce(10, { sha256: '' }), ce(10, { alt: '' }), ce(0), ce(20), e({ ...ce(10).change, ...tagEdit('a4', 'b') })].every((x) => editMistakes(x).length > 0));
+check('the plan: 10 pictures as expected -> 11', planCover(ce(10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).after.images === 11 && !!planCover(ce(10), [1, 2, 3]).problem);
+check('after the upload: new first, old ones behind in order; anything else is seen', coverOff([1, 2, 3], [9, 1, 2, 3]).length === 0 && coverOff([1, 2, 3], [1, 2, 3]).length > 0 && coverOff([1, 2, 3], [1, 2, 3, 9]).length > 0 && coverOff([1, 2, 3], [9, 2, 1, 3]).length > 0);
+check('a try whose answer never came is recognised as done', planCover(ce(3), [9, 1, 2, 3], { ids: [1, 2, 3] }).already === true);
 
 const pids = { pr: 100021, prMoved: 100022, prRefused: 100023, prSpoil: 100024, prWait: 100025, prSilent: 100026 };
 const ids = { tag: 100001, title: 100002, desc: 100003, moved: 100004, wait: 100005, refused: 100006, silent: 100007, spoil: 100008, draft: 100009, twice: 100010, foreign: 100011, down: 100012, many: 100013 };
@@ -173,6 +182,48 @@ try {
   const cap = await go2('p-silent');
   check('our own cap of writes per day holds for prices too', cap.status === 409 && /Dnevna granica/.test(cap.text) && G.listings[pids.prSilent].price === 9.9, cap.text.slice(-300));
 } finally { await svc2.stop(); await fake2.stop(); }
+
+// ---- a new first picture (uploadListingImage at rank 1), on a stand-in of its own
+const cids = { ok: 100041, moved: 100042, wait: 100043, refused: 100044, lost: 100045, silent: 100046, wrong: 100047, spoil: 100048 };
+const cov = (k, more) => ({ listing: cids[k], name: 'Cover ' + k, approved: OK, change: { cover: { commit: CM, path: '_wip/x/01-naslovna.jpg', sha256: SHA, alt: 'A hand holds a phone at a girls\u2019 night', from: { images: 3 } } }, ...more });
+const coverEdits = { 'c-ok': cov('ok'), 'c-moved': cov('moved'), 'c-wait': cov('wait', { approved: null }), 'c-refused': cov('refused'), 'c-lost': cov('lost'), 'c-silent': cov('silent'), 'c-spoil': cov('spoil'),
+  'c-wrong': { ...cov('wrong'), change: { cover: { ...cov('wrong').change.cover, sha256: 'd'.repeat(64) } } } };
+const over3 = { products: { 'card-a': { name: 'Card A', listingIds: Object.values(cids) } }, activation: { maxAttemptsPerHour: 500, maxEtsyPerMinute: 1000 }, listingEdits: coverEdits, listingEditLimits: { perHour: 1000, writesPerDay: 20 } };
+const fake3 = await startFakeEtsy({ port: 8815 });
+const C = fake3.state; C.drafts = true; C.repo = { [CM + '/_wip/x/01-naslovna.jpg']: PIC };
+const pics = (n) => Array.from({ length: n }, (_, i) => ({ id: 7000 + i, name: 'old-' + (i + 1) + '.jpg', alt_text: 'old' }));
+C.listings = Object.fromEntries(Object.values(cids).map((id) => [id, { ...fresh(), images: pics(3), videos: [], files: [], props: {} }]));
+C.listings[cids.moved].images = pics(4);
+const svc3 = await startService({ port: 8816, vars: { ...fake3.vars, DRAFT_FILES_URL: fake3.base + '/files/', VERIFIER: 'etsy', STAGE: 'test-live', CONFIG_OVERRIDES: over3 } });
+try {
+  section('a new first picture, against the stand-in for Etsy');
+  const S3 = svc3.url, up = () => C.counts.upload || 0, see3 = (id) => call(S3, 'GET', '/etsy/edits/' + id), go3 = (id) => call(S3, 'POST', '/etsy/edits/' + id), names = (k) => C.listings[cids[k]].images.map((x) => x.name || x.fileName).join();
+  await connectShop(S3);
+  const v = await see3('c-ok');
+  check('the page shows 3 pictures now, the new picture and the button, and sends nothing', v.status === 200 && /3 slika, sadašnja naslovna prva/.test(v.text) && /4 slika: nova naslovna prva/.test(v.text) && /<img src="[^"]+01-naslovna\.jpg"/.test(v.text) && /Upiši na Etsy/.test(v.text) && up() === 0, v.text.slice(-700));
+  check('not approved: no button, nothing sent', !/Upiši na Etsy/.test((await see3('c-wait')).text) && (await go3('c-wait')).status === 409 && up() === 0);
+  const a = await go3('c-ok'), I = C.listings[cids.ok].images;
+  check('sent and confirmed: 4 pictures, the new one first, the old three behind it in order', a.status === 200 && /Upisano na Etsy i provereno/.test(a.text) && I.length === 4 && I[0].fileName === '01-naslovna.jpg' && I.slice(1).map((x) => x.name).join() === 'old-1.jpg,old-2.jpg,old-3.jpg', [a.text.slice(-300), names('ok')]);
+  check('the file is the prepared one, at rank 1, with its alt text; title, tags, price untouched', Buffer.compare(I[0].bytes, PIC) === 0 && I[0].rank === '1' && I[0].overwrite === 'false' && /girls/.test(I[0].alt_text) && C.listings[cids.ok].title === fresh().title && C.listings[cids.ok].price === 9.9 && !(C.counts.listing_patch || 0), [I[0].rank, I[0].alt_text]);
+  check('a second tap sends nothing more', (await go3('c-ok')).status === 200 && up() === 1 && C.listings[cids.ok].images.length === 4);
+  const mv = await go3('c-moved');
+  check('the listing has another number of pictures than the plan: nothing is sent', mv.status === 409 && /4 pictures/.test(mv.text) && up() === 1, mv.text.slice(-300));
+  const wr = await go3('c-wrong');
+  check('the file is not the prepared one: nothing is sent', wr.status === 409 && /Fajl slike/.test(wr.text) && up() === 1, wr.text.slice(-300));
+  C.fail.upload = 1;
+  const rf = await go3('c-refused');
+  check('Etsy refuses the picture: the old pictures stay and the page says so', rf.status === 409 && /Etsy je odbio/.test(rf.text) && C.listings[cids.refused].images.length === 3, rf.text.slice(-300));
+  C.fail.uploadLost = 1;
+  const lo = await go3('c-lost');
+  check('Etsy says yes but the picture is not there: not confirmed, and the next tap sends it', lo.status === 409 && /nije potvrdio/.test(lo.text) && (await go3('c-lost')).status === 200 && C.listings[cids.lost].images[0].fileName === '01-naslovna.jpg' && C.listings[cids.lost].images.length === 4, lo.text.slice(-300));
+  C.fail.uploadNoAnswer = 1;
+  const si = await go3('c-silent');
+  check('no answer from Etsy, but the picture is there: confirmed by reading, and never sent twice', si.status === 200 && /Upisano na Etsy i provereno/.test(si.text) && (await go3('c-silent')).status === 200 && C.listings[cids.silent].images.length === 4, si.text.slice(-300));
+  C.coverSpoils = true;
+  const sp = await go3('c-spoil');
+  check('the new picture landed last, not first: "not as planned" and locked', sp.status === 409 && /nije kao u planu/.test(sp.text) && (await go3('c-spoil')).status === 409 && C.listings[cids.spoil].images.length === 4, sp.text.slice(-300));
+  C.coverSpoils = false;
+} finally { await svc3.stop(); await fake3.stop(); }
 
 const mock = await startService({ port: 8812, vars: { VERIFIER: 'mock', CONFIG_OVERRIDES: over } });
 try {

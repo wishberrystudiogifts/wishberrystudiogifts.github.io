@@ -167,12 +167,15 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
           if (!l) return json(res, 404, { error: 'Resource not found' });
           if (up[2] === 'properties' && req.method === 'GET') return json(res, 200, { results: Object.entries(l.props || {}).map(([id, x]) => ({ property_id: Number(id), ...x })) });
           if (up[2] === 'properties') { const f = Object.fromEntries(new URLSearchParams(body)); l.props[up[3]] = { value_ids: f.value_ids.split(',').map(Number), values: f.values.split(',') }; return json(res, 200, {}); }
-          if (req.method === 'GET') return json(res, 200, { results: l[up[2]].map((x) => ({ rank: Number(x.rank), alt_text: x.alt_text, filename: x.name })) });
+          if (req.method === 'GET') return json(res, 200, { results: l[up[2]].map((x, i) => ({ listing_image_id: x.id, rank: up[2] === 'images' ? i + 1 : Number(x.rank), alt_text: x.alt_text, filename: x.name })) });
           bump('upload');
           const f = await upload(), field = { images: 'image', videos: 'video', files: 'file' }[up[2]];
           if (!f[field]) return json(res, 400, { error: field + ' is missing' });
           if (state.fail.upload > 0) { state.fail.upload--; return json(res, 400, { error: 'file is too large' }); }
-          l[up[2]].push({ ...f, bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type });
+          const item = { ...f, id: (state.nextImage = (state.nextImage || 880000) + 1), bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type };
+          if (state.fail.uploadLost > 0) state.fail.uploadLost--;                                     // answered 201, but nothing kept
+          else if (up[2] === 'images' && Number(f.rank) >= 1 && Number(f.rank) <= l.images.length) l.images.splice(state.coverSpoils ? l.images.length : Number(f.rank) - 1, 0, item);   // like Etsy: the others move down
+          else l[up[2]].push(item);
           if (state.fail.uploadNoAnswer > 0) { state.fail.uploadNoAnswer--; req.socket.destroy(); return; }
           return json(res, 201, {});
         }

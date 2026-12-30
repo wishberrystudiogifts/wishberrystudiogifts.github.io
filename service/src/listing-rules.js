@@ -1,13 +1,15 @@
 // Rules for changing OUR published Etsy listings. No network and no database in here: the Worker (listings.js) and
 // tools/check-consistency.mjs use the same rules. Title, description and tags can be changed, and (from 30 Dec 2026, on
-// Nikola's word) the price, as an entry of its own: { price: { from: 9.9, to: 6.9 } }. State (publish / deactivate),
-// pictures, files and ads are left out on purpose: such an edit is refused, not ignored.
+// Nikola's word) the price, as an entry of its own: { price: { from: 9.9, to: 6.9 } }, and a new FIRST PICTURE, also an entry
+// of its own: { cover: { commit, path, sha256, alt, from: { images: N } } } - the old cover stays as the second picture.
+// State (publish / deactivate), other pictures, video, files and ads are left out on purpose: such an edit is refused.
 
 export const TAG_MAX = 20, TAGS_MAX = 13, TITLE_MAX = 140;
 const TAG_BAD = /[^\p{L}\p{Nd}\p{Zs}\-'™©®]/u;
 const TITLE_BAD = /[^\p{L}\p{Nd}\p{P}\p{Sm}\p{Zs}™©®]/u;
 const FIELDS = ['title', 'description', 'tags'];
 export const PRICE_MIN = 0.2, PRICE_MAX = 200;
+export const COVER_MAX = 20; // pictures on one listing
 const cents = (n) => Math.round(Number(n) * 100);
 export const samePrice = (a, b) => Number.isFinite(Number(a)) && Number.isFinite(Number(b)) && cents(a) === cents(b);
 
@@ -31,6 +33,18 @@ export function editMistakes(edit) {
   if (edit.approved != null && (typeof edit.approved !== 'string' || edit.approved.trim().length < 8)) out.push('approved must say who approved it and when, or be null');
   const c = edit.change;
   if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length) return [...out, 'change is empty'];
+  if (c.cover !== undefined) {
+    // a new first picture: an entry of its own. The file is read from the repository at one commit and must have the sha256 written here.
+    if (Object.keys(c).length !== 1) return [...out, 'a new cover must be an entry of its own'];
+    const v = c.cover;
+    if (!v || typeof v !== 'object') return [...out, 'cover needs commit, path, sha256, alt and from.images'];
+    if (!/^[0-9a-f]{40}$/.test(v.commit || '')) out.push('cover: commit must be the full 40-character commit');
+    if (typeof v.path !== 'string' || !/^[A-Za-z0-9_\-./]+\.(jpg|jpeg|png)$/.test(v.path) || v.path.includes('..') || v.path[0] === '/') out.push('cover: path must be a jpg or png inside the repository');
+    if (!/^[0-9a-f]{64}$/.test(v.sha256 || '')) out.push('cover: sha256 of the file is missing');
+    if (typeof v.alt !== 'string' || !v.alt.trim() || [...v.alt].length > 250) out.push('cover: alt text is needed (250 characters at most)');
+    if (!v.from || !Number.isInteger(v.from.images) || v.from.images < 1 || v.from.images > COVER_MAX - 1) out.push('cover: from.images = how many pictures the listing has now (1 to ' + (COVER_MAX - 1) + ')');
+    return out;
+  }
   if (c.price !== undefined) {
     // a price change stands alone: one entry, one number, nothing else rides along
     if (Object.keys(c).length !== 1) return [...out, 'a price change must be an entry of its own (no title, description or tags with it)'];
@@ -169,5 +183,27 @@ export function priceOff(after, inv) {
   if (!o.price || !samePrice(o.price.amount / o.price.divisor, after.price)) out.push('price');
   if (o.quantity !== after.quantity) out.push('quantity');
   if (o.is_enabled !== true) out.push('is_enabled');
+  return out;
+}
+
+/**
+ * A new first picture against the listing's pictures as Etsy gives them (getListingImages), in the order of their rank.
+ *   { now, after }  ready  ·  { already: true, now }  the new picture is already first  ·  { problem: '…' }
+ * Nothing is deleted: the new picture goes in at rank 1 and the old cover becomes the second picture.
+ * before = what was noted before an earlier try (the ids), so that a try whose answer never came is recognised as done.
+ */
+export const imageIds = (rows) => [...rows].sort((a, b) => a.rank - b.rank).map((r) => Number(r.listing_image_id));
+export function planCover(edit, ids, before) {
+  const n = edit.change.cover.from.images, now = { images: ids.length, first: ids[0] };
+  if (before && Array.isArray(before.ids) && !coverOff(before.ids, ids).length) return { already: true, now };
+  if (ids.length !== n) return { problem: 'the listing has ' + ids.length + ' pictures, the plan expects ' + n };
+  return { now, after: { images: n + 1 } };
+}
+/** After the upload: one picture more, the first one new, the old pictures behind it in their old order. [] = as planned. */
+export function coverOff(beforeIds, ids) {
+  const out = [];
+  if (ids.length !== beforeIds.length + 1) out.push('images ' + ids.length + '/' + (beforeIds.length + 1));
+  if (beforeIds.includes(ids[0])) out.push('the first picture is an old one');
+  if (ids.slice(1).join() !== beforeIds.join()) out.push('the order of the old pictures');
   return out;
 }

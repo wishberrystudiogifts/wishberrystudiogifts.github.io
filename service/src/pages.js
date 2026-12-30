@@ -102,6 +102,7 @@ const EDIT_MSG = {
   no_listing: 'Etsy ne nalazi taj listing.',
   etsy_refused: 'Etsy je odbio izmenu. Ništa nije promenjeno.',
   not_confirmed: 'Etsy nije potvrdio upis. Proveriti listing pre novog pokušaja.',
+  bad_file: 'Fajl slike nije onaj koji je pripremljen. Ništa nije poslato.',
   not_as_planned: 'Posle upisa listing nije kao u planu. Proveriti listing odmah.',
 };
 const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije uspelo' };
@@ -109,6 +110,8 @@ const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije us
 function editDiff(a, b) {
   const row = (h, x, y) => `<h2>${h}</h2><p><b>Staro:</b> <del>${esc(x)}</del></p><p><b>Novo:</b> <ins>${esc(y)}</ins></p>`;
   let out = '';
+  if (b.images !== undefined && a.images !== undefined && a.title === undefined) return row('Slike', a.images + ' slika', b.images + ' slika, nova naslovna je prva');
+  if (b.cover) return row('Naslovna slika', a.images + ' slika, sadašnja naslovna prva', (a.images + 1) + ' slika: nova naslovna prva, sadašnja postaje druga') + `<p><img src="${esc(b.cover)}" alt="" style="max-width:100%;border-radius:8px"></p>`;
   if (a.price !== undefined && b.price !== undefined && a.price !== b.price) out += row('Cena (USD)', Number(a.price).toFixed(2), Number(b.price).toFixed(2));
   if (a.title === undefined || b.title === undefined) return out; // a price change keeps only the price
   if (a.title !== b.title) out += row('Naslov', a.title, b.title);
