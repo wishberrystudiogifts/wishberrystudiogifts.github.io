@@ -1,0 +1,17 @@
+<style>
+@font-face{font-family:g;src:url(node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2)}
+@font-face{font-family:f;font-weight:600;src:url(node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2)}
+body{margin:0;width:1350px;height:1012px;position:relative;overflow:hidden;background:#4a1522}
+.st{position:absolute;left:-196px;top:-92px;width:1284px;height:2677px;transform:scale(1.06);transform-origin:0 0}.st>*{position:absolute}
+.wl{left:1100px;top:0;width:900px;height:1500px;transform:scaleX(-1);filter:brightness(1.35)}.wl2{right:1200px;top:0;width:900px;height:1500px}
+.mt{left:0;top:0;width:1284px;-webkit-mask:linear-gradient(#000 74%,transparent)}.mf{left:0;top:1100px;width:1284px}
+.gl{left:217px;top:166px;width:851px;height:2294px;border-radius:426px 426px 0 0;background:radial-gradient(900px 900px at 50% 26%,rgba(253,238,235,.95),rgba(250,230,227,.86))}
+canvas{left:217px;top:166px;width:851px;height:1100px}
+.lip{position:absolute;width:262px;left:872px;top:806px;transform:rotate(-60deg);transform-origin:10% 2%;filter:drop-shadow(-30px 34px 22px rgba(60,6,18,.45))}
+.ph{position:absolute;right:34px;top:40px;width:318px;height:640px;border-radius:52px;border:11px solid #14080c;box-shadow:0 30px 60px rgba(20,2,8,.6),0 0 0 2px #b7986a;transform:rotate(4deg);overflow:hidden;background:#000}.ph img{width:100%;display:block}
+.p{position:absolute;font:600 35px/1 f;color:#5c0a1b;background:#fdeee6;border-radius:50px;padding:19px 28px;white-space:nowrap;box-shadow:0 8px 24px rgba(40,4,12,.35)}
+</style><div class=st><img class="wl2" src=site/assets/wall-top.webp><img class=wl src=site/assets/wall-top.webp><img class=mf src=site/assets/mirror-foot.webp><img class=mt src=site/assets/mirror-top.webp><div class=gl></div><canvas id=c width=1702 height=2200></canvas></div>
+<div class=ph><img src=ekran-rsvp.png></div><img class=lip src=lipstick-big.png><div class=p style="right:34px;bottom:20px">Galentine’s invite + RSVP</div>
+<script src=site/letters.js></script><script src=site/lipstick.js></script><script>
+var x=c.getContext('2d');x.scale(2,2);
+Lipstick.write(c,[{text:'Olivia,',x:425,y:345,size:400,fit:660,slope:4,width:33},{text:'be my',x:400,y:548,size:295,slope:4,width:28},{text:'Galentine?',x:425,y:740,size:315,fit:745,slope:4,width:28}],{seed:7}).draw(1)</script>
