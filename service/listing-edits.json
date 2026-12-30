@@ -1,5 +1,5 @@
 {
-  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Only title, description and tags - never the price, the state, pictures or ads. A finished entry can stay here: it is never written twice.",
+  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). Never the state, pictures, files or ads. A finished entry can stay here: it is never written twice.",
   "limits": {
     "perHour": 40,
     "writesPerDay": 6
@@ -21,6 +21,30 @@
             "to": "animated invitation"
           }
         ]
+      }
+    },
+    "2026-12-30-50th-cena": {
+      "listing": 4633234958,
+      "name": "50th Fifty & Fabulous: cena 9,90 → 6,90 $",
+      "why": "Proba cene na rođendanskoj seriji: 50th i 70th idu na 6,90 $, a 40th, 60th i 80th ostaju na 9,90 $. Meri se 7, 14. i 21. dana. Ako dva jeftinija nemaju bar dvostruko više novih pregleda od proseka ostala tri, cena se vraća na 9,90 $.",
+      "approved": "Nikola, 30 Dec 2026 14:12: Uradi promene cene sam. Odobravam ti ovim putem.",
+      "change": {
+        "price": {
+          "from": 9.9,
+          "to": 6.9
+        }
+      }
+    },
+    "2026-12-30-70th-cena": {
+      "listing": 4634833961,
+      "name": "70th The Long Lunch: cena 9,90 → 6,90 $",
+      "why": "Proba cene na rođendanskoj seriji: 50th i 70th idu na 6,90 $, a 40th, 60th i 80th ostaju na 9,90 $. Meri se 7, 14. i 21. dana. Ako dva jeftinija nemaju bar dvostruko više novih pregleda od proseka ostala tri, cena se vraća na 9,90 $.",
+      "approved": "Nikola, 30 Dec 2026 14:12: Uradi promene cene sam. Odobravam ti ovim putem.",
+      "change": {
+        "price": {
+          "from": 9.9,
+          "to": 6.9
+        }
       }
     }
   }

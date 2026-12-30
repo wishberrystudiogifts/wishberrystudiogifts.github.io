@@ -5,8 +5,8 @@
 // is start an edit that is already approved, once. Nothing here runs on a schedule and nobody can send in a text of their own.
 import { kvGet, kvAdd, kvSwap, counterBump, logEvent } from './db.js';
 import { settings, isMockMode } from './settings.js';
-import { shopRequest, etsyStatus } from './etsy.js';
-import { editMistakes, fieldsOf, planEdit, differences } from './listing-rules.js';
+import { shopRequest, etsyStatus, JsonBody } from './etsy.js';
+import { editMistakes, fieldsOf, planEdit, differences, planPrice, priceOff } from './listing-rules.js';
 
 const STUCK_MS = 2 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +39,14 @@ async function readListing(env, id) {
   if (r.status !== 200 || !r.json || String(r.json.listing_id) !== String(id)) return { error: 'http_' + r.status };
   if (r.json.shop_id && String(r.json.shop_id) !== String(r.shopId)) return { error: 'not_ours' };
   return { listing: { ...fieldsOf(r.json), state: String(r.json.state || '') } };
+}
+
+/** The inventory of one listing of ours (price, quantity). { inv } or { error }. */
+async function readInventory(env, id) {
+  const r = await shopRequest(env, 'GET', () => '/listings/' + id + '/inventory');
+  if (r.error) return r;
+  if (r.status !== 200 || !r.json || !Array.isArray(r.json.products)) return { error: 'http_' + r.status };
+  return { inv: r.json };
 }
 
 /** The pages are public, so asking Etsy from them has a small hourly allowance of its own; the order check is not touched by it. */
@@ -79,6 +87,12 @@ export async function previewEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return { ...base, error: r.error };
   if (r.listing.state !== 'active') return { ...base, error: 'not_active', detail: r.listing.state };
+  if (edit.change.price) {
+    const v = await readInventory(env, edit.listing);
+    if (v.error) return { ...base, error: v.error };
+    const pp = planPrice(edit, v.inv);
+    return { ...base, now: { ...r.listing, ...(pp.now || {}) }, plan: pp.problem || pp.already ? pp : { after: { ...r.listing, ...pp.after }, changed: ['price'] } };
+  }
   return { ...base, now: r.listing, plan: planEdit(edit, r.listing) };
 }
 
@@ -111,6 +125,7 @@ export async function applyEdit(env, id) {
   const r = await readListing(env, edit.listing);
   if (r.error) return stop(r.error, null, prev.before);
   if (r.listing.state !== 'active') return stop('not_active', r.listing.state, prev.before);
+  if (edit.change.price) return applyPrice(env, id, edit, prev, save, stop);
   const now = { title: r.listing.title, description: r.listing.description, tags: r.listing.tags };
   const plan = planEdit(edit, now);
   if (plan.problem) return stop('changed_meanwhile', plan.problem, prev.before);
@@ -142,4 +157,42 @@ export async function applyEdit(env, id) {
   await save({ state: 'done', before: now, after: written });
   await logEvent(env, 'listing_edit_done', id + ' ' + plan.changed.join(' '));
   return { id, edit, state: 'done', before: now, written };
+}
+
+/**
+ * The price of one listing (updateListingInventory), once: read the inventory -> compare with "from" -> note the old price ->
+ * send the same inventory back with the new price only -> read again and compare price, quantity and state.
+ */
+async function applyPrice(env, id, edit, prev, save, stop) {
+  const v = await readInventory(env, edit.listing);
+  if (v.error) return stop(v.error, null, prev.before);
+  const plan = planPrice(edit, v.inv);
+  if (plan.problem) return stop('changed_meanwhile', plan.problem, prev.before);
+  if (plan.already) {
+    await save({ state: 'done', before: prev.before, after: plan.now, note: 'already' });
+    return { id, edit, state: 'done', before: prev.before, written: plan.now, note: 'already' };
+  }
+  if ((await counterBump(env, 'g:listwrite', Math.floor(Date.now() / 86400000))) > limits(env).writesPerDay) return stop('day_limit', null, prev.before);
+  await save({ state: 'running', before: plan.now }); // the old price is kept before anything is written
+
+  const w = await shopRequest(env, 'PUT', () => '/listings/' + edit.listing + '/inventory', new JsonBody(plan.body));
+  if (!w.error && w.status >= 400 && w.status < 500) return stop('etsy_refused', 'http ' + w.status + ' ' + String((w.json && (w.json.error_description || w.json.error)) || '').slice(0, 160), plan.now);
+  if (w.error && w.error !== 'etsy_down') return stop(w.error, null, plan.now);
+
+  let check = null, state = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await sleep(1500);
+    check = await readInventory(env, edit.listing);
+    if (check.inv && !priceOff(plan.after, check.inv).length) break;
+  }
+  if (check.error) return stop('not_confirmed', check.error, plan.now);
+  const l = await readListing(env, edit.listing);
+  const off = priceOff(plan.after, check.inv);
+  // the price is written but the listing cannot be read now: not confirmed (a later tap reads again), not a lock
+  if (!l.listing && !off.length) return stop('not_confirmed', l.error, plan.now);
+  state = l.listing ? l.listing.state : 'unknown';
+  if (off.length || state !== 'active') return stop('not_as_planned', off.join(', ') + ' (state ' + state + ')', plan.now);
+  await save({ state: 'done', before: plan.now, after: plan.after });
+  await logEvent(env, 'listing_edit_done', id + ' price ' + plan.now.price.toFixed(2) + ' -> ' + plan.after.price.toFixed(2));
+  return { id, edit, state: 'done', before: plan.now, written: plan.after };
 }

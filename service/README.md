@@ -427,8 +427,16 @@ Mejl domaćinu za svaki odgovor nije u prvoj verziji (traži poseban servis za m
 
 Kôd: `src/listings.js` (čitanje i upis), `src/listing-rules.js` (pravila), `listing-edits.json` (spisak izmena).
 
-**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga. **Šta ne može, namerno:** cena, stanje (objava, gašenje), slike,
-video, fajlovi, oglasi. Takva izmena se odbija.
+**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga; od 30. dec 2026 i cena (videti „Cena“ niže). **Šta ne može,
+namerno:** stanje (objava, gašenje), slike, video, fajlovi, oglasi. Takva izmena se odbija.
+
+**Cena (od 30. dec 2026, na Nikolinu reč: „Uradi promene cene sam. Odobravam ti ovim putem.“).** Izmena cene je uvek zaseban
+unos: `"change": { "price": { "from": 9.9, "to": 6.9 } }`, bez naslova, opisa i tagova u istom unosu. Cena je u USD, sa najviše
+dve decimale, između 0,20 i 200. Etsy cenu ne prima kroz `updateListing`, nego kroz `updateListingInventory`
+(`PUT /listings/<id>/inventory`, JSON). Servis zato: pročita inventar, traži tačno jedan proizvod sa jednom ponudom, bez
+varijacija, u USD i uključen; uporedi cenu sa `from`; sačuva staru cenu; pošalje isti inventar (ista količina, isti SKU) samo sa
+novom cenom; ponovo pročita inventar i stanje listinga. Ako cena, količina ili stanje „active“ nisu kao u planu, piše „Nije kao u
+planu“ i izmena se zaključava. Važi isto pravilo kao za tekst: samo uz Nikolinu reč, zapisanu u `approved`.
 
 **Postupak.**
 1. Claude upiše izmenu u `listing-edits.json` sa `"approved": null`. `from` je tekst koji sada stoji na listingu.

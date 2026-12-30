@@ -1,11 +1,15 @@
 // Rules for changing OUR published Etsy listings. No network and no database in here: the Worker (listings.js) and
-// tools/check-consistency.mjs use the same rules. Only title, description and tags can be changed. Price, state
-// (publish / deactivate), pictures, files and ads are left out on purpose: such an edit is refused, not ignored.
+// tools/check-consistency.mjs use the same rules. Title, description and tags can be changed, and (from 30 Dec 2026, on
+// Nikola's word) the price, as an entry of its own: { price: { from: 9.9, to: 6.9 } }. State (publish / deactivate),
+// pictures, files and ads are left out on purpose: such an edit is refused, not ignored.
 
 export const TAG_MAX = 20, TAGS_MAX = 13, TITLE_MAX = 140;
 const TAG_BAD = /[^\p{L}\p{Nd}\p{Zs}\-'™©®]/u;
 const TITLE_BAD = /[^\p{L}\p{Nd}\p{P}\p{Sm}\p{Zs}™©®]/u;
 const FIELDS = ['title', 'description', 'tags'];
+export const PRICE_MIN = 0.2, PRICE_MAX = 200;
+const cents = (n) => Math.round(Number(n) * 100);
+export const samePrice = (a, b) => Number.isFinite(Number(a)) && Number.isFinite(Number(b)) && cents(a) === cents(b);
 
 /** Etsy can answer with HTML entities (&#39; &quot; &amp;) in a title or a tag; we compare and send plain text. */
 export function plain(s) {
@@ -27,6 +31,16 @@ export function editMistakes(edit) {
   if (edit.approved != null && (typeof edit.approved !== 'string' || edit.approved.trim().length < 8)) out.push('approved must say who approved it and when, or be null');
   const c = edit.change;
   if (!c || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length) return [...out, 'change is empty'];
+  if (c.price !== undefined) {
+    // a price change stands alone: one entry, one number, nothing else rides along
+    if (Object.keys(c).length !== 1) return [...out, 'a price change must be an entry of its own (no title, description or tags with it)'];
+    const v = c.price;
+    if (!v || typeof v !== 'object' || typeof v.from !== 'number' || typeof v.to !== 'number' || !Number.isFinite(v.from) || !Number.isFinite(v.to)) return [...out, 'price needs "from" and "to" as numbers'];
+    if (samePrice(v.from, v.to)) out.push('price: "from" and "to" are the same');
+    if (!(v.to >= PRICE_MIN && v.to <= PRICE_MAX) || !(v.from >= PRICE_MIN)) out.push('price must be between ' + PRICE_MIN + ' and ' + PRICE_MAX);
+    if (Math.abs(v.to * 100 - Math.round(v.to * 100)) > 1e-6) out.push('price can have two decimals at most');
+    return out;
+  }
   for (const k of Object.keys(c)) if (!FIELDS.includes(k)) out.push('"' + k + '" cannot be changed here (only ' + FIELDS.join(', ') + ')');
   for (const k of ['title', 'description']) {
     if (c[k] === undefined) continue;
@@ -120,3 +134,40 @@ export function sameField(k, a, b) {
   return a[k].trim() === b[k].trim();
 }
 export const differences = (a, b) => FIELDS.filter((k) => !sameField(k, a, b));
+
+/**
+ * A price change against the listing's inventory as Etsy gives it (getListingInventory).
+ *   { body, now, after }  ready: body is what updateListingInventory gets  ·  { already: true, now }  ·  { problem: '…' }
+ * Only the simplest listing is touched: one product, one offering, no variations, price in USD. Quantity, SKU and the
+ * enabled flag go back exactly as they came.
+ */
+export function planPrice(edit, inv) {
+  const { from, to } = edit.change.price;
+  const live = (inv && Array.isArray(inv.products) ? inv.products : []).filter((p) => p && !p.is_deleted);
+  if (live.length !== 1) return { problem: 'the listing has ' + live.length + ' products, it must have one' };
+  const prod = live[0], offs = (Array.isArray(prod.offerings) ? prod.offerings : []).filter((o) => o && !o.is_deleted);
+  if (offs.length !== 1) return { problem: 'the product has ' + offs.length + ' offerings, it must have one' };
+  if ((prod.property_values || []).length || ['price_on_property', 'quantity_on_property', 'sku_on_property', 'readiness_state_on_property'].some((k) => (inv[k] || []).length)) return { problem: 'the listing has variations' };
+  const o = offs[0], m = o.price;
+  if (!m || typeof m !== 'object' || !(m.divisor > 0) || !Number.isFinite(m.amount)) return { problem: 'the price on Etsy cannot be read' };
+  if (m.currency_code !== 'USD') return { problem: 'the price is in ' + m.currency_code + ', not USD' };
+  if (!Number.isInteger(o.quantity) || o.quantity < 1 || typeof o.is_enabled !== 'boolean' || !o.is_enabled) return { problem: 'the offering is not on sale as expected' };
+  const now = { price: m.amount / m.divisor, quantity: o.quantity };
+  if (samePrice(now.price, to)) return { already: true, now };
+  if (!samePrice(now.price, from)) return { problem: 'the price on Etsy is ' + now.price.toFixed(2) + ', the plan expects ' + Number(from).toFixed(2) };
+  const offering = { price: cents(to) / 100, quantity: o.quantity, is_enabled: true };
+  if (o.readiness_state_id != null) offering.readiness_state_id = o.readiness_state_id;
+  const body = { products: [{ sku: String(prod.sku || ''), property_values: [], offerings: [offering] }], price_on_property: [], quantity_on_property: [], sku_on_property: [] };
+  return { body, now, after: { price: cents(to) / 100, quantity: o.quantity } };
+}
+/** After the write: what is different from the plan? [] = exactly as planned. */
+export function priceOff(after, inv) {
+  const live = (inv && Array.isArray(inv.products) ? inv.products : []).filter((p) => p && !p.is_deleted);
+  const offs = live.length === 1 ? (live[0].offerings || []).filter((o) => o && !o.is_deleted) : [];
+  if (offs.length !== 1) return ['products'];
+  const o = offs[0], out = [];
+  if (!o.price || !samePrice(o.price.amount / o.price.divisor, after.price)) out.push('price');
+  if (o.quantity !== after.quantity) out.push('quantity');
+  if (o.is_enabled !== true) out.push('is_enabled');
+  return out;
+}

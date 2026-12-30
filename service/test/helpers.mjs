@@ -203,6 +203,27 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
         if (state.fail.patchNoAnswer) { req.socket.destroy(); return; }
         return json(res, 200, { listing_id: Number(lp[2]) });
       }
+      // price and quantity: getListingInventory and updateListingInventory (JSON body, the whole inventory comes back)
+      const li = /^\/listings\/(\d+)\/inventory$/.exec(p);
+      if (li) {
+        const l = (state.listings || {})[li[1]];
+        if (!l) return json(res, 404, { error: 'Resource not found' });
+        const inv = () => ({ products: (l.products || [{ product_id: 7001, sku: l.sku || '', is_deleted: false, property_values: l.property_values || [], offerings: [{ offering_id: 9001, quantity: l.quantity === undefined ? 999 : l.quantity, is_enabled: l.is_enabled === undefined ? true : l.is_enabled, is_deleted: false, price: { amount: Math.round(l.price * 100), divisor: 100, currency_code: l.currency || 'USD' } }] }]), price_on_property: [], quantity_on_property: [], sku_on_property: [] });
+        if (req.method === 'GET') { bump('inventory_get'); return state.fail.inventoryDown ? json(res, 503, { error: 'down' }) : json(res, 200, inv()); }
+        if (req.method === 'PUT') {
+          bump('inventory_put');
+          if (!/^application\/json/.test(req.headers['content-type'] || '')) return json(res, 400, { error: 'Cannot load body of that type' });
+          let b; try { b = JSON.parse(body); } catch (e) { return json(res, 400, { error: 'Invalid JSON' }); }
+          state.lastInventory = b;
+          if (state.fail.inventoryRefused) return json(res, 400, { error: 'Invalid price' });
+          const pr = b.products, o = pr && pr.length === 1 && pr[0].offerings && pr[0].offerings.length === 1 ? pr[0].offerings[0] : null;
+          // like Etsy: ids and money objects from the answer of GET are not accepted back
+          if (!o || 'product_id' in pr[0] || 'is_deleted' in pr[0] || 'offering_id' in o || 'is_deleted' in o || typeof o.price !== 'number' || !Number.isInteger(o.quantity) || typeof o.is_enabled !== 'boolean') return json(res, 400, { error: 'Invalid products' });
+          l.price = o.price; l.quantity = state.inventorySpoils ? 1 : o.quantity; l.is_enabled = o.is_enabled; l.sku = pr[0].sku;
+          if (state.fail.inventoryNoAnswer) { req.socket.destroy(); return; }
+          return json(res, 200, inv());
+        }
+      }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {
         bump('receipt'); bump('receipt:' + rm[2]);

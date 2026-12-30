@@ -1,7 +1,7 @@
 // Changes of our Etsy listings (src/listings.js, src/listing-rules.js) against the local stand-in for the Etsy API.
 //   node service/test/listings.test.mjs
 import { startService, startFakeEtsy, connectShop, call, check, section, summary } from './helpers.mjs';
-import { editMistakes, planEdit, plain } from '../src/listing-rules.js';
+import { editMistakes, planEdit, plain, planPrice, priceOff } from '../src/listing-rules.js';
 
 const TAGS = ['nye invitation', 'invitation template', "new year's party", 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13'];
 const DESC = 'Ring in the new year & more.\nSecond line, 5" x 7".\n\nThird line.';
@@ -12,7 +12,7 @@ const OK = 'Nikola, 21 Dec 2026: da';
 section('rules (no network)');
 const e = (change, more) => ({ listing: 1234567, approved: OK, change, ...more });
 check('a good edit has no mistakes', editMistakes(e(tagEdit('a4', 'new years eve invite'))).length === 0);
-for (const k of ['price', 'state', 'image_ids', 'quantity', 'shop_section_id']) check('"' + k + '" can never be changed', editMistakes(e({ [k]: 'x', ...tagEdit('a4', 'b') })).some((m) => m.includes('cannot be changed')));
+for (const k of ['state', 'image_ids', 'quantity', 'shop_section_id']) check('"' + k + '" can never be changed', editMistakes(e({ [k]: 'x', ...tagEdit('a4', 'b') })).some((m) => m.includes('cannot be changed')));
 check('a tag of 21 characters, a comma in a tag, an empty tag: refused', ['x'.repeat(21), 'one,two', ' '].every((t) => editMistakes(e(tagEdit('a4', t))).length > 0));
 check('approved must be a real note, not true or "da"', editMistakes(e(tagEdit('a4', 'b'), { approved: true })).length === 1 && editMistakes(e(tagEdit('a4', 'b'), { approved: 'da' })).length === 1);
 const now = { title: 'One & two', description: DESC, tags: TAGS };
@@ -23,6 +23,17 @@ check('a second "&" in a title, a title over 140: stop', !!planEdit(e({ title: {
 check('words added: the second time it is "already"', planEdit(e({ title: { from: 'two', to: 'two and three' } }), { ...now, title: 'One & two and three' }).already === true);
 check('HTML entities become plain text, once', plain('Year&#39;s &quot;x&quot; &amp;amp; y') === 'Year\'s "x" &amp; y');
 
+const pe = (from, to, more) => e({ price: { from, to }, ...more });
+check('a price change on its own is a good edit', editMistakes(pe(9.9, 6.9)).length === 0);
+check('a price as text, the same price, three decimals, 0.10, 500, or with a tag change: refused', [e({ price: '6.90' }), e({ price: { from: '9.90', to: 6.9 } }), pe(9.9, 9.9), pe(9.9, 6.999), pe(9.9, 0.1), pe(9.9, 500), pe(9.9, 6.9, tagEdit('a4', 'b'))].every((x) => editMistakes(x).length > 0));
+const invOf = (price, more) => ({ products: [{ product_id: 1, sku: '', is_deleted: false, property_values: [], offerings: [{ offering_id: 2, quantity: 999, is_enabled: true, is_deleted: false, price: { amount: Math.round(price * 100), divisor: 100, currency_code: 'USD' }, ...more }] }], price_on_property: [], quantity_on_property: [], sku_on_property: [] });
+const pp = planPrice(pe(9.9, 6.9), invOf(9.9));
+check('the plan sends the new price and the same quantity, without Etsy ids', pp.body.products[0].offerings[0].price === 6.9 && pp.body.products[0].offerings[0].quantity === 999 && pp.body.products[0].offerings[0].is_enabled === true && Object.keys(pp.body.products[0].offerings[0]).join() === 'price,quantity,is_enabled' && Object.keys(pp.body.products[0]).join() === 'sku,property_values,offerings', pp.body);
+check('already at the new price: nothing to write', planPrice(pe(9.9, 6.9), invOf(6.9)).already === true);
+check('another price on Etsy, two products, variations, another currency, a disabled offering: stop', [invOf(8.9), { ...invOf(9.9), products: [...invOf(9.9).products, ...invOf(9.9).products] }, { ...invOf(9.9), price_on_property: [200] }, invOf(9.9, { price: { amount: 990, divisor: 100, currency_code: 'EUR' } }), invOf(9.9, { is_enabled: false })].every((v) => !!planPrice(pe(9.9, 6.9), v).problem));
+check('after the write: a wrong price or a changed quantity is seen', priceOff(pp.after, invOf(6.9)).length === 0 && priceOff(pp.after, invOf(9.9)).join() === 'price' && priceOff(pp.after, invOf(6.9, { quantity: 1 })).join() === 'quantity');
+
+const pids = { pr: 100021, prMoved: 100022, prRefused: 100023, prSpoil: 100024, prWait: 100025, prSilent: 100026 };
 const ids = { tag: 100001, title: 100002, desc: 100003, moved: 100004, wait: 100005, refused: 100006, silent: 100007, spoil: 100008, draft: 100009, twice: 100010, foreign: 100011, down: 100012, many: 100013 };
 const listingEdits = {
   'e-tag': { listing: ids.tag, name: 'One tag', approved: OK, change: tagEdit('invitation template', 'new years eve invite') },
@@ -120,6 +131,48 @@ try {
   F.receipts['3000000001'] = { listings: [ids.tag] };
   check('the order check works as before', (await call(S, 'POST', '/api/activate', { order: '3000000001', product: 'card-a' })).body.verified === true);
 } finally { await svc.stop(); await fake.stop(); }
+
+// ---- the price (updateListingInventory), on a stand-in of its own so that the caps above are not disturbed
+const priceEdits = {
+  'p-ok': { listing: pids.pr, name: 'Price', approved: OK, change: { price: { from: 9.9, to: 6.9 } } },
+  'p-moved': { listing: pids.prMoved, approved: OK, change: { price: { from: 9.9, to: 6.9 } } },
+  'p-refused': { listing: pids.prRefused, approved: OK, change: { price: { from: 9.9, to: 6.9 } } },
+  'p-spoil': { listing: pids.prSpoil, approved: OK, change: { price: { from: 9.9, to: 6.9 } } },
+  'p-wait': { listing: pids.prWait, approved: null, change: { price: { from: 9.9, to: 6.9 } } },
+  'p-silent': { listing: pids.prSilent, approved: OK, change: { price: { from: 9.9, to: 6.9 } } },
+};
+const over2 = { products: { 'card-a': { name: 'Card A', listingIds: Object.values(pids) } }, activation: { maxAttemptsPerHour: 500, maxEtsyPerMinute: 1000 }, listingEdits: priceEdits, listingEditLimits: { perHour: 1000, writesPerDay: 3 } };
+const fake2 = await startFakeEtsy({ port: 8813 });
+const G = fake2.state;
+G.listings = Object.fromEntries(Object.values(pids).map((id) => [id, fresh()]));
+G.listings[pids.prMoved].price = 8.9;
+const svc2 = await startService({ port: 8814, vars: { ...fake2.vars, VERIFIER: 'etsy', STAGE: 'test-live', CONFIG_OVERRIDES: over2 } });
+try {
+  section('price, against the stand-in for Etsy');
+  const S2 = svc2.url, m = (k) => G.counts[k] || 0, see2 = (id) => call(S2, 'GET', '/etsy/edits/' + id), go2 = (id) => call(S2, 'POST', '/etsy/edits/' + id);
+  await connectShop(S2);
+  const v = await see2('p-ok');
+  check('the page shows the old and the new price and the button, and writes nothing', v.status === 200 && /<del>9\.90</.test(v.text) && /<ins>6\.90</.test(v.text) && /Upiši na Etsy/.test(v.text) && m('inventory_put') === 0, v.text.slice(-700));
+  check('not approved: no button, nothing written', !/Upiši na Etsy/.test((await see2('p-wait')).text) && (await go2('p-wait')).status === 409 && m('inventory_put') === 0);
+  const a = await go2('p-ok'), L = G.listings[pids.pr];
+  check('written and confirmed: 6.90 on the listing', a.status === 200 && /Upisano na Etsy i provereno/.test(a.text) && L.price === 6.9, a.text.slice(-500));
+  check('only the price changed: quantity 999, enabled, title, tags and description as before', L.quantity === 999 && L.is_enabled === true && L.title === fresh().title && L.tags.join() === TAGS.join() && L.description === DESC && m('listing_patch') === 0, G.lastInventory);
+  check('what was sent: one product, one offering, no Etsy ids', JSON.stringify(G.lastInventory) === JSON.stringify({ products: [{ sku: '', property_values: [], offerings: [{ price: 6.9, quantity: 999, is_enabled: true }] }], price_on_property: [], quantity_on_property: [], sku_on_property: [] }), G.lastInventory);
+  const again = await go2('p-ok');
+  check('a second tap writes nothing more', again.status === 200 && m('inventory_put') === 1);
+  const mv = await go2('p-moved');
+  check('the price on Etsy is not the one in the plan: nothing is written', mv.status === 409 && /8\.90/.test(mv.text) && G.listings[pids.prMoved].price === 8.9 && m('inventory_put') === 1, mv.text.slice(-400));
+  G.fail.inventoryRefused = true;
+  const rf = await go2('p-refused');
+  check('Etsy refuses: the old price stays and the page says so', rf.status === 409 && G.listings[pids.prRefused].price === 9.9, rf.text.slice(-400));
+  G.fail.inventoryRefused = false;
+  G.inventorySpoils = true;
+  const sp = await go2('p-spoil');
+  check('quantity changed by the write: reported as "not as planned" and locked', sp.status === 409 && /nije kao u planu/.test(sp.text) && (await go2('p-spoil')).status === 409, sp.text.slice(-400));
+  G.inventorySpoils = false;
+  const cap = await go2('p-silent');
+  check('our own cap of writes per day holds for prices too', cap.status === 409 && /Dnevna granica/.test(cap.text) && G.listings[pids.prSilent].price === 9.9, cap.text.slice(-300));
+} finally { await svc2.stop(); await fake2.stop(); }
 
 const mock = await startService({ port: 8812, vars: { VERIFIER: 'mock', CONFIG_OVERRIDES: over } });
 try {
