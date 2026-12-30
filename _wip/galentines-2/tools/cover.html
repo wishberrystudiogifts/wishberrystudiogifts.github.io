@@ -1,0 +1,14 @@
+<style>
+@font-face{font-family:g;src:url(node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2)}
+@font-face{font-family:f;font-weight:600;src:url(node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2)}
+body{margin:0;width:1350px;height:1012px;position:relative;overflow:hidden;background:#200}
+img{position:absolute}.sh{position:absolute;inset:0}
+.c{position:absolute;color:#fff3e9;font-family:g;font-size:95px;line-height:.95;text-shadow:0 2px 18px rgba(30,0,8,.75)}
+.p{position:absolute;font:600 33px/1 f;letter-spacing:2.5px;color:#5c0a1b;background:#fdeee6;border-radius:40px;padding:17px 26px 16px;box-shadow:0 8px 22px rgba(20,0,5,.4);white-space:nowrap}
+</style><img id=i><div class=sh></div><div class=c id=c></div><div class=p id=p></div>
+<script>
+const K={A:{s:1.16,x:-300,y:-160,cx:52,cy:735,px:52,py:930},B:{s:1.13,x:-145,y:-178,cx:52,cy:735,px:52,py:930},C:{s:1.15,x:-430,y:-172,cx:52,cy:735,px:52,py:930}}[location.hash.slice(1)];
+i.src='cov'+location.hash.slice(1)+'.png';i.style.cssText=`width:${1728*K.s}px;left:${K.x}px;top:${K.y}px`;
+document.querySelector('.sh').style.background='radial-gradient(620px 520px at 60px 1010px,rgba(38,2,12,.95) 30%,rgba(38,2,12,.6) 62%,rgba(38,2,12,0) 100%)';
+c.innerHTML="Galentine’s<br>Invitation";c.style.left=K.cx+'px';c.style.top=K.cy+'px';p.textContent='ANIMATED + RSVP LIST';p.style.left=K.px+'px';p.style.top=K.py+'px';
+</script>
