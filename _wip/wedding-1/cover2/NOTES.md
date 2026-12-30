@@ -39,3 +39,18 @@ Pouka za prompt: „terracotta-red“ daje crvenu kovertu i zlatan pečat; „ma
 4. Pon 4. jan: vlasniku uz merenje E25 (7. dan). Zamena na listingu samo uz njegovu reč. Predviđanje pre zamene: Baza §8a, dopuna 30. dec.
 
 Besplatna kvota Hugging Face-a je oko 8 slika dnevno i deli se sa drugim razgovorima; 30. dec su ovde potrošene 3.
+
+## URAĐENO 30. dec uveče (razgovor sa vlasnikom; on je primetio da stara naslovna još stoji) — NASLOVNA GOTOVA, ČEKA „OBJAVI“
+Slika: `slike/01-naslovna.jpg` (2700×2025, sha256 77f830ff…f3da, commit 108e870 na ovoj grani) + `-900`, `-190`, `-sq190`.
+- Osnova: fotografija C, isečak `70,45,1658,1236` (uređaji oko 9 % krupniji). Pečat: naš S·L (`table/art/seal-SL.webp`) preko izmišljenog.
+- Ekrani su sa stranice PRAVOG gosta (lokalni servis, par iz uzorka, slika `src/par-za-sajt.jpg`), alat `tools/cover_shots.mjs`:
+  telefon 390×796 (+ traka stanja) = pismo sa imenima i dugme RSVP (`screens/phone-12-letter.webp`);
+  laptop prozor 880×640 = slika para + „Welcome“ (`screens/laptop-880-welcome.webp`). Sa prozorom od 1440 px kartica je 39 % širine ekrana i u sličici se ne vidi; sa 880 px je oko 64 %.
+- Projekcija na oba ekrana, pečat i natpis: `tools/cover_site.py make PHOTO PHONE LAPTOP OUT 70,45,1658,1236` (`T2S=58`). Natpis „WEDDING WEBSITE / ANIMATED INVITATION · RSVP · SAVE THE DATE“, oba reda staju u srednji kvadrat.
+- Nacrti (`nacrti/`): N1 par na laptopu, N2 imena na laptopu, N3 scena sa rukom na laptopu, N4 imena na laptopu krupnije. Izabran par na laptopu: u sličici se jedino slika para čita kao „venčanje“, a tako je i na naslovnoj Save the Date.
+- Poređenje sa prvih 19 za „wedding website“ (eRank 30. dec, sličice sa Etsy servera slika, ugrađeni pregledač): `nacrti/mreza-sa-konkurentima-30dec.jpg`.
+- Sveže oko 1 od 2 (Opus): sličica 7 · izrada 7,5 · jasno šta se prodaje 8 · bolja od sadašnje: da. Obavezno: svetla nit u donjem desnom uglu ekrana laptopa → ispravljeno (ivica stranice popunjava rub, `BORDER_REPLICATE`).
+  Po njegovim predlozima još: krupnija stranica na laptopu (880 px), deblji drugi red. Nije usvojeno: imena umesto slike para na laptopu (N4 ostaje kao rezerva). Posle ispravki nije ponovo ocenjeno; lestvica 8 za sličicu nije potvrđena.
+  Jači za klik po njemu: TheInvitationEscape (#11), BrushstrokeInvites (#3), Swanknot (#8) — svetli, tri krupna uređaja, bedževi.
+- Zamena na listingu: grana `svadba-naslovna-objava` (od `main` d83e437), unos `2026-12-30-svadbeni-sajt-naslovna` u `service/listing-edits.json`, `approved: null`; provere izmena listinga 87 od 87.
+  Na „objavi“: upisati `approved`, poslati na `main`, sačekati Cloudflare, `GET` pa `POST /etsy/edits/2026-12-30-svadbeni-sajt-naslovna`, eRank (11 slika), upis dana zamene (E25a).
