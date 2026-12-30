@@ -1,5 +1,5 @@
 {
-  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). Never the state, pictures, files or ads. A finished entry can stay here: it is never written twice.",
+  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). A new FIRST PICTURE is also an entry of its own (change: { cover: { commit, path, sha256, alt, from: { images: N } } }; the file is read from the repository at that commit; the old cover stays as the second picture; added 30 Dec 2026). Never the state, other pictures, video, files or ads. A finished entry can stay here: it is never written twice.",
   "limits": {
     "perHour": 40,
     "writesPerDay": 6
@@ -44,6 +44,23 @@
         "price": {
           "from": 9.9,
           "to": 6.9
+        }
+      }
+    },
+    "2026-12-30-galentines-naslovna": {
+      "listing": 4648274305,
+      "name": "Galentine's: nova naslovna slika",
+      "why": "Sadašnja naslovna (dva telefona na roze stolnjaku) imala je u oglasima oko 160 prikaza i 0 klikova i stapa se sa roze-crvenim redom u pretrazi. Nova: ruka drži telefon na večeri sa drugaricama, na ekranu balon-srce nosi kovertu, prst je na koverti; natpis kaže šta se kupuje. Sadašnja naslovna ostaje kao druga slika.",
+      "approved": null,
+      "change": {
+        "cover": {
+          "commit": "9c76d4b0233b29f9a777dff232ce2c34a67f7b1c",
+          "path": "_wip/galentines-naslovna/out/01-naslovna.jpg",
+          "sha256": "a951e7d61dcf18aa4b34514b9919cb0d7a782c7b3ddad93b3f299d8e7e9fd4b3",
+          "alt": "A woman's hand holds a phone at a candlelit Galentine's girls' night; on the screen a red heart balloon carries a red envelope with a heart wax seal, and her finger taps it. Text: Galentine's Invitation, animated, with RSVP list. Speech bubble: Count me in!",
+          "from": {
+            "images": 10
+          }
         }
       }
     }

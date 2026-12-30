@@ -427,8 +427,8 @@ Mejl domaćinu za svaki odgovor nije u prvoj verziji (traži poseban servis za m
 
 Kôd: `src/listings.js` (čitanje i upis), `src/listing-rules.js` (pravila), `listing-edits.json` (spisak izmena).
 
-**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga; od 30. dec 2026 i cena (videti „Cena“ niže). **Šta ne može,
-namerno:** stanje (objava, gašenje), slike, video, fajlovi, oglasi. Takva izmena se odbija.
+**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga; od 30. dec 2026 i cena i nova prva slika (videti „Cena“ i
+„Naslovna slika“ niže). **Šta ne može, namerno:** stanje (objava, gašenje), ostale slike, video, fajlovi, oglasi. Takva izmena se odbija.
 
 **Cena (od 30. dec 2026, na Nikolinu reč: „Uradi promene cene sam. Odobravam ti ovim putem.“).** Izmena cene je uvek zaseban
 unos: `"change": { "price": { "from": 9.9, "to": 6.9 } }`, bez naslova, opisa i tagova u istom unosu. Cena je u USD, sa najviše
@@ -437,6 +437,14 @@ dve decimale, između 0,20 i 200. Etsy cenu ne prima kroz `updateListing`, nego 
 varijacija, u USD i uključen; uporedi cenu sa `from`; sačuva staru cenu; pošalje isti inventar (ista količina, isti SKU) samo sa
 novom cenom; ponovo pročita inventar i stanje listinga. Ako cena, količina ili stanje „active“ nisu kao u planu, piše „Nije kao u
 planu“ i izmena se zaključava. Važi isto pravilo kao za tekst: samo uz Nikolinu reč, zapisanu u `approved`.
+
+**Naslovna slika (od 30. dec 2026, na Nikolinu reč: „uradiš sve što je neophodno za objavu“; bez ručnog rada).** Nova prva slika je
+zaseban unos: `"change": { "cover": { "commit": "<40 znakova>", "path": "…/01-naslovna.jpg", "sha256": "…", "alt": "…", "from": { "images": 10 } } }`.
+Fajl mora biti na GitHub-u u tom commit-u (grana je dovoljna, ne mora `main`); servis ga čita odatle i šalje samo ako se sha256 poklapa.
+Servis: pročita slike listinga, traži da ih je tačno `from.images`, zapamti njihov redosled, pošalje novu sliku na prvo mesto
+(`uploadListingImage`, `rank` 1), pa ponovo pročita slike: mora ih biti jedna više, nova prva, a stare iza nje istim redom. Ništa se ne
+briše: sadašnja naslovna postaje druga slika. Vraćanje = u Etsy-ju prevući staru sliku na prvo mesto, ili nov unos sa starom slikom.
+Ako Etsy ne odgovori, a slika je stigla, sledeće čitanje to prepozna i ne šalje je drugi put. **Nije ispitano uživo.**
 
 **Postupak.**
 1. Claude upiše izmenu u `listing-edits.json` sa `"approved": null`. `from` je tekst koji sada stoji na listingu.
