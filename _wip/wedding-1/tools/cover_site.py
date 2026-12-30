@@ -49,14 +49,14 @@ lum = cv2.resize(cv2.GaussianBlur(g, (0, 0), 25), (W * K, H * K))[..., None] / 2
 xx = np.linspace(0, 1, W * K, dtype=np.float32)[None, :, None]; yy = np.linspace(0, 1, H * K, dtype=np.float32)[:, None, None]
 def project(big, m, quad, shot, grow, soft, glare_at):
     sc = np.asarray(shot.convert('RGB')).astype(np.float32); sh_, sw_ = sc.shape[:2]; q = quad.mean(0) + (quad - quad.mean(0)) * grow
-    warp = cv2.warpPerspective(sc, cv2.getPerspectiveTransform(np.float32([[0, 0], [sw_, 0], [sw_, sh_], [0, sh_]]), q * K), (W * K, H * K), flags=cv2.INTER_AREA)
+    warp = cv2.warpPerspective(sc, cv2.getPerspectiveTransform(np.float32([[0, 0], [sw_, 0], [sw_, sh_], [0, sh_]]), q * K), (W * K, H * K), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)      # the page's own edge fills any hair of the screen the quad misses (fresh eye: a pale sliver in the laptop's lower right corner)
     md = cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), np.ones((5, 5), np.uint8))
     mk = cv2.GaussianBlur(cv2.resize(cv2.GaussianBlur(md.astype(np.float32), (0, 0), 1.6), (W * K, H * K), interpolation=cv2.INTER_CUBIC), (0, 0), K * .9); mk = cv2.GaussianBlur(np.clip((mk - .5) * 9 + .5, 0, 1), (0, 0), K * .45)[..., None]
     warp = cv2.GaussianBlur(warp, (0, 0), K * soft)       # a screen in a photograph is never sharper than the device around it
     scr = warp * (.90 + .10 * lum) * np.array([1.0, .987, .965], np.float32) + 6
     scr = scr + np.clip(1 - np.abs((xx * .6 + yy * .8) - glare_at) / .11, 0, 1) * 10                                   # one soft band of sky on the glass
     return big * (1 - mk) + scr * mk
-big = project(big, LAP, QL, Image.open(laptop_png), 1.006, .40, .50)
+big = project(big, LAP, QL, Image.open(laptop_png), 1.014, .40, .50)
 big = project(big, PHN, QP, status(Image.open(phone_png)), 1.014, .36, .47)
 res = cv2.GaussianBlur(big, (0, 0), .7); res += np.random.default_rng(3).normal(0, 1.5, res.shape[:2])[..., None]
 a_, b_, c_, d_ = [int(v * K) for v in crop]; res = res[b_:d_, a_:c_]
@@ -74,7 +74,9 @@ if not plain:
         for ch in t: d.text((x, y), ch, font=f, fill=fill, anchor='ls'); x += d.textlength(ch, font=f) + sp
     T1, T2 = os.environ.get('T1', 'WEDDING WEBSITE'), os.environ.get('T2', 'ANIMATED INVITATION  ·  RSVP  ·  SAVE THE DATE')
     # both lines stay inside the middle square (Etsy also shows a square crop): the name is 1,9xx px wide, not the full 2,700
-    spaced(TW / 2, 208, T1, TITLE(170), IV + (255,), 7); spaced(TW / 2, 312, T2, TITLE(58), (255, 228, 204, 255), 6)
+    spaced(TW / 2, 222, T1, TITLE(170), IV + (255,), 7)
+    f2 = TITLE(int(os.environ.get('T2S', 62))); w2 = sum(d.textlength(ch, font=f2) for ch in T2) + 6 * (len(T2) - 1); x = TW / 2 - w2 / 2
+    for ch in T2: d.text((x, 332), ch, font=f2, fill=(255, 232, 210, 255), anchor='ls', stroke_width=1, stroke_fill=(255, 232, 210, 255)); x += d.textlength(ch, font=f2) + 6      # a hair bolder: it has to survive the small view
     shw = txt.split()[3].filter(ImageFilter.GaussianBlur(13)).point(lambda v: min(255, round(v * .85))); im.paste(Image.new('RGB', (TW, TH), (8, 8, 12)), (0, 0), shw); im.paste(txt, (0, 0), txt)
 im.save(out, quality=93); im.resize((900, 675), Image.LANCZOS).save(out.replace('.jpg', '-900.jpg'), quality=88); im.resize((190, 143), Image.LANCZOS).save(out.replace('.jpg', '-190.jpg'), quality=90)
 im.crop(((2700 - 2025) // 2, 0, (2700 - 2025) // 2 + 2025, 2025)).resize((190, 190), Image.LANCZOS).save(out.replace('.jpg', '-sq190.jpg'), quality=90)
