@@ -203,6 +203,16 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
         if (state.fail.patchNoAnswer) { req.socket.destroy(); return; }
         return json(res, 200, { listing_id: Number(lp[2]) });
       }
+      const rl = /^\/shops\/(\d+)\/receipts$/.exec(p); // getShopReceipts: newest first, with the buyer's data as the real one has it
+      if (rl) {
+        bump('receipts_list'); state.lastListQuery = Object.fromEntries(u.searchParams);
+        if (Number(rl[1]) !== shopId) return json(res, 404, { error: 'Resource not found' });
+        if (state.fail.list) return json(res, state.fail.list, { error: 'no' });
+        if (state.fail.listNoAnswer) { req.socket.destroy(); return; }
+        const all = Object.entries(state.receipts).map(([id, r]) => ({ receipt_id: Number(id), status: r.status || 'paid', is_paid: r.is_paid !== undefined ? r.is_paid : true, created_timestamp: r.created || Math.floor(Date.now() / 1000), ...(state.buyer || {}), transactions: (r.listings || []).map((lid, i) => ({ transaction_id: 1000 + i, listing_id: lid })) }))
+          .filter((r) => r.created_timestamp >= Number(u.searchParams.get('min_created') || 0)).sort((a, b) => b.created_timestamp - a.created_timestamp);
+        return json(res, 200, { count: all.length, results: all.slice(0, Number(u.searchParams.get('limit') || 25)) });
+      }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {
         bump('receipt'); bump('receipt:' + rm[2]);

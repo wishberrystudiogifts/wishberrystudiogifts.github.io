@@ -8,6 +8,7 @@ const steps = [
   ['settings are consistent', ['node', path.join(here, '..', 'tools', 'check-consistency.mjs')]],
   ['the Worker builds (dry run, nothing is deployed)', ['npx', 'wrangler', 'deploy', '--dry-run', '--outdir', '.wrangler/dry-run']],
   ['API tests', ['node', path.join(here, 'api.test.mjs')]],
+  ['new orders noticed by the service', ['node', path.join(here, 'orders.test.mjs')]],
   ['changes of our Etsy listings', ['node', path.join(here, 'listings.test.mjs')]],
   ['new listings as drafts', ['node', path.join(here, 'drafts.test.mjs')]],
   ['browser tests', ['node', path.join(here, 'site.test.mjs')]],

@@ -74,7 +74,7 @@ product/lab-party-1-2026-11-24/  LAB: probni proizvod (kopija Božićne žurke o
 service/config.json              podešavanja SERVISA: ograničenja, proizvodi -> Etsy listing ID, probne porudžbine
 service/wrangler.jsonc           Cloudflare: ime, baza, dnevno čišćenje, preview
 service/src/                     index.js (adrese), links.js (aktivacija, otvaranje, potpis), etsy.js (Etsy API),
-                                 verifiers.js (Etsy / probni), db.js (tabele, ključevi), crypto.js, settings.js, pages.js
+                                 verifiers.js (Etsy / probni), orders.js (nove porudžbine, odeljak 19), db.js (tabele, ključevi), crypto.js, settings.js, pages.js
 service/tools/check-consistency.mjs   provera da sajt i servis govore isto + da su stranice proizvoda ispravno vezane
 service/tools/embed-pubkey.mjs        prepisuje javni ključ servisa u shared/keys.js
 service/tools/pages-server.mjs        lokalni „GitHub Pages“ za ispitivanje
@@ -236,7 +236,7 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `POST /api/open/<heš>` | 200 `{product, opens, maxOpens, firstOpen, lastOpen, expires}` · 404 · 410 `{reason: time / opens / withdrawn}` · 429 `slow_down` |
 | `POST /api/sign` `{hash, d}` | 200 `{s, kid}` · 409 `not_opened` / `signing_off` · 410 · 429 `sign_limit` / `slow_down` |
 | `GET /api/pubkey` | javni ključ |
-| `GET /api/status` | da li radi, da li je radnja povezana, `etsy.scopes` = dozvole koje je radnja dala, `etsy.missingScopes` = koje fale, `attention` = šta traži pažnju (bez tajni, bez podataka o kupcima) |
+| `GET /api/status` | da li radi, da li je radnja povezana, `etsy.scopes` = dozvole koje je radnja dala, `etsy.missingScopes` = koje fale, `attention` = šta traži pažnju, `orders` = nove porudžbine (odeljak 19) (bez tajni, bez podataka o kupcima) |
 | `GET /etsy/connect`, `/etsy/callback` | povezivanje radnje (otvara ih samo Nikola, prijavljen nalogom vlasnika radnje); zatvoreno kad je sve povezano, otvoreno kad fali dozvola |
 | `GET /api/listing/<broj>` | naslov, tagovi i opis našeg objavljenog listinga (nacrt: samo stanje) |
 | `GET /etsy/edits`, `/etsy/edits/<ime>` | pripremljene izmene listinga, staro → novo; `POST` na istu adresu upisuje odobrenu izmenu (odeljak 16) |
@@ -245,7 +245,7 @@ Proizvod može imati svoja ograničenja (isti nazivi unutar proizvoda, u oba faj
 | `POST /api/guests` `{event, key, remove?}` | spisak za domaćina: 200 `{partyAt, deleteAt, totals, replies}` (svadba i `site: true`) · 404 (pogrešan ključ = isto kao nepostojeći) · 429 |
 
 API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UTC) servis čisti sopstvene tabele; to
-čišćenje **nikad ne zove Etsy**.
+čišćenje **nikad ne zove Etsy**. Na 15 minuta servis jednim zahtevom pita Etsy ima li novih porudžbina (odeljak 19).
 
 ## 8. Šta servis čuva (privatnost)
 
@@ -261,6 +261,9 @@ API prima zahteve samo sa našeg sajta i sa `localhost`. Jednom dnevno (03:17 UT
 - Spisak odgovora (od 2. dec 2026, odeljak 15): po gostu ime, dolazi/ne, koliko ih je, poruka (do 200 znakova) i
   vreme. Bez IP adrese, bez product linka, bez broja porudžbine. Briše se 60 dana posle datuma proslave (bez datuma:
   120 dana od nastanka spiska); posle tog roka spisak je zatvoren odmah, a dnevno čišćenje ga briše.
+- **Porudžbine radnje koje servis sam primeti** (od 30. dec 2026, odeljak 19, tabela `sales`): vreme porudžbine, ID-jevi listinga, vreme kad
+  smo je videli i isti kôd (HMAC) kao gore, samo da se ista ne broji dvaput; kôd se briše posle oko 30 dana. Ime, mejl, adresa, poruka
+  i broj porudžbine se ne upisuju nigde, ni u dnevnik. Važi i za kupce koji nikad ne otvore ličnu stranicu. Kupcu piše u `shared/terms.html`.
 - Nema administratorskog ključa: zapisi se gledaju u Cloudflare → D1 → product-link-db → Console (odeljak 10).
 - Poštena napomena: ključ za te kodove je u istoj bazi. Ko bi dobio celu bazu, mogao bi nagađanjem da vrati brojeve
   porudžbina. Zato u uslovima piše samo ono što je tačno („ne čuvamo broj kako je ukucan“), bez obećanja „nepovratno“.
@@ -355,7 +358,7 @@ samo za svoju radnju.
   Etsy porudžbinu).
 - Uslovi Etsy API-ja (`etsy.com/legal/api`, izmena 18. avg 2026): obavezna napomena o žigu (stoji na formi, na stranici
   uslova i na svakoj stranici servisa), odricanje od garancije (u `shared/terms.html`), uslovi i privatnost za korisnike
-  (isti fajl, link na formi), najmanje moguće podataka i zahteva (čitamo jednu porudžbinu, čuvamo samo ID-jeve listinga).
+  (isti fajl, link na formi), najmanje moguće podataka i zahteva (čitamo jednu porudžbinu, čuvamo samo ID-jeve listinga). Od 30. dec 2026 čitamo i spisak novih porudžbina po rasporedu — odeljak 19.
 - **Nejasno i nepotvrđeno:** uslovi kažu da je lična upotreba „building tools for your own Etsy shop“, a aplikacija je
   odobrena kao Seller App (samo za svoju radnju). Mi čitamo samo sopstvene porudžbine, ali odgovor koristimo na stranici za
   kupce. Predlog: jedno pitanje na `developer@etsy.com` (nacrt je u izveštaju). Uslovi traže i „monitored email address“ —
@@ -519,3 +522,34 @@ Nije ispitano uživo: potrošnja procesora za sliku od 300 KB u oblaku. Dizajn m
 „after the wedding“, pored dolazi / ne dolazi broji odgovore sa beleškom i ima „Show only replies with a note“. Ostali proizvodi: kao pre.
 
 **Testovi:** `test/wedding-site.test.mjs` (servis), `test/wedding-pages.test.mjs` (stranice na telefonu). **Nije ispitano uživo** (Cloudflare D1 u oblaku).
+
+## 19. Nove porudžbine — servis ih sam primeti (od 30. dec 2026)
+
+Kôd: `src/orders.js`; raspored: `wrangler.jsonc` → `triggers.crons`; test: `test/orders.test.mjs`.
+
+**Šta radi.** Na 15 minuta (u :07, :22, :37 i :52) jednim zahtevom pita Etsy za porudžbine radnje iz poslednja 3 dana (`getShopReceipts`, dozvola
+`transactions_r`; najviše 50, najnovije prve; prvi put 30 dana unazad) i zabeleži plaćene koje još nema. Tri dana zato što plaćanje može da
+prođe i kasnije; posle prekida hvata i ono što je propušteno. To je 96 zahteva dnevno. Ako radnja nije povezana, Etsy se ne pita.
+Greška Etsy-ja se zapiše jednom u dnevnik i u `problem`; ne ponavlja se, sledeći prolaz je sledeći pokušaj.
+
+**Vidi se** u `/api/status`:
+```json
+"orders": { "enabled": true, "checkedAt": 1798623495786, "count": 1, "lastAt": 1798622895000, "lastListingIds": [4650542390], "problem": null }
+```
+`checkedAt` = poslednja USPEŠNA provera (milisekunde, UTC). Ako je starija od sat vremena, provera ne radi. `count` = koliko ih je servis
+zabeležio, ne ukupna prodaja radnje; porudžbina otkazana ili vraćena posle toga ostaje u zbiru.
+`/api/status` je javan: vreme poslednje porudžbine i njen listing može da vidi svako ko zna adresu. **Servis nikome ne šalje poruku**;
+neko (zakazani zadatak) mora da pročita `/api/status`.
+
+**Šta čuva i šta ne:** odeljak 8. Broj porudžbine otvara kupčev lični link, zato ga nema u bazi, u dnevniku ni u `/api/status`.
+
+**Isključivanje:** `service/config.json` → `orderWatch.enabled: false`, na `main`. Provera porudžbina kupaca radi i dalje.
+
+**Etsy pravila (provereno 30. dec 2026, SAMO preko tuđih stranica; sama Etsy stranica nije otvarana).** Zabrana čitanja sopstvenih porudžbina
+po rasporedu nije nađena. Seller App je namenjen alatima i automatizaciji za svoju radnju (proxidize.com/blog/etsy-api-guide); starija
+kopija uslova kaže da je API jedini podržan način da program čita podatke, a zabrana robota važi za sajt
+(github.com/toyatech/etsyjs, TERMS-OF-USE). **Nepotvrđeno:** isti proxidize tekst kaže da važeći uslovi (18. avg 2026) zabranu
+automatskih sistema bez pismene dozvole protežu i na API, dok drugi navode samo sajt. Tačan tekst treba pročitati na `etsy.com/legal/api`.
+Etsy ima i webhook `order.paid` (bez ponavljanih pitanja), ali da li važi za Seller App nije potvrđeno (github.com/etsy/open-api/discussions/1537).
+
+**Nije ispitano uživo:** pravi odgovor `getShopReceipts` i raspored na Cloudflare-u.

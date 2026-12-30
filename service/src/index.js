@@ -16,6 +16,7 @@
 //   POST /etsy/edits/{id}                          -> writes that change to Etsy, only if approved in listing-edits.json, once
 //   GET, POST /etsy/drafts/{id}                    -> builds a prepared NEW listing on Etsy as a DRAFT, step by step (src/drafts.js)
 //   once a day (cron)                              -> tidy-up of our own tables; it never calls Etsy
+//   every 15 minutes (cron)                        -> one question to Etsy: are there new orders in our shop (src/orders.js)
 //
 // Guide for people: service/README.md.
 import { ensureSchema, getSigningKey, tables, housekeeping, kvGet, kvPut } from './db.js';
@@ -26,6 +27,7 @@ import { homePage, connectError, connectDone, editsPage, editPage, draftsPage, d
 import { draftList, draftView, draftStep } from './drafts.js';
 import { showListing, listEdits, previewEdit, applyEdit } from './listings.js';
 import { makeEvent, saveReply, guestList, rsvpHousekeeping } from './rsvp.js';
+import { ORDER_CRON, watchOrders, ordersSummary, ordersHousekeeping } from './orders.js';
 import { makeSite, readSite, mySite, saveSite, upgradeSite, siteHousekeeping, readPhoto, putPhoto, dropPhoto } from './site.js';
 
 const MAX_BODY = 4 * 1024; // the largest honest request is about 100 characters
@@ -121,7 +123,7 @@ async function maybeTidy(env) {
 async function tidyAll(env) {
   await housekeeping(env);
   const now = Date.now();
-  await env.DB.batch([...rsvpHousekeeping(env, settings(env), now), ...siteHousekeeping(env, settings(env), now)]);
+  await env.DB.batch([...rsvpHousekeeping(env, settings(env), now), ...siteHousekeeping(env, settings(env), now), ...(await ordersHousekeeping(env))]);
 }
 
 export default {
@@ -164,6 +166,7 @@ export default {
             tables: tables(env).prefix || '',
             verifier: mock ? 'mock' : 'etsy',
             etsy: { apiKey: st.apiKey, connected: st.connected, reconnectNeeded: st.reconnectNeeded, scopes: st.scopes, missingScopes: st.missingScopes, proven: st.proven },
+            orders: await ordersSummary(env),
             signKey: sk.kid,
             limits: { ttlHours: lim.ttlMs / 3600000, maxOpens: lim.maxOpens, maxSigns: lim.maxSigns },
             attention,
@@ -301,15 +304,16 @@ export default {
     }
   },
 
-  /** Daily tidy-up (wrangler.jsonc → triggers.crons). It works only on our own tables and never calls Etsy. */
+  /** wrangler.jsonc → triggers.crons: every 15 minutes the look for new orders; once a day the tidy-up, which works only on our own tables and never calls Etsy. */
   async scheduled(controller, env, ctx) {
     ctx.waitUntil((async () => {
       try {
         await ensureSchema(env);
+        if (controller.cron === ORDER_CRON) { await watchOrders(env); return; }
         await kvPut(env, 'tidy_at', String(Date.now()));
         await tidyAll(env);
       } catch (e) {
-        console.log('tidy failed', e && e.message);
+        console.log(controller.cron === ORDER_CRON ? 'order watch failed' : 'tidy failed', e && e.message);
       }
     })());
   },

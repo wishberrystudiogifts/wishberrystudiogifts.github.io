@@ -29,7 +29,8 @@
 	],
 
 	// Daily tidy-up of our own tables at 03:17 UTC (src/db.js → housekeeping). It never calls Etsy.
-	"triggers": { "crons": ["17 3 * * *"] },
+	// Every 15 minutes: one question to Etsy about new orders of our shop (src/orders.js). The text must stay the same as ORDER_CRON there.
+	"triggers": { "crons": ["17 3 * * *", "7,22,37,52 * * * *"] },
 
 	// Worker Previews (every push of a non-main branch that touches service/): previews do NOT inherit the settings above,
 	// so the database and the log settings are named again here. A preview uses the SAME database but its OWN tables

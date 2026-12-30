@@ -4,8 +4,8 @@
 //
 // Rules this file follows (project rule "Etsy — yellow", 23 Nov 2026): the fewest possible requests —
 // one receipt request per activation, the answer is kept, the token is refreshed only when it has run out,
-// nothing asks Etsy on a schedule (the daily tidy-up only cleans our own tables), after an error there is at most one
-// retry, and there is an overall cap per minute and per day.
+// only one thing asks Etsy on a schedule (src/orders.js, since 30 Dec 2026: one question every 15 minutes; the daily tidy-up
+// only cleans our own tables), after an error there is at most one retry, and there is an overall cap per minute and per day.
 import { b64url, randomToken, sha256 } from './crypto.js';
 import { kvGet, kvPut, kvTake, counterBump, logEvent, tables } from './db.js';
 import { settings } from './settings.js';

@@ -9,7 +9,7 @@ export function tables(env) {
   const raw = env.TABLE_PREFIX === undefined || env.TABLE_PREFIX === null ? '' : String(env.TABLE_PREFIX);
   if (raw !== '' && !/^[a-z][a-z0-9_]{0,15}$/.test(raw)) throw new Error('TABLE_PREFIX is not valid (lower-case letter, then up to 15 letters, digits or _)');
   const p = raw;
-  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps', sites: p + 'sites', photos: p + 'photos' };
+  return { prefix: p, links: p + 'links', orders: p + 'orders', kv: p + 'kv', attempts: p + 'attempts', log: p + 'log', events: p + 'events', rsvps: p + 'rsvps', sites: p + 'sites', photos: p + 'photos', sales: p + 'sales' };
 }
 
 const schemaReady = new Map(); // table prefix -> Promise
@@ -89,6 +89,13 @@ export function ensureSchema(env) {
          type TEXT NOT NULL,
          updated INTEGER NOT NULL,
          data TEXT NOT NULL
+       )`,
+      // orders of our shop the service noticed by itself (src/orders.js, 30 Dec 2026): nothing about the buyer, no order number
+      `CREATE TABLE IF NOT EXISTS ${t.sales} (
+         order_key TEXT PRIMARY KEY,
+         ordered_at INTEGER NOT NULL,
+         listing_ids TEXT NOT NULL DEFAULT '[]',
+         seen_at INTEGER NOT NULL
        )`,
     ].map((sql) => env.DB.prepare(sql.replace(/\s+/g, ' ')));
     const p = env.DB.batch(stmts).catch((e) => { schemaReady.delete(t.prefix); throw e; });
