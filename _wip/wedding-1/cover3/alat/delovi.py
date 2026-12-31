@@ -10,10 +10,17 @@ for n in ('hand-back', 'hand-thumb'):
     else: m2 = np.clip((B(m, 1.3) - .55) / .32, 0, 1)
     if n == 'hand-back': m2[:, :26] = np.maximum(m2[:, :26], 0)
     m2 = np.clip((B(m, 1.3) - .50) / .32, 0, 1)
-    if n == 'hand-thumb': m2[:, 187:] = 0; m2[:140] = 0; m2[330:] = 0
+    if n == 'hand-thumb':
+        t_ = (m > .5).astype(np.uint8); hh, ww = t_.shape; rows = np.arange(hh)
+        top = np.array([np.argmax(t_[:, x]) if t_[:, x].any() else -1 for x in range(ww)], np.float32); bot = np.array([hh - 1 - np.argmax(t_[::-1, x]) if t_[:, x].any() else -1 for x in range(ww)], np.float32)
+        ok = np.where((top >= 0) & ((np.arange(ww) < 158) | (np.arange(ww) > 200)) & (np.arange(ww) < 272))[0]; xs = np.arange(ok[0], 272); T_, B_ = np.interp(xs, ok, top[ok]), np.interp(xs, ok, bot[ok])
+        sm1 = lambda v: np.where(xs > 120, cv2.GaussianBlur(v[None].astype(np.float32), (0, 0), 9, borderType=cv2.BORDER_REPLICATE)[0], v); T_, B_ = sm1(T_), sm1(B_)
+        t2 = np.zeros((hh, ww), np.float32)
+        for i, x in enumerate(xs): t2[:, x] = (rows >= T_[i] + 1.5) & (rows <= B_[i] - 1.5)
+        m2 = cv2.GaussianBlur(t2, (0, 0), 1.2); m2 *= np.clip((270 - np.arange(ww)) / 60, 0, 1)[None]          # goes over into the hand behind it, far past the envelope's edge
     L = q.mean(2, keepdims=True); white = np.clip((L - 90) / 60, 0, 1)
     sat = q * (1 - white * .75) + L * white * .75                                              # blue studio cast out of the cotton
-    warm = sat * (np.float32([.905, 1.0, 1.07]) * white + np.float32([.92, 1.0, 1.10]) * (1 - white))
+    warm = sat * (np.float32([.93, 1.035, 1.10]) * white + np.float32([.92, 1.0, 1.10]) * (1 - white))
     H = a.shape[0]; yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; warm = warm * (1.13 - .17 * yy)      # sun from upper left
     cv2.imwrite(D + n + '-w.png', np.dstack([np.clip(warm, 0, 255), m2 * 255]).astype(np.uint8))
 e = cv2.imread(W1 + 'table/art/closed-SL.webp', -1).astype(np.float32)[12:-14, 12:-12]; h, w = e.shape[:2]
@@ -36,5 +43,5 @@ ed = np.clip((yy - (HOR - 16)) / 30, 0, 1); ed = (ed * ed * (3 - 2 * ed))[..., N
 cv2.imwrite(D + 'scena.png', np.clip(o, 0, 255).astype(np.uint8))
 
 # oak stand for the phone: real wood from our own table photo
-w_ = cv2.imread(W1 + 'table/ruka2/b-prvi.png').astype(np.float32)[180:560, 690:760]; w_ = cv2.rotate(w_.astype(np.uint8), cv2.ROTATE_90_CLOCKWISE).astype(np.float32); w_ = cv2.resize(w_, (760, 118), interpolation=cv2.INTER_CUBIC); w_ = 255 * np.clip(w_ / 255, 0, 1) ** .66 * np.float32([.86, .98, 1.10]); yy = np.linspace(0, 1, 118)[:, None, None]; w_ = w_ * (1.10 - .34 * yy); w_[:7] = np.minimum(w_[:7] * 1.32 + 14, 255)
+w_ = cv2.imread(W1 + 'table/ruka2/b-prvi.png').astype(np.float32)[335:560, 690:750]; w_ = cv2.rotate(w_.astype(np.uint8), cv2.ROTATE_90_CLOCKWISE).astype(np.float32); w_ = cv2.resize(w_, (760, 118), interpolation=cv2.INTER_CUBIC); w_ = 255 * np.clip(w_ / 255, 0, 1) ** .66 * np.float32([.86, .98, 1.10]); yy = np.linspace(0, 1, 118)[:, None, None]; w_ = w_ * (1.10 - .34 * yy); rg = np.random.default_rng(9).normal(0, 1, (118, 760)).astype(np.float32); gr = cv2.GaussianBlur(rg, (0, 0), sigmaX=46, sigmaY=.7) * 9 + cv2.GaussianBlur(rg[::-1], (0, 0), sigmaX=12, sigmaY=.6) * 3; w_ = B(w_, 9) + gr[..., None] * np.float32([.8, .95, 1.1]) * 9; top_ = w_[20:60][::-1] * 1.22 + 10; cv2.imwrite(D + 'stand-top.png', np.clip(top_, 0, 255).astype(np.uint8)); w_[:4] = np.minimum(w_[:4] * 1.25 + 12, 255)
 cv2.imwrite(D + 'stand.png', np.clip(w_, 0, 255).astype(np.uint8))
