@@ -6,36 +6,27 @@
  ],
  "prompts": [
   {
-   "name": "M-ruka-telefon-tablet",
+   "name": "R-gola-ruka",
    "seeds": [
-    311601,
-    311602,
-    311603,
-    311604,
-    311605
+    311701,
+    311702,
+    311703,
+    311704,
+    311705,
+    311706
    ],
-   "text": "Overhead editorial photograph looking straight down at a warm ivory linen tablecloth. A slim black tablet in landscape orientation lies flat in the centre-right and fills almost half of the frame. In front of it on the left, one natural woman's hand coming in from the lower left edge holds a large modern smartphone in portrait orientation, the phone is big, as tall as two thirds of the frame, its screen facing the camera straight on, the hand holds it from behind with the thumb resting on the left edge and four relaxed fingertips on the right edge, slender natural fingers, short nude manicure, a thin gold engagement ring with a small diamond, bare forearm. In the lower right corner lies one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal, and beside it a single white garden rose with a few olive leaves. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
+   "text": "Editorial photograph in bright golden late-afternoon sunlight, seen from the seat of a wedding guest at a table on a Tuscan terrace. In the left half of the picture a woman's bare left hand with natural short nails and one thin gold ring holds up a very large modern smartphone in portrait orientation, close to the camera, its completely blank pure white screen facing the camera straight on, thumb on the left edge and fingertips on the right edge, nothing covers the screen. In the right half, behind it on the table, stands a large open silver laptop with a completely blank pure white screen facing the camera straight on, the whole laptop screen is visible. At the lower right, in front of the laptop keyboard and below the laptop screen, a second woman's bare slender hand with short natural nails, with the end of a delicate white lace sleeve at the wrist, comes in from the right edge of the picture and gently offers one small sealed envelope, holding it by its right side with the thumb in front and the fingers behind. The envelope is made of smooth matte burnt-orange terracotta clay-coloured paper, seen from the front, closed with one round smooth ivory-white wax seal. Pale ivory linen tablecloth, two white garden roses at the right edge. The whole upper quarter of the picture is empty pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills and one dark cypress tree. Shallow depth of field, phone and envelope tack sharp, soft contact shadows, natural correct slender hands with five fingers, realistic photograph, 50mm lens, fresh light airy colours, bright exposure, calm uncluttered composition."
   },
   {
-   "name": "N-dve-ruke-telefon",
+   "name": "S-koverta-na-stolu",
    "seeds": [
-    311611,
-    311612,
-    311613,
-    311614,
-    311615
+    311711,
+    311712,
+    311713,
+    311714,
+    311715
    ],
-   "text": "Overhead editorial photograph looking down at a warm ivory linen tablecloth. A bride's two natural hands coming in from the bottom edge hold one large modern smartphone in portrait orientation in the left-centre of the frame, the phone is big, as tall as two thirds of the frame, its screen facing the camera straight on, both thumbs rest lightly on the edges of the phone without covering the screen, slender natural fingers, short nude manicure, thin gold engagement ring, the ends of white lace sleeves at the wrists. Behind the phone on the right a slim black tablet in landscape orientation lies flat on the linen, partly covered by the phone. In the lower right corner lies one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal, and one white garden rose. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
-  },
-  {
-   "name": "O-bez-ruke",
-   "seeds": [
-    311621,
-    311622,
-    311623,
-    311624
-   ],
-   "text": "Overhead editorial photograph looking straight down at a warm ivory linen tablecloth. A slim black tablet in landscape orientation lies flat in the centre and fills more than half of the frame. A large modern smartphone in portrait orientation, almost as tall as the tablet is wide, lies on top of the left part of the tablet, tilted slightly to the left, casting a soft shadow. At the lower right one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal lies partly over the corner of the tablet. In the right edge two soft white garden roses and a small olive branch, partly out of the frame. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
+   "text": "Editorial photograph in bright golden late-afternoon sunlight, seen from the seat of a wedding guest at a table on a Tuscan terrace. In the left half of the picture a woman's bare left hand with natural short nails and one thin gold ring holds up a very large modern smartphone in portrait orientation, close to the camera, its completely blank pure white screen facing the camera straight on, thumb on the left edge and fingertips on the right edge, nothing covers the screen. In the right half, behind it on the table, stands a large open silver laptop with a completely blank pure white screen facing the camera straight on, the whole laptop screen is visible. At the lower right, on the linen in front of the laptop keyboard and below the laptop screen, one small sealed envelope stands upright leaning against the laptop, made of smooth matte burnt-orange terracotta clay-coloured paper, seen from the front, closed with one round smooth ivory-white wax seal, a thin olive branch lies beside it. Only one hand in the picture. Pale ivory linen tablecloth, two white garden roses at the right edge. The whole upper quarter of the picture is empty pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills and one dark cypress tree. Shallow depth of field, phone and envelope tack sharp, soft contact shadows, natural correct slender hands with five fingers, realistic photograph, 50mm lens, fresh light airy colours, bright exposure, calm uncluttered composition."
   }
  ]
 }
