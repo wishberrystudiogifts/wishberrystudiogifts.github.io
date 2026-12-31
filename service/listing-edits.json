@@ -80,6 +80,23 @@
           }
         }
       }
+    },
+    "2026-12-31-surprise-40-naslovna": {
+      "listing": 4645106099,
+      "name": "Surprise 40th: nova naslovna slika",
+      "why": "Nova prva slika: dva krupna telefona sa pravim ekranima proizvoda (zapečaćena koverta i pozivnica), mirna svetla pozadina, natpis „Surprise 40th / Animated Invitation + RSVPs“. Dosadašnja ostaje kao druga slika.",
+      "approved": "Nikola, 31 Dec 2026 09:28 (glasom, zapis razgovora), na pitanje da li staviti ovu sliku na Etsy: „…javiti tu sliku za 40. kao našu novu naslovnu za nju.“",
+      "change": {
+        "cover": {
+          "commit": "fcb563a000a379d9b1d3bd3f908643de6efcb7b7",
+          "path": "_wip/stare-naslovne/surprise-40-dva-telefona.jpg",
+          "sha256": "822a9b9f9bf7243d1994384ebdcb122494a00a1df187d9699d81e12af6c00e7c",
+          "alt": "Two phones with a surprise 40th birthday invitation: a sealed Top Secret envelope and the case file invitation for Sarah's 40th. Text: Surprise 40th, animated invitation and RSVPs.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
     }
   }
 }
