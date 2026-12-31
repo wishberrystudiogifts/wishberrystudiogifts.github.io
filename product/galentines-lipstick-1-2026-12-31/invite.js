@@ -107,7 +107,7 @@ function calendar(){var z=function(n){return('0'+n).slice(-2)},st=function(d){re
  out(el('a','btn','Google Calendar',g),'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ti)+'&dates='+st(when)+'/'+st(e)+(pl?'&location='+encodeURIComponent(pl):'')+(tx?'&details='+encodeURIComponent(tx):''));
  var c=el('button','btn plain','Close',g);c.type='button';c.onclick=function(){g.close()};g.addEventListener('click',function(x){if(x.target===g)g.close()});g.addEventListener('close',function(){setTimeout(function(){URL.revokeObjectURL(u)},6e4);g.remove()});g.showModal()}
 fill();
-el('p','foot','Made with love by Wishberry Studio',page);
+if(D.mode!=='site'||D.shop)el('p','foot','Made with love by Wishberry Studio',page);
 document.title='You’re invited'+(D.guest?', '+D.guest:'')+'!';
 if(D.mode==='preview'){started=1;sc.classList.remove('dim');sc.classList.add('open');W.draw(1);finish()}
 Party.update=function(n){for(var k in n)D[k]=n[k];dates();set();W.draw(done?1:0);fill()};

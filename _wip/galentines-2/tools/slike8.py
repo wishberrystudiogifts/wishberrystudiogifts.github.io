@@ -27,7 +27,7 @@ def s5(o):
     for i,(n,p) in enumerate((('odgovor',0),('hvala',0),('spisak',60))): o=ph(o,n,790,105+i*850,400,p)
     return o,T.format(20,92,'RSVPs without the group chat')+Q.format(136,46,'See who’s in and what she’s bringing')
 def s6(o):
-    o=ph(o,'forma2',860,1650,150);return o,HL.format(90,92,680,'Ready in a few minutes')+steps(['Open your page with your Etsy order number','Type the details and add three photos','Send each friend her own link by text or WhatsApp'],350,640)+'<div style="position:absolute;left:78px;top:850px;font:600 38px/1.3 f;color:#471525">No Canva, no app, no account</div>'
+    o=ph(o,'forma2',860,1650,150);return o,HL.format(90,92,680,'Ready in a few minutes')+steps(['Open your page with your Etsy order number','Type the details, add three photos if you like','Send each friend her own link by text or WhatsApp'],350,640)+'<div style="position:absolute;left:78px;top:850px;font:600 38px/1.3 f;color:#471525">No Canva, no app, no account</div>'
 def s7(o):
     o=ph(o,'linkovi',800,960,210);o=ph(o,'ogledalo-grupa',800,1815,210);return o,HL.format(96,78,410,'One link each, or one for the chat')+rows(['A link with her name for every guest','Or one “Hey you” link for the whole group','Change the details any time, the links stay the same'],470,385,35,24)
 def s8(o):

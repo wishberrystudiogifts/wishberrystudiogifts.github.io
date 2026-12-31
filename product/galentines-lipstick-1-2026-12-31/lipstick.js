@@ -3,7 +3,7 @@
    Letters: letters.js (outline + strokes). 31 Dec 2026: outlines instead of a rough brush, so the edges stay sharp on every screen. */
 (function () {
   'use strict';
-  var FALL = { '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', 'ő': 'ö', 'ű': 'ü', 'ł': 'l', 'Ł': 'L', 'ą': 'a', 'ę': 'e', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'ğ': 'g', 'ş': 's', 'ı': 'i', 'İ': 'I', 'æ': 'ae', 'œ': 'oe' };
+  var FALL = { '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', 'ő': 'ö', 'ű': 'ü', 'ł': 'l', 'Ł': 'L', 'ą': 'a', 'ę': 'e', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'ğ': 'g', 'ş': 's', 'ı': 'i', 'İ': 'I', 'đ': 'd', 'Đ': 'D' };
   function base(ch) { var L = window.LETTERS; if (L[ch]) return ch; if (FALL[ch] && L[FALL[ch]]) return FALL[ch]; var n = ch.normalize ? ch.normalize('NFD').charAt(0) : ch; return L[n] ? n : ' '; }
   function measure(text) { var w = 0; for (var i = 0; i < text.length; i++) w += window.LETTERS[base(text[i])][0]; return w; }
   var paths = {}, outline = function (ch) { return paths[ch] || (paths[ch] = new Path2D(window.LETTERS[ch][1])); };
