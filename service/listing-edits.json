@@ -80,6 +80,23 @@
           }
         }
       }
+    },
+    "2026-12-31-surprise-40-naslovna": {
+      "listing": 4645106099,
+      "name": "Surprise 40th: nova naslovna slika",
+      "why": "Sadašnja naslovna (kartica, koverta i mali telefon na tamnom stolu punom predmeta) po alatu za naslovne ima -1 bod. Nova ima 7: tri krupna telefona sa pravim ekranima proizvoda (zapečaćena koverta, pozivnica, „You’re in, Agent #2“), mirna svetla pozadina, bez ruke, natpis „Surprise 40th / Animated Invitation + RSVPs“. Sadašnja ostaje kao druga slika.",
+      "approved": null,
+      "change": {
+        "cover": {
+          "commit": "13a4b11667db4b13ea7e00e5c0a9c5f2e6b8392f",
+          "path": "_wip/stare-naslovne/surprise-40-naslovna.jpg",
+          "sha256": "c89ec3c7f2260e33db67af711b84e809c90bc692ab1d3cc51f62c77dd93af83b",
+          "alt": "Three phones with a surprise 40th birthday invitation: a sealed Top Secret envelope, the case file invitation for Sarah's 40th, and a reply that says You're in, Agent 2. Text: Surprise 40th, animated invitation and RSVPs.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
     }
   }
 }
