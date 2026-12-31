@@ -102,6 +102,7 @@ const EDIT_MSG = {
   no_listing: 'Etsy ne nalazi taj listing.',
   etsy_refused: 'Etsy je odbio izmenu. Ništa nije promenjeno.',
   not_confirmed: 'Etsy nije potvrdio upis. Proveriti listing pre novog pokušaja.',
+  bad_file: 'Fajl slike nije onaj koji je pripremljen. Ništa nije poslato.',
   not_as_planned: 'Posle upisa listing nije kao u planu. Proveriti listing odmah.',
 };
 const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije uspelo' };
@@ -109,6 +110,15 @@ const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije us
 function editDiff(a, b) {
   const row = (h, x, y) => `<h2>${h}</h2><p><b>Staro:</b> <del>${esc(x)}</del></p><p><b>Novo:</b> <ins>${esc(y)}</ins></p>`;
   let out = '';
+  if (b.rank) {   // one picture replaced in its place
+    const p = b.oldPicture || a, img = (u) => u ? `<p><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></p>` : '';
+    return row('Slika na mestu ' + b.rank + ' od ' + b.images, 'slika ' + (p.id || ''), b.id ? 'slika ' + b.id : 'nova slika na istom mestu; ostale ostaju iste i istim redom') + (b.picture ? '<p><b>Sada na listingu:</b></p>' + img(p.url) + '<p><b>Nova:</b></p>' + img(b.picture) : '');
+  }
+  if (b.images !== undefined && a.images !== undefined && a.title === undefined) return row('Slike', a.images + ' slika', b.images + ' slika, nova naslovna je prva');
+  if (a.place !== undefined && b.place === 1) return row('Prva slika', 'slika je sada na mestu ' + a.place + ' od ' + a.images, 'ta slika postaje prva; ostale ostaju istim redom');
+  if (b.cover) return row('Naslovna slika', a.images + ' slika, sadašnja naslovna prva', (a.images + 1) + ' slika: nova naslovna prva, sadašnja postaje druga') + `<p><img src="${esc(b.cover)}" alt="" style="max-width:100%;border-radius:8px"></p>`;
+  if (a.price !== undefined && b.price !== undefined && a.price !== b.price) out += row('Cena (USD)', Number(a.price).toFixed(2), Number(b.price).toFixed(2));
+  if (a.title === undefined || b.title === undefined) return out; // a price change keeps only the price
   if (a.title !== b.title) out += row('Naslov', a.title, b.title);
   const gone = a.tags.filter((t) => !b.tags.includes(t)), add = b.tags.filter((t) => !a.tags.includes(t));
   if (gone.length || add.length) out += row('Tagovi', gone.join(', '), add.join(', ')) + `<p>Svi tagovi posle izmene (${b.tags.length}): ${esc(b.tags.join(', '))}</p>`;
@@ -130,12 +140,12 @@ export function editPage(r, tried) {
   let body = `<h1>${esc(r.edit.name || 'Izmena listinga')}</h1><p>Listing ${esc(r.edit.listing)}</p>`;
   if (r.edit.why) body += `<p>${esc(r.edit.why)}</p>`;
   if (r.state === 'done') {
-    body += `<p class="ok">${r.note === 'already' ? 'Na listingu već stoji ovaj tekst.' : 'Upisano na Etsy i provereno.'}</p>`;
+    body += `<p class="ok">${r.note === 'already' ? 'Na listingu već stoji ovo.' : 'Upisano na Etsy i provereno.'}</p>`;
     if (r.before && r.written) body += editDiff(r.before, r.written);
   } else if (r.error) {
     body += `<p class="bad">${EDIT_MSG[r.error] || 'Etsy trenutno ne odgovara kako treba (<code>' + esc(r.error) + '</code>).'}</p>` + (r.detail ? `<p><code>${esc(r.detail)}</code></p>` : '');
   } else if (r.plan.problem) body += `<p class="bad">${EDIT_MSG.changed_meanwhile}</p><p><code>${esc(r.plan.problem)}</code></p>`;
-  else if (r.plan.already) body += '<p class="ok">Na listingu već stoji ovaj tekst.</p>';
+  else if (r.plan.already) body += '<p class="ok">Na listingu već stoji ovo.</p>';
   else {
     if (r.state === 'failed') body += `<p class="bad">Prethodni pokušaj nije uspeo: <code>${esc(r.note)}</code></p>`;
     body += editDiff(r.now, r.plan.after);

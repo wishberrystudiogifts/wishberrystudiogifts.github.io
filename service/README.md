@@ -427,8 +427,40 @@ Mejl domaćinu za svaki odgovor nije u prvoj verziji (traži poseban servis za m
 
 Kôd: `src/listings.js` (čitanje i upis), `src/listing-rules.js` (pravila), `listing-edits.json` (spisak izmena).
 
-**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga. **Šta ne može, namerno:** cena, stanje (objava, gašenje), slike,
-video, fajlovi, oglasi. Takva izmena se odbija.
+**Šta može:** naslov, opis i tagovi NAŠIH aktivnih listinga; od 30. dec 2026 i cena i nova prva slika (videti „Cena“ i
+„Naslovna slika“ niže); od 31. dec 2026 i zamena jedne slike koja NIJE prva (videti „Zamena jedne slike“). **Šta ne može, namerno:**
+stanje (objava, gašenje), dodavanje i brisanje ostalih slika, video, fajlovi, oglasi. Takva izmena se odbija.
+
+**Cena (od 30. dec 2026, na Nikolinu reč: „Uradi promene cene sam. Odobravam ti ovim putem.“).** Izmena cene je uvek zaseban
+unos: `"change": { "price": { "from": 9.9, "to": 6.9 } }`, bez naslova, opisa i tagova u istom unosu. Cena je u USD, sa najviše
+dve decimale, između 0,20 i 200. Etsy cenu ne prima kroz `updateListing`, nego kroz `updateListingInventory`
+(`PUT /listings/<id>/inventory`, JSON). Servis zato: pročita inventar, traži tačno jedan proizvod sa jednom ponudom, bez
+varijacija, u USD i uključen; uporedi cenu sa `from`; sačuva staru cenu; pošalje isti inventar (ista količina, isti SKU) samo sa
+novom cenom; ponovo pročita inventar i stanje listinga. Ako cena, količina ili stanje „active“ nisu kao u planu, piše „Nije kao u
+planu“ i izmena se zaključava. Važi isto pravilo kao za tekst: samo uz Nikolinu reč, zapisanu u `approved`.
+
+**Naslovna slika (od 30. dec 2026, na Nikolinu reč: „uradiš sve što je neophodno za objavu“; bez ručnog rada).** Nova prva slika je
+zaseban unos: `"change": { "cover": { "commit": "<40 znakova>", "path": "…/01-naslovna.jpg", "sha256": "…", "alt": "…", "from": { "images": 10 } } }`.
+Fajl mora biti na GitHub-u u tom commit-u (grana je dovoljna, ne mora `main`); servis ga čita odatle i šalje samo ako se sha256 poklapa.
+Servis: pročita slike listinga, traži da ih je tačno `from.images`, zapamti njihov redosled, pošalje novu sliku na prvo mesto
+(`uploadListingImage`, `rank` 1), pa ponovo pročita slike: mora ih biti jedna više, nova prva, a stare iza nje istim redom. Ništa se ne
+briše: sadašnja naslovna postaje druga slika. Vraćanje = u Etsy-ju prevući staru sliku na prvo mesto, ili nov unos sa starom slikom.
+Ako Etsy ne odgovori, a slika je stigla, sledeće čitanje to prepozna i ne šalje je drugi put. **Nije ispitano uživo.**
+
+**Zamena jedne slike (od 31. dec 2026).** Jedna slika koja nije prva zamenjuje se novom na istom mestu. Zaseban unos:
+`"change": { "image": { "rank": 6, "commit": "<40 znakova>", "path": "…/06-night.jpg", "sha256": "…", "alt": "…", "from": { "images": 11, "alt": "<sadašnji alt tekst slike na tom mestu>" } } }`.
+Prvo mesto se odbija (za to postoji `cover`). Fajl se čita i proverava kao kod naslovne (commit, sha256).
+Servis: pročita slike, traži da ih je tačno `from.images` i da slika na mestu `rank` ima alt tekst `from.alt` (da se ne pregazi pogrešna);
+zapamti redosled, broj (ID) i adresu stare slike (`before` u D1); pošalje novu (`uploadListingImage`, `rank` = to mesto, `overwrite` = true);
+ponovo pročita slike: broj isti, na tom mestu nova slika sa traženim alt tekstom, sve ostale iste i istim redom. Ako nije tako:
+„Nije kao u planu“ i zaključano; sledeći klik samo ponovo pogleda listing i, ako je u međuvremenu kao u planu, potvrdi izmenu bez slanja.
+Ako Etsy još pokazuje staru sliku, piše „nije potvrdio“ i 10 minuta se ne šalje ponovo (`IMAGE_WAIT_MS`); klik u tom roku samo čita.
+Vraćanje = nov unos sa starom slikom (ona je u našem repou); servis je sam ne vraća.
+
+**Pretpostavka, NIJE ispitano uživo:** da `overwrite: true` zaista zamenjuje sliku na mestu `rank`. Tako piše u Etsy dokumentaciji za
+`uploadListingImage`; ponašanje na pravom Etsy-ju nismo videli, a lažni Etsy u testovima samo ponavlja tu pretpostavku. Ako Etsy
+zadrži i staru sliku (jedna slika više), servis javlja „Nije kao u planu“ i NIŠTA ne briše: staru sliku tada treba ukloniti ručno na
+Etsy-ju, pa kliknuti ponovo da se izmena potvrdi. Ako listing već ima najviše slika (20), nije poznato da li Etsy prima zamenu.
 
 **Postupak.**
 1. Claude upiše izmenu u `listing-edits.json` sa `"approved": null`. `from` je tekst koji sada stoji na listingu.

@@ -1,5 +1,5 @@
 {
-  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Only title, description and tags - never the price, the state, pictures or ads. A finished entry can stay here: it is never written twice.",
+  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). A new FIRST PICTURE is also an entry of its own (change: { cover: { commit, path, sha256, alt, from: { images: N } } }; the file is read from the repository at that commit; the old cover stays as the second picture; added 30 Dec 2026). ONE OTHER PICTURE replaced in its place is an entry of its own too (change: { image: { rank, commit, path, sha256, alt, from: { images: N, alt: the alt text there now } } }; never rank 1; added 31 Dec 2026). Never the state, adding or deleting other pictures, video, files or ads. A finished entry can stay here: it is never written twice.",
   "limits": {
     "perHour": 40,
     "writesPerDay": 6
@@ -19,6 +19,114 @@
           {
             "from": "party invitations",
             "to": "animated invitation"
+          }
+        ]
+      }
+    },
+    "2026-12-30-50th-cena": {
+      "listing": 4633234958,
+      "name": "50th Fifty & Fabulous: cena 9,90 → 6,90 $",
+      "why": "Proba cene na rođendanskoj seriji: 50th i 70th idu na 6,90 $, a 40th, 60th i 80th ostaju na 9,90 $. Meri se 7, 14. i 21. dana. Ako dva jeftinija nemaju bar dvostruko više novih pregleda od proseka ostala tri, cena se vraća na 9,90 $.",
+      "approved": "Nikola, 30 Dec 2026 14:12: Uradi promene cene sam. Odobravam ti ovim putem.",
+      "change": {
+        "price": {
+          "from": 9.9,
+          "to": 6.9
+        }
+      }
+    },
+    "2026-12-30-70th-cena": {
+      "listing": 4634833961,
+      "name": "70th The Long Lunch: cena 9,90 → 6,90 $",
+      "why": "Proba cene na rođendanskoj seriji: 50th i 70th idu na 6,90 $, a 40th, 60th i 80th ostaju na 9,90 $. Meri se 7, 14. i 21. dana. Ako dva jeftinija nemaju bar dvostruko više novih pregleda od proseka ostala tri, cena se vraća na 9,90 $.",
+      "approved": "Nikola, 30 Dec 2026 14:12: Uradi promene cene sam. Odobravam ti ovim putem.",
+      "change": {
+        "price": {
+          "from": 9.9,
+          "to": 6.9
+        }
+      }
+    },
+    "2026-12-30-galentines-naslovna": {
+      "listing": 4648274305,
+      "name": "Galentine's: nova naslovna slika",
+      "why": "Sadašnja naslovna (dva telefona na roze stolnjaku) imala je u oglasima oko 160 prikaza i 0 klikova i stapa se sa roze-crvenim redom u pretrazi. Nova: ruka drži telefon na večeri sa drugaricama, na ekranu balon-srce nosi kovertu, prst je na koverti; natpis kaže šta se kupuje. Sadašnja naslovna ostaje kao druga slika.",
+      "approved": "Nikola, 30 Dec 2026 16:37: onda promeni nasu naslovnu za galentites i objavi",
+      "change": {
+        "cover": {
+          "commit": "9c76d4b0233b29f9a777dff232ce2c34a67f7b1c",
+          "path": "_wip/galentines-naslovna/out/01-naslovna.jpg",
+          "sha256": "a951e7d61dcf18aa4b34514b9919cb0d7a782c7b3ddad93b3f299d8e7e9fd4b3",
+          "alt": "A woman's hand holds a phone at a candlelit Galentine's girls' night; on the screen a red heart balloon carries a red envelope with a wax seal and her finger taps it. Text: Galentine's Invitation, animated, with RSVP list. Bubble: Count me in!",
+          "from": {
+            "images": 10
+          }
+        }
+      }
+    },
+    "2026-12-31-svadbeni-sajt-naslovna": {
+      "listing": 4650542390,
+      "name": "Svadbeni sajt: nova naslovna slika",
+      "why": "Sadašnja naslovna (telefon naslonjen na knjige, buket, koverta) ne kaže šta se kupuje. Nova, po Nikolinim primedbama od 31. dec: jedna ruka drži telefon, na ekranu konobar u beloj rukavici spušta kovertu na dug svadbeni sto; na laptopu je ceo sajt sa slikom para; natpis „Wedding Website / Animated Invitation + RSVP Template“. Sadašnja naslovna ostaje kao druga slika.",
+      "approved": "Nikola, 31 Dec 2026 06:32: Sviđa mi se, objavi.",
+      "change": {
+        "cover": {
+          "commit": "2902443689d369b2dd318c8e2f7c11d3fa772b24",
+          "path": "_wip/wedding-1/cover4/slike/K-dan-konobar.jpg",
+          "sha256": "d6fd7931b87eedd3946aedb80ca3f91edce4d0cef6ebb42f2437fc6993a10534",
+          "alt": "A hand holds a phone at an outdoor table in golden Tuscan light; on the screen a white-gloved waiter places a terracotta envelope on a long wedding table. A laptop shows the couple's photo. Text: Wedding Website, animated invitation, RSVP.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
+    },
+    "2026-12-31-surprise-40-naslovna": {
+      "listing": 4645106099,
+      "name": "Surprise 40th: nova naslovna slika",
+      "why": "Nova prva slika: dva krupna telefona sa pravim ekranima proizvoda (zapečaćena koverta i pozivnica), mirna svetla pozadina, natpis „Surprise 40th / Animated Invitation + RSVPs“. Dosadašnja ostaje kao druga slika.",
+      "approved": "Nikola, 31 Dec 2026 09:28 (glasom, zapis razgovora), na pitanje da li staviti ovu sliku na Etsy: „…javiti tu sliku za 40. kao našu novu naslovnu za nju.“",
+      "change": {
+        "cover": {
+          "commit": "fcb563a000a379d9b1d3bd3f908643de6efcb7b7",
+          "path": "_wip/stare-naslovne/surprise-40-dva-telefona.jpg",
+          "sha256": "822a9b9f9bf7243d1994384ebdcb122494a00a1df187d9699d81e12af6c00e7c",
+          "alt": "Two phones with a surprise 40th birthday invitation: a sealed Top Secret envelope and the case file invitation for Sarah's 40th. Text: Surprise 40th, animated invitation and RSVPs.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
+    },
+    "2026-12-31-save-the-date-slika-6": {
+      "listing": 4651742960,
+      "name": "Save the Date: ispravljena slika 6",
+      "why": "Na slici 6 („Evening falls as they read“) prvi telefon na vrhu ekrana ima narandžast pravougaonik umesto naslova „Counting the days“ (greška pri pravljenju slike). Nova slika je ista, samo prvi telefon pokazuje ceo naslov. Ostalih 10 slika se ne dira.",
+      "approved": null,
+      "change": {
+        "image": {
+          "rank": 6,
+          "commit": "b8a96adfd6373cf0726610dd74399a0c0435925f",
+          "path": "_wip/wedding-1/listing-std/slike/06-night.jpg",
+          "sha256": "1d01f17675dd326cf3d0d0e860f5a78a5c3df7b1622d234ecfec9be3d0dd9c6a",
+          "alt": "Three phone screens as evening falls: the countdown and the couple's photo at dusk, the table at night with string lights and the words The lights are on for you, and the ending A seat is waiting for you",
+          "from": {
+            "images": 11,
+            "alt": "Three phone screens as evening falls: the countdown and the couple's photo at dusk, the table at night with string lights and the words The lights are on for you, and the ending A seat is waiting for you"
+          }
+        }
+      }
+    },
+    "2026-12-31-save-the-date-tag": {
+      "listing": 4651742960,
+      "name": "Save the Date: jedan tag",
+      "why": "Menja se samo tag „rustic wedding“ u „unique save the date“ (20 znakova). Ostalih 12 tagova ostaje isto i istim redom.",
+      "approved": null,
+      "change": {
+        "tags": [
+          {
+            "from": "rustic wedding",
+            "to": "unique save the date"
           }
         ]
       }

@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 .flapF .wax0,.flapF .seal{opacity:0}
 .pshadow{position:absolute;width:92px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,8,6,.55),rgba(20,8,6,0));opacity:0}
 .glint{position:absolute;width:120px;height:120px;display:block;opacity:0}
-.emark{opacity:0}   /* the red rubber stamp TOP SECRET on the front pocket (env-mark.webp, full size) */
+.emark{opacity:0}   /* the red rubber stamp TOP SECRET on the front pocket (env-mark-2.webp, full size) */
 .drop{z-index:6;opacity:0}
 .stamp{z-index:6;opacity:0;transform-origin:50% 100%}
 .cardrig{position:absolute;left:215px;top:156px;width:0;height:0}
@@ -119,7 +119,7 @@ html,body{margin:0;height:100%;background:#070b16;overflow:hidden;font-family:'C
 .arrive .seal{animation:fadein .06s linear 2.2s both}
 .arrive .glint{animation:sglint .7s ease-out 2.6s both}
 @keyframes sglint{0%{transform:scale(.3);opacity:0}30%{transform:scale(1);opacity:.9}100%{transform:scale(.8);opacity:0}}
-.emark{transform-origin:215px 233px}
+.emark{transform-origin:238px 238px}
 .arrive .emark{animation:mthump .24s cubic-bezier(.2,.9,.3,1) 2.62s both}   /* the rubber stamp THUMPS onto the pocket, just after the stamp tool has left */
 @keyframes mthump{0%{opacity:0;transform:scale(1.55) rotate(-2deg)}50%{opacity:1;transform:scale(.965) rotate(0deg)}100%{opacity:1;transform:scale(1)}}
 .still .flapF .seal,.still .econ{opacity:1}.still .eshadow.econ{opacity:.92}.still .emark{opacity:1}
@@ -242,3 +242,4 @@ body.print-view .pbar button{font:700 18px/1 'Segoe UI',Roboto,Arial,sans-serif;
   .psheet{margin:0;box-shadow:none;page-break-after:avoid;break-after:avoid}
   html.print-view,body.print-view{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.choice .wbr-title{font-weight:400}   /* Alfa Slab One has one weight; 600 was drawn as a smeared fake bold (31 Dec 2026) */

@@ -432,9 +432,12 @@ export async function verifyReceipt(env, order) {
 }
 
 /**
- * One request about our own shop's listings (listings.js, drafts.js). form = plain object, or FormData for an upload. path(shopId) -> the address after /v3/application.
+ * One request about our own shop's listings (listings.js, drafts.js). form = plain object, FormData for an upload, or JsonBody. path(shopId) -> the address after /v3/application.
  * Answers { status, json, shopId } or { error }. Refreshes the token once when Etsy refuses it; never repeats a write by itself.
  */
+/** A request body that must go as JSON (updateListingInventory), not as a form. */
+export class JsonBody { constructor(value) { this.value = value; } }
+
 export async function shopRequest(env, method, path, form, lane) {
   if (!hasApiKey(env)) return { error: 'no_api_key' };
   let c = await currentConnection(env);
@@ -445,6 +448,7 @@ export async function shopRequest(env, method, path, form, lane) {
     const init = { method, headers };
     const upload = form instanceof FormData;
     if (upload) init.body = form;
+    else if (form instanceof JsonBody) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(form.value); }
     else if (form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; init.body = new URLSearchParams(form).toString(); }
     let res;
     try { res = await timedFetch(urls(env).api + path(c.conn.shop_id), init, upload ? 60000 : TIMEOUT_MS); } catch (e) { return { error: 'etsy_down' }; }

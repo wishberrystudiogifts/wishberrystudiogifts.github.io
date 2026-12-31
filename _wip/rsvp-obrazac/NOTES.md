@@ -106,3 +106,8 @@ the address is empty), and a page with the address emptied (`phone({ listing: ''
 Suite on this branch, 29 Dec: every step passes (steps 1-15 in one `run-all` run; the new phone test 233/0, the wedding pages 93/0 and
 the card recipe 11/0 run one by one, because one `run-all` run is now longer than the 10 minute limit of the tool it was run from).
 Not tested: a real phone, iOS Safari, a real on-screen keyboard.
+
+## 31 Dec 2026: brought up to date with main
+Merged `slika-zamena-wip` (main 3655b31 + the Save the Date address + replacing one picture). Two conflicts, both only `?v=` numbers in
+Surprise 40th (`index.html`, `personalize-s4hq.html`): `invite.css` and `invite.js` now hold both changes (the 31 Dec stamp and this
+form), so they got a new number, `20261231b`; `videomaker.js` keeps main's `20261231a`.

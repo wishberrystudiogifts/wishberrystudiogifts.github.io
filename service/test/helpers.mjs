@@ -167,12 +167,25 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
           if (!l) return json(res, 404, { error: 'Resource not found' });
           if (up[2] === 'properties' && req.method === 'GET') return json(res, 200, { results: Object.entries(l.props || {}).map(([id, x]) => ({ property_id: Number(id), ...x })) });
           if (up[2] === 'properties') { const f = Object.fromEntries(new URLSearchParams(body)); l.props[up[3]] = { value_ids: f.value_ids.split(',').map(Number), values: f.values.split(',') }; return json(res, 200, {}); }
-          if (req.method === 'GET') return json(res, 200, { results: l[up[2]].map((x) => ({ rank: Number(x.rank), alt_text: x.alt_text, filename: x.name })) });
+          if (req.method === 'GET') return json(res, 200, { results: (up[2] === 'images' && l.lateReads > 0 && l.lateReads-- ? l.lateImages : l[up[2]]).map((x, i) => ({ listing_image_id: x.id, rank: up[2] === 'images' ? i + 1 : Number(x.rank), alt_text: x.alt_text, filename: x.name, url_fullxfull: 'https://i.etsystatic.com/test/' + x.id + '.jpg' })) });
           bump('upload');
           const f = await upload(), field = { images: 'image', videos: 'video', files: 'file' }[up[2]];
+          if (up[2] === 'images' && f.listing_image_id && !f.image) {                                   // an existing picture gets a new rank
+            bump('rerank'); const i = l.images.findIndex((x) => String(x.id) === String(f.listing_image_id));
+            if (i < 0) return json(res, 404, { error: 'no such image' });
+            if (state.fail.rerankRefused) return json(res, 400, { error: 'rank is taken' });
+            if (!state.rerankIgnored) { const [it] = l.images.splice(i, 1); l.images.splice(Math.max(0, Number(f.rank) - 1), 0, it); }
+            return json(res, 201, {});
+          }
           if (!f[field]) return json(res, 400, { error: field + ' is missing' });
           if (state.fail.upload > 0) { state.fail.upload--; return json(res, 400, { error: 'file is too large' }); }
-          l[up[2]].push({ ...f, bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type });
+          const item = { ...f, id: (state.nextImage = (state.nextImage || 880000) + 1), bytes: Buffer.from(await f[field].arrayBuffer()), fileName: f[field].name, type: f[field].type };
+          if (state.fail.uploadLost > 0) state.fail.uploadLost--;                                     // answered 201, but nothing kept
+          else if (up[2] === 'images' && f.overwrite === 'true' && !state.overwriteIgnored && l.images[Number(f.rank) - 1]) {   // Etsy's documentation: replaces the picture at that rank
+            if (state.lateReads) { l.lateImages = [...l.images]; l.lateReads = state.lateReads; }                             // the old list is shown for a while
+            l.images.splice(Number(f.rank) - 1, 1, item);
+          } else if (up[2] === 'images' && Number(f.rank) >= 1 && Number(f.rank) <= l.images.length) l.images.splice(state.coverSpoils ? l.images.length : Number(f.rank) - 1, 0, item);   // like Etsy: the others move down
+          else l[up[2]].push(item);
           if (state.fail.uploadNoAnswer > 0) { state.fail.uploadNoAnswer--; req.socket.destroy(); return; }
           return json(res, 201, {});
         }
@@ -202,6 +215,27 @@ export async function startFakeEtsy({ port, keystring = 'testkeystring', secret 
         if (state.patchSpoils) l.title = 'Something else';
         if (state.fail.patchNoAnswer) { req.socket.destroy(); return; }
         return json(res, 200, { listing_id: Number(lp[2]) });
+      }
+      // price and quantity: getListingInventory and updateListingInventory (JSON body, the whole inventory comes back)
+      const li = /^\/listings\/(\d+)\/inventory$/.exec(p);
+      if (li) {
+        const l = (state.listings || {})[li[1]];
+        if (!l) return json(res, 404, { error: 'Resource not found' });
+        const inv = () => ({ products: (l.products || [{ product_id: 7001, sku: l.sku || '', is_deleted: false, property_values: l.property_values || [], offerings: [{ offering_id: 9001, quantity: l.quantity === undefined ? 999 : l.quantity, is_enabled: l.is_enabled === undefined ? true : l.is_enabled, is_deleted: false, price: { amount: Math.round(l.price * 100), divisor: 100, currency_code: l.currency || 'USD' } }] }]), price_on_property: [], quantity_on_property: [], sku_on_property: [] });
+        if (req.method === 'GET') { bump('inventory_get'); return state.fail.inventoryDown ? json(res, 503, { error: 'down' }) : json(res, 200, inv()); }
+        if (req.method === 'PUT') {
+          bump('inventory_put');
+          if (!/^application\/json/.test(req.headers['content-type'] || '')) return json(res, 400, { error: 'Cannot load body of that type' });
+          let b; try { b = JSON.parse(body); } catch (e) { return json(res, 400, { error: 'Invalid JSON' }); }
+          state.lastInventory = b;
+          if (state.fail.inventoryRefused) return json(res, 400, { error: 'Invalid price' });
+          const pr = b.products, o = pr && pr.length === 1 && pr[0].offerings && pr[0].offerings.length === 1 ? pr[0].offerings[0] : null;
+          // like Etsy: ids and money objects from the answer of GET are not accepted back
+          if (!o || 'product_id' in pr[0] || 'is_deleted' in pr[0] || 'offering_id' in o || 'is_deleted' in o || typeof o.price !== 'number' || !Number.isInteger(o.quantity) || typeof o.is_enabled !== 'boolean') return json(res, 400, { error: 'Invalid products' });
+          l.price = o.price; l.quantity = state.inventorySpoils ? 1 : o.quantity; l.is_enabled = o.is_enabled; l.sku = pr[0].sku;
+          if (state.fail.inventoryNoAnswer) { req.socket.destroy(); return; }
+          return json(res, 200, inv());
+        }
       }
       const rm = /^\/shops\/(\d+)\/receipts\/(\d+)$/.exec(p);
       if (rm) {

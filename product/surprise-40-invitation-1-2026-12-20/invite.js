@@ -7,7 +7,7 @@
                    "badly hidden" party things (gold balloons, a red present, champagne). A manila envelope is dropped onto it,
                    a drop of red wax falls on the point of the flap, a stamp with a black handle and a chrome head comes down,
                    presses and lifts: the "Shhh" seal stays in the wax. A red rubber stamp TOP SECRET appears on the pocket
-                   (env-mark.webp; MARK-TODO: it will thump).
+                   (env-mark-2.webp; MARK-TODO: it will thump).
      2. OPENING  — tap: the flap lifts with its seal, the invitation slides out of the pocket lying on its side, rises from
                    the table and turns upright.
      3. FINALE   — FINALE-TODO: the TOP SECRET stamp thumps onto the file and black redaction bars slide off the details
@@ -257,7 +257,7 @@
       env: { e: 1.16, cx: 611, cy: 576, tilt: 50 }, drop: { y: -280, s: 1.4, rot: 6 },
       mid: { s: 0.84, cx: 600, cy: 530 }, fin: { s: 1.02, cx: 600, bottom: 790 }, hintY: 842, hintSize: 17, stamp: 82 }
   };
-  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-mark.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp', 'fstamp.webp'];
+  var IMAGES = ['env-dropshadow.png', 'env-pocket.webp', 'env-mark-2.webp', 'env-back.webp', 'env-flap.webp', 'env-flapshadow.png', 'env-sprig.webp', 'env-wax0.webp', 'env-seal.webp', 'drop.webp', 'stamp.webp', 'glint.webp', 'fstamp.webp'];
   var LATE = ['env-flapin.webp'];
   var STAMP_H = 1154;   // stamp.webp is 240 x STAMP_H px (computed by _wip/surprise40/tools/build_assets_s40.py from the stamp picture)
   var T = { landed: 3000, autoplay: 3100, controls: 5300 };   // ms; all on the 100 ms grid (frame-by-frame video render)
@@ -348,7 +348,7 @@
     var rf = root('rf');
     var envF = el('div', 'eg tl envF', null, el('div', 'slide', null, rf));
     img(A + 'env-pocket.webp', 'full', null, envF);
-    img(A + 'env-mark.webp', 'full emark', null, envF);   // the red rubber stamp TOP SECRET on the pocket (above the pocket, under the flap)
+    img(A + 'env-mark-2.webp', 'full emark', null, envF);   // the red rubber stamp TOP SECRET on the pocket (above the pocket, under the flap)
     img(A + 'env-flapshadow.png', 'full flapsh', null, envF);
     var flapF = el('div', 'flapF', null, el('div', 'flapFbox', null, envF));
     img(A + 'env-flap.webp', 'full', null, flapF);
