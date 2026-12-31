@@ -121,7 +121,7 @@ window.WB_CONFIG = {
       name: 'Save the Date \u201cA Letter from Tuscany\u201d',
       kind: 'invitation',
       siteLevel: 1,
-      listingUrl: '',
+      listingUrl: 'https://wishberrystudiogifts.etsy.com/listing/4651742960',
       allowBare: true   // the bare address is the public demo; a guest link carries only the site's id (#w=…), there is nothing to sign
     },
     'wedding-site-1': {
