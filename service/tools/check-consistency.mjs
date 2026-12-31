@@ -76,7 +76,8 @@ for (const [key, p] of Object.entries(site.products || {})) {
   // wedding websites (26 Dec 2026): the page is kept by the service, so its guest link holds only the site's id and nothing is signed
   const isSite = !!(svc.products && svc.products[key] && svc.products[key].site === true);
   if (isSite) {
-    if (!/WBWedding\.couplePage\(/.test(entry) || !entry.includes('/shared/wedding.js')) err(`${where}: ${p.entry} must start WBWedding.couplePage(session) from /shared/wedding.js`);
+    // ownPages (31 Dec 2026, second Galentine's): a site with its own form and guest page, not the shared wedding ones
+    if (!p.ownPages && (!/WBWedding\.couplePage\(/.test(entry) || !entry.includes('/shared/wedding.js'))) err(`${where}: ${p.entry} must start WBWedding.couplePage(session) from /shared/wedding.js`);
     if (!fs.existsSync(path.join(dir, 'edit.html'))) err(`${where}: missing ${p.folder}/edit.html (the couple's edit link)`);
     if (Number(p.siteLevel) !== Number(svc.products[key].siteLevel)) err(`${where}: siteLevel differs — site says ${p.siteLevel}, service says ${svc.products[key].siteLevel}`);
     if (p.mode !== 'hash' || p.allowBare !== true) err(`${where}: a wedding website needs mode 'hash' and allowBare: true`);

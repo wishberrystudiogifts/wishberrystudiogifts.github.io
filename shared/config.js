@@ -17,6 +17,19 @@ window.WB_CONFIG = {
   limits: { ttlHours: 720, maxOpens: 300, maxLinks: 100 },
 
   products: {
+    // SECOND GALENTINE'S (31 Dec 2026) "Lipstick on the Mirror": a party page kept by the service like a wedding website (README §18),
+    // with its own form (maker.js) and photo strip (booth.js). The guest link: #w=<party>&to=<her name>.
+    'galentines-2': {
+      mode: 'hash',   // stays 'hash': the page is kept by the service
+      folder: 'product/galentines-lipstick-1-2026-12-31',
+      entry: 'personalize-k4mx.html',
+      name: 'Galentine\u2019s invitation \u201cLipstick on the Mirror\u201d',
+      kind: 'invitation',
+      siteLevel: 1,
+      ownPages: true,   // its pages are not the wedding engine (service/tools/check-consistency.mjs)
+      listingUrl: '',
+      allowBare: true   // the bare address is the public sample
+    },
     'new-year-card-1': {
       mode: 'hash',   // SWITCH of the New Year card "Written in light" (31 Dec 2026) — this ONE line: 'hash' or 'direct'
       folder: 'product/new-year-card-1-2026-12-31',

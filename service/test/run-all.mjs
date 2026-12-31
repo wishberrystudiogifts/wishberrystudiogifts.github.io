@@ -21,6 +21,8 @@ const steps = [
   ['guest list words "bring" / "drink" (Galentine\'s) in the browser', ['node', path.join(here, 'rsvp-bring.test.mjs')]],
   ['the public demo (Galentine\'s bare address; the reply form sends nothing)', ['node', path.join(here, 'rsvp-demo.test.mjs')]],
   ['wedding website: the couple\'s pages, the guests\' page, the demo', ['node', path.join(here, 'wedding-pages.test.mjs')]],
+  ['second Galentine\'s: the form, the photo strip, a link for each guest, the sample', ['node', path.join(here, 'galentines2-pages.test.mjs')]],
+  ['New Year card: the buyer\'s page and the card', ['node', path.join(here, 'new-year-card.test.mjs')]],
   ['worked example: a card turned into a new-standard product', ['node', path.join(here, 'card-recipe.test.mjs')]],
 ];
 let failed = 0;

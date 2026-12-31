@@ -56,6 +56,14 @@
   "sites": { "maxBytes": 16384, "textMaxChars": 1200, "listMaxItems": 24, "maxSavesPerVisitorHour": 120, "maxReadsPerVisitorHour": 1200, "photoMaxBytes": 358400 },
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",
   "products": {
+    "galentines-2": {
+      "_note": "Second Galentine's invitation 'Lipstick on the Mirror' (31 Dec 2026). The party page is kept by the service (src/site.js); the host's three photos are made into one strip in her browser and sent as the site's one photo. Fill listingIds right after the draft exists.",
+      "name": "Galentine's invitation - Lipstick on the Mirror",
+      "rsvp": true,
+      "site": true,
+      "siteLevel": 1,
+      "listingIds": []
+    },
     "new-year-card-1": {
       "_note": "New Year card 'Written in Light' (31 Dec 2026): a sparkler writes the recipient's name. A card like the Christmas cards: words travel inside the signed link. Listing 4652513293 (whole phones); 4652501726 is the older draft, not to be published.",
       "name": "New Year card - Written in Light",
@@ -187,6 +195,7 @@
       "1000000941": { "status": "paid", "products": ["birthday-40-1"] },
       "1000000942": { "status": "paid", "products": ["surprise-40-1"] },
       "1000000943": { "status": "paid", "products": ["galentines-1"] },
+      "1000000944": { "status": "paid", "products": ["galentines-2"] },
       "1000000945": { "status": "paid", "products": ["new-year-card-1"] },
       "1000000951": { "status": "paid", "products": ["save-the-date-1"] },
       "1000000952": { "status": "paid", "products": ["save-the-date-1"] },
