@@ -5,6 +5,7 @@
 *{box-sizing:border-box}html{background:#edd0ce;-webkit-text-size-adjust:100%}
 body{margin:0;font:400 18px/1.5 Figtree,system-ui,sans-serif;color:var(--cream);background:#edd0ce;overflow-x:hidden}
 body.shut{overflow:hidden}
+.plan{overflow:hidden;overflow:clip}
 .scene{position:relative;height:100vh;height:100svh;overflow:hidden;background:#2a0d15;cursor:pointer}
 .stage{position:absolute;left:50%;transform-origin:0 0;width:1284px;height:2677px}
 .stage>*{position:absolute}
@@ -80,6 +81,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .reply .wbr-send{width:100%;min-height:56px;margin-top:20px;border:0;border-radius:99px;background:var(--lip);color:#fff;font:600 18px/1.2 Figtree;cursor:pointer}.reply .wbr-send:disabled{opacity:.65}
 .reply .wbr-small,.reply .wbr-privacy{font-size:15px;color:#7b5158;margin:12px 0 0;text-align:left}.reply .wbr-right{text-align:right;margin:4px 0 0}.reply .wbr-right:empty{display:none}
 .reply .wbr-err{margin:12px 0 0;color:#97091f;font-weight:600;font-size:16px}
-.two.mid{justify-content:center}.thanks .sub{max-width:330px;margin:0 auto 8px}.fine.made a{color:#97091f}
+.two.mid{justify-content:center}.two.mid .btn{white-space:nowrap;padding-left:14px;padding-right:14px;font-size:16px}.thanks .sub{max-width:330px;margin:0 auto 8px}.fine.made a{color:#97091f}
 .cal{border:0;border-radius:24px;background:#fffaf6;color:#3a141d;padding:26px 22px;width:min(360px,calc(100vw - 32px))}.cal::backdrop{background:rgba(49,16,26,.6)}.cal .big{font-size:29px;margin-bottom:16px}.cal .btn{margin-top:10px;width:100%}.cal .plain{border:0;text-decoration:underline}
 .btn.wide{width:100%;margin-top:18px}

@@ -25,7 +25,7 @@ function fit(){var w=sc.clientWidth,h=sc.clientHeight,s=Math.min(w/905,h/1975);H
 function mix(a,b){return a+(b-a)*k}
 function words(){return[
  {text:first()+',',x:418,y:mix(588,488),size:430,fit:first().length>9?790:775,slope:4,width:33,thick:.088},
- {text:'be my',x:432,y:mix(850,712),size:276,slope:4,width:27},
+ {text:'be my',x:432,y:mix(850,712),size:Math.max(190,Math.min(276,.8*Math.min(430,(first().length>9?790:775)/Lipstick.measure(first()+',')*1000))),slope:4,width:27},
  {text:'Galentine?',x:421,y:mix(1126,975),size:400,fit:770,slope:4,width:36,thick:.125},
  {text:MO[dp[1]-1].slice(0,3)+' '+dp[2],x:D.strip?222:425,y:mix(1470,1255),size:D.strip?215:270,fit:D.strip?352:470,slope:5,width:D.strip?15:19},
  {text:clock(),x:D.strip?215:425,y:mix(1665,1422)+(D.strip?0:24),size:D.strip?205:240,fit:D.strip?320:400,slope:5,width:D.strip?16:18}]}
