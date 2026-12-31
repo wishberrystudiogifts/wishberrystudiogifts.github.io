@@ -11,7 +11,7 @@ const made = (await call(svc.url, 'POST', '/api/site', { hash: h, date: sm.date,
 const up = await fetch(svc.url + '/api/site/' + site + '/photo?k=' + made.edit, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: fs.readFileSync(PHOTO) }); console.log('site', site, 'photo', up.status);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 try {
-  for (const [name, W, H, dsf, mob] of [['t820b', 820, 611, 2.5, true]]) {
+  for (const [name, W, H, dsf, mob] of [['L960', 960, 640, 2, false], ['L1120', 1120, 747, 2, false]]) {
     const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dsf, isMobile: mob, hasTouch: mob }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', name, e.message));
     await c.addInitScript((u) => { try { localStorage.setItem('wb.serviceUrl', u); } catch (e) {} }, svc.url);
     await p.clock.install({ time: new Date('2026-12-30T17:00:00') });     // the countdown reads the same on every shot
@@ -25,7 +25,7 @@ try {
     const ids = await p.evaluate(() => [...document.querySelectorAll('[id^=wed-]')].map(e => e.id)); console.log(name, 'sections', ids.join(' '));
     const go = async (sel, t, block = 'start') => { const ok = await p.evaluate(([s, bl]) => { const e = document.querySelector(s); if (!e) return false; e.scrollIntoView({ block: bl, behavior: 'instant' }); return true; }, [sel, block]); if (!ok) return; await sleep(2600); await shot(t); };
     for (const d of []) { await p.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), d); await sleep(1500); await shot('y' + d); }
-    await go('#wed-welcome', 'welcome-top', 'start'); for (const d of [10, 8, 8]) { await p.evaluate(y => window.scrollBy({ top: -y, behavior: 'instant' }), d); await sleep(1200); await shot('up'); }
+    await go('#wed-welcome', 'welcome', 'center'); await go('#wed-welcome', 'welcome-top', 'start'); await go('#wed-countdown', 'countdown', 'center'); for (const d of []) { await p.evaluate(y => window.scrollBy({ top: -y, behavior: 'instant' }), d); await sleep(1200); await shot('up'); }
     await c.close();
   }
 } finally { await b.close(); srv.kill(); await svc.stop(); }
