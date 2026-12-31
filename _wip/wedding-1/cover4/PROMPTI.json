@@ -1,0 +1,41 @@
+{
+ "size": [
+  1728,
+  1296
+ ],
+ "prompts": [
+  {
+   "name": "G-zlatno-laptop",
+   "text": "Tight editorial product photograph in bright golden late-afternoon sunlight on the stone terrace of a Tuscan villa. An open silver laptop stands on a weathered light-brown wooden table with a pale ivory linen runner, the laptop is very large in the frame and its screen, completely blank pure white, faces the camera straight on and fills the centre of the picture. Leaning against the left side of the laptop stands a large modern smartphone in portrait orientation with a completely blank pure white screen, tall, reaching most of the height of the laptop screen. Both screens are evenly bright white with no text and no image. In the lower right, in front of the laptop keyboard, a waiter's right hand in a clean white cotton glove with a white shirt cuff and a black jacket sleeve comes in from the right edge and sets down a sealed envelope made of matte burnt-orange terracotta clay-coloured paper, closed with one round ivory-white wax seal, the gloved fingers resting on its right edge. One white garden rose and a small olive branch lie at the lower left. Above the laptop a wide calm strip of pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills, soft cypress trees, white garden roses. Shallow depth of field, screens, envelope and glove sharp, warm sunlight, soft contact shadows, realistic photograph, 50mm lens, fresh light airy colours, bright exposure.",
+   "seeds": [
+    311401,
+    311402,
+    311403,
+    311404,
+    311405
+   ]
+  },
+  {
+   "name": "K-mesto-gosta",
+   "text": "Editorial photograph in bright golden late-afternoon sunlight, seen from the seat of a wedding guest at a long table on a Tuscan terrace. In the left half of the picture the guest's left hand holds up a very large modern smartphone in portrait orientation, close to the camera, its completely blank pure white screen facing the camera straight on, thumb on the left edge and fingers on the right edge, nothing covers the screen. In the right half, behind it on the table, stands a large open silver laptop with a completely blank pure white screen facing the camera straight on. In front of the laptop at the lower right one waiter's hand in a clean white cotton glove with a white shirt cuff and a black jacket sleeve comes in from the right edge and sets down a sealed envelope made of matte burnt-orange terracotta clay-coloured paper, closed with one round ivory-white wax seal. Pale ivory linen tablecloth, a few white garden roses. Above, a wide calm strip of pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills and cypress trees. Shallow depth of field, phone, envelope and glove tack sharp, soft contact shadows, realistic photograph, 50mm lens, fresh light airy colours, bright exposure.",
+   "seeds": [
+    311411,
+    311412,
+    311413,
+    311414,
+    311415
+   ]
+  },
+  {
+   "name": "H-odozgo",
+   "text": "Bright airy editorial flat lay photograph seen from directly above, soft warm daylight on pale ivory washed linen. One very large tablet in landscape orientation lies in the centre of the picture and fills most of its width. One large modern smartphone in portrait orientation lies over the lower left corner of the tablet. Both screens are completely blank, evenly pure bright white, with thin black bezels, with no text and no image. From the lower right corner one hand in a clean white cotton glove, with a white shirt cuff and a black jacket sleeve, lays down one sealed envelope made of matte burnt-orange terracotta clay-coloured paper, closed with one round ivory-white wax seal, just below the tablet. One white garden rose and a few olive leaves at the right edge. The top fifth of the picture is plain empty linen. Realistic high-end wedding stationery photograph, tack sharp, soft natural contact shadows, fresh light warm colours, bright exposure.",
+   "seeds": [
+    311421,
+    311422,
+    311423,
+    311424,
+    311425
+   ]
+  }
+ ]
+}
