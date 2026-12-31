@@ -11,12 +11,11 @@ var dp=D.date.split('-').map(Number),tm=D.time.split(':').map(Number),when=new D
 function clock(){return((tm[0]%12)||12)+(tm[1]?':'+('0'+tm[1]).slice(-2):'')+(tm[0]<12?' am':' pm')}
 /* ---- the mirror ---- */
 document.body.classList.add('shut');
-var sc=el('section','scene dim',null,page);sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Tap the mirror to read your invitation');
+var sc=el('section','scene dim',null,page);sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Tap to open your invitation');
 var stage=el('div','stage',null,sc);['l','r'].forEach(function(o){img('wall-foot.webp','wall b '+o,stage);img('wall-top.webp','wall t '+o,stage)});img('mirror-foot.webp','mirror foot',stage);img('mirror-top.webp','mirror top',stage);var glass=el('div','glass',null,stage);el('div','fog',null,glass);el('div','shine',null,glass);
 var cv=el('canvas','words',null,stage),K=1;cv.width=851*K;cv.height=2294*K;
 var strip=el('div','strip',null,stage);img('strip.webp','',strip);
 var kiss=img('kiss.webp','kiss',stage),stick=img('lipstick.webp','stick',stage),H=2677,k=0,Z=1.24;
-var hint=el('div','hint',null,sc);el('span','','Tap the mirror',hint);
 var next=el('button','next','See the plan',sc);next.type='button';
 /* the mirror is as tall as the screen allows: its glass is shortened in the middle on short phones, the arch and the shelf always stay */
 function fit(){var w=sc.clientWidth,h=sc.clientHeight,s=Math.min(w/905,h/1975);H=Math.max(2130,Math.min(2677,h/s));if(H*s<h)s=h/H;stage.style.height=H+'px';
@@ -37,9 +36,14 @@ function finish(){if(done)return;done=true;stick.style.transition='transform .9s
  setTimeout(function(){next.classList.add('in');document.body.classList.remove('shut')},reduce?0:900)}
 function open(){if(started)return;started=1;sc.classList.remove('dim');sc.classList.add('open');sc.removeAttribute('role');sc.removeAttribute('tabindex');sc.style.cursor='default';var p0=217+W.strokes[0].p[0][0],q0=166+W.strokes[0].p[0][1];stick.style.transition='transform .85s cubic-bezier(.4,0,.2,1)';stick.style.transform='translate('+(p0-25*Z)+'px,'+(q0-8*Z)+'px) scale('+Z+') rotate(-9deg)';setTimeout(function(){stick.style.transition='none'},880);
  var t0=null,wait=reduce?0:900;requestAnimationFrame(function f(n){if(t0===null)t0=n;var t=(n-t0-wait)/DUR;if(t>0){W.draw(Math.min(1,t));place(t)}if(t<1)requestAnimationFrame(f);else finish()})}
-sc.addEventListener('click',function(e){if(e.target!==next)open()});sc.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+/* ---- the envelope in front of it ---- */
+var env=reduce||!window.Envelope?null:Envelope(sc),asked=0,isReady=0;
+function tap(){if(started)return;if(!env||env.gone){open();return}if(asked)return;asked=1;if(isReady)env.play(open)}
+if(!env){var envHint=el('div','hint',null,sc);el('span','','Tap to open',envHint)}
+if(env){env.ready.then(function(){isReady=1;if(asked)env.play(open)});addEventListener('resize',function(){if(!env.gone)env.fit()})}
+sc.addEventListener('click',function(e){if(e.target!==next)tap()});sc.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
 function replay(name){D.guest=name;started=0;done=false;next.classList.remove('in');[strip,kiss].forEach(function(e){e.classList.remove('in')});sc.classList.remove('open');sc.classList.add('dim');stick.style.transition='none';stick.style.opacity=1;set();document.title='You’re invited, '+name+'!';sc.scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(open,reduce?50:900)}
-window.__at=function(t){started=1;sc.classList.remove('dim');sc.classList.add('open');W.draw(t);place(t);if(t>=1){finish()}};
+window.__env=env;window.__at=function(t){if(env)env.el.style.display='none';started=1;sc.classList.remove('dim');sc.classList.add('open');W.draw(t);place(t);if(t>=1){finish()}};
 /* ---- the plan ---- */
 var plan=el('div','plan',null,page);next.addEventListener('click',function(){plan.scrollIntoView({behavior:reduce?'auto':'smooth'})});
 function head(p,t,mid){var h=el('h2','',t,p),c=el('canvas','h',null,p);c.setAttribute('aria-hidden','true');c.width=1040;c.height=mid?372:300;Lipstick.write(c,[mid?{text:t,x:520,y:232,size:290,fit:880,slope:4,width:25}:{text:t,x:44,y:200,size:215,fit:950,align:'left',slope:3,width:15}],{seed:t.length*3+5}).draw(1);return h}
