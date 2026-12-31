@@ -28,7 +28,7 @@ function words(){return[
  {text:MO[dp[1]-1].slice(0,3)+' '+dp[2],x:222,y:mix(1470,1255),size:215,fit:352,slope:5,width:15},
  {text:clock(),x:215,y:mix(1665,1422),size:205,fit:320,slope:5,width:16}]}
 var W,DUR;
-function set(){fit();cv.width=Math.round(851*K);cv.getContext('2d').setTransform(K,0,0,K,0,0);W=Lipstick.write(cv,words(),{seed:7});DUR=reduce?1:Math.min(9400,W.total*1.5);strip.style.top=mix(1396,1205)+'px';strip.style.width=mix(262,214)+'px';kiss.style.top=mix(2040,1668)+'px';
+function set(){fit();cv.width=Math.round(851*K);cv.getContext('2d').setTransform(K,0,0,K,0,0);W=Lipstick.write(cv,words(),{seed:7});DUR=reduce?1:Math.min(9400,W.total*1.5);strip.style.top=mix(1396,1205)+'px';strip.style.width=mix(262,214)+'px';kiss.style.top=mix(2004,1634)+'px';
  if(!started)stick.style.transform='translate(560px,'+(H-432)+'px) scale(.62) rotate(20deg)'}
 var started=0,done=false,resized;set();addEventListener('resize',function(){clearTimeout(resized);resized=setTimeout(function(){if(started&&!done)return;set();if(done){W.draw(1)}},120)});
 /* the bullet follows the line, the far end of the case follows more slowly, like a hand: no shaking (31 Dec) */
@@ -37,8 +37,10 @@ function place(){if(!W.tip)return;var x=217+W.tip[0],y=166+W.tip[1]-26*(W.lift||
  var g=(Math.atan2(SY+VY-y,SX+VX-x)-V0)*180/Math.PI;g=Math.max(-14,Math.min(14,g));stick.style.transform='translate('+(x-25*Z)+'px,'+(y-8*Z)+'px) scale('+Z+') rotate('+(-9+g)+'deg)'}
 function finish(){if(done)return;done=true;stick.style.transition='transform .9s cubic-bezier(.5,0,.8,.4),opacity .3s .6s';stick.style.transform='translate(1250px,2500px) rotate(20deg)';stick.style.opacity=0;strip.classList.add('in');setTimeout(function(){kiss.classList.add('in')},reduce?0:650);
  setTimeout(function(){next.classList.add('in');document.body.classList.remove('shut')},reduce?0:900)}
+/* how far the writing is when "<name>, be my" is on the glass: then the envelope may go */
+function freeAt(){var a=W.strokes.map(function(s){var l=0;for(var i=1;i<s.p.length;i++)l+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);return l}),n=0,part=0,all=0;W.strokes.forEach(function(s,i){if(i&&s.w!==W.strokes[i-1].w)n++;all+=a[i];if(n<2)part+=a[i]});return part/all}
 function open(){if(started)return;started=1;SX=null;sc.classList.remove('dim');sc.classList.add('open');sc.removeAttribute('role');sc.removeAttribute('tabindex');sc.style.cursor='default';var p0=217+W.strokes[0].p[0][0],q0=166+W.strokes[0].p[0][1];stick.style.transition='transform .85s cubic-bezier(.4,0,.2,1)';stick.style.transform='translate('+(p0-25*Z)+'px,'+(q0-8*Z)+'px) scale('+Z+') rotate(-9deg)';setTimeout(function(){stick.style.transition='none'},880);
- var t0=null,wait=reduce?0:900;requestAnimationFrame(function f(n){if(t0===null)t0=n;var t=(n-t0-wait)/DUR;if(t>0){W.draw(Math.min(1,t));place(t)}if(t<1)requestAnimationFrame(f);else finish()})}
+ var t0=null,wait=reduce?0:900,cut=freeAt(),out=0;requestAnimationFrame(function f(n){if(t0===null)t0=n;var t=(n-t0-wait)/DUR;if(t>0){W.draw(Math.min(1,t));place(t)}if(!out&&t>=cut-.05){out=1;if(env&&!env.gone&&env.release)env.release()}if(t<1)requestAnimationFrame(f);else finish()})}
 /* ---- the envelope in front of it ---- */
 var env=reduce||!window.Envelope?null:Envelope(sc),asked=0,isReady=0;
 if(env)sc.classList.add('cover');

@@ -2,7 +2,7 @@
 # Screens are real frames of the page (hd7.py: hd.py that keeps chosen frames). usage: cov7.py <frames dir> <opening frame> <out.jpg> [order]
 import sys,os
 NY='/home/claude/ny/_wip/new-year/tools/'
-exec(open(NY+'tel.py').read())
+exec(open('/home/claude/gp/_wip/galentines-2/tools/tel7.py').read())
 D,OP,OUT=sys.argv[1:4]
 def wall():
     y,x=np.mgrid[0:H,0:W].astype(np.float32);x/=W;y/=H
