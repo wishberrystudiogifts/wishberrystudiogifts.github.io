@@ -38,8 +38,9 @@
   }
   function write(cv, lines, opt) {
     opt = opt || {}; var T = opt.tones || ['#6d0315', '#c8203a', '#7b0418']; var c = cv.getContext('2d'), st = join(lay(lines)), r = rng(opt.seed || 11), total = 0, W = { tip: null, strokes: st };
-    st.forEach(function (s) {
-      s.n = s.p.length; s.t0 = total; total += s.n + (opt.gap === undefined ? 16 : opt.gap); s.done = 0;
+    st.forEach(function (s, q) {
+      s.n = s.p.length; s.t0 = total; var nx = st[q + 1], e = s.p[s.p.length - 1], far = nx ? Math.hypot(nx.p[0][0] - e[0], nx.p[0][1] - e[1]) : 0;   // the hand needs time to reach the next letter (31 Dec: it used to jump)
+      total += s.n + (nx ? 14 + far * .26 : 6); s.done = 0;
       var B = Math.max(9, Math.round(s.w / 1.5)); s.b = [];
       for (var i = 0; i < B; i++) { var u = (i + .5) / B * 2 - 1; s.b.push({ u: u, f: noise(r, 64), g: noise(r, 64), o: r() * 60, tone: r() }); }
       s.edge = noise(r, 64); s.press = noise(r, 32);
@@ -74,7 +75,7 @@
         for (var k = s.done + 1; k <= n; k++) { seg(s, k, 0); if (k - lag > 0) seg(s, k - lag, 1); s.top = Math.max(s.top || 0, k - lag); }
         if (n > s.done) s.done = n;
         if (over && !s.fin) { s.fin = 1; for (k = (s.top || 0) + 1; k < s.n; k++) seg(s, k, 1); }
-        if (at >= s.t0) { W.tip = s.p[n]; W.down = at < s.t0 + s.n; if (at > s.t0 + s.n && st[i + 1]) { var f = Math.min(1, (at - s.t0 - s.n) / (st[i + 1].t0 - s.t0 - s.n)), e = s.p[s.n - 1], b = st[i + 1].p[0]; W.tip = [e[0] + (b[0] - e[0]) * f, e[1] + (b[1] - e[1]) * f]; } }
+        if (at >= s.t0) { W.tip = s.p[n]; W.lift = 0; W.down = at < s.t0 + s.n; if (at > s.t0 + s.n && st[i + 1]) { var f = Math.min(1, (at - s.t0 - s.n) / (st[i + 1].t0 - s.t0 - s.n)); W.lift = Math.sin(Math.PI * f); f = f * f * (3 - 2 * f); var e = s.p[s.n - 1], b = st[i + 1].p[0]; W.tip = [e[0] + (b[0] - e[0]) * f, e[1] + (b[1] - e[1]) * f]; } }
       }
     };
     return W;

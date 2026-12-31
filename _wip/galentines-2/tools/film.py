@@ -1,23 +1,28 @@
+import sys,base64,io,time,numpy as np
 from playwright.sync_api import sync_playwright
-import subprocess
-STEP=1000/30
-ADV="""d=>{for(const a of document.getAnimations()){if(!a.__p){a.__p=1;a.pause();a.currentTime=a.currentTime||0}else a.currentTime+=d}}"""
-n=0
+from PIL import Image
+w,h,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--allow-file-access-from-files'])
-    g=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); g.on('pageerror',lambda e:print('ERR',e))
-    g.clock.install(time=1798668000); g.goto('file:///home/claude/gal2/site/index.html'); g.wait_for_timeout(600); g.clock.pause_at(1798668060); g.evaluate('document.fonts.ready')
-    def fr(k):
-        global n
-        for _ in range(k):
-            g.clock.run_for(round(STEP*(_+1))-round(STEP*_)); g.evaluate(ADV,STEP); g.screenshot(path=f'fr/{n:04d}.jpg',type='jpeg',quality=93); n+=1
-    fr(30); g.mouse.click(195,300)
-    while not g.evaluate("document.querySelector('.next').classList.contains('in')") and n<700: fr(10)
-    print('ispisano do kadra',n); fr(55)
-    H=g.evaluate("document.documentElement.scrollHeight-innerHeight"); T=g.evaluate("[...document.querySelectorAll('.sec')].map(e=>e.getBoundingClientRect().top+scrollY)"); y=0
-    for t,hold in((T[0]-40,34),(T[2]-60,34),(T[4]-60,16)):
-        for i in range(1,31):
-            e=i/30; e=e*e*(3-2*e); g.evaluate('y=>scrollTo({top:y,behavior:"instant"})',y+(min(t,H)-y)*e); fr(1)
-        y=min(t,H); fr(hold)
-    g.evaluate("[...document.querySelectorAll('.ans button')][0].click()"); fr(50); b.close()
-subprocess.run('ffmpeg -y -loglevel error -framerate 30 -i fr/%04d.jpg -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart "Snimak pozivnice.mp4"',shell=True,check=True); print(n)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    c=b.new_context(viewport=dict(width=w,height=h),device_scale_factor=1,has_touch=w<900,is_mobile=w<900);g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)))
+    F=[];cd=c.new_cdp_session(g)
+    def fr(e): F.append((e['metadata']['timestamp'],e['data'])) if len(F)<1500 else None;cd.send('Page.screencastFrameAck',{'sessionId':e['sessionId']})
+    cd.on('Page.screencastFrame',fr);cd.send('Page.startScreencast',dict(format='jpeg',quality=80,everyNthFrame=1))
+    g.goto('http://127.0.0.1:8101/index.html#to=Olivia');g.wait_for_timeout(2500);n0=len(F)
+    (g.tap if w<900 else g.click)('.scene',position=dict(x=w/2,y=h*.55))
+    for k in range(3): g.wait_for_timeout(500);(g.tap if w<900 else g.click)('.scene',position=dict(x=w/2,y=h*.45),force=True)
+    t=time.time()
+    while not g.evaluate("document.querySelector('.next').classList.contains('in')") and time.time()-t<60: g.wait_for_timeout(300)
+    g.wait_for_timeout(900);cd.send('Page.stopScreencast');b.close()
+import os,shutil
+shutil.rmtree(out,ignore_errors=True);os.makedirs(out);A=[];ts=[x[0] for x in F]
+for k,(q,d) in enumerate(F):
+    im=Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB');A.append(np.asarray(im.resize((97,h*97//w)),np.float32))
+    if k>=n0-1: im.resize((im.width*420//im.height,420)).save(f'{out}/{k:04d}.jpg',quality=80)
+    F[k]=None
+print('kadrova',len(A),'pre dodira',n0,'greske',er);L=[a.mean() for a in A];bad=[]
+for i in range(1,len(A)-1):
+    if A[i].shape!=A[i-1].shape or A[i].shape!=A[i+1].shape: print('velicina',i);continue
+    d1=np.abs(A[i]-A[i-1]).mean();d2=np.abs(A[i+1]-A[i]).mean();d3=np.abs(A[i+1]-A[i-1]).mean()
+    if min(d1,d2)>1.2 and d3<.6*min(d1,d2): bad.append((i,round(float(d1),1),round(float(d2),1),round(float(d3),1)))
+print('treptaji:',bad);print('najveci skokovi',sorted(((round(float(abs(L[i]-L[i-1])),1),i) for i in range(1,len(L))),reverse=True)[:6]);print('trajanje',round(ts[-1]-ts[n0],1),'s')

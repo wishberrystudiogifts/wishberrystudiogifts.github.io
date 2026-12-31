@@ -29,8 +29,9 @@ Redosled: koverta6b.py (masna iz src/vA.webp preko papira i preklopa + pecat sa 
 site/invite.js: tanji potez za ime (da se "ivi" ne spaja), "Galentine?" pomeren od rama.
 VAZNO: koverta sa masnom jos NE postoji u proizvodu. Mora da postane pocetak stranice gosta (dodir -> masna se razvezuje -> koverta se otvara -> ogledalo) pre objave, inace naslovna nije istinita.
 
-## Koverta na pocetku stranice (31. dec, 09:45)
-site/envelope.js + env-*.webp (oko 270 KB): jedan dodir -> krajevi masne se povuku, petlje udju u cvor, traka sklizne, preklop sa pecatom se digne, koverta padne, iza nje ogledalo i karmin odmah pise. Ukupno 3 s.
-Masna je fotografija na mrezi od 12x12 tacaka po delu (WebGL); bez WebGL-a mirna slika koja nestane. "Smanji pokrete" u telefonu: bez koverte, odmah ogledalo.
-Slojevi: tools/slojevi.py (koverta6b.py podeljen) -> tools/env_assets.py. Provera trenutka: __env.at(t).
-Provereno u oblaku (Chrome) 390x844, 390x664, 1280x760, smanjeni pokreti, proba drugog imena; pravi telefon i iPhone NISU.
+## Koverta na pocetku stranice (31. dec, druga verzija, 09:50)
+Prva verzija (ef5ba73) je odbijena: nije pokrivala ceo ekran, treperila je. Uzrok: desetak velikih slojeva stranice sa filterima, i karmin koji je preskakao izmedju slova.
+Sada: site/envelope.js crta SVE u jednom platnu (WebGL); papir je sirok koliko ekran, masna i pecat u pravoj razmeri. Bez WebGL-a ili ako slika ne stigne: odmah ogledalo.
+lipstick.js: ruka ima vremena da stigne do sledeceg slova; karmin nema tresenje; senka je slika, ne filter.
+Slojevi: tools/slojevi.py -> tools/env_assets.py. Provera: tools/film.py snima pravo pustanje kadar po kadar i trazi treptaje i skokove (obavezno pre slanja).
+Pouka: provera samo zamrznutih trenutaka (__env.at) nije uhvatila gresku u dodiru; mora pravi dodir.
