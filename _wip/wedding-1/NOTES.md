@@ -138,3 +138,9 @@ Odluke: `fable/SMER.md`, `fable/IZBOR-1.md`, `fable/IZBOR-2.md`. Sve iznad u „
 - Prelaz film -> stranica: senka se predaje postepeno (`uS` u šejderu, 600 ms), pa se papir pretopi. Provera: razlika susednih kadrova filma stranice oko koverte (srednja <= 1,7; ranije 3,8).
 - Tanjenje na širokom ekranu: `follow()` je spljoštavao ruku zajedno sa kovertom. Sada ruka ima jednu veličinu od početka do kraja.
 - Uzorni `giftsUrl` izbačen; opis: „a place kept for them at the table“.
+
+## 31. dec 2026 - Save the Date, slika 6 (`listing-std/slike/06-night.jpg`) ispravljena
+- Kvar: na prvom telefonu, umesto naslova „Counting the days“, narandžast pravougaonik. `framed()` u `tools/std_images.py` pravi traku sa satom razvlačenjem prva 3 reda snimka, a kroz njih je u kadru 14,2 s prolazila tanka terakota crta ispod naslova.
+- Ispravka: prvi telefon je sada kadar 14,04 s (ceo naslov se vidi, u prva 3 reda je samo čist papir). `framed()` nije menjan. Kadar 14,08 s već seče naslov, pa se razvuku slova: posle svake promene sekunde pogledati traku sa satom u punoj veličini.
+- Film je snimljen ponovo (`GUEST=1 film_std.mjs OUT 24 3.9`, isti zamrznut sat, 164 dana), pa `ONLY=06 std_images.py`. Razlika prema staroj slici postoji samo unutar prvog telefona (x 319-912, y 447-1831); ostatak je isti piksel u piksel.
+- Na Etsy-ju je do zamene i dalje stara slika.
