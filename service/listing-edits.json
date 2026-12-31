@@ -71,10 +71,10 @@
       "approved": null,
       "change": {
         "cover": {
-          "commit": "108e8708f05eed12546bee4aca9f343317c5f0bb",
-          "path": "_wip/wedding-1/cover2/slike/01-naslovna.jpg",
-          "sha256": "77f830ffe8a424fa13e0ddc38d1a86c0433a953e3d072de3143a57e07821f3da",
-          "alt": "A laptop and a phone on a candlelit Tuscan terrace show a wedding website: the couple's photo and their invitation. A white-gloved hand lays down a terracotta envelope with a wax seal. Text: Wedding Website, animated invitation, RSVP, Save the Date.",
+          "commit": "40c4c43cb6be2ec34bf05a9055c9aca8274bbe8c",
+          "path": "_wip/wedding-1/cover3/slike/01-naslovna.jpg",
+          "sha256": "90fcc65f4083dc78d0dbe858837be8bdbbf3281e69bb7fe3bc260e3ab1e5f2e4",
+          "alt": "A laptop and a phone show a wedding website in golden Tuscan light: the couple's photo, and their invitation with an RSVP button. A white-gloved hand presents a terracotta envelope with a wax seal. Text: Wedding Website, animated invitation, RSVP.",
           "from": {
             "images": 10
           }
