@@ -550,6 +550,102 @@
       "attributes": {
         "Holiday": "New Year's"
       }
+    },
+    "nova-godina-2": {
+      "name": "New Year card - Written in Light (whole phones)",
+      "like": 4626090348,
+      "taxonomy_id": 1272,
+      "price": 4.9,
+      "title": "Digital New Years Card with Name, Happy New Year 2027 Animated Ecard, Send by Text",
+      "tags": [
+        "new years cards",
+        "new year card",
+        "happy new year",
+        "happy new year 2027",
+        "happy new year card",
+        "new years eve",
+        "holiday card",
+        "digital card",
+        "digital greeting",
+        "animated ecard",
+        "personalized ecard",
+        "new year gift",
+        "last minute card"
+      ],
+      "description": "A digital New Year card that writes their name in light. They tap the link on their phone, a gold sparkler catches fire and writes \"Mia, Happy New Year\" across the night sky, then your own words appear above two glasses of champagne. You type the words, you send a link. No Canva, no app, no account. Nothing will be shipped.\n\nIt opens on a rooftop at night: city lights far below, a candle, two crystal coupes on black marble, a black ribbon and tiny gold stars. The sparkler writes slowly enough to read every letter, throwing real-looking sparks. Then soft gold fireworks bloom behind the writing and your message fades in. The whole moment takes about 12 seconds, and the finished picture stays on their screen for as long as they like.\n\n► WHAT YOU GET (4 files)\n• 01 Start Here PDF: the link to your personal card page + simple instructions, easy to read on a phone\n• 02 Ready-made video (MP4, vertical for phones, no sound): the sparkler writes \"Happy New Year\". No name needed, send it to anyone\n• 03 Ready-made picture for phones (JPG, 1080 × 1920 px): the finished \"Happy New Year\" card for a chat or a story\n• 04 Print-at-home PDF: a flat 5x7\" (12.7 × 17.8 cm) \"Happy New Year\" card on US Letter and A4 pages with cut marks; write your message on the back\n\n► YOUR OWN CARD IN ABOUT A MINUTE\n1. Download your files from Etsy (open etsy.com in a web browser, not the Etsy app → You → Purchases → Download files)\n2. Open the link in \"01 Start Here\" and type your Etsy order number\n3. Type a name (up to 16 letters), your message (up to 160 characters) and how you sign it, then send the link by text, WhatsApp or email\n\nMake a different card for each person: up to 100 cards from one purchase, each with its own name.\n\n► PERFECT FOR\n• New Year's Eve and New Year's Day, also when it is already late\n• Family and friends far away\n• Your partner, your best friend, your whole group chat one by one\n• Clients and coworkers\n\n► GOOD TO KNOW\n• The card shows the year: a card made from July to December shows the coming year (now 2027), and from January to June the current one. The ready-made files 02, 03 and 04 have no year on them.\n• Your personal card page is a free extra that comes with your files. It opens with your Etsy order number and stays open for 30 days after you first open it. Cards you have sent keep working after that.\n• Need more time? Message us with your order number and we will reopen your page.\n• One design, exactly as shown in the photos. The words \"Happy New Year\" and the picture can't be changed; the name, message and signature are yours.\n• The animated card with a name is a link, not a video file. Files 02, 03 and 04 are the same for every buyer.\n• The card plays without sound.\n• The page your recipient opens has a small \"Send a card like this\" link to our shop.\n• Your words are stored only inside your link. We never see them.\n• The card artwork was designed by us with the help of AI image tools, then edited, animated and finished in our studio.\n• Phones, champagne and other objects in the photos are not included. This is a digital product and no physical item will be shipped.\n\nQuestions? Message us, we reply within 24 hours.",
+      "commit": "cb4045b73ede5d75db3a227190f6c981731b75f2",
+      "images": [
+        {
+          "path": "_wip/new-year/out/listing/01.jpg",
+          "alt": "New Year card on two gold phones: a sparkler writes Mia, Happy New Year in light over a city at night, then the finished card with fireworks, champagne glasses and a personal message.",
+          "bytes": 868211,
+          "sha256": "03ba51ebad4dc5601cd5ffe21dfaa48df4bc2fe4a0ba330ca098c3de4889185a"
+        },
+        {
+          "path": "_wip/new-year/out/listing/02.jpg",
+          "alt": "Three phones show the animated New Year ecard step by step: tap to light it, the sparkler writes the name Mia, then the finished Happy New Year 2027 card with a message and signature.",
+          "bytes": 856969,
+          "sha256": "a03db80cb194530b6cd2c8bb74037c5f263b2a8bb2666e3e0256c2ea704a2c58"
+        },
+        {
+          "path": "_wip/new-year/out/listing/03.jpg",
+          "alt": "One purchase, a card for everyone: three digital New Year cards with different names, Grandma, Mia, and Mom and Dad, each with its own message and signature.",
+          "bytes": 963821,
+          "sha256": "162ec6816256f29c030830699186bf27dfd1e7c7c0baa0721c9ebba316ce2f68"
+        },
+        {
+          "path": "_wip/new-year/out/listing/04.jpg",
+          "alt": "Close-up of a real-looking sparkler writing the name Mia and the word Happy in glowing gold handwriting on a night sky.",
+          "bytes": 669912,
+          "sha256": "64581809ff5cfbb152cc2ad496914d7fd7a733c7f722b5af1406e4ac2ad4a86e"
+        },
+        {
+          "path": "_wip/new-year/out/listing/05.jpg",
+          "alt": "How it works: open your page with your Etsy order number, type a name, message and signature, and send the link by text, WhatsApp or email. No Canva, no app, no account.",
+          "bytes": 848408,
+          "sha256": "50e328b6593bbd0028c9151053894e2d49010030d8126f1e579e5e43cd880347"
+        },
+        {
+          "path": "_wip/new-year/out/listing/06.jpg",
+          "alt": "What you get: an animated card with a name for up to 100 people, plus a video, a phone picture and a 5x7 card to print at home on Letter or A4, all without a name.",
+          "bytes": 967763,
+          "sha256": "2d7f27d4029e049d82b3f91ea98806e03779de6acea55d0644e5ad0c5570136f"
+        }
+      ],
+      "video": {
+        "path": "_wip/new-year/out/listing/listing-video.mp4",
+        "bytes": 2693008,
+        "sha256": "1a1158d073dac19836e8f0e195ec737686fefeb593fa1de5c0a542e5acb5f400"
+      },
+      "files": [
+        {
+          "path": "_wip/new-year/out/paket/01_START-HERE.pdf",
+          "name": "01_START-HERE.pdf",
+          "bytes": 129534,
+          "sha256": "df864959293867754b1acea900418c18f429654b5333b62096121749e4b70406"
+        },
+        {
+          "path": "_wip/new-year/out/paket/02_Happy-New-Year_Ready-to-Send.mp4",
+          "name": "02_Happy-New-Year_Ready-to-Send.mp4",
+          "bytes": 3705792,
+          "sha256": "5e2f4264ca64ded7ecada0f54eb42332ee091a435957df74e175db2d3ae02a4a"
+        },
+        {
+          "path": "_wip/new-year/out/paket/03_New-Year-Picture_Phone.jpg",
+          "name": "03_New-Year-Picture_Phone.jpg",
+          "bytes": 590055,
+          "sha256": "57888990b45460cc618afc36a521b10dc0904dd3d2df3fa9dd4dac8f48407406"
+        },
+        {
+          "path": "_wip/new-year/out/paket/04_Print-at-Home_5x7_Letter-A4.pdf",
+          "name": "04_Print-at-Home_5x7_Letter-A4.pdf",
+          "bytes": 1570606,
+          "sha256": "586fafd18343fde1fc453d3f4216b47e01312674b910eaca09c7e6c809d289ca"
+        }
+      ],
+      "attributes": {
+        "Holiday": "New Year's"
+      }
     }
   }
 }
