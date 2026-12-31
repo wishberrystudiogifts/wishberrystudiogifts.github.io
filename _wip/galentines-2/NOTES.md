@@ -21,3 +21,10 @@ Stranica gosta od 31. dec: ogledalo ispunjava ekran (w/905), deblja slova, "e" o
 ## Naslovna 4b i 5 (31. dec, 04:50)
 4b = naslovna 4 sa manjim malim telefonom delom iza ivice velikog (radi u kvadratu): cg6.py -> scena23.py 1.72 52 52 1356 1900 -> shot.py v23.html V23.png 1350 1012 2.
 5 = dva telefona, karmin, foto-traka, crvena zavesa (iz q1): cg7.py -> shot.py B-red.html B-red.png 1350 1012 2. ekran-hvala5 (mali telefon, bez "See you"), ekran-hvala6 (desni telefon).
+
+## Naslovna 6 (31. dec, 07:10) - tri telefona, koverta sa plisanom masnom i pecatom-poljupcem
+Napravljena po uslovima iz recepta 2i (alat za naslovne: 8-9 bodova; 4b i 5 imaju -1 do 3).
+Fotografije sa laptopa (N-012, Z-Image Turbo): koverta-511/513 (1088x2336), telefoni-501 (zid) i 503 (telefon), 1728x1296.
+Redosled: koverta6b.py (masna iz src/vA.webp preko papira i preklopa + pecat sa koverte 513 -> ekran-koverta) -> cg7.py (ekran ogledala) -> c8.py (zid, tri telefona, senke) -> shot.py c8.html C6.png 1350 1012 2.
+site/invite.js: tanji potez za ime (da se "ivi" ne spaja), "Galentine?" pomeren od rama.
+VAZNO: koverta sa masnom jos NE postoji u proizvodu. Mora da postane pocetak stranice gosta (dodir -> masna se razvezuje -> koverta se otvara -> ogledalo) pre objave, inace naslovna nije istinita.
