@@ -17,22 +17,22 @@ def out(o,n): cv2.imwrite(T+f'b{n}.png',np.clip(o,0,255).astype(np.uint8))
 want=[int(a) for a in sys.argv[1:]] or [1,2,3,4,5,6,7]
 def html(n,body): open(T+f's{n}.html','w').write(f'<!doctype html><meta charset=utf-8><link rel=stylesheet href=../okvir.css><body><img class=b src=b{n}.png>{body}')
 S='390x812';W1,W2=os.environ.get('W1','2600'),os.environ.get('W2','4400')
-if 1 in want:   # cover: two big phones on champagne satin
-    o=bg(523,0,tone=(.86,.955,1.0),gam=1.0);o=stars(o,22,5,[(40,40,480,1980),(2240,40,2660,1980)]);o=tel(o,f'mia-{W2}-{S}.png',1070,270,452);o=tel(o,f'mia-end-{S}.png',1070,1362,452);out(o,1)
-    html(1,'<h1 style="top:20px;font-size:122px;color:#3a270b">New Year Card</h1><p style="top:150px;font:600 53px/1 f;color:#4a3312">Animated ecard with their name</p>')
+if 1 in want:
+    o=bg(523,0,tone=(.86,.955,1.0),gam=1.0);o=stars(o,20,5,[(40,60,440,1980),(2260,60,2660,1980)]);o=tel(o,f'mia-{W2}-{S}.png',800,515,408);o=tel(o,f'mia-end-{S}.png',800,1385,408);out(o,1)
+    html(1,'<h1 style="top:14px;font-size:112px;color:#3a270b">New Year Card</h1><p style="top:134px;font:600 50px/1 f;color:#4a3312">Animated ecard with their name</p>')
 if 2 in want:   # three moments
     o=bg(522,0,tone=(.86,.955,1.0),gam=1.05);o=stars(o,14,3,[(60,1500,2640,1980),(60,300,2640,900)])
-    for i,(f,y) in enumerate(((f'mia-idle-{S}.png',470),(f'mia-{W1}-{S}.png',330),(f'mia-end-{S}.png',470))): o=tel(o,f,790,105+i*850,y)
+    for i,(f,y) in enumerate(((f'mia-idle-{S}.png',455),(f'mia-{W1}-{S}.png',335),(f'mia-end-{S}.png',455))): o=tel(o,f,760,130+i*840,y)
     out(o,2);html(2,'<h1 style="top:34px;font-size:80px">They tap. The sparkler writes.</h1>')
 if 3 in want:   # different names
     o=bg(523,1,tone=(.86,.955,1.0),gam=1.05);o=stars(o,14,8,[(60,1500,2640,1980),(60,300,2640,900)])
-    for i,(f,y) in enumerate(((f'baka-end-{S}.png',330),(f'mia-end-{S}.png',470),(f'mama-end-{S}.png',330))): o=tel(o,f,790,105+i*850,y)
+    for i,(f,y) in enumerate(((f'baka-end-{S}.png',335),(f'mia-end-{S}.png',455),(f'mama-end-{S}.png',335))): o=tel(o,f,760,130+i*840,y)
     out(o,3);html(3,'<h1 style="top:28px;font-size:80px">One purchase, a card for everyone</h1>')
 if 4 in want:   # one frame, very close
     I=cv2.imread(K+f'mia-{W1}-760x570.png') if os.path.exists(K+f'mia-{W1}-760x570.png') else None
     s=cv2.imread(K+f'mia-4100-{S}.png');h,w=s.shape[:2];c=s[int(h*.035):int(h*.035)+int(w*.75)];o=cv2.resize(c,(2700,2025),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);out(o,4);html(4,'')
 if 5 in want:   # how
-    o=bg(522,1,tone=(.86,.955,1.0),gam=1.05);i=cv2.imread(K+'forma.png');i=cv2.copyMakeBorder(i[:-120],120,0,0,0,cv2.BORDER_CONSTANT,value=(238,247,251));cv2.imwrite(K+'forma2.png',i);o=tel(o,'forma2.png',900,1480,250);out(o,5)
+    o=bg(522,1,tone=(.86,.955,1.0),gam=1.05);i=cv2.imread(K+'forma.png');i=cv2.copyMakeBorder(i[:-120],120,0,0,0,cv2.BORDER_CONSTANT,value=(238,247,251));cv2.imwrite(K+'forma2.png',i);o=tel(o,'forma2.png',900,1480,112);out(o,5)
     html(5,'''<h1 style="top:70px;left:70px;right:auto;text-align:left;font-size:92px;width:640px">Ready in about a minute</h1><div style="position:absolute;left:70px;top:340px;width:640px;font:400 42px/1.28 f">
     <div style="display:flex;gap:22px;margin-bottom:30px"><b style="font:400 66px/1 g;color:#8a6420;width:44px">1</b><span>Open your page with your Etsy order number</span></div><div style="display:flex;gap:22px;margin-bottom:30px"><b style="font:400 66px/1 g;color:#8a6420;width:44px">2</b><span>Type a name, your message and how you sign it</span></div><div style="display:flex;gap:22px;margin-bottom:44px"><b style="font:400 66px/1 g;color:#8a6420;width:44px">3</b><span>Send the link by text, WhatsApp or email</span></div>
     <div style="font:600 38px/1.3 f">No Canva, no app, no account</div></div>''')

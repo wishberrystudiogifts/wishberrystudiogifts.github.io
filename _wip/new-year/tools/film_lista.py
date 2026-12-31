@@ -14,9 +14,9 @@ if sys.argv[1]=='kadrovi':
         b.close();print(n,'kadrova',end)
 else:
     exec(open('/home/claude/ny/_wip/new-year/tools/slike.py').read().split('want=')[0]);import glob,subprocess
-    F_=sorted(glob.glob(sys.argv[2]+'/*.jpg'));vw,vh=1440,1080;K='';bw=1180;x,y=760,120
+    F_=sorted(glob.glob(sys.argv[2]+'/*.jpg'));vw,vh=1440,1080;K='';bw=950;x,y=875,66
     cv2.imwrite('/tmp/cr.png',np.zeros((1624,780,3),np.uint8));cv2.imwrite('/tmp/be.png',np.full((1624,780,3),255,np.uint8))
-    base=stars(bg(523,0,tone=(.86,.955,1.0),gam=1.0),26,5,[(40,40,640,1980),(2060,40,2660,1980)]);B=cv2.resize(tel(base.copy(),'/tmp/cr.png',bw,x,y),(vw,vh),interpolation=cv2.INTER_AREA);X=cv2.resize(tel(base.copy(),'/tmp/be.png',bw,x,y),(vw,vh),interpolation=cv2.INTER_AREA);M=np.clip((X-B)/235.,0,1)
+    base=stars(bg(523,0,tone=(.86,.955,1.0),gam=1.0),26,5,[(40,40,760,1980),(1940,40,2660,1980)]);B=cv2.resize(tel(base.copy(),'/tmp/cr.png',bw,x,y),(vw,vh),interpolation=cv2.INTER_AREA);X=cv2.resize(tel(base.copy(),'/tmp/be.png',bw,x,y),(vw,vh),interpolation=cv2.INTER_AREA);M=np.clip((X-B)/235.,0,1)
     m=M.mean(2);xs=np.where(m.max(0)>.5)[0];ys=np.where(m.max(1)>.5)[0];x0,x1,y0=xs[0],xs[-1]+1,ys[0];k=(x1-x0)/780.
     pr=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{vw}x{vh}','-r','30','-i','-','-vf','format=yuv420p','-c:v','libx264','-crf','19','-movflags','+faststart','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709',sys.argv[3]],stdin=subprocess.PIPE)
     for f in F_:
