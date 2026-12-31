@@ -56,6 +56,11 @@
   "sites": { "maxBytes": 16384, "textMaxChars": 1200, "listMaxItems": 24, "maxSavesPerVisitorHour": 120, "maxReadsPerVisitorHour": 1200, "photoMaxBytes": 358400 },
   "_products_note": "One entry per NEW product (new standard). Key = product key, the same key as in shared/config.js on the site. listingIds = the Etsy listing ID(s) that include this product (numbers). While listingIds is empty, ANY paid order of our shop unlocks the product when the buyer comes from that product's page (launch grace) - fill the ID in right after the listing is published. Optional per product: ttlHours, maxOpens, ttlStartsAt, maxSigns. lab:true = test product, unlocked only by the test orders below, never by a real order.",
   "products": {
+    "new-year-card-1": {
+      "_note": "New Year card 'Written in Light' (31 Dec 2026): a sparkler writes the recipient's name. A card like the Christmas cards: words travel inside the signed link. Fill listingIds right after the draft exists.",
+      "name": "New Year card - Written in Light",
+      "listingIds": []
+    },
     "birthday-60-1": {
       "_note": "60th birthday invitation 'The Toast' - first of the birthday series 40-70 (built 2 Dec 2026). Guest list on. Fill listingIds right after the listing is published.",
       "name": "60th Birthday invitation - The Toast",
@@ -182,6 +187,7 @@
       "1000000941": { "status": "paid", "products": ["birthday-40-1"] },
       "1000000942": { "status": "paid", "products": ["surprise-40-1"] },
       "1000000943": { "status": "paid", "products": ["galentines-1"] },
+      "1000000945": { "status": "paid", "products": ["new-year-card-1"] },
       "1000000951": { "status": "paid", "products": ["save-the-date-1"] },
       "1000000952": { "status": "paid", "products": ["save-the-date-1"] },
       "1000000953": { "status": "paid", "products": ["wedding-site-1"] },

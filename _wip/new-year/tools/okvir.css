@@ -1,0 +1,6 @@
+@font-face{font-family:g;src:url(../../../product/new-year-card-1-2026-12-31/fonts/gloock-latin-400-normal.woff2)}
+@font-face{font-family:f;font-weight:400;src:url(../../../product/new-year-card-1-2026-12-31/fonts/figtree-latin-400-normal.woff2)}
+@font-face{font-family:f;font-weight:600;src:url(../../../product/new-year-card-1-2026-12-31/fonts/figtree-latin-600-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;width:1350px;height:1012.5px;position:relative;overflow:hidden;color:#2a1c0a;font:400 34px/1.25 f}
+body>img.b{position:absolute;inset:0;width:1350px;height:1012.5px}h1{position:absolute;margin:0;left:0;right:0;text-align:center;font:400 104px/1 g;letter-spacing:-.01em}p{position:absolute;margin:0;left:0;right:0;text-align:center}
+b{font-weight:600}
