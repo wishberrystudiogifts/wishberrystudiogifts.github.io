@@ -1,0 +1,13 @@
+/* the hostess's form (maker.js): shared/wedding.css in this product's colours */
+@font-face{font-family:Gloock;src:url(fonts/gloock-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");font-display:swap}
+.wedc-body{--wed-title:Gloock,Georgia,serif;background:#f8e9e6;color:#3a141d;font-family:Figtree,system-ui,sans-serif}
+.wedc{--c-line:#ecd0cd;--c-muted:#76434e;--c-olive:#97091f;--c-deep:#4a1522;--c-accent:#97091f}
+.wedc-step,.wedc-lbox{background:#fffaf6;border-radius:18px}.wedc-input{border-color:#d9b6b3;color:#3a141d;border-radius:12px}.wedc-input:focus{box-shadow:0 0 0 3px rgba(151,9,31,.16)}.wedc-input::placeholder{color:#a07f83}
+.wedc-btn{border-radius:99px;border-color:#a8606b;color:#5a1626}.wedc-btn.wedc-primary{border-color:#97091f}.wedc-chip{background:#fbeeea;border-color:#dcb5b3;color:#3a141d}.wedc-url{background:#fbeeea}.wedc-note{border-color:#dcb5b3;background:#fffaf6}.wedc-ok{color:#97091f}
+.wedc-keep{background:#fff3ee}.wedc-bar{background:#fffaf6}.wedc-back{background:#fffaf6!important}
+.gal-add{display:flex;gap:8px;margin:10px 0 0}.gal-add .wedc-input{flex:1}.gal-add .wedc-btn{flex:none}
+.gal-names{list-style:none;margin:12px 0 0;padding:0}.gal-names li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ecd0cd}.gal-names b{flex:1 1 90px;min-width:0;font:400 23px/1.2 Gloock,Georgia,serif;overflow-wrap:anywhere}.gal-names .wedc-btn{min-height:46px;padding:8px 14px;font-size:16px}
+.gal-names .wedc-link{min-width:44px}
+.wedc-h[tabindex]{outline:0}
