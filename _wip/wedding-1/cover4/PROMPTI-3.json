@@ -1,0 +1,41 @@
+{
+ "nalog": "N-009",
+ "size": [
+  1728,
+  1296
+ ],
+ "prompts": [
+  {
+   "name": "M-ruka-telefon-tablet",
+   "seeds": [
+    311601,
+    311602,
+    311603,
+    311604,
+    311605
+   ],
+   "text": "Overhead editorial photograph looking straight down at a warm ivory linen tablecloth. A slim black tablet in landscape orientation lies flat in the centre-right and fills almost half of the frame. In front of it on the left, one natural woman's hand coming in from the lower left edge holds a large modern smartphone in portrait orientation, the phone is big, as tall as two thirds of the frame, its screen facing the camera straight on, the hand holds it from behind with the thumb resting on the left edge and four relaxed fingertips on the right edge, slender natural fingers, short nude manicure, a thin gold engagement ring with a small diamond, bare forearm. In the lower right corner lies one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal, and beside it a single white garden rose with a few olive leaves. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
+  },
+  {
+   "name": "N-dve-ruke-telefon",
+   "seeds": [
+    311611,
+    311612,
+    311613,
+    311614,
+    311615
+   ],
+   "text": "Overhead editorial photograph looking down at a warm ivory linen tablecloth. A bride's two natural hands coming in from the bottom edge hold one large modern smartphone in portrait orientation in the left-centre of the frame, the phone is big, as tall as two thirds of the frame, its screen facing the camera straight on, both thumbs rest lightly on the edges of the phone without covering the screen, slender natural fingers, short nude manicure, thin gold engagement ring, the ends of white lace sleeves at the wrists. Behind the phone on the right a slim black tablet in landscape orientation lies flat on the linen, partly covered by the phone. In the lower right corner lies one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal, and one white garden rose. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
+  },
+  {
+   "name": "O-bez-ruke",
+   "seeds": [
+    311621,
+    311622,
+    311623,
+    311624
+   ],
+   "text": "Overhead editorial photograph looking straight down at a warm ivory linen tablecloth. A slim black tablet in landscape orientation lies flat in the centre and fills more than half of the frame. A large modern smartphone in portrait orientation, almost as tall as the tablet is wide, lies on top of the left part of the tablet, tilted slightly to the left, casting a soft shadow. At the lower right one sealed envelope made of matte burnt-orange terracotta clay-coloured paper with one round ivory-white wax seal lies partly over the corner of the tablet. In the right edge two soft white garden roses and a small olive branch, partly out of the frame. Both screens are evenly lit, completely blank and pure white, with no text, no icons and no reflections. The whole upper quarter of the picture is empty plain linen. Soft warm window light from the upper left, gentle natural shadows, realistic skin texture, calm uncluttered composition, only these objects and nothing else, real photograph, 50mm lens, natural warm colours."
+  }
+ ]
+}
