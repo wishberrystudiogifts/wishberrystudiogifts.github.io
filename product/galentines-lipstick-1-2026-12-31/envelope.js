@@ -1,5 +1,6 @@
 /* The envelope that opens the page: pink paper over the WHOLE screen, a velvet ribbon with a bow, a wax kiss. One tap: the two tails are
-   pulled, the loops run into the knot, the ribbon slips away, the flap with the seal lifts, the envelope drops, the mirror stands behind it.
+   pulled, the loops run into the knot, the ribbon slips away, the flap with the seal lifts, the lining slides down and the mirror stands IN the open
+   envelope while the lipstick writes her name; then release() lets the envelope drop out of the way.
    Everything is drawn in ONE WebGL canvas (31 Dec 2026: the first version moved a dozen big page layers with filters and flickered on real
    screens), so each frame is complete. No WebGL: Envelope() returns null and the page starts at the mirror. api.at(t) = any moment. */
 window.Envelope=function(host,opt){'use strict';
@@ -25,7 +26,7 @@ function init(L){prog=gl.createProgram();
 /* one textured sheet; f maps envelope units to screen pixels */
 var buf=new Float32Array((N+1)*(N+1)*4);
 function mesh(x0,y0,x1,y1,q,f){for(var y=0,i=0;y<=N;y++)for(var x=0;x<=N;x++){var a=x/N,b=y/N,p=f(x0+(x1-x0)*a,y0+(y1-y0)*b);buf[i++]=p[0];buf[i++]=p[1];buf[i++]=q[0]+(q[2]-q[0])*a;buf[i++]=q[1]+(q[3]-q[1])*b}return buf}
-function draw(tex,m,shade,alpha,dx,dy,blur){gl.bindTexture(gl.TEXTURE_2D,T[tex]);gl.bufferData(gl.ARRAY_BUFFER,m,gl.DYNAMIC_DRAW);gl.uniform4f(U.c,shade,shade,shade,alpha);gl.uniform1f(U.b,blur||0);gl.uniform2f(U.o,dx||0,dy||0);gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_SHORT,0)}
+function draw(tex,m,shade,alpha,dx,dy,blur){gl.bindTexture(gl.TEXTURE_2D,T[tex]);gl.bufferData(gl.ARRAY_BUFFER,m,gl.DYNAMIC_DRAW);if(shade.length)gl.uniform4f(U.c,shade[0],shade[1],shade[2],alpha);else gl.uniform4f(U.c,1-(1-shade)*.62,1-(1-shade)*1.12,1-(1-shade)*.98,alpha);gl.uniform1f(U.b,blur||0);gl.uniform2f(U.o,dx||0,dy||0);gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_SHORT,0)}
 var ALL=[0,0,1,1];
 function rib(x,y){return[w/2+(x-W/2)*s,oy+y*s]}            /* ribbon, bow, seal: true proportions, centred */
 function pap(x,y){return[x*sx,oy+y*s]}                     /* paper: as wide as the screen */
@@ -35,10 +36,12 @@ function bend(n,x,y,t){var dx=x-KX,dy=y-KY,u=io(seg(t,.02,.95)),v=ei(seg(t,.66,1
  if(n==='L'||n==='R'){var far=c01(r/430),q=c01(u*1.12-.10*(1-far)),g=1-q;return rib(KX+dx*g,KY+dy*g*(1-.22*q)+Math.sin(Math.PI*q)*26*far)}
  var a=AX[n],al=dx*a[0]+dy*a[1],pe=dx*-a[1]+dy*a[0],f=al/TL,g2=n==='LT'?-1:1,al2=al+Math.max(0,f)*u*620+v*3100,sw=Math.sin(Math.PI*c01(f)*.9)*Math.sin(Math.PI*seg(t,.02,1.2))*42*g2-u*18*f*g2,pe2=pe+sw;
  return rib(KX+al2*a[0]-pe2*a[1],KY+al2*a[1]+pe2*a[0])}
+var rel=0,let_=0,held=0,HOLD=.17;
 function at(t){now=t;if(!T.bow)return;t=t/TAU;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(U.v,w,h);
- var f=io(seg(t,1.24,2.16)),d=seg(t,2.0,2.84),fall=d*d*(1.6-.6*d)*(h+60),a=f*100,ra=a*Math.PI/180,down=function(x,y){var p=pap(x,y);p[1]+=fall;return p};
- if(d>=1)return;
- if(a>0)draw('lin',mesh(0,0,W,1640,ALL,down),1,1);
+ var f=io(seg(t,1.24,2.16)),d=io(seg(t,2.0,2.72)),fall=d*HOLD*h+ei(rel)*(h*(1-HOLD)+60),a=f*100,ra=a*Math.PI/180,down=function(x,y){var p=pap(x,y);p[1]+=fall;return p};
+ if(rel>=1)return;
+ if(a>0&&d<1)draw('lin',mesh(0,0,W,1640,ALL,function(x,y){var p=down(x,y);p[1]+=d*1750*s;return p}),1,1);
+ if(d>0){for(var q=7;q>0;q--)draw('poc',mesh(0,0,W,H,ALL,down),1,.07*d,0,-(44+q*9)*s,.01);var ed=sm(seg(d,.0,.35));draw('poc',mesh(0,0,W,H,ALL,down),[4.2,.6,1.5],ed,0,-44*s,.01);for(q=1;q<4;q++)draw('poc',mesh(0,0,W,H,ALL,down),1,.10*ed,0,-q*7*s,.01)}   /* the lining along the opening, with its shadow on the mirror */
  draw('poc',mesh(0,0,W,H,ALL,down),1,1);
  if(a<89){var P=3000,flp=function(x,y){var z=y*Math.sin(ra),k=P/(P-z);return[w/2+(x*sx-w/2)*k,oy+y*Math.cos(ra)*k*s]};
   var so=(1-seg(a,24,80))*.5,ex=120/903*W,ey=120/903*W;draw('fsh',mesh(-ex,-ey,W+ex,1640+ey,ALL,pap),1,so,(4+a*.25)*s,(14+a*2.4)*s);
@@ -50,9 +53,9 @@ function at(t){now=t;if(!T.bow)return;t=t/TAU;gl.viewport(0,0,cv.width,cv.height
  if(t<1.5){var up=1+Math.sin(Math.PI*seg(t,.02,1.1))*1.1,B={};['LT','RT','L','R','K'].forEach(function(k){var b=G.bow[k].b;B[k]=new Float32Array(mesh(b[0],b[1],b[2],b[3],G.bow[k].t,function(x,y){return bend(k,x,y,t)}))});
   ['LT','RT','L','R'].forEach(function(k){draw('bow',B[k],1,.40,13*up*s,21*up*s,4.4)});['LT','RT','L','R','K'].forEach(function(k){draw('bow',B[k],1,1)})}
  if(a<89){g=G.G.seal;var pr=1-.05*Math.sin(Math.PI*seg(t,0,.30)),mx=g.x+g.w/2,my=g.y+g.h/2;draw('seal',mesh(g.x,g.y,g.x+g.w,g.y+g.h,ALL,function(x,y){x=mx+(x-mx)*pr;y=my+(y-my)*pr;var z=y*Math.sin(ra),k=3000/(3000-z);return[w/2+(x-W/2)*s*k,oy+y*Math.cos(ra)*k*s]}),1-.12*Math.sin(ra),1)}}
-function fit(){if(playing)return;var W0=box.clientWidth,H0=box.clientHeight;if(!W0||!H0)return;w=W0;h=H0;var narrow=w/h<.62;s=narrow?Math.max(w/W,h/H):h/2160;sx=w/W;oy=narrow?Math.min(0,(h-H*s)*(h/s<2100?.10:.5)):0;
+function fit(){if(playing&&!held)return;var W0=box.clientWidth,H0=box.clientHeight;if(!W0||!H0)return;w=W0;h=H0;var narrow=w/h<.62;s=narrow?Math.max(w/W,h/H):h/2160;sx=w/W;oy=narrow?Math.min(0,(h-H*s)*(h/s<2100?.10:.5)):0;
  var d=Math.min(3,window.devicePixelRatio||1);d=Math.min(d,Math.sqrt(4.2e6/(w*h)));cv.width=Math.round(w*d);cv.height=Math.round(h*d);hint.style.top=Math.min(h-88,oy+s*2080)+'px';at(now)}
-var api={el:box,at:at,fit:fit,end:END,ready:Promise.all(Object.keys(FILES).map(load)).then(function(L){init(L);fit();box.classList.add('in')}),
- play:function(cover,mirror,done){playing=1;box.classList.add('go');cover();var last=null,t=0,m=0;requestAnimationFrame(function f(n){var dt=last===null?0:Math.min(.034,(n-last)/1000);last=n;t+=dt;at(t);if(t>2.42&&!m){m=1;mirror()}
-  if(t<END)requestAnimationFrame(f);else{api.gone=1;box.remove();var l=gl.getExtension('WEBGL_lose_context');if(l)l.loseContext();if(done)done()}})}};
+var api={el:box,release:function(){let_=1},at:at,fit:fit,end:END,ready:Promise.all(Object.keys(FILES).map(load)).then(function(L){init(L);fit();box.classList.add('in')}),
+ play:function(cover,mirror,done){playing=1;box.classList.add('go');cover();var last=null,t=0,m=0;requestAnimationFrame(function f(n){var dt=last===null?0:Math.min(.034,(n-last)/1000);last=n;t+=dt;if(t>=END)t=END;if(let_&&t>=END)rel=Math.min(1,rel+dt/.75);if(!held||rel>0)at(t);held=t>=END;if(t>2.42&&!m){m=1;mirror()}
+  if(rel<1)requestAnimationFrame(f);else{api.gone=1;box.remove();var l=gl.getExtension('WEBGL_lose_context');if(l)l.loseContext();if(done)done()}})}};
 return api};
