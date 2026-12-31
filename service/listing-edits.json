@@ -63,6 +63,23 @@
           }
         }
       }
+    },
+    "2026-12-31-svadbeni-sajt-naslovna": {
+      "listing": 4650542390,
+      "name": "Svadbeni sajt: nova naslovna slika",
+      "why": "Sadašnja naslovna (telefon naslonjen na knjige, buket, koverta) ne kaže šta se kupuje. Nova, po Nikolinim primedbama od 31. dec: jedna ruka drži telefon, na ekranu konobar u beloj rukavici spušta kovertu na dug svadbeni sto; na laptopu je ceo sajt sa slikom para; natpis „Wedding Website / Animated Invitation + RSVP Template“. Sadašnja naslovna ostaje kao druga slika.",
+      "approved": "Nikola, 31 Dec 2026 06:32: Sviđa mi se, objavi.",
+      "change": {
+        "cover": {
+          "commit": "2902443689d369b2dd318c8e2f7c11d3fa772b24",
+          "path": "_wip/wedding-1/cover4/slike/K-dan-konobar.jpg",
+          "sha256": "d6fd7931b87eedd3946aedb80ca3f91edce4d0cef6ebb42f2437fc6993a10534",
+          "alt": "A hand holds a phone at an outdoor table in golden Tuscan light; on the screen a white-gloved waiter places a terracotta envelope on a long wedding table. A laptop shows the couple's photo. Text: Wedding Website, animated invitation, RSVP.",
+          "from": {
+            "images": 10
+          }
+        }
+      }
     }
   }
 }
