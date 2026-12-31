@@ -13,7 +13,7 @@ function clock(){return((tm[0]%12)||12)+(tm[1]?':'+('0'+tm[1]).slice(-2):'')+(tm
 document.body.classList.add('shut');
 var sc=el('section','scene dim',null,page);sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Tap to open your invitation');
 var stage=el('div','stage',null,sc);['l','r'].forEach(function(o){img('wall-foot.webp','wall b '+o,stage);img('wall-top.webp','wall t '+o,stage)});img('mirror-foot.webp','mirror foot',stage);img('mirror-top.webp','mirror top',stage);var glass=el('div','glass',null,stage);el('div','fog',null,glass);el('div','shine',null,glass);
-var cv=el('canvas','words',null,stage),K=(window.devicePixelRatio||1)>1.5?1.4:1;cv.width=851*K;cv.height=2294*K;
+var cv=el('canvas','words',null,stage),K=(window.devicePixelRatio||1)>2.2?1.9:(window.devicePixelRatio||1)>1.4?1.6:1;cv.width=851*K;cv.height=2294*K;
 var strip=el('div','strip',null,stage);img('strip.webp','',strip);
 var kiss=img('kiss.webp','kiss',stage),stick=el('div','stick',null,stage),H=2677,k=0,Z=1.24;img('lipstick-sh.webp','sh',stick);img('lipstick.webp','',stick);
 var next=el('button','next','See the plan',sc);next.type='button';
@@ -23,8 +23,8 @@ function fit(){var w=sc.clientWidth,h=sc.clientHeight,s=Math.min(w/905,h/1975);H
 function mix(a,b){return a+(b-a)*k}
 function words(){return[
  {text:D.guest+',',x:418,y:mix(588,488),size:430,fit:D.guest.length>9?790:775,slope:4,width:33,thick:.088},
- {text:D.ask[0],x:432,y:mix(850,706),size:236,slope:4,width:27},
- {text:D.ask[1],x:421,y:mix(1118,973),size:400,fit:752,slope:4,width:36,thick:.125},
+ {text:D.ask[0],x:432,y:mix(850,712),size:276,slope:4,width:27},
+ {text:D.ask[1],x:421,y:mix(1126,975),size:400,fit:770,slope:4,width:36,thick:.125},
  {text:MO[dp[1]-1].slice(0,3)+' '+dp[2],x:222,y:mix(1470,1255),size:215,fit:352,slope:5,width:15},
  {text:clock(),x:215,y:mix(1665,1422),size:205,fit:320,slope:5,width:16}]}
 var W,DUR;
@@ -38,7 +38,7 @@ function place(){if(!W.tip)return;var x=217+W.tip[0],y=166+W.tip[1]-26*(W.lift||
 function finish(){if(done)return;done=true;stick.style.transition='transform .9s cubic-bezier(.5,0,.8,.4),opacity .3s .6s';stick.style.transform='translate(1250px,2500px) rotate(20deg)';stick.style.opacity=0;strip.classList.add('in');setTimeout(function(){kiss.classList.add('in')},reduce?0:650);
  setTimeout(function(){next.classList.add('in');document.body.classList.remove('shut')},reduce?0:900)}
 /* how far the writing is when "<name>, be my" is on the glass: then the envelope may go */
-function freeAt(){var a=W.strokes.map(function(s){var l=0;for(var i=1;i<s.p.length;i++)l+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);return l}),n=0,part=0,all=0;W.strokes.forEach(function(s,i){if(i&&s.w!==W.strokes[i-1].w)n++;all+=a[i];if(n<2)part+=a[i]});return part/all}
+function freeAt(){var a=W.strokes.map(function(s){var l=0;for(var i=1;i<s.p.length;i++)l+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);return l}),part=0,all=0;W.strokes.forEach(function(s,i){all+=a[i];if(s.line<2)part+=a[i]});return part/all}
 function open(){if(started)return;started=1;SX=null;sc.classList.remove('dim');sc.classList.add('open');sc.removeAttribute('role');sc.removeAttribute('tabindex');sc.style.cursor='default';var p0=217+W.strokes[0].p[0][0],q0=166+W.strokes[0].p[0][1];stick.style.transition='transform .85s cubic-bezier(.4,0,.2,1)';stick.style.transform='translate('+(p0-25*Z)+'px,'+(q0-8*Z)+'px) scale('+Z+') rotate(-9deg)';setTimeout(function(){stick.style.transition='none'},880);
  var t0=null,wait=reduce?0:900,cut=freeAt(),out=0;requestAnimationFrame(function f(n){if(t0===null)t0=n;var t=(n-t0-wait)/DUR;if(t>0){W.draw(Math.min(1,t));place(t)}if(!out&&t>=cut-.05){out=1;if(env&&!env.gone&&env.release)env.release()}if(t<1)requestAnimationFrame(f);else finish()})}
 /* ---- the envelope in front of it ---- */
