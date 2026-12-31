@@ -1,0 +1,24 @@
+<style>
+@font-face{font-family:lip;src:url(node_modules/@fontsource/covered-by-your-grace/files/covered-by-your-grace-latin-400-normal.woff2)}
+body{margin:0;width:1284px;height:2700px;position:relative;overflow:hidden;background:url(mir.png) 0 0/1284px 2700px}
+.t{position:absolute;left:174px;width:954px;text-align:center;font-family:lip;color:#93061f;-webkit-text-stroke:9px #93061f;paint-order:stroke;line-height:.88;filter:url(#lip);transform:rotate(-3deg)}
+.s{position:absolute;left:650px;top:1390px;width:420px;transform:rotate(7deg);box-shadow:0 2px 3px rgba(40,0,10,.5),-14px 26px 40px rgba(40,0,10,.45)}
+.x{position:absolute;font-family:lip;color:#93061f;-webkit-text-stroke:6px #93061f;font-size:180px;left:225px;top:1500px;line-height:.95;transform:rotate(-7deg);filter:url(#lip);width:400px;text-align:center}
+</style>
+<svg width=0 height=0 style="position:absolute"><filter id=lip x=-5% y=-10% width=110% height=120% color-interpolation-filters=sRGB>
+<feTurbulence type=fractalNoise baseFrequency=".045" numOctaves=4 seed=4 result=n />
+<feDisplacementMap in=SourceGraphic in2=n scale=8 result=d />
+<feTurbulence type=fractalNoise baseFrequency=".09 .016" numOctaves=4 seed=8 result=g />
+<feColorMatrix in=g values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.0" result=ga />
+<feComposite in=d in2=ga operator=in result=tx />
+<feColorMatrix in=d values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .62 0" result=base />
+<feColorMatrix in=g values="0 0 0 0 .74  0 0 0 0 .09  0 0 0 0 .19  0 0 0 4 -2.35" result=hi />
+<feComposite in=hi in2=d operator=in result=hi2 />
+<feGaussianBlur in=hi2 stdDeviation=1.5 result=hi3 />
+<feDropShadow in=base dx=2 dy=4 stdDeviation=2.5 flood-color=#4a0010 flood-opacity=.4 result=sh />
+<feMerge><feMergeNode in=sh /><feMergeNode in=tx /><feMergeNode in=hi3 /></feMerge></filter></svg>
+<div class=t style="top:400px;font-size:360px">Olivia,</div>
+<div class=t style="top:745px;font-size:262px">be my</div>
+<div class=t style="top:985px;font-size:252px;letter-spacing:-6px">Galentine?</div>
+<img class=s src=strip.png>
+<div class=x>Feb 13<br>7 pm</div>

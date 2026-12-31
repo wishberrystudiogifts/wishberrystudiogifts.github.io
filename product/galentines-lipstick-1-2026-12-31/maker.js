@@ -60,7 +60,7 @@ function form(note){var dr=store(draftKey()),d,g,n=0;dirty=false;E.changedPhoto=
  el('p','wedc-help','Your three photos stay on this device. Only the finished strip is saved, and everyone with your party link can see it.',g);
  g=group('The evening','.plan');sw(g,'plan','Show the plan');F.plan=el('div',null,null,g);plan();
  field(g,d,'wear','What to wear',{opt:1,max:120,ph:'Something red, something pink, or anything leopard.'});
- g=group('Replies','.reply');el('p','wedc-help','Guests reply right on the page and you see every reply in your private list.',g);sw(g,'bring','Ask each guest what she is bringing');sw(g,'madeBy','Show a small “Wishberry Studio made this” line after a guest replies');
+ g=group('Replies','.reply');el('p','wedc-help','Guests reply right on the page and you see every reply in your private list.',g);sw(g,'bring','Ask each guest what she is bringing');sw(g,'madeBy','Show two small “Wishberry Studio” lines (page bottom, after a reply)');
  F.err=el('p','wedc-err wedc-saveerr',null,col);F.err.hidden=true;F.err.setAttribute('role','alert');F.links=el('section','wedc-links',null,col);F.links.hidden=true;
  var lg=el('p','wedc-help',null,col);lg.appendChild(document.createTextNode('What you write here and your photo strip are kept by our small service so that your links can stay the same. They are deleted '+KEEP()+' days after the party. '));out(el('a',null,'Terms and privacy',lg),'/shared/terms.html');
  var br=el('div','wedc-bar',null,root);F.state=el('span','wedc-state',null,br);F.state.setAttribute('role','status');btn('wedc-btn wedc-see','Preview',br,function(){full(true)});F.save=btn('wedc-btn wedc-primary','',br,save);
