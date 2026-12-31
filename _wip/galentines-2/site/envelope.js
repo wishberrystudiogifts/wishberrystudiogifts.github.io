@@ -25,7 +25,7 @@ function init(L){prog=gl.createProgram();
 /* one textured sheet; f maps envelope units to screen pixels */
 var buf=new Float32Array((N+1)*(N+1)*4);
 function mesh(x0,y0,x1,y1,q,f){for(var y=0,i=0;y<=N;y++)for(var x=0;x<=N;x++){var a=x/N,b=y/N,p=f(x0+(x1-x0)*a,y0+(y1-y0)*b);buf[i++]=p[0];buf[i++]=p[1];buf[i++]=q[0]+(q[2]-q[0])*a;buf[i++]=q[1]+(q[3]-q[1])*b}return buf}
-function draw(tex,m,shade,alpha,dx,dy,blur){gl.bindTexture(gl.TEXTURE_2D,T[tex]);gl.bufferData(gl.ARRAY_BUFFER,m,gl.DYNAMIC_DRAW);gl.uniform4f(U.c,shade,shade,shade,alpha);gl.uniform1f(U.b,blur||0);gl.uniform2f(U.o,dx||0,dy||0);gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_SHORT,0)}
+function draw(tex,m,shade,alpha,dx,dy,blur){gl.bindTexture(gl.TEXTURE_2D,T[tex]);gl.bufferData(gl.ARRAY_BUFFER,m,gl.DYNAMIC_DRAW);gl.uniform4f(U.c,1-(1-shade)*.62,1-(1-shade)*1.12,1-(1-shade)*.98,alpha);gl.uniform1f(U.b,blur||0);gl.uniform2f(U.o,dx||0,dy||0);gl.drawElements(gl.TRIANGLES,NI,gl.UNSIGNED_SHORT,0)}
 var ALL=[0,0,1,1];
 function rib(x,y){return[w/2+(x-W/2)*s,oy+y*s]}            /* ribbon, bow, seal: true proportions, centred */
 function pap(x,y){return[x*sx,oy+y*s]}                     /* paper: as wide as the screen */
