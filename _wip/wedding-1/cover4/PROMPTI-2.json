@@ -1,0 +1,32 @@
+{
+ "size": [
+  1728,
+  1296
+ ],
+ "prompts": [
+  {
+   "name": "P-drzi",
+   "text": "Editorial photograph in bright golden late-afternoon sunlight, seen from the seat of a wedding guest at a table on a Tuscan terrace. In the left half of the picture a woman's bare left hand with natural short nails and one thin gold ring holds up a very large modern smartphone in portrait orientation, close to the camera, its completely blank pure white screen facing the camera straight on, thumb on the left edge and fingertips on the right edge, nothing covers the screen. In the right half, behind it on the table, stands a large open silver laptop with a completely blank pure white screen facing the camera straight on. In front of the laptop at the lower right a waiter's hand in a smooth thin white cotton glove holds one sealed envelope by its right corner, thumb on top of the paper and four straight fingers together underneath it, a white shirt cuff and a black jacket sleeve at the wrist coming in from the right edge of the picture. The envelope is made of matte burnt-orange terracotta clay-coloured paper, seen from the front, closed with one round ivory-white wax seal. Pale ivory linen tablecloth, a few white garden roses. Above, a wide calm strip of pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills and cypress trees. Shallow depth of field, phone, envelope and glove tack sharp, soft contact shadows, natural correct hands with five fingers, realistic photograph, 50mm lens, fresh light airy colours, bright exposure.",
+   "seeds": [
+    311501,
+    311502,
+    311503,
+    311504,
+    311505,
+    311506
+   ]
+  },
+  {
+   "name": "Q-spusta",
+   "text": "Editorial photograph in bright golden late-afternoon sunlight, seen from the seat of a wedding guest at a table on a Tuscan terrace. In the left half of the picture a woman's bare left hand with natural short nails and one thin gold ring holds up a very large modern smartphone in portrait orientation, close to the camera, its completely blank pure white screen facing the camera straight on, thumb on the left edge and fingertips on the right edge, nothing covers the screen. In the right half, behind it on the table, stands a large open silver laptop with a completely blank pure white screen facing the camera straight on. In front of the laptop at the lower right lies one sealed envelope made of matte burnt-orange terracotta clay-coloured paper, seen from the front, closed with one round ivory-white wax seal, and two fingertips and the thumb of a waiter's hand in a smooth thin white cotton glove are just setting it down on the linen at its right corner, the white shirt cuff and black jacket sleeve cropped by the right edge of the picture. Pale ivory linen tablecloth, a few white garden roses. Above, a wide calm strip of pale luminous sky. Background strongly out of focus: sunlit golden Tuscan hills and cypress trees. Shallow depth of field, phone, envelope and glove tack sharp, soft contact shadows, natural correct hands with five fingers, realistic photograph, 50mm lens, fresh light airy colours, bright exposure.",
+   "seeds": [
+    311511,
+    311512,
+    311513,
+    311514,
+    311515,
+    311516
+   ]
+  }
+ ]
+}
