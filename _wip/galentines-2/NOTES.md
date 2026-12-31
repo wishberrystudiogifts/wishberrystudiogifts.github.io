@@ -17,3 +17,7 @@ Fotografija q1 (Z-Image Turbo, 1728x1296, seme 901): dve drugarice levo gledaju 
 Redosled: cg5.py (ekran ogledala + karmin) i hvala3.py -> hvala4.py (ekran "you're in!", pa uvecan 1.24x oko sredine, pomak -60 px = ekran-hvala5.png) -> scena22.py -> shot.py v22.html V22.png 1350 1012 2.
 Odbaceno: svaka slika sa rukom koja drzi telefon (scB, d11, d20, scC, g2, k8, n8, n5) - sveze oko je svaki put spustalo na 7.5-8 zbog sake i noktiju. Rezerve: n5 i n8 (prirodni nokti).
 Stranica gosta od 31. dec: ogledalo ispunjava ekran (w/905), deblja slova, "e" otvoreno, meko staklo bez linije plafona, novi ekran posle odgovora ("you're in!").
+
+## Naslovna 4b i 5 (31. dec, 04:50)
+4b = naslovna 4 sa manjim malim telefonom delom iza ivice velikog (radi u kvadratu): cg6.py -> scena23.py 1.72 52 52 1356 1900 -> shot.py v23.html V23.png 1350 1012 2.
+5 = dva telefona, karmin, foto-traka, crvena zavesa (iz q1): cg7.py -> shot.py B-red.html B-red.png 1350 1012 2. ekran-hvala5 (mali telefon, bez "See you"), ekran-hvala6 (desni telefon).
