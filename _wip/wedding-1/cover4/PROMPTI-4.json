@@ -1,0 +1,31 @@
+{
+ "nalog": "N-010",
+ "size": [
+  1728,
+  1296
+ ],
+ "prompts": [
+  {
+   "name": "T-suton-jedan-telefon",
+   "seeds": [
+    311801,
+    311802,
+    311803,
+    311804,
+    311805
+   ],
+   "text": "Romantic editorial photograph at dusk on the terrace of a Tuscan villa. A bride's two slender natural hands in delicate white lace sleeves come up from the bottom edge and hold one very large modern smartphone upright in portrait orientation, close to the camera, slightly left of the centre, the phone is the single main subject and is as tall as three quarters of the picture, its completely blank pure white screen faces the camera straight on, both thumbs rest on the outer edges of the phone and nothing covers the screen, short nude manicure, one thin gold ring. Lower right, on a pale linen tablecloth behind the phone, lies one sealed envelope made of smooth matte burnt-orange terracotta clay-coloured paper, closed with one round smooth ivory-white wax seal, two white garden roses and a small olive branch beside it. Background strongly out of focus: a long wedding dinner table with candles, a curve of warm glowing string lights, dark cypress trees and Tuscan hills under a soft lavender and peach evening sky. The top of the picture is calm empty evening sky. Warm soft light on the hands, shallow depth of field, phone, hands and envelope sharp, natural correct hands with five fingers, real photograph, 50mm lens, rich warm colours, uncluttered."
+  },
+  {
+   "name": "U-dan-jedan-telefon",
+   "seeds": [
+    311811,
+    311812,
+    311813,
+    311814,
+    311815
+   ],
+   "text": "Romantic editorial photograph in soft golden late-afternoon light on a Tuscan terrace. A bride's two slender natural hands in delicate white lace sleeves come up from the bottom edge and hold one very large modern smartphone upright in portrait orientation, close to the camera, slightly left of the centre, the phone is the single main subject and is as tall as three quarters of the picture, its completely blank pure white screen faces the camera straight on, both thumbs rest on the outer edges of the phone and nothing covers the screen, short nude manicure, one thin gold ring. Lower right, on a pale ivory linen tablecloth behind the phone, lies one sealed envelope made of smooth matte burnt-orange terracotta clay-coloured paper, closed with one round smooth ivory-white wax seal, two white garden roses and a small olive branch beside it. Background strongly out of focus: pale golden hills, one dark cypress tree, a wide calm luminous cream-coloured sky that fills the upper third of the picture. Shallow depth of field, phone, hands and envelope sharp, natural correct hands with five fingers, real photograph, 50mm lens, soft warm airy colours, uncluttered, only one phone and no other device."
+  }
+ ]
+}
