@@ -1,7 +1,7 @@
 # slojevi koverte za stranicu gosta: postava, dzep, preklop, 4 trake, masna (5 delova u jednoj slici 1024x1024), pecat
 import numpy as np,cv2,json,os
 from PIL import Image
-z=np.load('env/s.npz');m,rib,env0,flap,Fm=[z[k] for k in('m','rib','env0','flap','Fm')];H,W=m.shape;Q=.70
+z=np.load('env/s.npz');m,rib,env0,flap,Fm=[z[k] for k in('m','rib','env0','flap','Fm')];H,W=m.shape;Q=1.0
 OUT='/home/claude/g2w/_wip/galentines-2/site/assets/';os.makedirs(OUT,exist_ok=True)
 def save(n,bgr,a=None,q=86,k=Q):
     if a is None: im=Image.fromarray(np.clip(bgr,0,255).astype(np.uint8)[...,::-1])
@@ -60,15 +60,15 @@ C=np.zeros((H,W,3),np.float32);A=np.zeros((H,W),np.float32);C[540:755]=(rib0[540
 G['left']=withsh(C,A,(0,505,646,800),'env-left.webp');G['right']=withsh(C,A,(646,505,W,800),'env-right.webp')
 rib=rib0
 # masna u atlasu 1024
-at=np.zeros((1024,1024,4),np.float32);pos={};S=.80;cur=[(0,0),(0,0)]
+at=np.zeros((2048,2048,4),np.float32);pos={};S=1.25;cur=[(0,0),(0,0)]
 bx={}
 for n_,M in part.items():
-    a=M*m;ys,xs_=np.where(a>.02);bx[n_]=(max(xs_.min()-6,0),max(ys.min()-6,0),xs_.max()+7,ys.max()+7)
-place=dict(LT=(4,4),RT=(424,4),L=(4,590),R=(330,590),K=(850,4));
+    a=M*m;ys,xs_=np.where(a>.02);bx[n_]=(max(xs_.min()-40,0),max(ys.min()-40,0),xs_.max()+41,ys.max()+41)
+place=dict(LT=(8,8),RT=(760,8),L=(8,1010),R=(620,1010),K=(1520,8));
 for n_,(x0,y0,x1,y1) in bx.items():
-    a=(part[n_]*m)[y0:y1,x0:x1];c=rib[y0:y1,x0:x1];w,h=round((x1-x0)*S),round((y1-y0)*S);pm=np.dstack([c*a[...,None]/255,a]);pm=cv2.resize(pm,(w,h),interpolation=cv2.INTER_AREA);X,Y=place[n_];print(n_,X,Y,w,h);assert X+w<=1024 and Y+h<=1024,(n_,X+w,Y+h)
+    a=(part[n_]*m)[y0:y1,x0:x1];c=rib[y0:y1,x0:x1];w,h=round((x1-x0)*S),round((y1-y0)*S);pm=np.dstack([c*a[...,None]/255,a]);pm=cv2.resize(pm,(w,h),interpolation=cv2.INTER_CUBIC);X,Y=place[n_];print(n_,X,Y,w,h);assert X+w<=2048 and Y+h<=2048,(n_,X+w,Y+h)
     assert at[Y:Y+h,X:X+w,3].max()==0,n_
-    at[Y:Y+h,X:X+w]=pm;pos[n_]=dict(b=[int(v) for v in(x0,y0,x1,y1)],t=[X/1024,Y/1024,(X+w)/1024,(Y+h)/1024])
+    at[Y:Y+h,X:X+w]=pm;pos[n_]=dict(b=[int(v) for v in(x0,y0,x1,y1)],t=[X/2048,Y/2048,(X+w)/2048,(Y+h)/2048])
 al=at[...,3];un=at[...,:3]/np.maximum(al,1e-3)[...,None]*255
 # boja preko ivice da nema tamnog ruba
 kn=(al>.5).astype(np.uint8);f=un.copy();bl=cv2.GaussianBlur(un*kn[...,None],(0,0),6)/np.maximum(cv2.GaussianBlur(kn.astype(np.float32),(0,0),6),1e-3)[...,None];f=np.where((al<.03)[...,None],bl,un)

@@ -35,3 +35,8 @@ Sada: site/envelope.js crta SVE u jednom platnu (WebGL); papir je sirok koliko e
 lipstick.js: ruka ima vremena da stigne do sledeceg slova; karmin nema tresenje; senka je slika, ne filter.
 Slojevi: tools/slojevi.py -> tools/env_assets.py. Provera: tools/film.py snima pravo pustanje kadar po kadar i trazi treptaje i skokove (obavezno pre slanja).
 Pouka: provera samo zamrznutih trenutaka (__env.at) nije uhvatila gresku u dodiru; mora pravi dodir.
+
+## Sharper version (31 Dec, ~10:05)
+- Envelope art exported at full size (1290 px wide, bow atlas 2048), canvas up to DPR 3 with a 4.2 M pixel cap. Lipstick and mirror re-exported larger; the mirror is limited by its 1088 px source photo.
+- `tools/hd.py W H DPR seconds OUT` renders the page frame by frame on a virtual clock (1170x2532, 30 fps) for a sharp video. `tools/film.py W H OUT` films a real tap; run it on 390x844 and 1280x760 before showing anything.
+- Checked: film.py on both sizes (no flicker in the envelope part, no page errors), full run, no-WebGL and missing-image fallbacks. Not checked: a real phone, real GPU.
