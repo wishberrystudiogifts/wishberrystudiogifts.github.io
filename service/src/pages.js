@@ -110,6 +110,10 @@ const STATE = { done: 'upisano na Etsy', running: 'upisuje se', failed: 'nije us
 function editDiff(a, b) {
   const row = (h, x, y) => `<h2>${h}</h2><p><b>Staro:</b> <del>${esc(x)}</del></p><p><b>Novo:</b> <ins>${esc(y)}</ins></p>`;
   let out = '';
+  if (b.rank) {   // one picture replaced in its place
+    const p = b.oldPicture || a, img = (u) => u ? `<p><img src="${esc(u)}" alt="" style="max-width:100%;border-radius:8px"></p>` : '';
+    return row('Slika na mestu ' + b.rank + ' od ' + b.images, 'slika ' + (p.id || ''), b.id ? 'slika ' + b.id : 'nova slika na istom mestu; ostale ostaju iste i istim redom') + (b.picture ? '<p><b>Sada na listingu:</b></p>' + img(p.url) + '<p><b>Nova:</b></p>' + img(b.picture) : '');
+  }
   if (b.images !== undefined && a.images !== undefined && a.title === undefined) return row('Slike', a.images + ' slika', b.images + ' slika, nova naslovna je prva');
   if (a.place !== undefined && b.place === 1) return row('Prva slika', 'slika je sada na mestu ' + a.place + ' od ' + a.images, 'ta slika postaje prva; ostale ostaju istim redom');
   if (b.cover) return row('Naslovna slika', a.images + ' slika, sadašnja naslovna prva', (a.images + 1) + ' slika: nova naslovna prva, sadašnja postaje druga') + `<p><img src="${esc(b.cover)}" alt="" style="max-width:100%;border-radius:8px"></p>`;

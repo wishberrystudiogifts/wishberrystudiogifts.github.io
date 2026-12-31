@@ -2,7 +2,9 @@
 // tools/check-consistency.mjs use the same rules. Title, description and tags can be changed, and (from 30 Dec 2026, on
 // Nikola's word) the price, as an entry of its own: { price: { from: 9.9, to: 6.9 } }, and a new FIRST PICTURE, also an entry
 // of its own: { cover: { commit, path, sha256, alt, from: { images: N } } } - the old cover stays as the second picture.
-// State (publish / deactivate), other pictures, video, files and ads are left out on purpose: such an edit is refused.
+// From 31 Dec 2026 ONE OTHER PICTURE can be replaced in its place (never the first): { image: { rank, commit, path, sha256, alt,
+// from: { images: N, alt: 'the alt text there now' } } }, an entry of its own.
+// State (publish / deactivate), adding or deleting pictures, video, files and ads are left out on purpose: such an edit is refused.
 
 export const TAG_MAX = 20, TAGS_MAX = 13, TITLE_MAX = 140;
 const TAG_BAD = /[^\p{L}\p{Nd}\p{Zs}\-'™©®]/u;
@@ -51,6 +53,22 @@ export function editMistakes(edit) {
     if (!/^[0-9a-f]{64}$/.test(v.sha256 || '')) out.push('cover: sha256 of the file is missing');
     if (typeof v.alt !== 'string' || !v.alt.trim() || [...v.alt].length > 250) out.push('cover: alt text is needed (250 characters at most)');
     if (!v.from || !Number.isInteger(v.from.images) || v.from.images < 1 || v.from.images > COVER_MAX - 1) out.push('cover: from.images = how many pictures the listing has now (1 to ' + (COVER_MAX - 1) + ')');
+    return out;
+  }
+  if (c.image !== undefined) {
+    // one picture that is NOT the first is replaced in its place: an entry of its own, the file as for a cover
+    if (Object.keys(c).length !== 1) return [...out, 'replacing a picture must be an entry of its own'];
+    const v = c.image;
+    if (!v || typeof v !== 'object') return [...out, 'image needs rank, commit, path, sha256, alt, from.images and from.alt'];
+    if (v.rank === 1) out.push('image: the first picture is changed with "cover", not with "image"');
+    else if (!Number.isInteger(v.rank) || v.rank < 2 || v.rank > COVER_MAX) out.push('image: rank = the place of the picture (2 to ' + COVER_MAX + ')');
+    if (!/^[0-9a-f]{40}$/.test(v.commit || '')) out.push('image: commit must be the full 40-character commit');
+    if (typeof v.path !== 'string' || !/^[A-Za-z0-9_\-./]+\.(jpg|jpeg|png)$/.test(v.path) || v.path.includes('..') || v.path[0] === '/') out.push('image: path must be a jpg or png inside the repository');
+    if (!/^[0-9a-f]{64}$/.test(v.sha256 || '')) out.push('image: sha256 of the file is missing');
+    if (typeof v.alt !== 'string' || !v.alt.trim() || [...v.alt].length > 250) out.push('image: alt text is needed (250 characters at most)');
+    if (!v.from || !Number.isInteger(v.from.images) || v.from.images < 2 || v.from.images > COVER_MAX) out.push('image: from.images = how many pictures the listing has now (2 to ' + COVER_MAX + ')');
+    else if (Number.isInteger(v.rank) && v.rank > v.from.images) out.push('image: there is no picture at place ' + v.rank + ' of ' + v.from.images);
+    if (!v.from || typeof v.from.alt !== 'string' || !v.from.alt.trim()) out.push('image: from.alt = the alt text the picture at that place has now');
     return out;
   }
   if (c.price !== undefined) {
@@ -213,6 +231,37 @@ export function coverOff(beforeIds, ids) {
   if (ids.length !== beforeIds.length + 1) out.push('images ' + ids.length + '/' + (beforeIds.length + 1));
   if (beforeIds.includes(ids[0])) out.push('the first picture is an old one');
   if (ids.slice(1).join() !== beforeIds.join()) out.push('the order of the old pictures');
+  return out;
+}
+
+/**
+ * One picture (not the first) is replaced in its place. rows = getListingImages' results; before = what an earlier try noted.
+ *   { ids, old, now, after }  ready  ·  { already: true, now }  an earlier try did arrive  ·  { wait: '…' }  sent a moment ago, Etsy
+ *   still shows the old picture: look again later, do not send twice  ·  { problem: '…' }  nothing may be sent
+ * The picture at that place must have the alt text from the plan, so that a wrong picture is never overwritten.
+ */
+export const IMAGE_WAIT_MS = 10 * 60 * 1000;
+const inOrder = (rows) => [...rows].sort((a, b) => a.rank - b.rank);
+const altOf = (row) => plain(String((row && row.alt_text) || '')).trim();
+export function planImage(edit, rows, before, at = Date.now()) {
+  const v = edit.change.image, list = inOrder(rows), ids = imageIds(rows), row = list[v.rank - 1];
+  const now = { images: ids.length, rank: v.rank, id: ids[v.rank - 1] };
+  if (before && Array.isArray(before.ids)) {
+    if (!imageOff(before.ids, v, rows).length) return { already: true, now };
+    if (ids.join() !== before.ids.join()) return { problem: 'the pictures are not the ones an earlier try found: ' + ids.join(' ') };
+    if (before.sentAt && at - before.sentAt < IMAGE_WAIT_MS) return { wait: 'the picture was sent, Etsy still shows the old one; look again in ' + Math.ceil((IMAGE_WAIT_MS - (at - before.sentAt)) / 60000) + ' min' };
+  }
+  if (ids.length !== v.from.images) return { problem: 'the listing has ' + ids.length + ' pictures, the plan expects ' + v.from.images };
+  if (altOf(row) !== plain(v.from.alt).trim()) return { problem: 'the picture at place ' + v.rank + ' has another alt text: "' + altOf(row) + '"' };
+  return { ids, now, old: { id: now.id, url: String(row.url_fullxfull || ''), alt: altOf(row) }, after: { images: ids.length, rank: v.rank } };
+}
+/** After the upload: as many pictures as before, a new one with the planned alt text at that place, all others the same and in order. [] = as planned. */
+export function imageOff(beforeIds, v, rows) {
+  const out = [], ids = imageIds(rows), i = v.rank - 1, rest = (a) => a.filter((_, k) => k !== i).join();
+  if (ids.length !== beforeIds.length) out.push('images ' + ids.length + '/' + beforeIds.length);
+  if (ids[i] === undefined || beforeIds.includes(ids[i])) out.push('the picture at place ' + v.rank + ' is an old one');
+  else if (altOf(inOrder(rows)[i]) !== plain(v.alt).trim()) out.push('the alt text at place ' + v.rank);
+  if (rest(ids) !== rest(beforeIds)) out.push('the other pictures');
   return out;
 }
 

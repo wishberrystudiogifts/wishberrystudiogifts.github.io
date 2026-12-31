@@ -1,5 +1,5 @@
 {
-  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). A new FIRST PICTURE is also an entry of its own (change: { cover: { commit, path, sha256, alt, from: { images: N } } }; the file is read from the repository at that commit; the old cover stays as the second picture; added 30 Dec 2026). Never the state, other pictures, video, files or ads. A finished entry can stay here: it is never written twice.",
+  "_readme": "Changes of OUR published Etsy listings, written through the official Etsy API (src/listings.js, guide: README.md section 16). One entry = one change of one listing. 'from' must be what the listing says now, otherwise nothing is written. approved: null = shown on /etsy/edits/<id> only; it is written to Etsy only when approved says who approved it and when (Nikola, in a conversation). Title, description and tags; and the price, as an entry of its own (change: { price: { from, to } }, USD, only a listing with one product and no variations; added 30 Dec 2026 on Nikola's word). A new FIRST PICTURE is also an entry of its own (change: { cover: { commit, path, sha256, alt, from: { images: N } } }; the file is read from the repository at that commit; the old cover stays as the second picture; added 30 Dec 2026). ONE OTHER PICTURE replaced in its place is an entry of its own too (change: { image: { rank, commit, path, sha256, alt, from: { images: N, alt: the alt text there now } } }; never rank 1; added 31 Dec 2026). Never the state, adding or deleting other pictures, video, files or ads. A finished entry can stay here: it is never written twice.",
   "limits": {
     "perHour": 40,
     "writesPerDay": 6
@@ -96,6 +96,39 @@
             "images": 10
           }
         }
+      }
+    },
+    "2026-12-31-save-the-date-slika-6": {
+      "listing": 4651742960,
+      "name": "Save the Date: ispravljena slika 6",
+      "why": "Na slici 6 („Evening falls as they read“) prvi telefon na vrhu ekrana ima narandžast pravougaonik umesto naslova „Counting the days“ (greška pri pravljenju slike). Nova slika je ista, samo prvi telefon pokazuje ceo naslov. Ostalih 10 slika se ne dira.",
+      "approved": null,
+      "change": {
+        "image": {
+          "rank": 6,
+          "commit": "b8a96adfd6373cf0726610dd74399a0c0435925f",
+          "path": "_wip/wedding-1/listing-std/slike/06-night.jpg",
+          "sha256": "1d01f17675dd326cf3d0d0e860f5a78a5c3df7b1622d234ecfec9be3d0dd9c6a",
+          "alt": "Three phone screens as evening falls: the countdown and the couple's photo at dusk, the table at night with string lights and the words The lights are on for you, and the ending A seat is waiting for you",
+          "from": {
+            "images": 11,
+            "alt": "Three phone screens as evening falls: the countdown and the couple's photo at dusk, the table at night with string lights and the words The lights are on for you, and the ending A seat is waiting for you"
+          }
+        }
+      }
+    },
+    "2026-12-31-save-the-date-tag": {
+      "listing": 4651742960,
+      "name": "Save the Date: jedan tag",
+      "why": "Menja se samo tag „rustic wedding“ u „unique save the date“ (20 znakova). Ostalih 12 tagova ostaje isto i istim redom.",
+      "approved": null,
+      "change": {
+        "tags": [
+          {
+            "from": "rustic wedding",
+            "to": "unique save the date"
+          }
+        ]
       }
     }
   }
