@@ -14,7 +14,7 @@ function first(){return D.guest||'Hey you'}
 /* ---- the mirror ---- */
 document.body.classList.add('shut');
 var sc=el('section','scene dim',null,page);sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Tap to open your invitation');
-var stage=el('div','stage',null,sc);['l','r'].forEach(function(o){img('wall-foot.webp','wall b '+o,stage);img('wall-top.webp','wall t '+o,stage)});img('mirror-foot.webp','mirror foot',stage);img('mirror-top.webp','mirror top',stage);var glass=el('div','glass',null,stage);el('div','fog',null,glass);el('div','shine',null,glass);
+var stage=el('div','stage',null,sc);['l','r'].forEach(function(o){img('wall-foot.webp','wall b '+o,stage);img('wall-top.webp','wall t '+o,stage)});var glass=el('div','glass',null,stage);img('room.webp','bevel',glass);var pane=el('div','pane',null,glass);img('room.webp','room',pane);el('div','fog',null,pane);var twin=img('lipstick.webp','twin',pane);el('div','sheen',null,pane);el('div','edge',null,glass);img('mirror-foot.webp','mirror foot',stage);img('mirror-top.webp','mirror top',stage);
 var cv=el('canvas','words',null,stage),K=(window.devicePixelRatio||1)>2.2?1.9:(window.devicePixelRatio||1)>1.4?1.6:1;cv.width=851*K;cv.height=2294*K;
 var strip=el('div','strip',null,stage);var photo=el('img','',null,strip);photo.alt='';photo.addEventListener('error',function(){if(D.strip){D.strip='';set();if(done)W.draw(1)}});
 var kiss=img('kiss.webp','kiss',stage),stick=el('div','stick',null,stage),H=2677,k=0,Z=1.24;img('lipstick-sh.webp','sh',stick);img('lipstick.webp','',stick);
@@ -30,14 +30,16 @@ function words(){return[
  {text:MO[dp[1]-1].slice(0,3)+' '+dp[2],x:D.strip?222:425,y:mix(1470,1255),size:D.strip?215:270,fit:D.strip?352:470,slope:5,width:D.strip?15:19},
  {text:clock(),x:D.strip?215:425,y:mix(1665,1422)+(D.strip?0:24),size:D.strip?205:240,fit:D.strip?320:400,slope:5,width:D.strip?16:18}]}
 var W,DUR;
-function set(){fit();strip.hidden=!D.strip;if(D.strip&&photo.getAttribute('src')!==D.strip)photo.src=D.strip;kiss.style.left=D.strip?'':'820px';cv.width=Math.round(851*K);cv.getContext('2d').setTransform(K,0,0,K,0,0);W=Lipstick.write(cv,words(),{seed:7});DUR=reduce?1:Math.min(9400,W.total*1.5);strip.style.top=mix(1396,1205)+'px';strip.style.width=mix(262,214)+'px';kiss.style.top=mix(2004,1634)+'px';
+function set(){fit();strip.hidden=!D.strip;if(D.strip&&photo.getAttribute('src')!==D.strip)photo.src=D.strip;kiss.style.left=D.strip?'':'820px';cv.width=Math.round(851*K);cv.getContext('2d').setTransform(K,0,0,K,0,0);W=Lipstick.write(cv,words(),{seed:7,glass:1});DUR=reduce?1:Math.min(9400,W.total*1.5);strip.style.top=mix(1396,1205)+'px';strip.style.width=mix(262,214)+'px';kiss.style.top=mix(2004,1634)+'px';
  if(!started)stick.style.transform='translate(560px,'+(H-432)+'px) scale(.62) rotate(20deg)'}
 var started=0,done=false,resized;set();addEventListener('resize',function(){clearTimeout(resized);resized=setTimeout(function(){if(started&&!done)return;set();if(done){W.draw(1)}},120)});
 /* the bullet follows the line, the far end of the case follows more slowly, like a hand: no shaking (31 Dec) */
 var SX=null,SY=0,VX=330,VY=540,V0=Math.atan2(540,330);
 function place(){if(!W.tip)return;var x=217+W.tip[0],y=166+W.tip[1]-26*(W.lift||0);if(SX===null){SX=x;SY=y}SX+=(x-SX)*.10;SY+=(y-SY)*.10;
- var g=(Math.atan2(SY+VY-y,SX+VX-x)-V0)*180/Math.PI;g=Math.max(-14,Math.min(14,g));stick.style.transform='translate('+(x-25*Z)+'px,'+(y-8*Z)+'px) scale('+Z+') rotate('+(-9+g)+'deg)'}
-function finish(){if(done)return;done=true;stick.style.transition='transform .9s cubic-bezier(.5,0,.8,.4),opacity .3s .6s';stick.style.transform='translate(1250px,2500px) rotate(20deg)';stick.style.opacity=0;strip.classList.add('in');setTimeout(function(){kiss.classList.add('in')},reduce?0:650);
+ var g=(Math.atan2(SY+VY-y,SX+VX-x)-V0)*180/Math.PI;g=Math.max(-14,Math.min(14,g));stick.style.transform='translate('+(x-25*Z)+'px,'+(y-8*Z)+'px) scale('+Z+') rotate('+(-9+g)+'deg)';
+ /* its reflection meets the bullet where it touches the glass and leans the other way */
+ var l=26*(W.lift||0),z=Z*.93;twin.style.opacity=.42;twin.style.transform='translate('+(x-243+8-25*z)+'px,'+(y-189+2*l+6-8*z)+'px) scale('+z+') rotate('+(-27+g*.6)+'deg)'}
+function finish(){if(done)return;done=true;stick.style.transition='transform .9s cubic-bezier(.5,0,.8,.4),opacity .3s .6s';stick.style.transform='translate(1250px,2500px) rotate(20deg)';stick.style.opacity=0;twin.style.transition='opacity .35s';twin.style.opacity=0;strip.classList.add('in');setTimeout(function(){kiss.classList.add('in')},reduce?0:650);
  setTimeout(function(){next.classList.add('in');document.body.classList.remove('shut')},reduce?0:900)}
 /* how far the writing is when "<name>, be my" is on the glass: then the envelope may go */
 function freeAt(){var a=W.strokes.map(function(s){var l=0;for(var i=1;i<s.p.length;i++)l+=Math.hypot(s.p[i][0]-s.p[i-1][0],s.p[i][1]-s.p[i-1][1]);return l}),part=0,all=0;W.strokes.forEach(function(s,i){all+=a[i];if(s.line<2)part+=a[i]});return part/all}
@@ -52,7 +54,7 @@ function lift(){env.play(function(){sc.classList.remove('dim')},open)}
 function tap(){if(started)return;if(!env){open();return}if(asked)return;asked=1;if(isReady)lift()}
 if(!env)plain();else{env.ready.then(function(){isReady=1;if(asked)lift()},plain);addEventListener('resize',function(){if(env&&!env.gone)env.fit()})}
 sc.addEventListener('click',function(e){if(e.target!==next)tap()});sc.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
-function replay(name){D.guest=name;started=0;done=false;next.classList.remove('in');[strip,kiss].forEach(function(e){e.classList.remove('in')});sc.classList.remove('open');sc.classList.add('dim');stick.style.transition='none';stick.style.opacity=1;set();document.title='You’re invited, '+name+'!';sc.scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(open,reduce?50:900)}
+function replay(name){D.guest=name;started=0;done=false;next.classList.remove('in');[strip,kiss].forEach(function(e){e.classList.remove('in')});sc.classList.remove('open');sc.classList.add('dim');stick.style.transition='none';stick.style.opacity=1;twin.style.transition='none';twin.style.opacity=0;set();document.title='You’re invited, '+name+'!';sc.scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(open,reduce?50:900)}
 window.__env=env;window.__at=function(t){if(env)env.el.style.display='none';started=1;sc.classList.remove('dim');sc.classList.add('open');W.draw(t);place(t);if(t>=1){finish()}};
 /* ---- the plan ---- */
 var plan=el('div','plan',null,page);next.addEventListener('click',function(){plan.scrollIntoView({behavior:reduce?'auto':'smooth'})});

@@ -26,9 +26,11 @@
     function sprite(g) {
       if (g.pic) return g.pic; var z = c.getTransform ? c.getTransform().a || 1 : 1, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       g.k.forEach(function (s) { s.p.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); });
-      var m = g.w + 4; x0 = Math.floor(x0 - m); y0 = Math.floor(y0 - m); x1 = Math.ceil(x1 + m); y1 = Math.ceil(y1 + m); g.box = [x0, y0, x1 - x0, y1 - y0];
+      var m = g.w + (opt.glass ? 12 : 4); x0 = Math.floor(x0 - m); y0 = Math.floor(y0 - m); x1 = Math.ceil(x1 + m); y1 = Math.ceil(y1 + m); g.box = [x0, y0, x1 - x0, y1 - y0];
       var k = document.createElement('canvas'); k.width = Math.ceil((x1 - x0) * z); k.height = Math.ceil((y1 - y0) * z); var d = k.getContext('2d'), P = outline(g.ch);
-      d.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); d.save(); d.transform.apply(d, g.m); var f = d.createLinearGradient(0, 760, 0, -260); f.addColorStop(0, '#ae0a2d'); f.addColorStop(.55, '#9c0726'); f.addColorStop(1, '#8b0520'); d.fillStyle = f; d.fill(P); d.clip(P);
+      d.setTransform(z, 0, 0, z, -x0 * z, -y0 * z);
+      if (opt.glass) { d.save(); d.translate(4, 6); d.transform.apply(d, g.m); d.fillStyle = 'rgba(120,20,44,.17)'; d.fill(P); d.restore(); }   /* on a mirror: the silver behind the glass shows the letter again */
+      d.save(); d.transform.apply(d, g.m); var f = d.createLinearGradient(0, 760, 0, -260); f.addColorStop(0, '#ae0a2d'); f.addColorStop(.55, '#9c0726'); f.addColorStop(1, '#8b0520'); d.fillStyle = f; d.fill(P); d.clip(P);
       d.restore();
       d.save(); d.transform.apply(d, g.m); d.clip(P); d.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); d.lineCap = d.lineJoin = 'round';
       /* wax: thin streaks that follow the hand, a little lighter or darker, and one soft shine */
