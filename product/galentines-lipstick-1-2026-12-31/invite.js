@@ -68,8 +68,9 @@ function fill(){while(plan.firstChild)plan.removeChild(plan.firstChild);
  var two=el('div','two',null,s);if(D.addr)out(el('a','btn','Get directions',two),'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.addr));
  var cb=el('button','btn','Add to calendar',two);cb.type='button';cb.onclick=calendar;
  if(D.plan&&D.plan.length){s=sec('the plan');var ol=el('ol','line',null,s);D.plan.forEach(function(p){var li=el('li','',null,ol);el('b','',short(p.t),li);el('span','',p.what,li)})}
- if(D.wear){s=sec('what to wear');var sw=el('div','sw',null,s);
-  [['Red lips','#a30b24',['#6d0315','#d33550','#7b0418']],['Blush','#e79aa4',['#c9717f','#ffc9cf','#d5808c']],['Leopard','#c98a4b',0]].forEach(function(k,i){var d=el('div','',null,sw),c=el('canvas','',null,d);c.width=300;c.height=170;swatch(c,k[1],k[2],i);el('span','',k[0],d)});el('p','wear',D.wear,s)}
+ /* the three colours belong to our own example line; any other words of the hostess stand alone (she may have written "All black") */
+ if(D.wear){s=sec('what to wear');if(D.wear.toLowerCase().replace(/[^a-z]/g,'')==='somethingredsomethingpinkoranythingleopard'){var sw=el('div','sw',null,s);
+  [['Red lips','#a30b24',['#6d0315','#d33550','#7b0418']],['Blush','#e79aa4',['#c9717f','#ffc9cf','#d5808c']],['Leopard','#c98a4b',0]].forEach(function(k,i){var d=el('div','',null,sw),c=el('canvas','',null,d);c.width=300;c.height=170;swatch(c,k[1],k[2],i);el('span','',k[0],d)})}el('p','wear',D.wear,s)}
  reply();if(demo)tries()}
 function swatch(c,col,b,n){var x=c.getContext('2d'),r=(function(z){return function(){z=(z*16807)%2147483647;return z/2147483647}})(n*991+77);x.lineCap='round';
  for(var j=0;j<46;j++){var u=(j+.5)/46,y=26+u*118,l=22+r()*20,e=278-r()*34;x.strokeStyle=!b?col:(r()<.6?col:b[Math.floor(r()*3)]);x.globalAlpha=.72+r()*.28;x.lineWidth=3.4+r()*2.4;x.beginPath();x.moveTo(l,y+10);x.bezierCurveTo(110,y-14,190,y+12,e,y-10);x.stroke()}

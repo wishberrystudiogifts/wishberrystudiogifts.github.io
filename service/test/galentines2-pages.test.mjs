@@ -34,7 +34,7 @@ try {
   await h.click('.wedc-bar .wedc-primary'); check('without a name it asks for it', /write your name/.test(await text(h, '#gal-host-err')));
   await h.fill('#gal-host', 'Emma'); await h.fill('#gal-date', D1); await h.fill('#gal-time', '19:30'); await h.fill('#gal-place', 'Emma’s place'); await h.fill('#gal-addr', '48 Juniper Lane, Austin'); await h.fill('#gal-note', 'until we run out of songs');
   await h.evaluate(() => document.querySelectorAll('.wedc-step').forEach((d) => { d.open = true; }));
-  await h.fill('#gal-w0', 'Bubbly <b>and</b> snacks'); await h.fill('#gal-wear', 'Something red');
+  await h.fill('#gal-w0', 'Bubbly <b>and</b> snacks'); await h.fill('#gal-wear', 'All black, please. No red!');
   const real = (process.env.PHOTOS || '').split(',').filter(Boolean);
   const files = real.length ? real : (await photos(h)).map((b, i) => ({ name: i + '.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b, 'base64') }));
   await h.setInputFiles('.booth input[type=file]', files.slice(0, 2)); await h.waitForSelector('.booth-need');
@@ -60,6 +60,8 @@ try {
   await g.click('.scene', { position: { x: 195, y: 400 } }); await g.waitForSelector('.next.in', { timeout: 15000 }); await sleep(900); await shot(g, 'gost-ogledalo');
   check('her name is in the title', /Olivia/.test(await g.title())); check('the strip on the mirror is the saved one', new RegExp('/api/site/' + site + '/photo').test(await g.getAttribute('.strip img', 'src')) && await g.evaluate(() => { const i = document.querySelector('.strip img'); return i.complete && i.naturalWidth === 640; }));
   check('words are shown as text', (await text(g, '.line')).includes('Bubbly <b>and</b> snacks')); check('the hour as she wrote it', /from 7:30 pm, until we run out of songs/.test(await text(g, '.plan')));
+  check('what to wear: her own words stand alone, without our three colours', /All black, please\. No red!/.test(await text(g, '.wear')) && await g.locator('.sw').count() === 0 && !/Red lips|Blush|Leopard/.test(await text(g, '.plan')));
+  await g.locator('.wear').scrollIntoViewIfNeeded(); await shot(g, 'gost-sta-obuci');
   check('her name waits in the reply form', await g.inputValue('.wbr-form input.wbr-input') === 'Olivia');
   await g.locator('.reply').scrollIntoViewIfNeeded(); await g.click('.wbr-yes'); await g.fill('.wbr-wish', 'red velvet cake'); await shot(g, 'gost-odgovor', { fullPage: false });
   await g.click('.wbr-send'); await g.waitForSelector('.thanks', { timeout: 10000 }); await sleep(300); await shot(g, 'gost-hvala');
@@ -83,7 +85,8 @@ try {
   check('without photos there is no strip', !(await g.isVisible('.strip')));
 
   section('the public sample');
-  const d = await phone(); await d.goto(P + DIR); await d.waitForSelector('.plan'); await d.setInputFiles('.booth input[type=file]', files); await d.waitForSelector('.booth-ok'); await d.click('.btn.wide'); await sleep(2600); await shot(d, 'proba-svoje-slike');
+  const d = await phone(); await d.goto(P + DIR); await d.waitForSelector('.plan'); check('the sample keeps its three colours beside our own line', await d.locator('.sw canvas').count() === 3 && /anything leopard/.test(await text(d, '.wear')));
+  await d.setInputFiles('.booth input[type=file]', files); await d.waitForSelector('.booth-ok'); await d.click('.btn.wide'); await sleep(2600); await shot(d, 'proba-svoje-slike');
   check('her own photos on the mirror, nothing sent', /^blob:/.test(await d.getAttribute('.strip img', 'src')) && d.api.length === 0, d.api);
   await d.fill('.wbr-form input.wbr-input', 'Ava'); await d.click('.wbr-yes'); await d.click('.wbr-send'); await d.waitForSelector('.thanks'); check('a sample reply is not sent', /nothing was sent/.test(await text(d, '.thanks')) && d.api.length === 0);
   const b = await phone(); await b.goto(P + DIR + '#w=short'); await b.waitForSelector('h1'); check('a cut link says so', /isn’t complete/.test(await text(b, 'body')));
