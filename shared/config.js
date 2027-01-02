@@ -17,6 +17,14 @@ window.WB_CONFIG = {
   limits: { ttlHours: 720, maxOpens: 300, maxLinks: 100 },
 
   products: {
+    'new-year-card-1': {
+      mode: 'hash',   // SWITCH of the New Year card "Written in light" (31 Dec 2026) — this ONE line: 'hash' or 'direct'
+      folder: 'product/new-year-card-1-2026-12-31',
+      entry: 'personalize-n5yr.html',
+      name: 'New Year card \u201cWritten in Light\u201d',
+      kind: 'card',
+      allowBare: true   // the bare page address shows the sample card (no personal words), as the other cards do
+    },
     'christmas-card-2': {
       mode: 'hash',   // SWITCH of Christmas Card 2 — this ONE line: 'hash' or 'direct'
       folder: 'product/christmas-card-2-2026-11-24',

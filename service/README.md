@@ -474,7 +474,7 @@ međuvremenu promenio listing, ništa se ne upisuje. Najviše 6 upisa dnevno i 4
 rasporedu. Preview nikad ne zove Etsy. Stari tekst ostaje u D1 (`kv`, ključ `edit:<ime>`, polje `before`); vraćanje = nova izmena
 obrnutim redom. „Nije kao u planu“ zaključava izmenu dok neko ne pogleda listing.
 
-**Nije ispitano uživo:** `updateListing` na pravom Etsy-ju. Tagovi se šalju kao jedan tekst razdvojen zarezima, kako ih opisuje
+**Ispitano uživo 31. dec 2026 (naslov, listing 4652513293): `updateListing` radi, upis je potvrđen ponovnim čitanjem.** Opis i tagovi još nisu upisivani uživo. Tagovi se šalju kao jedan tekst razdvojen zarezima, kako ih opisuje
 Etsy dokumentacija. Ako Etsy traži drugačiji oblik, odbija zahtev i listing ostaje kakav je bio.
 
 ## 17. Novi listinzi kao nacrti preko Etsy API-ja — od 21. dec 2026

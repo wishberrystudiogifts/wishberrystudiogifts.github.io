@@ -98,6 +98,18 @@
         }
       }
     },
+    "2026-12-31-nova-godina-naslov": {
+      "listing": 4652513293,
+      "name": "Novogodišnja čestitka: fraza „happy new year card“ u naslovu",
+      "why": "Za „happy new year card“ nas nema u prvih 100 (eRank, 31. dec 16:05), a prvi tamo imaju baš tu frazu u naslovu; mi je imamo samo u tagu. Dodaje se jedna reč, početak naslova ostaje isti. Listing još nema nijedan pregled.",
+      "approved": "Nikola, 31 Dec 2026 16:04: onda promeni",
+      "change": {
+        "title": {
+          "from": "Digital New Years Card with Name, Happy New Year 2027 Animated Ecard, Send by Text",
+          "to": "Digital New Years Card with Name, Happy New Year Card 2027, Animated Ecard, Send by Text"
+        }
+      }
+    },
     "2026-12-31-save-the-date-slika-6": {
       "listing": 4651742960,
       "name": "Save the Date: ispravljena slika 6",
