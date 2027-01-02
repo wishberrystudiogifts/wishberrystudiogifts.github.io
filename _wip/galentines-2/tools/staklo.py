@@ -28,4 +28,5 @@ s=np.array(Image.open('_wip/galentines-2/src/soba-7112.webp').convert('RGB')).as
 q=np.zeros(s.shape[:2],np.uint8);cv2.fillPoly(q,[np.array([[712,1375],[785,1375],[785,1460],[712,1460]])],255);s=cv2.inpaint(s.astype(np.uint8),q,9,cv2.INPAINT_TELEA).astype(np.float32)   # the balloon weight
 s=cv2.resize(s,None,fx=1.25,fy=1.25,interpolation=cv2.INTER_CUBIC);s=cv2.GaussianBlur(s,(0,0),3.6)
 s=(s-205)*1.06+201
+L=cv2.GaussianBlur(s.mean(2),(0,0),9);s+=(np.clip(196-L,0,200)*.62)[...,None]*np.array([1.04,.98,.97])   # no dark corner under the lipstick (the date stands over the armchair)
 Image.fromarray(np.clip(s,0,255).astype(np.uint8)).save(f'{O}/room.webp',quality=84,method=6);print(s.shape)

@@ -40,3 +40,8 @@ Pouka: provera samo zamrznutih trenutaka (__env.at) nije uhvatila gresku u dodir
 - Envelope art exported at full size (1290 px wide, bow atlas 2048), canvas up to DPR 3 with a 4.2 M pixel cap. Lipstick and mirror re-exported larger; the mirror is limited by its 1088 px source photo.
 - `tools/hd.py W H DPR seconds OUT` renders the page frame by frame on a virtual clock (1170x2532, 30 fps) for a sharp video. `tools/film.py W H OUT` films a real tap; run it on 390x844 and 1280x760 before showing anything.
 - Checked: film.py on both sizes (no flicker in the envelope part, no page errors), full run, no-WebGL and missing-image fallbacks. Not checked: a real phone, real GPU.
+
+## Real mirror and cover 8 (2 Jan 2027, 17:00)
+- Nikola's remark: the mirror looked like a white sheet. `tools/staklo.py` cuts the painted glass out of the frame (needs the old mirror-*.webp, commit 4a15ade) and makes `assets/room.webp` from `src/soba-7112.webp`. Filmed on 390x844, 360x640 and 1280x760 with `tools/film.py`: no flicker.
+- Listing pictures 1-8 and the video are remade from the new page: `hd.py 390 812 2 14.84` (frames), `ekrani8.mjs` (screens), `cov8.py <frames> 0187 0440 01.jpg B`, `slike8.py`, `film8.py <frames> <out> 445`.
+- Cover 8: the finished mirror large in the middle, both other phones whole enough to read; everything lies inside the square crop.
